@@ -1421,3 +1421,59 @@ upsert theo khoá ghép `attempt_id,question_id`, chấm Đúng/Sai theo `order_
 liệu thật, và một đề ôn tập ba câu có nội dung để bấm thử. Hai lỗi console còn
 lại khi chạy mock là do mock thiếu bảng `homework_assignment_recipients` và phép
 nối `exams!inner` — không phải lỗi app.
+
+## 31. XONG 2026-11-22 — Kết quả ôn tập: chọn lớp → chọn đề → ai làm, bao nhiêu điểm
+
+Chủ dự án thấy trang mục 29 khó dùng. Đo lại trên backend giả thì thấy đúng là
+khó dùng ở bốn chỗ:
+
+- Lớp chỉ là một ô lọc phụ, mặc định "Tất cả lớp". Vì vậy vừa mở trang đã không
+  thấy em chưa làm, và ô "Chưa làm" hiện "–".
+- Điểm nằm trong dòng chữ xám nhỏ dưới "Đúng 9/15 câu".
+- Chuỗi các lần là số câu đúng in kiểu mã.
+- Bảng rộng 700px nên ở màn 1280px cột "Xem bài" bị cắt; trên điện thoại mất cả
+  cột trạng thái.
+
+Trang giờ đi đúng thứ tự giáo viên nghĩ, mỗi bước có số:
+
+1. **Chọn lớp:** các ô lớp kèm sĩ số, thêm "Chưa xếp lớp" (khi có em chưa xếp)
+   và "Tất cả lớp". Chỉ có một lớp thì trang chọn sẵn.
+2. **Chọn đề:** mỗi thẻ đề mang tiến độ CỦA LỚP ĐANG CHỌN (đã nộp / đang làm /
+   chưa làm, điểm trung bình). Đề đúng khối, đề không ghi khối và đề lớp đã có
+   bài nộp hiện ngay; đề khối khác gấp lại. Màn ≥ 1280px là cột dọc cạnh kết
+   quả, màn hẹp hơn là dải thẻ cuộn ngang.
+3. **Kết quả:** gồm các phần sau.
+   - "Đã nộp x/y em" kèm thanh ba nhóm.
+   - Điểm trung bình, cao nhất và thấp nhất.
+   - Phân bố Giỏi (≥ 8) / Khá (6,5) / Trung bình (5) / Yếu (< 5). Bấm một mức là
+     danh sách chỉ còn các em ở mức đó.
+   - Tab Tất cả / Đã nộp / Đang làm / Chưa làm.
+   - Danh sách: điểm là con số to nhất mỗi dòng, kèm số câu đúng, chuỗi điểm
+     các lần, "cao nhất" khi nó khác lần gần nhất, và "Xem bài".
+   - Màn rộng hiện bảng 4 cột vừa khung; điện thoại hiện thẻ.
+
+Lựa chọn nằm trên URL (`?lop=<id lớp | tat-ca | chua-xep-lop>&de=<id đề>`) nên F5,
+nút Back và link gửi đồng nghiệp đều mở đúng chỗ. Lớp gần nhất còn được nhớ
+trong `localStorage` (`admin:practice-results:lop`).
+
+Quy ước số liệu không đổi: mọi số tính theo điểm **lần nộp gần nhất** của mỗi em.
+Em đang làm lại sau khi đã nộp vẫn tính "đã nộp" — ba nhóm không chồng nhau.
+"Tên A–Z" sắp theo **tên** rồi mới tới họ, như danh sách lớp.
+
+Phần tính ở `practice-results.ts`. Có thêm `rosterRows`, `rosterStats`,
+`scoreBand`, `arrangeExamsForScope`, `lastActivityByExam`, phạm vi trên URL và
+`compareVietnameseNames`. Kiểu sắp `best` cũ được thay bằng `score-desc` /
+`score-asc`. Tổng cộng 21 test. Giao diện tách ra
+`src/components/admin/practice-results/`. Phần đọc dữ liệu
+(`practice-results-data.ts`, có phân trang) giữ nguyên, nên không cần migration
+và quyền vẫn do RLS quyết định.
+
+**Đã đo trên backend giả + Chromium:**
+
+- Light/dark, 1280/1440/1024/390px: không cuộn ngang.
+- Quét tương phản mọi phần tử chữ ở ba phạm vi × hai chế độ: 0 lỗi.
+- Thang màu của thanh tiến độ đã qua validator thứ bậc của skill dataviz.
+- 2.511 lượt (vượt 1000 dòng): đọc đủ qua ba trang, trang dựng xong trong 0,6 giây.
+- Bàn phím: Tab vào nhóm lớp, phím mũi tên đổi lớp và URL theo.
+- F5 giữ đúng lớp và đề.
+- Vai giáo viên chạy được.
