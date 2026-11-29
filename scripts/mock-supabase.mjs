@@ -18,6 +18,13 @@
  *                                   (production hôm nay: 0 — chưa cấp)
  *   MOCK_ANON_PRACTICE=0|1          anon có thấy đề ôn tập không
  *                                   (production hôm nay: 0 — policy chỉ cho simulation)
+ *
+ * Công tắc dữ liệu, không mô phỏng production:
+ *   MOCK_UI_DEMO=1                  nạp thêm `mock-supabase-ui-demo.mjs`: dữ liệu bịa
+ *                                   đủ để chụp mọi trang khu học sinh, kể cả năm trạng
+ *                                   thái của trang kết quả (`/result/demo-*`)
+ *   MOCK_EMPTY=1                    (cùng MOCK_UI_DEMO) tài khoản không có bài tập,
+ *                                   không có lịch sử — để chụp trạng thái rỗng
  */
 
 import http from 'node:http'
@@ -439,6 +446,46 @@ function matchOne(row, expression) {
   }
 }
 
+
+// ── quan hệ nhúng kiểu PostgREST: `exams!inner(title, exam_mode)` ─────────────
+const FK = {
+  'exam_attempts>exams': 'exam_id',
+  'homework_assignments>homeworks': 'homework_id',
+  'theories>sections': 'section_id',
+  'sections>categories': 'category_id',
+  'categories>topics': 'topic_id',
+  'user_badges>badges': 'badge_id',
+}
+
+function parseEmbed(piece) {
+  const open = piece.indexOf('(')
+  const head = piece.slice(0, open).trim()
+  const inner = piece.slice(open + 1, piece.lastIndexOf(')'))
+  const [nameRaw, hint] = head.split('!')
+  const name = nameRaw.split(':').pop().trim()
+  return { name, inner: hint === 'inner', select: inner }
+}
+
+function resolveEmbed(table, row, embed) {
+  const fk = FK[`${table}>${embed.name}`]
+  if (!fk || !db[embed.name]) return null
+  const target = db[embed.name].find((item) => item.id === row[fk])
+  if (!target) return null
+  const pieces = splitTopLevel(embed.select).map((piece) => piece.trim())
+  const picked = {}
+  for (const piece of pieces) {
+    if (piece.includes('(')) {
+      const child = parseEmbed(piece)
+      picked[child.name] = resolveEmbed(embed.name, target, child)
+    } else if (piece === '*') {
+      Object.assign(picked, target)
+    } else {
+      picked[piece] = target[piece] ?? null
+    }
+  }
+  return picked
+}
+
 function queryRows(table, params, user) {
   let rows = (db[table] || []).map((row) => ({ ...row }))
 
@@ -455,8 +502,22 @@ function queryRows(table, params, user) {
   if (table === 'exam_attempts' && user && viewerRole === 'student') rows = rows.filter((row) => row.student_id === user.id)
   if (table === 'question_feedbacks' && user) rows = rows.filter((row) => row.student_id === user.id)
 
+  {
+    const sel = params.get('select') || ''
+    const embedsEarly = splitTopLevel(sel).map((piece) => piece.trim()).filter((piece) => piece.includes('(')).map(parseEmbed).filter(Boolean)
+    for (const embed of embedsEarly) {
+      rows = rows.map((row) => ({ ...row, [embed.name]: row[embed.name] ?? resolveEmbed(table, row, embed) }))
+      if (embed.inner) rows = rows.filter((row) => row[embed.name])
+    }
+  }
+
   for (const [key, raw] of params) {
     if (['select', 'order', 'limit', 'offset', 'on_conflict'].includes(key)) continue
+    if (key.includes('.') && key !== 'or') {
+      const [rel, col] = key.split('.')
+      rows = rows.filter((row) => row[rel] && matchOne(row[rel], `${col}.${raw}`))
+      continue
+    }
     if (key === 'or') {
       const options = splitTopLevel(raw.replace(/^\(|\)$/g, ''))
       rows = rows.filter((row) => options.some((option) => matchOne(row, option)))
@@ -487,7 +548,9 @@ function queryRows(table, params, user) {
 
   const select = params.get('select')
   if (select && select !== '*') {
-    const columns = splitTopLevel(select).map((piece) => piece.trim()).filter((piece) => !piece.includes('('))
+    const pieces = splitTopLevel(select).map((piece) => piece.trim())
+    const embeds = pieces.filter((piece) => piece.includes('(')).map(parseEmbed).filter(Boolean)
+    const columns = pieces.filter((piece) => !piece.includes('('))
     // Grant theo CỘT của anon trên `exams` — chọn cột chưa cấp là cả câu bị từ chối.
     if (table === 'exams' && !user) {
       const denied = columns.find((column) => !ANON_EXAM_COLUMNS.has(column))
@@ -498,6 +561,7 @@ function queryRows(table, params, user) {
     rows = rows.map((row) => {
       const picked = {}
       for (const column of columns) picked[column] = row[column] ?? null
+      for (const embed of embeds) if (!(embed.name in picked) || picked[embed.name] == null) picked[embed.name] = row[embed.name] ?? resolveEmbed(table, row, embed)
       return picked
     })
   }
@@ -713,6 +777,14 @@ const RPC = {
   },
 }
 
+// Bộ dữ liệu chụp giao diện khu học sinh (đợt phục dựng 2026-11): lịch sử, bài
+// tập, cây kỹ năng, và các lượt `/result/demo-*` cho từng trạng thái công bố.
+// Bật riêng bằng MOCK_UI_DEMO=1 để luồng quay video và phép thử phân trang
+// vẫn chạy trên bộ dữ liệu gốc. Xem docs/STUDENT_UI_REDESIGN.md mục 6.
+if (process.env.MOCK_UI_DEMO === '1') {
+  await (await import('./mock-supabase-ui-demo.mjs')).extend({ db, RPC, users, daysAgo, now, profileOf })
+}
+
 // ─────────────────────────────────────────────────────────────────── HTTP
 
 function send(res, status, body, extraHeaders = {}) {
@@ -825,10 +897,17 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST') {
       const rows = (Array.isArray(body) ? body : [body]).map((row) => ({
+        // Cột `id` có DEFAULT gen_random_uuid() trong schema thật.
+        id: randomUUID(),
         // Mặc định của cột trong schema: tài khoản mới là `basic`, không phải `full`.
         ...(table === 'profiles' ? { access_tier: 'basic', must_change_password: false, grade: null } : {}),
         ...row,
       }))
+      // UNIQUE(user_id, question_id) của question_bookmarks: trùng thì 409 + 23505 như PostgREST.
+      if (table === 'question_bookmarks' && rows.some((row) => db[table].some((item) => item.user_id === row.user_id && item.question_id === row.question_id))) {
+        log('409 trùng khoá question_bookmarks')
+        return send(res, 409, { code: '23505', message: 'duplicate key value violates unique constraint', details: null, hint: null })
+      }
       // `upsert(..., { onConflict })` gửi `?on_conflict=<cột>`: dòng trùng khoá
       // thì THAY, không thêm bản sao. Thiếu nhánh này thì lưu lần hai tạo dòng
       // trùng và trang đọc nhầm bản cũ.
@@ -844,6 +923,14 @@ const server = http.createServer(async (req, res) => {
       log(`201 ${conflict ? 'upsert' : 'insert'} ${rows.length} dòng vào ${table}`)
       const wants = String(req.headers.prefer || '').includes('return=representation')
       return send(res, 201, wants ? (single ? rows[0] : rows) : undefined)
+    }
+
+    if (req.method === 'DELETE') {
+      const { rows } = queryRows(table, params, user)
+      const ids = new Set(rows.map((row) => row.id))
+      db[table] = db[table].filter((row) => !ids.has(row.id))
+      log(`204 xoá ${ids.size} dòng ở ${table}`)
+      return send(res, 204, undefined)
     }
 
     if (req.method === 'PATCH') {
