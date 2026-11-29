@@ -102,6 +102,9 @@ CHẤT LIỆU lấy từ chính lớp học, nối tiếp hướng "giấy kẻ 
 `STUDENT_SKILL_TREE_REDESIGN.md` mục 7.2. Toàn bộ nằm ở khối "LỚP HỌC TOÁN" trong
 `globals.css`; đọc chú thích ở đó trước khi sửa.
 
+Mục này là LUẬT. Đợt phục dựng đã làm tới đâu, trang nào còn lại, quy trình làm
+một trang mà giữ nguyên nút, và cách kiểm: xem `STUDENT_UI_REDESIGN.md`.
+
 | Class / component | Là gì | Dùng ở |
 |---|---|---|
 | `.paper-grid` | Giấy ô li hai cấp: ô 16px, cứ năm ô một đường đậm pha teal | Đầu trang, ô dẫn dắt, form; khối lời giải ở trang kết quả (cùng `.notebook-margin`) |
@@ -154,9 +157,61 @@ Quy tắc, mỗi cái đến từ một lỗi thật trong đợt này:
 - **Ô bản đồ câu là chữ 14px, cần 4,5:1**: light dùng nền -700 + chữ trắng,
   dark dùng nền sáng (emerald-500, rose-400) + chữ -950. Chữ trắng trên
   emerald-500/600 không đạt.
+- **Token tự đặt mang tiền tố `--mm-`.** `--font-*`, `--ease-*`, `--color-*`…
+  là namespace theme của Tailwind v4. Đặt token trùng namespace trong `:root` là
+  ghi đè biến mà utility đang đọc. Bản đầu đặt `--ease-out` đã âm thầm đổi
+  đường cong của mọi utility `ease-out` trong toàn app. Danh sách namespace cần
+  tránh ở khối TOKEN CHUYỂN ĐỘNG đầu `globals.css`.
+- **Nút chỉ còn icon trên điện thoại vẫn phải có tên.** Ẩn chữ bằng
+  `sr-only sm:not-sr-only`, không dùng `hidden sm:inline`. `hidden` gỡ chữ khỏi
+  cây trợ năng, nên trình đọc màn hình chỉ đọc "nút". Nút quay lại của `/result`
+  từng như vậy trên điện thoại.
+- **Không thêm con số mới vào bề mặt điểm khi chưa đối chiếu cờ công bố.** Áp
+  cho trang kết quả, lịch sử và phân tích. Một con số trông vô hại vẫn có thể là
+  đường lộ đi vòng. Ví dụ: điểm từng câu cộng lại ra điểm tổng, nên hiện điểm
+  từng câu lúc `result_released = false` là lộ điểm tổng. Tỉ lệ đúng hay số câu
+  sai lúc `answer_key_revealed = false` là lộ kết quả.
 - **Sửa `globals.css` lúc dev server đang tắt thì khởi động lại có thể nhận CSS
   cũ** (gặp hai lần trong đợt này: class mới không có trong CSS trả về, dù biên
   dịch trực tiếp thì có). Xoá `.next` rồi chạy lại `next dev`.
+
+### Chọn chất liệu theo kiểu trang
+
+Mỗi kiểu trang có một chất liệu và một trang mẫu đã làm. Mở trang mẫu trước khi
+viết: bắt chước trang mẫu nhanh hơn và ít lệch hơn so với tự nghĩ ra từ đầu.
+
+| Kiểu trang | Chất liệu | Trang mẫu |
+|---|---|---|
+| Danh sách hoặc bảng điều khiển: tiêu đề, mô tả, vài con số | `student/PageHero` ở đầu (giấy ô li, mép thước, nhãn trục số, tiêu đề Baloo). Thân trang là `bento-tile`. | `src/app/(student)/student/history/page.tsx` |
+| "Căn phòng" có một hành động chính, ví dụ chuẩn bị hay bắt đầu | Đầu trang là một tấm `.board` có `.board-ledge`, chữ phấn `.chalk-*`. Dưới bảng là một tờ `bento-tile-lead`. | `src/app/exam/prepare/[examId]/page.tsx` |
+| Báo cáo hoặc kết quả đọc như một tờ giấy | Phiếu `bento-tile-lead paper-grid ruler-edge`. Khối lời giải dùng `notebook-margin paper-grid`. | `src/app/result/[attemptId]/page.tsx` |
+| Danh sách thẻ có phân loại | `bento-tile`, thêm `.bento-rail` với `--rail` khi cần dải màu phân loại. Trạng thái nằm ở chip có icon và chữ. | thẻ câu ở `/result` |
+
+Mỗi trang thường chỉ có một tấm `.board`. Trang chủ là ngoại lệ: một bảng ở
+hero và một bảng ở khối kêu gọi cuối trang.
+
+### Mẫu class dùng lại
+
+- **Nhãn và tiêu đề:** `<p className="kicker">…</p>` đặt trên `h1` hoặc `h2`
+  có `font-baloo`. Mỗi trang có đúng một `h1`.
+- **Nút chính ngoài bảng:** `bg-teal-600 text-white hover:bg-teal-700
+  dark:bg-teal-500 dark:hover:bg-teal-400`, thêm `btn-action` nếu cần hiệu ứng
+  bấm.
+- **Nút trên bảng xanh:** `bg-teal-300 text-teal-950`.
+- **Nút phụ:** dạng viền, `border-slate-300 text-slate-700` cùng cặp `dark:`.
+- **Chip trạng thái:** `inline-flex items-center gap-1.5 rounded-full border
+  px-2.5 py-1 text-xs font-semibold`, cộng một tông màu (nền -50, chữ -800,
+  viền -600/30; dark là nền -500/10, chữ -300), cộng icon `aria-hidden` và chữ.
+  Bảng mẫu đầy đủ là `CARD_STATUS` trong `src/app/result/[attemptId]/page.tsx`.
+- **Chữ nhỏ mang trạng thái hoặc nằm trên nền màu** (chip, khung tô màu, ô bản
+  đồ câu) phải đạt 4,5:1. Ở light mode dùng thang -700 hoặc -800, ở dark mode
+  dùng -300. Riêng chữ phụ xám `text-slate-500` trên nền trang thì giữ như các
+  trang hiện có. Đổi nó hàng loạt là quyết định đang chờ chủ dự án
+  (`VIEC_DANG_MO.md` mục B1), không phải việc tiện tay.
+- **Con số:** thêm `tabular-nums`. Số to dùng `font-baloo`.
+- **Component tách ra để trình bày:** chỉ nhận props, không hook dữ liệu, không
+  `'use client'` nếu không cần. Mẫu là `result/ScoreBox.tsx` và
+  `student/PageHero.tsx`.
 
 ## Checklist UI
 

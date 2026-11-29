@@ -68,6 +68,7 @@ docs/                  tài liệu chuẩn
 | Exam | `src/app/exam/**`, `src/components/ExamRunner.tsx`, `src/lib/exam/questions.ts`, `src/lib/exam/draft.ts` |
 | Trang chủ (khối đề) | `src/app/page.tsx`, `src/lib/landing/exam-catalog.ts`, `src/components/landing/ExamFilterChips.tsx` |
 | Trang chủ (khung section, chất liệu) | `src/components/landing/SectionHeading.tsx`; lớp `.board`, `.paper-grid`, `.ruler-edge`, `.kicker` ở khối "LỚP HỌC TOÁN" của `src/app/globals.css` — quy tắc dùng ở `docs/DESIGN_SYSTEM.md` |
+| Làm tiếp đợt phục dựng giao diện học sinh | `docs/STUDENT_UI_REDESIGN.md` (đã xong / còn lại / quy trình giữ nguyên nút / cách kiểm); luật ở `docs/DESIGN_SYSTEM.md`; dữ liệu giả để chụp: `MOCK_UI_DEMO=1 node scripts/mock-supabase.mjs` |
 | Trang chủ (đếm ngược kỳ thi) | `src/lib/landing/exam-countdown.ts`, `src/components/landing/ExamCountdown.tsx`; sửa ngày ở `/admin/landing` → tab "Đếm ngược" (`site_settings['landing.exam_countdown']`) |
 | Đặt lại mật khẩu học sinh | `/admin/users` (nút chìa khoá), `src/components/admin/ResetPasswordModal.tsx`, `src/app/api/admin/reset-password/route.ts`, luật ở `src/lib/auth/password-reset.ts`, mật khẩu tạm ở `src/lib/auth/temp-password.ts`; quy trình ở `RUNBOOK.md` mục 14 |
 | Kết quả ôn tập theo đề | `/admin/practice-results`; tính ở `src/lib/analytics/practice-results.ts` (có test), đọc ở `practice-results-data.ts` (phân trang qua giới hạn 1000 dòng) |

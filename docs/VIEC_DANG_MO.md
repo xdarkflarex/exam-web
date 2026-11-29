@@ -581,6 +581,26 @@ Cách sửa đã có mẫu: `fetchAll()` trong `src/lib/analytics/practice-resul
 tách nó ra `src/lib` dùng chung. Thử bằng mock: `MOCK_BULK_ATTEMPTS=2500 node
 scripts/mock-supabase.mjs` (mock cắt 1000 dòng y như Supabase).
 
+## A26. Phục dựng giao diện khu học sinh — còn năm phần
+
+Đợt phục dựng theo chất liệu "lớp học Toán" bắt đầu ngày 2026-11-11. Đã xong:
+trang chủ, khung học sinh, mọi thẻ trong nhóm `(student)`, trang chuẩn bị thi
+và trang kết quả. Còn lại năm phần:
+
+- `/bookmarks`
+- `/goals`
+- `/badges`
+- `/leaderboard`
+- thân trang `/learn` (`LearningPath`, `TheoryStages`)
+
+Đọc `docs/STUDENT_UI_REDESIGN.md` trước khi làm. File đó có bảng đã xong và còn
+lại, quy trình làm một trang mà giữ nguyên nút, và cách kiểm bằng Supabase giả
+(`MOCK_UI_DEMO=1`). Luật thiết kế nằm ở `docs/DESIGN_SYSTEM.md`.
+
+Trạng thái nhánh lúc ghi mục này (2026-11-29): phần trang kết quả và chuẩn bị
+thi nằm trên nhánh `claude/zealous-fermi-s6kib7`, **chưa gộp vào `main`**. Kiểm
+lại trước khi dựa vào câu này. Bốn trang đầu còn chờ một quyết định, xem mục B5.
+
 ---
 
 # Phần B — chờ chủ dự án quyết
@@ -632,6 +652,22 @@ Hai điều đáng cân khi quyết:
 - `.claude/`: cấu hình phiên làm việc, nên bỏ qua khỏi git.
 - `public/tikz/`: 110 hình SVG dựng sẵn. Cần quyết commit hay dựng lại mỗi lần
   deploy — liên quan trực tiếp tới việc 1.
+
+## B5. Bốn trang học sinh có vào khung chung không?
+
+`/leaderboard`, `/bookmarks`, `/badges` và `/goals` nằm ngoài nhóm route
+`(student)`. Vì vậy chúng dùng thanh trên cũ `StudentHeader` thay vì sidebar
+`StudentSidebar` như mọi trang học sinh khác. Học sinh đi từ "Lịch sử" sang
+"Câu đã lưu" sẽ thấy khung điều hướng đổi hẳn.
+
+Đưa bốn trang vào nhóm `(student)` thì URL không đổi, nhưng bộ link điều hướng
+mà học sinh nhìn thấy sẽ đổi. Sidebar hiện không có link tới trang nào trong
+bốn trang này; các link tới chúng nằm ở `StudentHeader`. Đổi khung mà không
+thêm mục vào sidebar là bỏ mất các đường vào đó. Thêm bốn mục thì sidebar, vốn
+đã phải đẩy bớt mục khỏi thanh dưới trên điện thoại, càng chật. Đó là quyết
+định sản phẩm, **cần chủ dự án chọn**.
+
+Trong lúc chờ, đợt phục dựng (A26) giữ `StudentHeader` và mọi link của nó.
 
 ---
 
