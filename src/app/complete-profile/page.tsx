@@ -26,6 +26,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { User, CheckCircle, School, Lock, Eye, EyeOff, Info, GraduationCap } from 'lucide-react'
 import { logger } from '@/lib/logger'
+import { nextPathFromSearch, resolvePostLoginPath, withNextParam } from '@/lib/auth/next-path'
 
 // Password strength checker
 function getPasswordStrength(password: string): { score: number; label: string; color: string } {
@@ -75,8 +76,8 @@ export default function CompleteProfilePage() {
       const { data: { user } } = await supabase.auth.getUser()
       
       if (!user) {
-        // Not authenticated - redirect to login
-        router.replace('/login')
+        // Not authenticated - redirect to login (giữ `next`)
+        router.replace(withNextParam('/login', nextPathFromSearch(window.location.search)))
         return
       }
 
@@ -88,8 +89,8 @@ export default function CompleteProfilePage() {
         .single()
 
       if (profile?.role) {
-        // Profile already exists - redirect to dashboard
-        router.replace('/student')
+        // Profile already exists - về `next` (chỉ học sinh) hoặc dashboard
+        router.replace(resolvePostLoginPath(profile.role, nextPathFromSearch(window.location.search)))
         return
       }
 
@@ -224,8 +225,9 @@ export default function CompleteProfilePage() {
       return
     }
 
-    // Success - redirect to student dashboard
-    router.replace('/student')
+    // Success - về trang đã mở trước khi đăng nhập (link phát đề) hoặc dashboard.
+    // Hồ sơ vừa tạo luôn là học sinh.
+    router.replace(resolvePostLoginPath('student', nextPathFromSearch(window.location.search)))
   }
   
   const passwordStrength = getPasswordStrength(password)

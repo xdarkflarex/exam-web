@@ -15,6 +15,12 @@ import {
 } from 'lucide-react'
 import { useLoading } from '@/contexts/LoadingContext'
 import ConfirmModal from '@/components/ConfirmModal'
+import { withNextParam } from '@/lib/auth/next-path'
+import {
+  PREPARATION_BLOCK_COPY,
+  classifyPreparationBlock,
+  type PreparationBlock,
+} from '@/lib/exam/preparation-block'
 
 interface ExamInfo {
   id: string
@@ -95,6 +101,9 @@ export default function ExamPreparePage() {
   const [maxAttempts, setMaxAttempts] = useState<number | null>(null)
   const [attemptsRemaining, setAttemptsRemaining] = useState<number | null>(null)
   const [startError, setStartError] = useState<string | null>(null)
+  // Vì sao không mở được đề (link phát đề thường rơi vào đây khi gói chưa mở
+  // thi thử). `null` khi đã tải được đề.
+  const [block, setBlock] = useState<PreparationBlock | null>(null)
   // Hủy bài dở là hành động KHÔNG hoàn tác được: nó nộp bài với 0 đáp án và
   // chốt điểm. Phải hỏi lại trước khi gọi RPC (DESIGN_SYSTEM: "destructive
   // action cần confirm").
@@ -104,7 +113,7 @@ export default function ExamPreparePage() {
     try {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) {
-        router.push('/login')
+        router.push(withNextParam('/login', `/exam/prepare/${examId}`))
         return
       }
 
@@ -113,10 +122,26 @@ export default function ExamPreparePage() {
       const preparation = preparationData as unknown as ExamPreparationPayload | null
 
       if (preparationError || !preparation?.exam) {
-        router.push('/student/exams')
+        // Trước đây: đẩy im lặng về /student/exams. Học sinh bấm link thầy
+        // phát rồi thấy mình đứng ở danh sách đề mà không biết vì sao. Giờ hỏi
+        // thêm hai thứ của CHÍNH MÌNH (vai trò, gói) để nói ra lý do.
+        const [{ data: ownProfile }, { data: hasSimulation, error: featureError }] =
+          await Promise.all([
+            supabase.from('profiles').select('role').eq('id', user.id).maybeSingle(),
+            supabase.rpc('student_has_feature', { p_feature: 'simulation' }),
+          ])
+        setBlock(
+          classifyPreparationBlock({
+            errorMessage: preparationError?.message ?? null,
+            role: typeof ownProfile?.role === 'string' ? ownProfile.role : null,
+            hasSimulation:
+              !featureError && typeof hasSimulation === 'boolean' ? hasSimulation : null,
+          })
+        )
         return
       }
 
+      setBlock(null)
       setExam(preparation.exam)
       setAttemptCount(preparation.attempt_count || 0)
       setBestScore(typeof preparation.best_score === 'number' ? preparation.best_score : null)
@@ -148,10 +173,17 @@ export default function ExamPreparePage() {
 
     } catch (error) {
       console.error('Error fetching exam info:', error)
+      setBlock('load_failed')
     } finally {
       setLoading(false)
     }
   }, [examId, router, supabase])
+
+  const handleRetryLoad = () => {
+    setBlock(null)
+    setLoading(true)
+    void fetchExamInfo()
+  }
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
@@ -169,7 +201,7 @@ export default function ExamPreparePage() {
     try {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) {
-        router.push('/login')
+        router.push(withNextParam('/login', `/exam/prepare/${examId}`))
         return
       }
 
@@ -262,17 +294,47 @@ export default function ExamPreparePage() {
   }
 
   if (!exam) {
+    // Chưa phân loại được (hiếm: RPC trả về rỗng rồi lỗi giữa chừng) thì nói
+    // điều chung nhất, không đổ cho gói hay cho lớp.
+    const blockKind: PreparationBlock = block ?? 'unavailable'
+    const copy = PREPARATION_BLOCK_COPY[blockKind]
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
-        <div className="text-center">
-          <AlertTriangle className="w-12 h-12 text-amber-500 mx-auto mb-4" />
-          <p className="text-slate-600 dark:text-slate-400">Không tìm thấy đề thi</p>
-          <button
-            onClick={() => router.push('/student/exams')}
-            className="mt-4 px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors"
-          >
-            Quay lại danh sách
-          </button>
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-4">
+        <div className="w-full max-w-md text-center bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 p-6 animate-fade-in-up">
+          <AlertTriangle className="w-12 h-12 text-amber-500 mx-auto mb-4" aria-hidden="true" />
+          <h1 className="text-lg font-semibold text-slate-800 dark:text-slate-100">
+            {copy.title}
+          </h1>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{copy.body}</p>
+          <div className="mt-5 flex flex-col-reverse sm:flex-row gap-2 justify-center">
+            {blockKind === 'not_student' ? (
+              <button
+                onClick={() => router.push('/admin')}
+                className="px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors"
+              >
+                Về khu quản trị
+              </button>
+            ) : (
+              <button
+                onClick={() => router.push('/student/exams')}
+                className={
+                  blockKind === 'load_failed'
+                    ? 'px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors'
+                    : 'px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors'
+                }
+              >
+                Về danh sách đề
+              </button>
+            )}
+            {blockKind === 'load_failed' && (
+              <button
+                onClick={handleRetryLoad}
+                className="px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors"
+              >
+                Thử lại
+              </button>
+            )}
+          </div>
         </div>
       </div>
     )

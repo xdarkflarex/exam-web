@@ -33,6 +33,7 @@ import {
   readModeFilter,
   type CatalogExam,
 } from '@/lib/landing/exam-catalog'
+import { withNextParam } from '@/lib/auth/next-path'
 
 export const dynamic = 'force-dynamic'
 
@@ -376,6 +377,14 @@ const BENEFIT_TONES = [
  * hydration.
  */
 const EXAM_RAILS = ['#14b8a6', '#6366f1', '#f59e0b', '#10b981'] as const
+
+/**
+ * Link của một thẻ đề. Chưa đăng nhập thì đi thẳng tới /login mang `next` (thay
+ * vì để middleware chuyển hướng thêm một bước), đăng nhập xong vào đúng đề.
+ */
+function examEntryHref(preparePath: string, isAuthenticated: boolean): string {
+  return isAuthenticated ? preparePath : withNextParam('/login', preparePath)
+}
 
 function examRail(subject?: string | null): string {
   const key = (subject || '').trim()
@@ -796,13 +805,13 @@ export default async function LandingPage({
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                       {/*
                         Đã đăng nhập thì vào thẳng trang chuẩn bị làm bài; chưa thì qua
-                        /login. Trước đây luôn trỏ /login, nên học sinh đang có session
-                        bấm "Làm bài ngay" sẽ bị middleware đẩy về /student (xem
-                        src/middleware.ts:149) và không bao giờ tới được đề vừa bấm.
+                        /login KÈM `?next=` trỏ về đúng đề (xem `examEntryHref`). Trước
+                        đây chưa đăng nhập thì trỏ /login trơn, nên đăng nhập xong học
+                        sinh bị đưa về /student và không tới được đề vừa bấm.
                       */}
                       <ScrollRevealClient className={examLeadSpan}>
                         <Link
-                          href={isAuthenticated ? `/exam/prepare/${exams[0].id}` : '/login'}
+                          href={examEntryHref(`/exam/prepare/${exams[0].id}`, isAuthenticated)}
                           className={`group flex h-full flex-col justify-between overflow-hidden bento-tile-lead paper-grid ruler-edge p-6 pt-9 sm:p-8 sm:pt-11 ${
                             examLeadIsWide ? 'lg:flex-row lg:items-center lg:gap-12' : ''
                           }`}
@@ -886,7 +895,7 @@ export default async function LandingPage({
                           }
                         >
                           <Link
-                            href={isAuthenticated ? `/exam/prepare/${exam.id}` : '/login'}
+                            href={examEntryHref(`/exam/prepare/${exam.id}`, isAuthenticated)}
                             className="group bento-tile flex h-full flex-col py-4 pl-6 pr-4 bento-rail"
                             style={{ '--rail': examRail(exam.subject) } as React.CSSProperties}
                           >

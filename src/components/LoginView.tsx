@@ -3,6 +3,7 @@ import { LogIn, ArrowLeft } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
 import MinhMathLogo from '@/components/MinhMathLogo'
+import { oauthNextCookieString, withNextParam } from '@/lib/auth/next-path'
 
 /**
  * Google Icon SVG Component
@@ -23,9 +24,19 @@ interface LoginViewProps {
   onLogin: (email: string, password: string) => Promise<void>
   error: string
   sessionExpiredMessage?: string
+  /**
+   * Trang sẽ quay lại sau khi đăng nhập — ĐÃ qua `sanitizeNextPath`. Truyền
+   * tiếp cho đăng nhập Google (qua cookie) và link đăng ký.
+   */
+  nextPath?: string | null
 }
 
-export default function LoginView({ onLogin, error, sessionExpiredMessage }: LoginViewProps) {
+export default function LoginView({
+  onLogin,
+  error,
+  sessionExpiredMessage,
+  nextPath = null,
+}: LoginViewProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -54,6 +65,10 @@ export default function LoginView({ onLogin, error, sessionExpiredMessage }: Log
     setIsGoogleLoading(true)
     
     try {
+      // `next` đi qua Google bằng cookie, không nằm trong `redirectTo` — xem
+      // `OAUTH_NEXT_COOKIE`. Không có `next` thì chuỗi này XOÁ cookie cũ.
+      document.cookie = oauthNextCookieString(nextPath, window.location.protocol === 'https:')
+
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
@@ -94,6 +109,16 @@ export default function LoginView({ onLogin, error, sessionExpiredMessage }: Log
           {sessionExpiredMessage && (
             <div className="mb-4 p-3 rounded-xl bg-amber-100 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 text-sm">
               {sessionExpiredMessage}
+            </div>
+          )}
+
+          {/* Học sinh bấm link phát đề mà chưa đăng nhập: báo trước là đề
+              không mất, để em không tưởng link hỏng rồi bỏ đi. */}
+          {nextPath && (
+            <div className="mb-4 p-3 rounded-xl bg-teal-50 dark:bg-teal-900/30 border border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-200 text-sm">
+              {nextPath.startsWith('/exam/')
+                ? 'Đăng nhập xong sẽ vào thẳng đề thi bạn vừa mở. Chưa có tài khoản? Đăng ký ở cuối trang, đề vẫn được giữ.'
+                : 'Đăng nhập xong sẽ quay lại trang bạn vừa mở.'}
             </div>
           )}
 
@@ -196,8 +221,8 @@ export default function LoginView({ onLogin, error, sessionExpiredMessage }: Log
           <div className="mt-6 text-center">
             <p className="text-sm text-slate-500 dark:text-slate-400">
               Chưa có tài khoản?{' '}
-              <a 
-                href="/signup" 
+              <a
+                href={withNextParam('/signup', nextPath)}
                 className="text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 font-medium transition-colors"
               >
                 Đăng ký

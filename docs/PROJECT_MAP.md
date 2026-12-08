@@ -61,7 +61,7 @@ docs/                  tài liệu chuẩn
 
 | Nhu cầu | Bắt đầu đọc tại |
 |---|---|
-| Auth/redirect/role | `src/middleware.ts`, `src/lib/auth/roles.ts`, `src/lib/auth/access.ts` |
+| Auth/redirect/role | `src/middleware.ts`, `src/lib/auth/roles.ts`, `src/lib/auth/access.ts`, `src/lib/auth/next-path.ts` |
 | Root providers/theme/math | `src/app/layout.tsx`, `src/app/providers.tsx`, `src/app/globals.css` |
 | Student shell | `src/app/(student)/layout.tsx`, `src/components/student/StudentSidebar.tsx`; đầu trang các thẻ: `src/components/student/PageHero.tsx` |
 | Admin shell | `src/app/admin/layout.tsx`, `src/components/admin/AdminSidebar.tsx` |
@@ -208,9 +208,24 @@ Admin API:
 | `/admin/*` | auth + `isAdmin(role)`; exact `admin` cần OTP cookie, `teacher` không đi qua OTP nhưng vẫn phải bị scope bởi API/RLS |
 | `/student/*`, `/result/*` | student |
 | `/learn/*` | student hoặc admin/teacher |
+| `/exam/prepare/*`, `/homework/prepare/*` | yêu cầu auth, không có role guard; riêng học sinh chịu cổng hết phiên như `/student` (2026-12-08) |
+| `/exam/<attemptId>`, `/practice/<attemptId>`, `/homework/<attemptId>` | yêu cầu auth; không bao giờ chặn vì treo máy; `SessionActivityHeartbeat` (layout `/exam`, `/practice`, `/homework`) ghi mốc hoạt động để trang kết quả sau đó không đăng xuất học sinh |
 | Các route còn lại | yêu cầu auth nhưng không có role-prefix guard riêng |
 
 Hệ quả: `/exam`, `/practice`, `/homework`, `/leaderboard`, `/bookmarks`, `/badges`, `/goals` không nằm trong student prefix guard. Không giả định role/access tier đã được chặn chỉ vì sidebar không hiện link.
+
+### Quay lại sau đăng nhập: `?next=` (link phát đề, 2026-12-07)
+
+Thầy phát link `/exam/prepare/<id>`; học sinh chưa đăng nhập phải quay về đúng đề sau mọi bước xác thực.
+
+- Middleware chuyển sang `/login`, `/complete-profile`, `/change-password` (và `/login?expired=…` khi hết phiên) đều kèm `?next=<đường dẫn đang mở>`, bỏ `_rsc`. Nếu chính trang đang mở là một bước xác thực thì chuyển tiếp `next` mà nó đang mang.
+- Mọi chỗ đọc `next` đi qua `src/lib/auth/next-path.ts`: chỉ nhận đường dẫn nội bộ (chặn `//host`, `\`, ký tự điều khiển, URL tuyệt đối; kiểm lại bằng `URL` cùng origin), không bao giờ trỏ về `/login`, `/signup`, `/auth`, `/api`, `/change-password`, `/complete-profile`, `/admin/verify-otp`. Có test negative ở `next-path.test.ts`.
+- Chỉ `student` đi theo `next` (`resolvePostLoginPath`); `admin`/`teacher` luôn về `/admin`, admin vẫn qua OTP.
+- Đăng nhập Google mang `next` bằng cookie `auth_next` (`Path=/auth/callback`, 10 phút, `SameSite=Lax`), không nằm trong `redirectTo` vì Supabase so `redirectTo` với danh sách Redirect URLs và lặng lẽ rơi về Site URL. `/auth/callback` lọc rồi xoá cookie ở mọi nhánh.
+- `POST /api/auth/change-password` nhận `next` tuỳ chọn; chỉ ảnh hưởng `redirectTo` trả về, đã lọc phía server.
+- Middleware import được `next-path` vì module này thuần như `roles` (không `window`, không API Node). Quy ước "middleware không import từ `lib`" thực chất là "không import module phụ thuộc trình duyệt/Node" — `src/lib/session/utils.ts` vẫn thuộc loại đó.
+- `/exam/prepare/[examId]` không còn đẩy im lặng về `/student/exams` khi `get_exam_preparation` trả `EXAM_NOT_AVAILABLE`: trang hỏi thêm vai trò của chính mình và `student_has_feature('simulation')` rồi nói lý do (`src/lib/exam/preparation-block.ts`).
+- Admin lấy link ở `/admin/exams/[examId]/publish`, khối "Link phát đề" (chỉ đề `simulation`), kèm cảnh báo: đề nháp, gói Cơ bản đang tắt Thi thử, đề gắn `class_id`, khung giờ. `exams.grade` chỉ lọc danh sách — không chặn người có link.
 
 ## Luồng dữ liệu chính
 

@@ -2,7 +2,8 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { NextResponse, type NextRequest } from 'next/server'
-import { getDefaultRedirectPath, type UserRole } from '@/lib/auth/roles'
+import { type UserRole } from '@/lib/auth/roles'
+import { resolvePostLoginPath } from '@/lib/auth/next-path'
 
 const MIN_PASSWORD_LENGTH = 8
 const MAX_PASSWORD_LENGTH = 128
@@ -68,7 +69,10 @@ export async function POST(request: NextRequest) {
     return json({ error: 'Dữ liệu không hợp lệ. Vui lòng thử lại.', code: 'INVALID_BODY' }, 400)
   }
 
-  const { newPassword, confirmPassword } = body as Record<string, unknown>
+  // `next`: trang học sinh mở trước khi bị bắt đổi mật khẩu (thường là link
+  // phát đề). Tuỳ chọn, từ client — chỉ dùng qua `resolvePostLoginPath` (lọc
+  // đường dẫn + chỉ áp cho học sinh), không ảnh hưởng gì ngoài `redirectTo`.
+  const { newPassword, confirmPassword, next } = body as Record<string, unknown>
   const validationError = validatePassword(newPassword, confirmPassword)
   if (validationError) {
     return json({ error: validationError, code: 'INVALID_PASSWORD' }, 400)
@@ -171,7 +175,7 @@ export async function POST(request: NextRequest) {
     return json({
       success: true,
       code: 'PASSWORD_CHANGED',
-      redirectTo: getDefaultRedirectPath(profile.role),
+      redirectTo: resolvePostLoginPath(profile.role, next),
     })
   } catch {
     return json({ error: 'Lỗi máy chủ. Vui lòng thử lại sau.', code: 'INTERNAL_ERROR' }, 500)

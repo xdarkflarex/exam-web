@@ -5,6 +5,7 @@ import { useRouter, useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { ArrowLeft, Save, CheckCircle, XCircle, Loader2, Eye, EyeOff } from 'lucide-react'
 import GlobalHeader from '@/components/GlobalHeader'
+import ExamShareLink from '@/components/admin/ExamShareLink'
 import {
   isPracticeExam,
   toLocalDateInput,
@@ -26,6 +27,8 @@ interface ExamConfig {
   allow_review: boolean
   is_published: boolean
   exam_mode: 'practice' | 'simulation'
+  /** Đề giao riêng cho một lớp; chỉ đọc ở đây, để cảnh báo trong "Link phát đề". */
+  class_id: string | null
 }
 
 /**
@@ -103,7 +106,8 @@ export default function ExamPublishPage() {
           show_results_immediately,
           allow_review,
           is_published,
-          exam_mode
+          exam_mode,
+          class_id
         `)
         .eq('id', examId)
         .single()
@@ -587,6 +591,21 @@ export default function ExamPublishPage() {
               </button>
             </div>
           </div>
+
+          {/* Link phát đề — chỉ đề thi thử: `/exam/prepare` chỉ mở đề `simulation`
+              (`get_exam_preparation`), đề ôn tập chạy ở trang khác. */}
+          {exam && !practiceExam && (
+            <div className="pt-6 border-t border-slate-200 dark:border-slate-700">
+              <ExamShareLink
+                examId={examId}
+                isPublished={isPublished}
+                restrictedToClass={!!exam.class_id}
+                grade={grade}
+                startTime={startTime}
+                endTime={endTime}
+              />
+            </div>
+          )}
 
           {/* Save Button */}
           <div className="pt-6 border-t border-slate-200 dark:border-slate-700">
