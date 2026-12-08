@@ -24,7 +24,7 @@ Access tier của học sinh:
 | Landing Minh Math | `/` | Section cấu hình từ `site_settings`, bài viết, đề thi simulation, form tuyển sinh |
 | Đăng ký học | `POST /api/enrollments` | Ghi `enrollment_registrations` bằng service role; cần chống spam/rate limit |
 | Đăng ký tài khoản | `/signup`, `POST /api/auth/signup` | Role bị cố định là `student` |
-| Đăng nhập | `/login` | Email/password và redirect theo profile role |
+| Đăng nhập | `/login` | Email/password hoặc Google; học sinh có `?next=` hợp lệ thì quay về trang đó (link phát đề), còn lại redirect theo profile role — xem `docs/PROJECT_MAP.md` mục "Quay lại sau đăng nhập" |
 | OAuth callback | `/auth/callback` | Trao đổi code Supabase và tạo/kiểm tra profile |
 | Hoàn thiện hồ sơ | `/complete-profile` | Chỉ user đã auth nhưng chưa có profile |
 | Đổi mật khẩu bắt buộc | `/change-password` | Dùng cho tài khoản được admin tạo từ đơn đăng ký |
@@ -45,6 +45,7 @@ Access tier của học sinh:
 ### Thi thử, ôn tập và kết quả
 
 - Thi thử: `/exam/prepare/[examId]` -> `/exam/[attemptId]` -> `/exam/[attemptId]/result` hoặc `/result/[attemptId]`.
+- Link phát đề: `/exam/prepare/[examId]` là link thầy gửi thẳng cho học sinh (lấy ở khối "Link phát đề" trang `/admin/exams/[examId]/publish`). Chưa đăng nhập thì qua `/login?next=…` / `/signup?next=…` rồi vào thẳng đề. Không mở được đề thì trang chuẩn bị nói lý do: chưa xuất bản/không dành cho lớp, gói chưa mở Thi thử, tài khoản không phải học sinh, hoặc lỗi mạng.
 - Ôn tập: `/practice` -> `/practice/[attemptId]`.
 - Simulation runner gửi raw answer tới RPC `submit_exam_attempt`; nếu migration pilot đã được áp, server chấm ba loại cũ và giữ essay ở trạng thái chờ giáo viên.
 - Practice runner vẫn autosave/chấm qua Supabase browser client và không nhận đề có `essay` trong source hiện tại.

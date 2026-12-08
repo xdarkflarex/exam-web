@@ -12,7 +12,12 @@ import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import LoginView from '@/components/LoginView'
-import { getDefaultRedirectPath } from '@/lib/auth/roles'
+import {
+  NEXT_PARAM,
+  resolvePostLoginPath,
+  sanitizeNextPath,
+  withNextParam,
+} from '@/lib/auth/next-path'
 import { clearSessionData } from '@/lib/session/utils'
 
 /**
@@ -45,6 +50,10 @@ function LoginPageContent() {
   const [sessionExpiredMessage, setSessionExpiredMessage] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
+  // Trang học sinh mở trước khi bị đưa tới đây (thường là link phát đề), đã lọc.
+  // `null` = không có hoặc không an toàn -> đi về chỗ mặc định như trước.
+  const nextPath = sanitizeNextPath(searchParams.get(NEXT_PARAM))
+
   // Handle session expiry message and signup success from redirect
   // Also check if user already has a valid session
   useEffect(() => {
@@ -52,6 +61,7 @@ function LoginPageContent() {
       const expired = searchParams.get('expired')
       const reason = searchParams.get('reason')
       const signup = searchParams.get('signup')
+      const next = sanitizeNextPath(searchParams.get(NEXT_PARAM))
       
       // If not coming from session expiry, check if user already has valid session
       if (!expired) {
@@ -70,13 +80,12 @@ function LoginPageContent() {
             if (profile.role === 'admin') {
               router.replace('/admin/verify-otp')
             } else {
-              const redirectPath = getDefaultRedirectPath(profile.role)
-              router.replace(redirectPath)
+              router.replace(resolvePostLoginPath(profile.role, next))
             }
             return
           } else {
             // Has session but no profile - redirect to complete profile
-            router.replace('/complete-profile')
+            router.replace(withNextParam('/complete-profile', next))
             return
           }
         }
@@ -97,13 +106,13 @@ function LoginPageContent() {
           setSessionExpiredMessage('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.')
         }
         
-        // Clean up URL
-        router.replace('/login')
+        // Clean up URL — bỏ cờ hết phiên nhưng GIỮ `next`, không thì mất đề.
+        router.replace(withNextParam('/login', next))
       } else if (signup === 'success') {
         setSessionExpiredMessage('Tài khoản đã được tạo thành công! Vui lòng đăng nhập.')
         
-        // Clean up URL
-        router.replace('/login')
+        // Clean up URL — giữ `next` như trên.
+        router.replace(withNextParam('/login', next))
       }
     }
     
@@ -152,7 +161,7 @@ function LoginPageContent() {
       if (profileError || !profile?.role) {
         // User exists in auth but no profile - redirect to complete profile
         if (profileError?.code === 'PGRST116') {
-          router.replace('/complete-profile')
+          router.replace(withNextParam('/complete-profile', nextPath))
           return
         }
         setError('Tài khoản chưa được gán quyền. Vui lòng liên hệ admin.')
@@ -168,9 +177,8 @@ function LoginPageContent() {
         return
       }
 
-      // Student users go directly to their dashboard
-      const redirectPath = getDefaultRedirectPath(profile.role)
-      router.replace(redirectPath)
+      // Học sinh: về đúng trang đã mở (link phát đề) nếu có, không thì dashboard.
+      router.replace(resolvePostLoginPath(profile.role, nextPath))
     } catch (err) {
       console.error('Login error:', err)
       setError('Đã xảy ra lỗi. Vui lòng thử lại.')
@@ -183,6 +191,7 @@ function LoginPageContent() {
       onLogin={handleLogin}
       error={error}
       sessionExpiredMessage={sessionExpiredMessage}
+      nextPath={nextPath}
     />
   )
 }

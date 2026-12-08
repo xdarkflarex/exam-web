@@ -1,6 +1,15 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
-import { isAdmin, isStudent, getDefaultRedirectPath } from '@/lib/auth/roles'
+import { isAdmin, isStudent } from '@/lib/auth/roles'
+// Module thuần như `roles` — xem chú thích đầu `src/lib/auth/next-path.ts`.
+import {
+  NEXT_PARAM,
+  nextPathFromUrl,
+  resolvePostLoginPath,
+  withNextParam,
+} from '@/lib/auth/next-path'
+// Cũng thuần: chỉ import `src/lib/session/constants.ts`.
+import { isAssessmentEntryPath } from '@/lib/session/activity-heartbeat'
 
 // ============================================
 // Session Timeout Constants (duplicated for middleware - cannot import from lib)
@@ -47,6 +56,12 @@ function isAdminSessionTimeoutEnabled(settingsValue: unknown): boolean {
  * Check if the current route is an exam-in-progress route.
  * Exam routes should NEVER be interrupted by idle timeout.
  * Pattern: /student/exam/* or /student/exam/[examId]/*
+ *
+ * Ghi chú 2026-12-08: trang làm bài thật đã dời sang `/exam/<attemptId>`,
+ * `/practice/<attemptId>`, `/homework/<attemptId>` — ngoài `isStudentRoute`, nên
+ * middleware vốn không chặn chúng; mốc hoạt động ở đó do
+ * `SessionActivityHeartbeat` ghi. Tiền tố này giờ chỉ còn khớp (ngoài ý muốn)
+ * trang danh sách `/student/exams`.
  */
 function isExamRoute(pathname: string): boolean {
   return pathname.startsWith('/student/exam')
@@ -140,6 +155,12 @@ export async function middleware(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser()
   const { pathname } = request.nextUrl
+  // `?next=` mà trang đăng nhập / đăng ký / hoàn thiện hồ sơ / đổi mật khẩu đang
+  // mang theo. Thô — mọi chỗ dùng đều đi qua `resolvePostLoginPath` hoặc
+  // `withNextParam`, hai hàm này tự lọc.
+  const requestedNext = request.nextUrl.searchParams.get(NEXT_PARAM)
+  // Chính trang đang mở, để sau khi đăng nhập quay lại đúng chỗ.
+  const currentPathAsNext = nextPathFromUrl(request.nextUrl)
 
   // ============================================
   // PUBLIC ROUTES - Allow without authentication
@@ -178,12 +199,14 @@ export async function middleware(request: NextRequest) {
           .single()
 
         if (profile?.role) {
-          // Has profile - redirect to dashboard
-          const redirectPath = getDefaultRedirectPath(profile.role)
+          // Has profile - về `next` (chỉ học sinh) hoặc dashboard
+          const redirectPath = resolvePostLoginPath(profile.role, requestedNext)
           return NextResponse.redirect(new URL(redirectPath, request.url))
         } else {
           // Authenticated but no profile - redirect to complete-profile
-          return NextResponse.redirect(new URL('/complete-profile', request.url))
+          return NextResponse.redirect(
+            new URL(withNextParam('/complete-profile', requestedNext), request.url)
+          )
         }
       } catch (error) {
         console.error('Profile fetch error in middleware:', error)
@@ -204,12 +227,14 @@ export async function middleware(request: NextRequest) {
           .single()
 
         if (profile?.role) {
-          // Has profile - redirect to dashboard
-          const redirectPath = getDefaultRedirectPath(profile.role)
+          // Has profile - về `next` (chỉ học sinh) hoặc dashboard
+          const redirectPath = resolvePostLoginPath(profile.role, requestedNext)
           return NextResponse.redirect(new URL(redirectPath, request.url))
         } else {
           // Authenticated but no profile - redirect to complete-profile
-          return NextResponse.redirect(new URL('/complete-profile', request.url))
+          return NextResponse.redirect(
+            new URL(withNextParam('/complete-profile', requestedNext), request.url)
+          )
         }
       } catch (error) {
         console.error('Profile fetch error in middleware:', error)
@@ -229,7 +254,7 @@ export async function middleware(request: NextRequest) {
   if (pathname === '/complete-profile') {
     // Must be authenticated to access
     if (!user) {
-      return NextResponse.redirect(new URL('/login', request.url))
+      return NextResponse.redirect(new URL(withNextParam('/login', requestedNext), request.url))
     }
     
     // Check if already has profile
@@ -240,8 +265,8 @@ export async function middleware(request: NextRequest) {
       .single()
     
     if (profile?.role) {
-      // Already has profile - redirect to dashboard
-      const redirectPath = getDefaultRedirectPath(profile.role)
+      // Already has profile - về `next` (chỉ học sinh) hoặc dashboard
+      const redirectPath = resolvePostLoginPath(profile.role, requestedNext)
       return NextResponse.redirect(new URL(redirectPath, request.url))
     }
     
@@ -253,9 +278,10 @@ export async function middleware(request: NextRequest) {
   // PROTECTED ROUTES - Require authentication + profile
   // ============================================
   
-  // Redirect unauthenticated users to login
+  // Redirect unauthenticated users to login — kèm `next` để đăng nhập xong
+  // quay lại đúng trang (link phát đề của thầy).
   if (!user) {
-    return NextResponse.redirect(new URL('/login', request.url))
+    return NextResponse.redirect(new URL(withNextParam('/login', currentPathAsNext), request.url))
   }
 
   // Get user profile and role
@@ -299,18 +325,24 @@ export async function middleware(request: NextRequest) {
   // ============================================
   if (!hasProfile || !userRole) {
     // Authenticated but no profile - must complete profile first
-    return NextResponse.redirect(new URL('/complete-profile', request.url))
+    return NextResponse.redirect(
+      new URL(withNextParam('/complete-profile', currentPathAsNext), request.url)
+    )
   }
 
   // ============================================
   // FORCE CHANGE PASSWORD - HS được tạo từ đơn đăng ký
   // ============================================
   if (mustChangePassword && pathname !== '/change-password') {
-    return NextResponse.redirect(new URL('/change-password', request.url))
+    return NextResponse.redirect(
+      new URL(withNextParam('/change-password', currentPathAsNext), request.url)
+    )
   }
-  // Nếu đã đổi xong mà cố vào trang change-password thì cho về dashboard
+  // Nếu đã đổi xong mà cố vào trang change-password thì cho về `next` / dashboard
   if (!mustChangePassword && pathname === '/change-password') {
-    return NextResponse.redirect(new URL(getDefaultRedirectPath(userRole), request.url))
+    return NextResponse.redirect(
+      new URL(resolvePostLoginPath(userRole, requestedNext), request.url)
+    )
   }
 
   // Route protection logic
@@ -319,6 +351,12 @@ export async function middleware(request: NextRequest) {
   // /learn (kiến thức) dùng chung cho cả admin lẫn student
   const isLearnRoute = pathname.startsWith('/learn')
   const isExamInProgress = isExamRoute(pathname)
+  // Trang VÀO bài nằm ngoài `/student` (chuẩn bị đề thi / bài tập, gồm cả link
+  // phát đề): học sinh chịu cổng hết phiên ở đây, để phiên treo quá hạn phải
+  // đăng nhập lại TRƯỚC khi làm bài (`next` đưa về đúng đề) — thay vì vào làm
+  // trơn tru rồi bị đá ra ngay sau khi nộp. Trang ĐANG làm bài thì không bao giờ
+  // bị chặn. Xem `src/lib/session/activity-heartbeat.ts`.
+  const isStudentAssessmentEntry = userRole === 'student' && isAssessmentEntryPath(pathname)
 
   // ============================================
   // CẤU HÌNH KHU QUẢN TRỊ — đọc MỘT LẦN, dùng cho hai việc
@@ -357,7 +395,7 @@ export async function middleware(request: NextRequest) {
   // Students should NEVER be logged out while taking an exam.
   // Anti-cheat tracking handles exam monitoring instead.
   // ============================================
-  if ((isAdminRoute || isStudentRoute) && adminSessionTimeoutOn) {
+  if ((isAdminRoute || isStudentRoute || isStudentAssessmentEntry) && adminSessionTimeoutOn) {
     // Exam routes are EXEMPT from idle timeout
     if (isExamInProgress) {
       // For admin absolute timeout, still apply (but students don't have absolute timeout)
@@ -381,8 +419,13 @@ export async function middleware(request: NextRequest) {
       const { expired, reason } = isSessionExpired(request, userRole as 'admin' | 'student')
       
       if (expired) {
+        // Kèm `next`: học sinh đăng nhập lại thì về đúng trang đang xem.
+        // Admin bị `resolvePostLoginPath` bỏ qua `next`, vẫn về /admin + OTP.
         const redirectResponse = NextResponse.redirect(
-          new URL(`/login?expired=true&reason=${reason}`, request.url)
+          new URL(
+            withNextParam(`/login?expired=true&reason=${reason}`, currentPathAsNext),
+            request.url
+          )
         )
         redirectResponse.cookies.delete(SESSION_COOKIE_KEYS.LAST_ACTIVE_AT)
         redirectResponse.cookies.delete(SESSION_COOKIE_KEYS.SESSION_START_AT)

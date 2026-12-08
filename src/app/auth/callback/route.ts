@@ -2,7 +2,12 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { getDefaultRedirectPath } from '@/lib/auth/roles'
+import {
+  OAUTH_NEXT_COOKIE,
+  OAUTH_NEXT_COOKIE_PATH,
+  resolvePostLoginPath,
+  withNextParam,
+} from '@/lib/auth/next-path'
 import { logger } from '@/lib/logger'
 
 /**
@@ -18,6 +23,12 @@ import { logger } from '@/lib/logger'
  * 
  * IMPORTANT: We do NOT auto-create profiles. Users must complete their profile manually.
  * This is for security and data quality reasons.
+ *
+ * `next` (trang học sinh mở trước khi đăng nhập, thường là link phát đề) đi qua
+ * Google trong cookie `OAUTH_NEXT_COOKIE` do `LoginView` đặt — xem lý do ở
+ * `src/lib/auth/next-path.ts`. Cookie là đầu vào từ trình duyệt: chỉ dùng qua
+ * `resolvePostLoginPath` / `withNextParam`, và bị xoá ở MỌI nhánh để không sống
+ * sang lần đăng nhập sau.
  */
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url)
@@ -25,11 +36,19 @@ export async function GET(request: NextRequest) {
   
   // Determine the correct origin for redirects
   // In development, use localhost; in production, use the actual domain
-  const origin = process.env.NEXT_PUBLIC_SITE_URL || requestUrl.origin
+  // Bỏ `/` cuối: `NEXT_PUBLIC_SITE_URL` có thể được khai kèm dấu `/`, và mọi
+  // redirect bên dưới tự thêm `/` đầu đường dẫn — thành `//login`, phải nhờ Next
+  // chuẩn hoá thêm một bước.
+  const origin = (process.env.NEXT_PUBLIC_SITE_URL || requestUrl.origin).replace(/\/+$/, '')
+
+  const cookieStore = await cookies()
+  // Next đã giải mã giá trị cookie; hai hàm dùng nó tự lọc.
+  const oauthNext = cookieStore.get(OAUTH_NEXT_COOKIE)?.value ?? null
+  if (oauthNext !== null) {
+    cookieStore.delete({ name: OAUTH_NEXT_COOKIE, path: OAUTH_NEXT_COOKIE_PATH })
+  }
 
   if (code) {
-    const cookieStore = await cookies()
-    
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -53,14 +72,14 @@ export async function GET(request: NextRequest) {
     
     if (exchangeError) {
       logger.error('OAuth code exchange error', exchangeError)
-      return NextResponse.redirect(`${origin}/login?error=oauth_failed`)
+      return NextResponse.redirect(`${origin}${withNextParam('/login?error=oauth_failed', oauthNext)}`)
     }
 
     // Get current user
     const { data: { user } } = await supabase.auth.getUser()
     
     if (!user) {
-      return NextResponse.redirect(`${origin}/login?error=no_user`)
+      return NextResponse.redirect(`${origin}${withNextParam('/login?error=no_user', oauthNext)}`)
     }
 
     // Check if user has a profile with role
@@ -76,14 +95,14 @@ export async function GET(request: NextRequest) {
     if (!profile || !profile.role) {
       // New Google user without profile
       // Redirect to complete-profile page to collect required info
-      return NextResponse.redirect(`${origin}/complete-profile`)
+      return NextResponse.redirect(`${origin}${withNextParam('/complete-profile', oauthNext)}`)
     }
 
-    // Existing user with profile - redirect to appropriate dashboard
-    const redirectPath = getDefaultRedirectPath(profile.role)
+    // Existing user with profile - về `next` (chỉ học sinh) hoặc dashboard
+    const redirectPath = resolvePostLoginPath(profile.role, oauthNext)
     return NextResponse.redirect(`${origin}${redirectPath}`)
   }
 
   // No code provided - redirect to login
-  return NextResponse.redirect(`${origin}/login?error=no_code`)
+  return NextResponse.redirect(`${origin}${withNextParam('/login?error=no_code', oauthNext)}`)
 }

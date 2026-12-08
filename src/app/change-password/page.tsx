@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { KeyRound, Eye, EyeOff, Loader2, CheckCircle, AlertCircle } from 'lucide-react'
+import { nextPathFromSearch, withNextParam } from '@/lib/auth/next-path'
 
 type ChangePasswordResponse = {
   success?: boolean
@@ -34,11 +35,14 @@ export default function ChangePasswordPage() {
 
     setSubmitting(true)
     setError(null)
+    // Middleware gắn `?next=` khi bắt đổi mật khẩu giữa đường tới một đề; server
+    // lọc lại và trả về `redirectTo` tương ứng.
+    const next = nextPathFromSearch(window.location.search)
     try {
       const response = await fetch('/api/auth/change-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ newPassword, confirmPassword }),
+        body: JSON.stringify({ newPassword, confirmPassword, next }),
       })
 
       let payload: ChangePasswordResponse = {}
@@ -49,7 +53,7 @@ export default function ChangePasswordPage() {
       }
 
       if (response.status === 401) {
-        router.replace('/login')
+        router.replace(withNextParam('/login', next))
         router.refresh()
         return
       }

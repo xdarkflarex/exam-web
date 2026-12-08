@@ -13,11 +13,12 @@
  * - No auto-login after signup
  */
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { Suspense, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { User, Mail, Lock, Eye, EyeOff, School, Users, CheckCircle } from 'lucide-react'
 import Link from 'next/link'
 import MinhMathLogo from '@/components/MinhMathLogo'
+import { NEXT_PARAM, sanitizeNextPath, withNextParam } from '@/lib/auth/next-path'
 
 // Password strength checker
 function getPasswordStrength(password: string): { score: number; label: string; color: string } {
@@ -40,7 +41,29 @@ function isValidEmail(email: string): boolean {
   return emailRegex.test(email)
 }
 
+/**
+ * `useSearchParams()` phải nằm trong `<Suspense>` — cùng lý do như trang đăng
+ * nhập (`src/app/(auth)/login/page.tsx`). Fallback là chính form, chỉ thiếu
+ * `next`, để HTML dựng sẵn không bị trắng.
+ */
 export default function SignupPage() {
+  return (
+    <Suspense fallback={<SignupForm nextPath={null} />}>
+      <SignupWithNext />
+    </Suspense>
+  )
+}
+
+function SignupWithNext() {
+  const searchParams = useSearchParams()
+  return <SignupForm nextPath={sanitizeNextPath(searchParams.get(NEXT_PARAM))} />
+}
+
+/**
+ * @param nextPath trang học sinh mở trước khi tới đây (thường là link phát đề),
+ *   đã lọc. Được chuyển tiếp sang trang đăng nhập để đăng nhập xong vào thẳng đề.
+ */
+function SignupForm({ nextPath }: { nextPath: string | null }) {
   const router = useRouter()
 
   // Form state
@@ -145,8 +168,8 @@ export default function SignupPage() {
         return
       }
 
-      // Success - redirect to login with success message
-      router.push('/login?signup=success')
+      // Success - redirect to login with success message (giữ `next`)
+      router.push(withNextParam('/login?signup=success', nextPath))
     } catch (error) {
       setServerError('Không thể kết nối đến máy chủ. Vui lòng thử lại.')
       setIsLoading(false)
@@ -384,8 +407,8 @@ export default function SignupPage() {
           <div className="mt-6 text-center">
             <p className="text-sm text-slate-500 dark:text-slate-400">
               Đã có tài khoản?{' '}
-              <Link 
-                href="/login" 
+              <Link
+                href={withNextParam('/login', nextPath)}
                 className="text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 font-medium transition-colors"
               >
                 Đăng nhập
