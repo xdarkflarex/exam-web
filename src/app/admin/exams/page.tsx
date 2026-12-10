@@ -3,8 +3,9 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { FileText, Clock, Users, CheckCircle, Plus, Search, Filter, ChevronRight } from 'lucide-react'
+import { FileText, Clock, Users, CheckCircle, Plus, Search, Filter, ChevronRight, Globe, Lock, Loader2 } from 'lucide-react'
 import { AdminHeader } from '@/components/admin'
+import ConfirmModal from '@/components/ConfirmModal'
 
 interface Exam {
   id: string
@@ -15,6 +16,8 @@ interface Exam {
   created_at: string
   grade: number | null
   exam_mode: string | null
+  /** 20261210: Công khai (mọi tài khoản) hay Riêng (chỉ gói Đầy đủ). */
+  is_public: boolean
   attempt_count?: number
   question_count?: number
 }
@@ -29,6 +32,13 @@ export default function AdminExamsPage() {
   const [filterStatus, setFilterStatus] = useState<'all' | 'published' | 'draft'>('all')
   const [filterGrade, setFilterGrade] = useState<'all' | '10' | '11' | '12'>('all')
   const [filterMode, setFilterMode] = useState<'all' | 'practice' | 'simulation'>('all')
+  const [filterAudience, setFilterAudience] = useState<'all' | 'public' | 'private'>('all')
+  /* CHỌN HÀNG LOẠT (20261210). Sau migration mọi đề thành Riêng; thầy phải mở
+     Công khai cả loạt đề mang tên trường một lúc, không phải mở từng đề. */
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [bulkSaving, setBulkSaving] = useState(false)
+  const [bulkMessage, setBulkMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
+  const [confirmPublicOpen, setConfirmPublicOpen] = useState(false)
 
   useEffect(() => {
     fetchExams()
@@ -46,7 +56,8 @@ export default function AdminExamsPage() {
           is_published,
           created_at,
           grade,
-          exam_mode
+          exam_mode,
+          is_public
         `)
         .in('exam_mode', ['practice', 'simulation'])
         .order('created_at', { ascending: false })
@@ -103,8 +114,73 @@ export default function AdminExamsPage() {
                          (filterStatus === 'draft' && !exam.is_published)
     const matchesGrade = filterGrade === 'all' || exam.grade === parseInt(filterGrade)
     const matchesMode = filterMode === 'all' || exam.exam_mode === filterMode
-    return matchesSearch && matchesFilter && matchesGrade && matchesMode
+    const matchesAudience = filterAudience === 'all' ||
+                         (filterAudience === 'public' && exam.is_public) ||
+                         (filterAudience === 'private' && !exam.is_public)
+    return matchesSearch && matchesFilter && matchesGrade && matchesMode && matchesAudience
   })
+
+  const selectedCount = selectedIds.size
+  const allFilteredSelected =
+    filteredExams.length > 0 && filteredExams.every(exam => selectedIds.has(exam.id))
+
+  const toggleSelected = (examId: string) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev)
+      if (next.has(examId)) next.delete(examId)
+      else next.add(examId)
+      return next
+    })
+  }
+
+  // "Chọn tất cả" chọn đúng những đề ĐANG HIỆN theo bộ lọc, không phải mọi đề.
+  const toggleAllFiltered = () => {
+    setSelectedIds(prev => {
+      const next = new Set(prev)
+      if (allFilteredSelected) filteredExams.forEach(exam => next.delete(exam.id))
+      else filteredExams.forEach(exam => next.add(exam.id))
+      return next
+    })
+  }
+
+  const applyAudience = async (nextPublic: boolean) => {
+    const ids = Array.from(selectedIds)
+    if (ids.length === 0 || bulkSaving) return
+    setBulkSaving(true)
+    setBulkMessage(null)
+    // Không dùng `finally`: React Compiler 1.0 gặp nó là bỏ qua cả component.
+    let message: { tone: 'ok' | 'error'; text: string }
+    try {
+      // `.select('id')`: RLS chặn thì UPDATE không báo lỗi mà chỉ sửa ít dòng hơn.
+      const { data, error } = await supabase
+        .from('exams')
+        .update({ is_public: nextPublic })
+        .in('id', ids)
+        .select('id')
+
+      if (error) {
+        console.error('Bulk audience error:', error)
+        message = { tone: 'error', text: 'Không đổi được: ' + error.message }
+      } else {
+        const changed = new Set((data ?? []).map(row => row.id as string))
+        setExams(prev => prev.map(exam => (changed.has(exam.id) ? { ...exam, is_public: nextPublic } : exam)))
+        setSelectedIds(new Set(ids.filter(id => !changed.has(id))))
+        const label = nextPublic ? 'Đã mở công khai' : 'Đã chuyển về riêng'
+        message =
+          changed.size === ids.length
+            ? { tone: 'ok', text: `${label} ${changed.size} đề.` }
+            : {
+                tone: 'error',
+                text: `${label} ${changed.size}/${ids.length} đề. Các đề còn lại (vẫn đang chọn) tài khoản này không có quyền sửa.`,
+              }
+      }
+    } catch (err) {
+      console.error('Unexpected error:', err)
+      message = { tone: 'error', text: 'Lỗi kết nối' }
+    }
+    setBulkMessage(message)
+    setBulkSaving(false)
+  }
 
   const stats = {
     total: exams.length,
@@ -186,6 +262,21 @@ export default function AdminExamsPage() {
               </button>
             ))}
           </div>
+          <div className="flex gap-1">
+            {(['all', 'public', 'private'] as const).map(a => (
+              <button
+                key={a}
+                onClick={() => setFilterAudience(a)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                  filterAudience === a
+                    ? 'bg-teal-600 text-white'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
+                }`}
+              >
+                {a === 'all' ? 'Công khai và Riêng' : a === 'public' ? 'Công khai' : 'Riêng'}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Actions Bar */}
@@ -244,6 +335,61 @@ export default function AdminExamsPage() {
             )}
           </div>
         ) : (
+          <>
+          {/* Thanh chọn hàng loạt: Công khai / Riêng (20261210). */}
+          <div className="mb-3 flex flex-col gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 sm:flex-row sm:items-center sm:justify-between">
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
+              <input
+                type="checkbox"
+                checked={allFilteredSelected}
+                onChange={toggleAllFiltered}
+                className="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
+              />
+              Chọn tất cả {filteredExams.length} đề đang hiện
+              {selectedCount > 0 && (
+                <span className="text-slate-500 dark:text-slate-400">· đã chọn {selectedCount}</span>
+              )}
+            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={selectedCount === 0 || bulkSaving}
+                onClick={() => setConfirmPublicOpen(true)}
+                className="flex items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {bulkSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Globe className="h-3.5 w-3.5" />}
+                Mở công khai
+              </button>
+              <button
+                type="button"
+                disabled={selectedCount === 0 || bulkSaving}
+                onClick={() => applyAudience(false)}
+                className="flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-600 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Lock className="h-3.5 w-3.5" />
+                Chuyển về riêng
+              </button>
+              {selectedCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedIds(new Set())}
+                  className="px-2 py-1.5 text-xs text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                >
+                  Bỏ chọn
+                </button>
+              )}
+            </div>
+          </div>
+          {bulkMessage && (
+            <p
+              role="status"
+              className={`mb-3 text-sm ${
+                bulkMessage.tone === 'ok' ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'
+              }`}
+            >
+              {bulkMessage.text}
+            </p>
+          )}
           <div className="space-y-3 animate-list-stagger">
             {filteredExams.map((exam) => (
               <div
@@ -253,6 +399,20 @@ export default function AdminExamsPage() {
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-start sm:items-center gap-3 sm:gap-4">
+                    {/* Ô chọn nằm trong thẻ bấm-để-mở: chặn sự kiện để tích chọn
+                        không mở luôn trang đề. */}
+                    <label
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex h-10 sm:h-12 cursor-pointer items-center pr-1"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.has(exam.id)}
+                        onChange={() => toggleSelected(exam.id)}
+                        aria-label={`Chọn đề ${exam.title}`}
+                        className="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
+                      />
+                    </label>
                     <div className="w-10 h-10 sm:w-12 sm:h-12 bg-teal-50 dark:bg-teal-900/30 rounded-xl flex items-center justify-center flex-shrink-0">
                       <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-teal-600 dark:text-teal-400" />
                     </div>
@@ -273,6 +433,14 @@ export default function AdminExamsPage() {
                             : 'bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-400'
                         }`}>
                           {exam.exam_mode === 'practice' ? 'Ôn tập' : 'Thi thử'}
+                        </span>
+                        <span className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${
+                          exam.is_public
+                            ? 'bg-sky-50 dark:bg-sky-900/30 text-sky-700 dark:text-sky-400'
+                            : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                        }`}>
+                          {exam.is_public ? <Globe className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+                          {exam.is_public ? 'Công khai' : 'Riêng'}
                         </span>
                         <span className="flex items-center gap-1">
                           <FileText className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
@@ -308,8 +476,22 @@ export default function AdminExamsPage() {
               </div>
             ))}
           </div>
+          </>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={confirmPublicOpen}
+        onClose={() => setConfirmPublicOpen(false)}
+        onConfirm={() => {
+          setConfirmPublicOpen(false)
+          void applyAudience(true)
+        }}
+        title={`Mở công khai ${selectedCount} đề?`}
+        message="Mọi tài khoản sẽ làm được các đề này, kể cả em vừa tự đăng ký, và đề đã xuất bản hiện ở trang chủ cho cả khách chưa đăng nhập. Chỉ nên mở đề mang tên trường; đề thầy tự soạn để Riêng."
+        confirmText="Mở công khai"
+        type="warning"
+      />
     </div>
   )
 }

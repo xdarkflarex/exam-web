@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { ArrowLeft, Save, CheckCircle, XCircle, Loader2, Eye, EyeOff } from 'lucide-react'
+import { ArrowLeft, Save, CheckCircle, XCircle, Loader2, Eye, EyeOff, Globe, Lock } from 'lucide-react'
 import GlobalHeader from '@/components/GlobalHeader'
 import ExamShareLink from '@/components/admin/ExamShareLink'
 import {
@@ -29,7 +29,31 @@ interface ExamConfig {
   exam_mode: 'practice' | 'simulation'
   /** Đề giao riêng cho một lớp; chỉ đọc ở đây, để cảnh báo trong "Link phát đề". */
   class_id: string | null
+  /** 20261210: Công khai (mọi tài khoản) hay Riêng (chỉ gói Đầy đủ). */
+  is_public: boolean
 }
+
+/**
+ * AI ĐƯỢC LÀM ĐỀ (20261210) — thầy chốt: đề mang tên trường thì Công khai để
+ * quảng bá, đề tự soạn từ ngân hàng câu hỏi thì Riêng.
+ *
+ * Server mới là nơi chặn (`student_can_open_exam` trong mọi RPC mở / làm / nộp
+ * bài, và policy danh mục của khách). Ô này chỉ ghi cột `exams.is_public`.
+ */
+const AUDIENCE_OPTIONS = [
+  {
+    isPublic: false,
+    label: 'Riêng',
+    description: 'Chỉ học sinh gói Đầy đủ (lớp của thầy). Không hiện ở trang chủ. Dùng cho đề thầy tự soạn.',
+    Icon: Lock,
+  },
+  {
+    isPublic: true,
+    label: 'Công khai',
+    description: 'Mọi tài khoản đều làm được, kể cả em vừa đăng ký. Hiện ở trang chủ. Dùng cho đề mang tên trường.',
+    Icon: Globe,
+  },
+] as const
 
 /**
  * HAI LOẠI ĐỀ, HAI CÁCH ĐẶT THỜI GIAN — và đây là chỗ trước nay trộn chúng làm một.
@@ -83,6 +107,7 @@ export default function ExamPublishPage() {
   const [showResultsImmediately, setShowResultsImmediately] = useState(true)
   const [allowReview, setAllowReview] = useState(true)
   const [isPublished, setIsPublished] = useState(false)
+  const [isPublic, setIsPublic] = useState(false)
 
   useEffect(() => {
     if (examId) {
@@ -107,7 +132,8 @@ export default function ExamPublishPage() {
           allow_review,
           is_published,
           exam_mode,
-          class_id
+          class_id,
+          is_public
         `)
         .eq('id', examId)
         .single()
@@ -143,6 +169,7 @@ export default function ExamPublishPage() {
       setShowResultsImmediately(data.show_results_immediately ?? true)
       setAllowReview(data.allow_review ?? true)
       setIsPublished(data.is_published ?? false)
+      setIsPublic(data.is_public ?? false)
       
       setLoading(false)
     } catch (err) {
@@ -233,8 +260,10 @@ export default function ExamPublishPage() {
         return
       }
 
-      // Auto-create announcement when publishing
-      if (newPublishState && title && exam?.exam_mode === 'simulation') {
+      // Auto-create announcement when publishing. Chỉ đề Công khai: thông báo
+      // hiện ở trang chủ cho cả khách, mà đề Riêng thì tài khoản tự đăng ký bấm
+      // "Làm bài ngay" sẽ bị chặn — và tên đề Riêng không nên ra trang chủ.
+      if (newPublishState && title && exam?.exam_mode === 'simulation' && isPublic) {
         const endDate = new Date()
         endDate.setDate(endDate.getDate() + 7) // Show for 7 days
         
@@ -257,6 +286,51 @@ export default function ExamPublishPage() {
       console.error('Unexpected error:', err)
       setError('Lỗi kết nối')
       setIsPublished(!newPublishState) // Revert
+      setSaving(false)
+    }
+  }
+
+  /* Lưu ngay khi bấm, như nút xuất bản: đây là quyết định về quyền. Để nó nằm
+     chờ trong form chưa lưu là để thầy tưởng đã mở mà học sinh vẫn bị chặn.
+     `handleSave` cố ý KHÔNG ghi cột này, để form cũ không ghi đè lựa chọn mới. */
+  const handleAudienceChange = async (nextPublic: boolean) => {
+    if (nextPublic === isPublic || saving) return
+    setIsPublic(nextPublic)
+    setSaving(true)
+    setError(null)
+    setSuccess(null)
+
+    try {
+      // `.select('id')`: RLS chặn thì UPDATE không báo lỗi mà chỉ sửa 0 dòng.
+      const { data, error } = await supabase
+        .from('exams')
+        .update({ is_public: nextPublic })
+        .eq('id', examId)
+        .select('id')
+
+      if (error || !data || data.length === 0) {
+        console.error('Audience update error:', error)
+        setError(
+          error
+            ? 'Không thể đổi chế độ: ' + error.message
+            : 'Không thể đổi chế độ: tài khoản này không có quyền sửa đề này.'
+        )
+        setIsPublic(!nextPublic)
+        setSaving(false)
+        return
+      }
+
+      setExam(prev => (prev ? { ...prev, is_public: nextPublic } : prev))
+      setSuccess(
+        nextPublic
+          ? 'Đã mở công khai: mọi tài khoản làm được đề này.'
+          : 'Đã chuyển về riêng: chỉ học sinh gói Đầy đủ làm được đề này.'
+      )
+      setSaving(false)
+    } catch (err) {
+      console.error('Unexpected error:', err)
+      setError('Lỗi kết nối')
+      setIsPublic(!nextPublic)
       setSaving(false)
     }
   }
@@ -394,10 +468,13 @@ export default function ExamPublishPage() {
                   <option value="11">Lớp 11</option>
                   <option value="12">Lớp 12</option>
                 </select>
+                {/* Ô này chỉ LỌC DANH SÁCH, không chặn ai: có link vẫn mở được.
+                    Câu cũ "Chỉ học sinh lớp X thấy đề này" khiến thầy tưởng đây là
+                    quyền làm đề. Quyền làm đề nằm ở mục "Ai được làm đề". */}
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   {grade
-                    ? `Chỉ học sinh lớp ${grade} thấy đề này.`
-                    : 'Mọi học sinh đều thấy đề này.'}
+                    ? `Đề chỉ hiện trong danh sách đề của học sinh lớp ${grade}. Ô này không chặn ai: có link vẫn mở được (xem mục "Ai được làm đề").`
+                    : 'Đề hiện trong danh sách đề của mọi lớp.'}
                 </p>
               </div>
             </div>
@@ -562,6 +639,51 @@ export default function ExamPublishPage() {
             </div>
           </div>
 
+          {/* Ai được làm đề — xem AUDIENCE_OPTIONS ở đầu file. */}
+          <div className="pt-6 border-t border-slate-200 dark:border-slate-700">
+            <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100">Ai được làm đề</h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300">Lưu ngay khi bấm.</p>
+            <div
+              role="radiogroup"
+              aria-label="Ai được làm đề"
+              className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2"
+            >
+              {AUDIENCE_OPTIONS.map(option => {
+                const selected = isPublic === option.isPublic
+                return (
+                  <button
+                    key={option.label}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    disabled={saving}
+                    onClick={() => handleAudienceChange(option.isPublic)}
+                    className={`flex gap-3 rounded-lg border p-4 text-left transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                      selected
+                        ? 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-500 dark:bg-indigo-900/20'
+                        : 'border-slate-200 hover:border-slate-300 dark:border-slate-700 dark:hover:border-slate-600'
+                    }`}
+                  >
+                    <option.Icon
+                      className={`mt-0.5 h-5 w-5 shrink-0 ${
+                        selected ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>
+                      <span className="block font-medium text-slate-800 dark:text-slate-100">
+                        {option.label}
+                      </span>
+                      <span className="mt-0.5 block text-sm text-slate-600 dark:text-slate-300">
+                        {option.description}
+                      </span>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
           {/* Publish Section */}
           <div className="pt-6 border-t border-slate-200 dark:border-slate-700">
             <div className="flex items-center justify-between">
@@ -599,6 +721,7 @@ export default function ExamPublishPage() {
               <ExamShareLink
                 examId={examId}
                 isPublished={isPublished}
+                isPublic={isPublic}
                 restrictedToClass={!!exam.class_id}
                 grade={grade}
                 startTime={startTime}

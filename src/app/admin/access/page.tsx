@@ -178,8 +178,19 @@ export default function AdminAccessPage() {
             <ShieldCheck className="w-5 h-5 text-teal-600 dark:text-teal-400" />
             <h2 className="font-semibold text-slate-800 dark:text-slate-100">Tính năng cho HS thường (basic)</h2>
           </div>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
+          <p className="text-sm text-slate-500 dark:text-slate-400 mb-2">
             HS có access tier <span className="font-medium">full</span> luôn dùng được mọi tính năng, không bị ảnh hưởng bởi các công tắc dưới đây.
+          </p>
+          {/* 20261210: quyền làm đề đi theo từng đề (Công khai / Riêng), không theo
+              gói. Hai công tắc Ôn tập / Thi thử chỉ còn ẩn/hiện mục menu (và bảng
+              xếp hạng với Thi thử). Đừng viết lại câu "bật Thi thử là mở đề thi
+              thử cho gói basic": từ 20261210 câu đó sai. */}
+          <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
+            Công tắc <span className="font-medium">Ôn tập</span> và <span className="font-medium">Thi thử</span> không
+            mở hay khoá đề nào: HS basic làm được mọi đề <span className="font-medium">Công khai</span> và không làm
+            được đề <span className="font-medium">Riêng</span>, bật tắt thế nào cũng vậy. Chọn Công khai / Riêng ở
+            trang xuất bản từng đề hoặc ở danh sách đề. Hai công tắc này chỉ quyết định mục đó có hiện trong menu của
+            HS basic không (Thi thử kèm bảng xếp hạng).
           </p>
 
           {flagsLoading ? (

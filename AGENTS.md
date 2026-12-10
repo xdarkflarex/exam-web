@@ -134,6 +134,17 @@ Quy tắc này rút ra từ **ba lỗi thật trong cùng ngày 2026-08-07**, ba
   lớp.
 - `exams.grade` quyết định **ai nhìn thấy đề**, không đụng tới điểm. Thi thử chỉ
   cho lớp 12 là một giá trị ở cột này, không phải một nhánh code riêng.
+- **Quyền làm đề đi theo `exams.is_public`, không theo gói** (`20261210`, thầy chốt
+  2026-12-10: đề mang tên trường Công khai, đề tự soạn Riêng). Đề Riêng (mặc định)
+  chỉ học sinh `access_tier = 'full'`; đề Công khai mọi học sinh có tài khoản;
+  khách chỉ thấy đề Công khai trong danh mục. Cổng là
+  `student_can_open_exam(is_public)`, gọi trong `can_read_exam_metadata`,
+  `get_exam_preparation`, `start_exam_attempt`, `get_exam_attempt_questions`,
+  `can_write_practice_draft` và trigger nộp bài. Công tắc Ôn tập / Thi thử ở
+  `/admin/access` chỉ còn ẩn/hiện menu: **đừng khuyên bật nó để "mở đề"**, và đừng
+  nâng học sinh mới lên gói `full` chỉ để làm một đề — làm vậy là mở mọi đề Riêng.
+- Ba cột, ba việc: `exams.grade` lọc danh sách, `exams.class_id` chặn theo lớp,
+  `exams.is_public` chặn theo nhóm học sinh của thầy. Đừng dùng cột này thay cột kia.
 
 ### GRANT theo danh sách cột đóng
 

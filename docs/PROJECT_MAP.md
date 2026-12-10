@@ -225,8 +225,9 @@ Thầy phát link `/exam/prepare/<id>`; học sinh chưa đăng nhập phải qu
 - Đăng nhập Google mang `next` bằng cookie `auth_next` (`Path=/auth/callback`, 10 phút, `SameSite=Lax`), không nằm trong `redirectTo` vì Supabase so `redirectTo` với danh sách Redirect URLs và lặng lẽ rơi về Site URL. `/auth/callback` lọc rồi xoá cookie ở mọi nhánh.
 - `POST /api/auth/change-password` nhận `next` tuỳ chọn; chỉ ảnh hưởng `redirectTo` trả về, đã lọc phía server.
 - Middleware import được `next-path` vì module này thuần như `roles` (không `window`, không API Node). Quy ước "middleware không import từ `lib`" thực chất là "không import module phụ thuộc trình duyệt/Node" — `src/lib/session/utils.ts` vẫn thuộc loại đó.
-- `/exam/prepare/[examId]` không còn đẩy im lặng về `/student/exams` khi `get_exam_preparation` trả `EXAM_NOT_AVAILABLE`: trang hỏi thêm vai trò của chính mình và `student_has_feature('simulation')` rồi nói lý do (`src/lib/exam/preparation-block.ts`).
-- Admin lấy link ở `/admin/exams/[examId]/publish`, khối "Link phát đề" (chỉ đề `simulation`), kèm cảnh báo: đề nháp, gói Cơ bản đang tắt Thi thử, đề gắn `class_id`, khung giờ. `exams.grade` chỉ lọc danh sách — không chặn người có link. Cảnh báo gói **không** khuyên bật Thi thử cho cả gói Cơ bản: thầy chốt 2026-12-10 chỉ đề mang tên trường mới công khai, đề tự soạn là riêng, mà công tắc ở `/admin/access` mở cả loại đề một lúc.
+- `/exam/prepare/[examId]` không còn đẩy im lặng về `/student/exams` khi `get_exam_preparation` trả `EXAM_NOT_AVAILABLE`: trang hỏi thêm vai trò của chính mình và `student_can_open_exam(false)` — tài khoản này có mở được đề Riêng không — rồi nói lý do (`src/lib/exam/preparation-block.ts`). Trước `20261210` câu hỏi là `student_has_feature('simulation')`; từ đó công tắc gói không còn khoá đề.
+- Admin lấy link ở `/admin/exams/[examId]/publish`, khối "Link phát đề" (chỉ đề `simulation`), kèm cảnh báo: đề nháp, đề gắn `class_id`, khung giờ; và một dòng nói đề đang Công khai hay Riêng. `exams.grade` chỉ lọc danh sách — không chặn người có link.
+- Đề Công khai / Riêng (`exams.is_public`, `20261210`): chọn ở mục "Ai được làm đề" trang xuất bản (lưu ngay khi bấm) hoặc hàng loạt ở `/admin/exams` (lọc Công khai/Riêng, tích chọn, "Chọn tất cả N đề đang hiện", "Mở công khai" có hỏi lại). Thông báo "Đề thi mới" chỉ tự đăng khi xuất bản đề Công khai. `/admin/access` ghi rõ công tắc Ôn tập / Thi thử chỉ còn ẩn/hiện menu.
 
 ## Luồng dữ liệu chính
 
@@ -279,7 +280,7 @@ Các bước server-side ở trên dựa vào hardening 20260722, đã live từ
 | Metadata homework | `get_my_homework_question_metadata`, `get_my_homework_answer_metadata` | Tránh để student đọc trực tiếp link/key quản trị |
 | Bookmark | `get_my_safe_bookmarks` | Chỉ bookmark của actor; không dùng bookmark để mở answer key |
 
-`student_has_feature` là gate server-side cho ba luồng làm bài. `history` và `analytics` vẫn còn P1 vì entitlement chưa được enforce server-side đầy đủ. Source admin coi `teacher` như staff ở nhiều nơi nhưng homework policy/helper còn exact `admin`; không coi hai semantics này đã thống nhất.
+Đề thi thử và ôn tập gate bằng `student_can_open_exam(exams.is_public)` từ `20261210` (Công khai: mọi học sinh; Riêng: gói `full`); `student_has_feature` còn gate bài tập về nhà và bảng xếp hạng. `history` và `analytics` vẫn còn P1 vì entitlement chưa được enforce server-side đầy đủ. Source admin coi `teacher` như staff ở nhiều nơi nhưng homework policy/helper còn exact `admin`; không coi hai semantics này đã thống nhất.
 
 ### Knowledge
 

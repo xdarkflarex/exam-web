@@ -57,6 +57,9 @@ const START_ERROR_MESSAGES: Record<string, string> = {
     'Bạn đã dùng hết số lượt thi cho đề này. Hãy liên hệ giáo viên nếu cần mở thêm lượt.',
   FEATURE_NOT_AVAILABLE:
     'Tài khoản của bạn chưa được mở tính năng này. Hãy liên hệ giáo viên.',
+  // 20261210: đề Riêng, tài khoản không thuộc nhóm học sinh của thầy.
+  EXAM_PRIVATE:
+    'Đề này chỉ dành cho học sinh trong lớp của thầy. Tài khoản của bạn làm được các đề công khai ở trang chủ.',
   EXAM_NOT_AVAILABLE: 'Đề thi này hiện không khả dụng.',
   EXAM_NOT_STARTED: 'Đề thi chưa tới giờ mở. Hãy quay lại sau.',
   EXAM_ENDED: 'Đề thi đã đóng, bạn không thể bắt đầu lượt mới.',
@@ -124,18 +127,19 @@ export default function ExamPreparePage() {
       if (preparationError || !preparation?.exam) {
         // Trước đây: đẩy im lặng về /student/exams. Học sinh bấm link thầy
         // phát rồi thấy mình đứng ở danh sách đề mà không biết vì sao. Giờ hỏi
-        // thêm hai thứ của CHÍNH MÌNH (vai trò, gói) để nói ra lý do.
-        const [{ data: ownProfile }, { data: hasSimulation, error: featureError }] =
+        // thêm hai thứ của CHÍNH MÌNH (vai trò, có mở được đề Riêng không) để
+        // nói ra lý do. Không hỏi gì về chính đề này: xem preparation-block.ts.
+        const [{ data: ownProfile }, { data: canOpenPrivate, error: privateError }] =
           await Promise.all([
             supabase.from('profiles').select('role').eq('id', user.id).maybeSingle(),
-            supabase.rpc('student_has_feature', { p_feature: 'simulation' }),
+            supabase.rpc('student_can_open_exam', { p_is_public: false }),
           ])
         setBlock(
           classifyPreparationBlock({
             errorMessage: preparationError?.message ?? null,
             role: typeof ownProfile?.role === 'string' ? ownProfile.role : null,
-            hasSimulation:
-              !featureError && typeof hasSimulation === 'boolean' ? hasSimulation : null,
+            canOpenPrivate:
+              !privateError && typeof canOpenPrivate === 'boolean' ? canOpenPrivate : null,
           })
         )
         return
@@ -313,6 +317,15 @@ export default function ExamPreparePage() {
                 className="px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors"
               >
                 Về khu quản trị
+              </button>
+            ) : blockKind === 'private_exam' ? (
+              // Câu báo chỉ về trang chủ: danh mục ở đó chỉ có đề Công khai,
+              // tức là đúng những đề tài khoản này làm được.
+              <button
+                onClick={() => router.push('/#exams')}
+                className="px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors"
+              >
+                Xem đề công khai
               </button>
             ) : (
               <button

@@ -55,7 +55,7 @@ Hardening 20260722 đã thêm `questions.created_by`. Backfill chỉ gán owner 
 
 | Object | Vai trò |
 |---|---|
-| `exams` | Metadata, `exam_mode`, `scoring_profile`, publish/rule/time |
+| `exams` | Metadata, `exam_mode`, `scoring_profile`, publish/rule/time, `is_public` (Công khai / Riêng, `20261210`) |
 | `exam_questions` | Snapshot/thứ tự câu theo part |
 | `exam_attempts` | Attempt của học sinh |
 | `student_answers` | Câu trả lời, trạng thái chấm và điểm |
@@ -121,7 +121,7 @@ Migration này phụ thuộc 20260721 và đã chuyển trust boundary của ba 
 | Homework | `get_homework_attempt_questions`, `check_homework_answer`, `submit_homework_attempt`, RPC metadata | Đúng recipient/attempt owner, chấm server, feedback theo policy; không nhận `essay` |
 | Kết quả phụ trợ | `get_my_exam_answer_metadata`, `get_simulation_leaderboard`, `get_my_safe_bookmarks` | Scope actor/mode/release; bookmark không mở khóa đáp án |
 
-Migration thêm `homework_assignments.show_feedback_immediately` và `allow_review` để quyết định lúc nào server được trả feedback/lời giải. `student_has_feature` chỉ là gate server-side cho `simulation`, `practice`, `homework`; entitlement của `history`/`analytics` chưa được đóng tương đương.
+Migration thêm `homework_assignments.show_feedback_immediately` và `allow_review` để quyết định lúc nào server được trả feedback/lời giải. `student_has_feature` chỉ là gate server-side cho `homework` (và bảng xếp hạng); `simulation`/`practice` gate theo từng đề bằng `student_can_open_exam(exams.is_public)` từ `20261210`; entitlement của `history`/`analytics` chưa được đóng tương đương.
 
 Policy hardening tin vào ownership của các bảng parent như `classes.teacher_id`, `exams.created_by/class_id`, `homeworks.created_by` và assignment/recipient. Bản r4 rebuild toàn bộ policy/grant của các parent này từ closed baseline, giới hạn anon exam ở metadata theo cột, yêu cầu trọng số question-link dương và chỉ cho student thấy homework/assignment/recipient đúng phạm vi. Rollout vẫn bị chặn cho đến khi preflight đạt; sau apply bắt buộc postflight và negative test bằng JWT thật.
 

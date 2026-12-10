@@ -1,14 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { describeAttemptError, readAttemptErrorCode } from './attempt-errors.ts'
+import { describeAttemptError, describeAttemptLoadError, readAttemptErrorCode } from './attempt-errors.ts'
 
-/** Tám cổng chặn trong `start_exam_attempt` (20260722). */
+/** Các cổng chặn trong `start_exam_attempt` (20260722, 20261210). */
 const CODES = [
   'UNAUTHENTICATED',
   'EXAM_NOT_AVAILABLE',
   'STUDENT_ROLE_REQUIRED',
   'FEATURE_NOT_AVAILABLE',
+  'EXAM_PRIVATE',
   'EXAM_NOT_ASSIGNED_TO_STUDENT_CLASS',
   'EXAM_NOT_STARTED',
   'EXAM_ENDED',
@@ -62,4 +63,27 @@ test('lỗi sai lớp nói rõ đường xử, vì đó thường là dữ liệ
   const text = describeAttemptError({ message: 'EXAM_NOT_ASSIGNED_TO_STUDENT_CLASS' })
   assert.ok(text.includes('lớp'))
   assert.ok(/thầy|cô/.test(text))
+})
+
+test('trang làm bài: đề vừa chuyển về Riêng thì nói ra câu, không in mã (20261210)', () => {
+  const text = describeAttemptLoadError('EXAM_PRIVATE')
+  assert.ok(!text.includes('EXAM_PRIVATE'))
+  assert.equal(text, describeAttemptError({ message: 'EXAM_PRIVATE' }))
+})
+
+test('trang làm bài: mã lạ giữ nguyên câu của server, không thay bằng câu mặc định', () => {
+  // `ATTEMPT_NOT_FOUND`/`FORBIDDEN` không có câu riêng; trước nay trang in
+  // thẳng chúng, và đó là manh mối duy nhất để dò lỗi.
+  assert.equal(describeAttemptLoadError('ATTEMPT_NOT_FOUND'), 'ATTEMPT_NOT_FOUND')
+  assert.equal(describeAttemptLoadError('Dữ liệu đề thi không hợp lệ'), 'Dữ liệu đề thi không hợp lệ')
+})
+
+test('đề Riêng không bị nói thành "gói chưa mở" (20261210)', () => {
+  // Hai câu dẫn tới hai việc khác nhau: gói thì nhắn thầy mở gói, đề Riêng thì
+  // tìm đề công khai. Lẫn nhau là học sinh nhắn thầy những việc thầy không làm.
+  assert.equal(readAttemptErrorCode({ message: 'EXAM_PRIVATE' }), 'EXAM_PRIVATE')
+  assert.notEqual(
+    describeAttemptError({ message: 'EXAM_PRIVATE' }),
+    describeAttemptError({ message: 'FEATURE_NOT_AVAILABLE' })
+  )
 })

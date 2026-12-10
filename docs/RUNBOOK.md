@@ -24,6 +24,7 @@ khi cả bốn đã live.
 | `20260910` thêm chương Dãy số | đã nạp | 4 bản ghi `categories` khớp "dãy số"/"cấp số" |
 | `20260920` RLS góp ý + nhật ký chống gian lận | **chưa nạp** (viết 2026-09-20) | checklist áp ở mục 8novendecies; sau khi nạp: `to_regprocedure('public.owns_exam_attempt(text)')` khác NULL, và `pg_class.relrowsecurity` của `question_feedbacks` = true |
 | `20261027` phân loại đề ở trang chủ | **chưa nạp** (viết 2026-10-27) | checklist áp ở mục 8vicies; sau khi nạp: `has_column_privilege('anon', 'public.exams', 'grade', 'SELECT')` = true |
+| `20261210` đề Công khai / Riêng | **chưa nạp** (viết 2026-12-10) | cần `20261027` nạp trước; checklist áp ở mục 8unvicies; sau khi nạp: `to_regprocedure('public.student_can_open_exam(boolean)')` khác NULL |
 
 ### Cách kiểm, và cái bẫy của từng cách
 
@@ -1335,6 +1336,87 @@ là phân loại và tab "Ôn tập", không phải khối đề.
 Sau khi nạp xong: sửa dòng trạng thái đầu mục này kèm ngày, và cập nhật dòng
 `20261027` ở mục 0.
 
+## 8unvicies. Nạp `20261210_exam_public_private.sql` — đề Công khai / Riêng
+
+**CHƯA NẠP** (viết 2026-12-10). Cần quyền database nên chỉ chủ dự án chạy được.
+**Cần `20261027` nạp trước** (mục 8vicies): file này viết lại hai policy của nó.
+
+Thầy chốt 2026-12-10: đề mang tên trường thì Công khai để quảng bá, đề tự soạn từ
+ngân hàng câu hỏi thì Riêng. Trước file này app không chọn được theo từng đề:
+quyền làm đề đi theo gói, và bật Thi thử cho gói Cơ bản là mở MỌI đề thi thử, kể
+cả đề tự soạn.
+
+Sau file này (chỉ đổi với học sinh; admin và giáo viên giữ nguyên):
+
+| | Đề Riêng (mặc định) | Đề Công khai |
+|---|---|---|
+| Học sinh gói Đầy đủ | làm được | làm được |
+| Tài khoản tự đăng ký (gói Cơ bản) | không | làm được, công tắc gói bật tắt thế nào cũng vậy |
+| Khách chưa đăng nhập | không thấy | thấy trong danh mục trang chủ |
+
+Đề gắn lớp (`class_id`) vẫn chỉ cho lớp đó. Công tắc Ôn tập / Thi thử ở
+`/admin/access` chỉ còn ẩn/hiện mục menu (Thi thử kèm bảng xếp hạng) của gói Cơ
+bản. Bài tập về nhà không đổi. Bài đã làm vẫn xem lại được.
+
+### Hai thứ đổi ngay lúc chạy — quyết trước
+
+- **Mọi đề thành Riêng.** Từ lúc chạy tới lúc thầy mở Công khai, trang chủ không
+  hiện đề nào và tài khoản gói Cơ bản không làm được đề nào, kể cả đề ôn tập. Làm
+  liền một mạch: migration → push code → mở Công khai.
+- **Bài đang làm dở của gói Cơ bản trên đề Riêng không tải tiếp, không nộp được.**
+  Ảnh chụp 3 của preflight liệt kê; có dòng nào thì đợi các em nộp xong.
+
+### Thứ tự
+
+1. **Preflight** — [`../supabase/preflight/20261210_exam_public_private_preflight.sql`](../supabase/preflight/20261210_exam_public_private_preflight.sql).
+   Mọi `chan_*` phải **= 0**; `xac_nhan_chua_co_cot_is_public` kỳ vọng **= 1**.
+   - `chan_thieu_policy_20261027` khác 0: chạy mục 8vicies trước.
+   - `chan_ham_thieu_hoac_khac_repo` khác 0: trên database có bản hàm khác repo
+     (ảnh chụp 1 chỉ hàm nào). Migration sẽ tự dừng ở đó. Đừng sửa tay cho khớp:
+     gửi kết quả ảnh chụp 1 để đối chiếu trước.
+   - Ảnh chụp 2 liệt kê đề đã xuất bản; cột `goi_y_de_truong` đoán đề mang tên
+     trường theo tên đề. Đánh dấu trước những đề sẽ mở Công khai.
+2. **Migration** — chạy trọn [`../supabase/migrations/20261210_exam_public_private.sql`](../supabase/migrations/20261210_exam_public_private.sql).
+   Có cổng kiểm và tự kiểm trước `COMMIT`; raise là rollback trọn vẹn, sửa
+   nguyên nhân rồi chạy lại được. Chạy lại khi đã nạp cũng an toàn.
+3. **Postflight** — [`../supabase/preflight/20261210_exam_public_private_postflight.sql`](../supabase/preflight/20261210_exam_public_private_postflight.sql).
+   Mọi `chan_*` phải **= 0**.
+4. **Push code.** Code mới đọc cột `is_public`: push trước bước 2 là trang danh
+   sách đề và trang xuất bản lỗi.
+5. **Mở Công khai** ở `/admin/exams`: lọc theo loại đề nếu cần, tích chọn đề mang
+   tên trường (hoặc "Chọn tất cả N đề đang hiện"), bấm **Mở công khai**. Từng đề
+   thì ở mục "Ai được làm đề" trang xuất bản.
+6. **Phép thử thật bằng anon key** — catalog không chứng minh được RLS:
+
+```bash
+node --env-file=.env -e 'const u=process.env.NEXT_PUBLIC_SUPABASE_URL,k=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;const g=(p,o={})=>fetch(`${u}/rest/v1/${p}`,{...o,headers:{apikey:k,Authorization:`Bearer ${k}`,"Content-Type":"application/json"}}).then(r=>r.text().then(b=>console.log(p,"→",r.status,b.slice(0,300))));g("exams?select=id,title,exam_mode&is_published=eq.true");g("exam_questions?select=exam_id&limit=5");g("exams?select=id,created_by&limit=1");g("rpc/student_can_open_exam",{method:"POST",body:JSON.stringify({p_is_public:true})})'
+```
+
+   Đọc bốn dòng kết quả:
+   - Câu 1: **200**, chỉ gồm đề đã mở Công khai. Giữa bước 3 và bước 5 là **mảng
+     rỗng** — đúng, không phải lỗi. Có đề Riêng trong đó là dừng và rollback.
+   - Câu 2: **200**, chỉ câu của đề Công khai (giữa bước 3 và 5: mảng rỗng).
+   - Câu 3 (**chốt ngược**): vẫn **403** — `created_by` không được mở.
+   - Câu 4 (**chốt ngược**): **không được 200** (thường 401, mã `42501`) — khách
+     không gọi được `student_can_open_exam`.
+7. **Thử bằng tài khoản học sinh thật**, gói Cơ bản (ví dụ tài khoản thử):
+   - Mở link một đề Công khai: vào được, bấm Bắt đầu được.
+   - Mở link một đề Riêng: báo "Đề này chưa mở cho tài khoản của bạn".
+   - Học sinh gói Đầy đủ mở cùng đề Riêng đó: vào được.
+
+Phép thử trên Postgres trong máy (PGlite, 192 phép, gồm cả hai lần cố ý làm hỏng
+migration để chắc phép thử bắt được) đã chạy với bản này ngày 2026-12-10; nó
+không thay được bước 6 và 7.
+
+**Rollback:** [`../supabase/rollback/20261210_exam_public_private_rollback.sql`](../supabase/rollback/20261210_exam_public_private_rollback.sql).
+Đưa sáu hàm và hai policy về bản cũ, xoá hai hàm mới, thu quyền UPDATE
+(`is_public`), **giữ cột `is_public`** (chạy lại migration là dùng lại ngay lựa
+chọn cũ). Revert code trước hoặc cùng lúc. Sau rollback quyền làm đề lại đi theo
+gói như trước.
+
+Sau khi nạp xong: sửa dòng trạng thái đầu mục này kèm ngày, và cập nhật dòng
+`20261210` ở mục 0.
+
 ## 9. Database troubleshooting
 
 Không chạy các setup guide cũ. Trước khi debug UI, xác nhận:
@@ -1372,6 +1454,14 @@ scoring_profile
 INSERT. Muốn đặt chúng lúc tạo đề thì hoặc UPDATE ngay sau INSERT, hoặc viết
 migration `GRANT INSERT (<cột>) ON TABLE public.exams TO authenticated;` như
 `20260806` đã làm.
+
+Danh sách cột được phép UPDATE (`20260722:3346`, cộng `grade` từ `20260909` và
+`is_public` từ `20261210`):
+
+```
+title, description, duration, start_time, end_time, max_attempts,
+show_results_immediately, allow_review, is_published, grade, is_public
+```
 
 Đã sập một lần ngày 2026-09-03 vì thêm `max_attempts` vào INSERT. Kiểm nhanh khi
 gặp lại: bỏ từng cột mới thêm ra khỏi câu INSERT cho tới khi hết lỗi.

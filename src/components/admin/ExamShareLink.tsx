@@ -12,18 +12,19 @@
  * gộp hết chúng vào một mã lỗi, nên học sinh không tự nói được cho thầy biết là
  * lý do nào. Thầy phải thấy chúng ngay ở chỗ lấy link, trước khi gửi:
  *   - đề chưa xuất bản;
- *   - gói Cơ bản đang tắt Thi thử (tài khoản tự đăng ký mặc định là gói này).
- *     KHÔNG khuyên bật Thi thử cho cả gói hay nâng em mới lên gói Đầy đủ: thầy
- *     chốt 2026-12-10 chỉ đề mang tên trường mới công khai, đề tự soạn từ ngân
- *     hàng là riêng — mà công tắc ở `/admin/access` mở cả loại đề một lúc;
+ *   - đề Riêng (`exams.is_public = false`, 20261210): chỉ học sinh gói Đầy đủ
+ *     vào được, tài khoản tự đăng ký (mặc định gói Cơ bản) thì không. Đây là
+ *     lựa chọn có chủ ý chứ không phải lỗi — thầy chốt 2026-12-10 đề mang tên
+ *     trường thì Công khai, đề tự soạn thì Riêng — nên chỉ nói ra, không cảnh
+ *     báo. KHÔNG khuyên bật Thi thử cho gói Cơ bản hay nâng em mới lên gói Đầy
+ *     đủ: từ 20261210 công tắc gói không còn mở đề nào;
  *   - đề gắn với một lớp (`exams.class_id`) — học sinh lớp khác bị chặn;
  *   - khung giờ: ngoài khung vẫn mở được trang, nhưng không bấm Bắt đầu được.
  * Ô "Lớp" (10/11/12) thì ngược lại: chỉ lọc danh sách, KHÔNG chặn link.
  */
 
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useState, useSyncExternalStore, type ReactNode } from 'react'
 import { AlertTriangle, Check, Copy, Info, Link2 } from 'lucide-react'
-import { getFeatureFlags } from '@/lib/auth/access'
 
 // `window.location.origin` không đổi trong vòng đời trang: không cần đăng ký gì.
 const subscribeNothing = () => () => {}
@@ -41,6 +42,8 @@ function formatLocalDateTime(value: string): string {
 interface ExamShareLinkProps {
   examId: string
   isPublished: boolean
+  /** `exams.is_public`: Công khai (mọi tài khoản) hay Riêng (chỉ gói Đầy đủ). */
+  isPublic: boolean
   /** `exams.class_id` khác null: chỉ học sinh của lớp đó vào được. */
   restrictedToClass: boolean
   /** Giá trị ô "Lớp" trên form ('' = mọi lớp). */
@@ -59,6 +62,7 @@ interface ShareNote {
 export default function ExamShareLink({
   examId,
   isPublished,
+  isPublic,
   restrictedToClass,
   grade,
   startTime,
@@ -69,22 +73,6 @@ export default function ExamShareLink({
 
   const [copied, setCopied] = useState(false)
   const [copyFailed, setCopyFailed] = useState(false)
-  // `null` = chưa đọc được (đang tải hoặc lỗi): không cảnh báo gì về gói.
-  const [simulationForBasic, setSimulationForBasic] = useState<boolean | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    getFeatureFlags()
-      .then(flags => {
-        if (!cancelled) setSimulationForBasic(flags.simulation)
-      })
-      .catch(() => {
-        if (!cancelled) setSimulationForBasic(null)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
 
   const handleCopy = async () => {
     try {
@@ -107,21 +95,30 @@ export default function ExamShareLink({
       body: 'Đề đang là bản nháp: học sinh mở link sẽ thấy "Đề thi chưa mở". Bấm "Xuất bản bài thi" ở trên trước khi gửi.',
     })
   }
-  if (simulationForBasic === false) {
-    notes.push({
-      key: 'basic-tier',
-      tone: 'warn',
-      body: (
-        <>
-          Gói Cơ bản đang <strong>tắt</strong> Thi thử: học sinh tự đăng ký (mặc định gói Cơ
-          bản) mở link sẽ thấy &quot;Tài khoản chưa được mở phần thi thử&quot;, nên link này hiện
-          chỉ dùng được cho học sinh gói Đầy đủ. Đừng bật Thi thử cho cả gói Cơ bản ở trang
-          Phân quyền, hay nâng em mới lên gói Đầy đủ, chỉ để làm đề này: làm vậy là mở luôn
-          mọi đề thi thử khác, kể cả đề thầy tự soạn.
-        </>
-      ),
-    })
-  }
+  notes.push(
+    isPublic
+      ? {
+          key: 'audience',
+          tone: 'info',
+          body: (
+            <>
+              Đề <strong>Công khai</strong>: tài khoản nào cũng làm được, kể cả em vừa đăng ký
+              từ link này.
+            </>
+          ),
+        }
+      : {
+          key: 'audience',
+          tone: 'info',
+          body: (
+            <>
+              Đề <strong>Riêng</strong>: chỉ học sinh gói Đầy đủ (lớp của thầy) làm được. Em tự
+              đăng ký mở link sẽ thấy &quot;Đề này chưa mở cho tài khoản của bạn&quot;. Muốn phát
+              cho mọi người thì chọn Công khai ở mục &quot;Ai được làm đề&quot;.
+            </>
+          ),
+        }
+  )
   if (restrictedToClass) {
     notes.push({
       key: 'class',

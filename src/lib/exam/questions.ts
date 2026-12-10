@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/client'
+import { describeAttemptLoadError } from '@/lib/exam/attempt-errors'
 import type { Answer, ExamData, ExamMeta, Question } from '@/types'
 
 interface ExamAttemptQuestionBundleExam {
@@ -105,7 +106,11 @@ export async function getExamQuestionsForStudent(attemptId: string): Promise<{
 }> {
   const { bundle, error } = await getExamAttemptQuestionBundle(attemptId)
   if (error || !bundle) {
-    return { examData: null, examMode: null, error: error || 'Không thể tải câu hỏi' }
+    return {
+      examData: null,
+      examMode: null,
+      error: error ? describeAttemptLoadError(error) : 'Không thể tải câu hỏi',
+    }
   }
 
   if (bundle.questions.length === 0) {

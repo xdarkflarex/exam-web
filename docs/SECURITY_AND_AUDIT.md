@@ -152,7 +152,7 @@ Fix tại server transaction tạo/nộp attempt, không chỉ disable UI.
 
 ### P1.2 Access tier mới chỉ được harden cho ba luồng làm bài
 
-Baseline dùng `getFeatureFlags`/`hasFeatureAccess` chủ yếu để ẩn menu. Hardening 20260722 đã live với `student_has_feature` tại RPC cho `simulation`, `practice`, `homework`, nhưng `history`/`analytics` vẫn chưa có quyết định entitlement server-side tương đương.
+Baseline dùng `getFeatureFlags`/`hasFeatureAccess` chủ yếu để ẩn menu. Hardening 20260722 đã live với `student_has_feature` tại RPC cho `simulation`, `practice`, `homework` (từ `20261210`, `simulation`/`practice` chuyển sang gate theo từng đề `student_can_open_exam(exams.is_public)`), nhưng `history`/`analytics` vẫn chưa có quyết định entitlement server-side tương đương.
 
 Giữ một server-side access decision dùng chung cho nav, route/action và RLS/data scope; mở rộng có kiểm thử sang history/analytics thay vì chỉ ẩn link.
 

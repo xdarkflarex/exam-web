@@ -15,6 +15,7 @@ Access tier của học sinh:
 
 - `full`: được phép tất cả feature.
 - `basic`: theo `site_settings['access.feature_flags']` cho `practice`, `simulation`, `theories`, `graph`, `homework`, `history`, `analytics`.
+- Riêng đề thi thử / ôn tập thì đi theo từng đề từ `20261210`: đề Công khai mọi tài khoản làm được, đề Riêng chỉ gói `full`; công tắc `practice` / `simulation` chỉ còn ẩn/hiện menu.
 - Hiện feature flags chủ yếu lọc sidebar; chưa phải rào chắn route/data hoàn chỉnh.
 
 ## Bề mặt công khai
@@ -45,7 +46,7 @@ Access tier của học sinh:
 ### Thi thử, ôn tập và kết quả
 
 - Thi thử: `/exam/prepare/[examId]` -> `/exam/[attemptId]` -> `/exam/[attemptId]/result` hoặc `/result/[attemptId]`.
-- Link phát đề: `/exam/prepare/[examId]` là link thầy gửi thẳng cho học sinh (lấy ở khối "Link phát đề" trang `/admin/exams/[examId]/publish`). Chưa đăng nhập thì qua `/login?next=…` / `/signup?next=…` rồi vào thẳng đề. Không mở được đề thì trang chuẩn bị nói lý do: chưa xuất bản/không dành cho lớp, gói chưa mở Thi thử, tài khoản không phải học sinh, hoặc lỗi mạng.
+- Link phát đề: `/exam/prepare/[examId]` là link thầy gửi thẳng cho học sinh (lấy ở khối "Link phát đề" trang `/admin/exams/[examId]/publish`). Chưa đăng nhập thì qua `/login?next=…` / `/signup?next=…` rồi vào thẳng đề. Không mở được đề thì trang chuẩn bị nói lý do: chưa xuất bản/không dành cho lớp, đề Riêng mà tài khoản không thuộc gói Đầy đủ, tài khoản không phải học sinh, hoặc lỗi mạng.
 - Ôn tập: `/practice` -> `/practice/[attemptId]`.
 - Simulation runner gửi raw answer tới RPC `submit_exam_attempt`; nếu migration pilot đã được áp, server chấm ba loại cũ và giữ essay ở trạng thái chờ giáo viên.
 - Practice runner vẫn autosave/chấm qua Supabase browser client và không nhận đề có `essay` trong source hiện tại.
