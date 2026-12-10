@@ -189,6 +189,24 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
+  /**
+   * Chưa đăng nhập mà còn cookie mốc thời gian: chúng là của phiên TRƯỚC. Nút
+   * đăng xuất không xoá chúng, và chúng sống 24 giờ. Để lại thì lần đăng nhập kế
+   * tiếp trên máy này bị coi là phiên treo ngay ở request đầu tiên; từ khi hết
+   * phiên là đăng xuất thật (`expiredSessionRedirect` bên dưới), người dùng phải
+   * đăng nhập HAI lần — máy dùng chung ở trường gặp đúng chuyện này.
+   *
+   * Mọi lần đăng nhập mới (mật khẩu, Google, đăng ký, link xác nhận email) đều đi
+   * qua `/login`, `/signup` hoặc `/auth/callback` lúc chưa có phiên, nên dọn ở
+   * ba chỗ đó là đủ. Phiên còn sống thì không đụng: phiên treo thật vẫn phải hết.
+   */
+  const withoutStaleSessionTimestamps = (res: NextResponse) => {
+    for (const name of [SESSION_COOKIE_KEYS.LAST_ACTIVE_AT, SESSION_COOKIE_KEYS.SESSION_START_AT]) {
+      if (request.cookies.has(name)) res.cookies.delete(name)
+    }
+    return res
+  }
+
   // Allow login page for everyone
   if (pathname === '/login') {
     // If already authenticated, check profile and redirect
@@ -214,7 +232,7 @@ export async function middleware(request: NextRequest) {
         console.error('Profile fetch error in middleware:', error)
       }
     }
-    return response
+    return user ? response : withoutStaleSessionTimestamps(response)
   }
 
   // Allow signup page for everyone
@@ -242,12 +260,12 @@ export async function middleware(request: NextRequest) {
         console.error('Profile fetch error in middleware:', error)
       }
     }
-    return response
+    return user ? response : withoutStaleSessionTimestamps(response)
   }
 
   // Allow auth callback (OAuth flow)
   if (pathname.startsWith('/auth/callback')) {
-    return response
+    return user ? response : withoutStaleSessionTimestamps(response)
   }
 
   // ============================================
