@@ -39,7 +39,7 @@ export interface QuestionAuditFlags {
  */
 /* `deepseek-chat` quá hạn khai tử 2026-07-24; nó đang route sang v4-flash.
    Gọi thẳng tên mới để không phụ thuộc một alias có thể tắt bất cứ lúc nào. */
-const DEFAULT_MODEL = 'deepseek-v4-flash'
+const DEFAULT_MODEL = 'deepseek-flash'
 
 function readEnv(name: string): string | null {
   const value = process.env[name]

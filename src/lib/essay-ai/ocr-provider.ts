@@ -47,6 +47,7 @@ QUY TẮC:
 3. Công thức toán viết bằng LaTeX inline giữa dấu $.
 4. Giữ nguyên xuống dòng và thứ tự các bước.
 5. Nếu một chỗ không đọc được, viết [?] tại đúng vị trí đó.
+6. Phần học sinh đã gạch bỏ: bọc giữa ~~ và ~~. Không ghi chuyện gạch bỏ vào "notes".
 
 Chỉ trả về đúng một JSON, không Markdown:
 {
@@ -199,6 +200,8 @@ export function buildChatVisionBody(
     model: config.model,
     temperature: 0,
     response_format: { type: 'json_object' },
+    // Chép chữ không cần suy luận. OpenAI không nhận tham số này.
+    ...(config.provider === 'deepseek' ? { thinking: { type: 'disabled' } } : {}),
     messages: [
       {
         role: 'user',
@@ -262,11 +265,14 @@ async function callChatVision(config: OcrConfig, request: OcrRequest): Promise<s
       kind:
         response.status === 401 || response.status === 403
           ? 'auth'
-          : response.status === 429
-            ? 'rate_limit'
-            : response.status >= 500
-              ? 'network'
-              : 'unknown',
+          : // 402: tài khoản hết tiền (DeepSeek). Lỗi phía người vận hành.
+            response.status === 402
+            ? 'config'
+            : response.status === 429
+              ? 'rate_limit'
+              : response.status >= 500
+                ? 'network'
+                : 'unknown',
       message: `Dịch vụ OCR trả mã ${response.status}.`,
       retryable: response.status === 429 || response.status >= 500,
       statusCode: response.status,
@@ -277,6 +283,17 @@ async function callChatVision(config: OcrConfig, request: OcrRequest): Promise<s
   const body = payload as Record<string, unknown> | null
   const choices = body?.choices
   const first = Array.isArray(choices) ? (choices[0] as Record<string, unknown> | undefined) : undefined
+  // Như nhánh Gemini: output bị cắt hoặc bị lọc thì không được coi là đủ bài.
+  const finishReason = first?.finish_reason
+  if (typeof finishReason === 'string' && finishReason !== 'stop') {
+    throw new ProviderError({
+      provider: config.provider,
+      kind: finishReason === 'content_filter' ? 'content_rejected' : 'invalid_response',
+      message: `Dịch vụ OCR dừng bất thường (${finishReason}).`,
+      retryable: finishReason !== 'content_filter',
+    })
+  }
+
   const message = first?.message as Record<string, unknown> | undefined
   const content = message?.content
 

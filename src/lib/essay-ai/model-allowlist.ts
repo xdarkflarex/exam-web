@@ -82,6 +82,9 @@ const OCR_MODEL_ALLOWLIST: Readonly<Record<OcrProviderName, readonly string[]>> 
  */
 const GRADING_MODEL_ALLOWLIST: Readonly<Record<GradingProviderName, readonly string[]>> = {
   deepseek: [
+    // Tên hiện hành (2026-12-10). Các tên dưới còn được DeepSeek chuyển hướng
+    // về model này; giữ để cấu hình đang chạy không đứt.
+    'deepseek-flash',
     'deepseek-v4-flash',
     'deepseek-v4-pro',
     // Đã quá hạn khai tử — giữ để không làm đứt cấu hình đang chạy. Xoá sau khi
