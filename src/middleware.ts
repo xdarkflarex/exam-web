@@ -10,6 +10,8 @@ import {
 } from '@/lib/auth/next-path'
 // Cũng thuần: chỉ import `src/lib/session/constants.ts`.
 import { isAssessmentEntryPath } from '@/lib/session/activity-heartbeat'
+// Thuần, không import gì.
+import { supabaseAuthCookieNames } from '@/lib/auth/supabase-auth-cookies'
 
 // ============================================
 // Session Timeout Constants (duplicated for middleware - cannot import from lib)
@@ -388,6 +390,38 @@ export async function middleware(request: NextRequest) {
   const adminSessionTimeoutOn =
     userRole !== 'admin' || isAdminSessionTimeoutEnabled(adminSettingsValue)
 
+  /**
+   * Phiên hết hạn: về trang đăng nhập VÀ đăng xuất thật ở server.
+   *
+   * Chỉ xoá hai cookie mốc thời gian là không đủ: cookie phiên Supabase còn thì
+   * middleware ở `/login` thấy đã đăng nhập và đẩy thẳng về `next`, phiên treo
+   * sống lại không cần mật khẩu. Khu `/student` không lộ lỗi này chỉ vì
+   * `SessionTimeoutProvider` bắt lại ở trình duyệt; trang chuẩn bị đề (link phát
+   * đề) không có provider đó. Xem `src/lib/auth/supabase-auth-cookies.ts`.
+   *
+   * `scope: 'local'` thu hồi refresh token của RIÊNG phiên trên máy này; máy
+   * khác của học sinh (có thể đang làm bài) không bị đá ra. Gọi Supabase lỗi thì
+   * bỏ qua: xoá cookie bên dưới vẫn buộc trình duyệt này đăng nhập lại.
+   */
+  const expiredSessionRedirect = async (target: string) => {
+    try {
+      const { error } = await supabase.auth.signOut({ scope: 'local' })
+      if (error) {
+        console.error('Expired-session sign-out error in middleware:', error)
+      }
+    } catch (error) {
+      console.error('Expired-session sign-out error in middleware:', error)
+    }
+    const redirectResponse = NextResponse.redirect(new URL(target, request.url))
+    redirectResponse.cookies.delete(SESSION_COOKIE_KEYS.LAST_ACTIVE_AT)
+    redirectResponse.cookies.delete(SESSION_COOKIE_KEYS.SESSION_START_AT)
+    const cookieNames = request.cookies.getAll().map(cookie => cookie.name)
+    for (const name of supabaseAuthCookieNames(cookieNames)) {
+      redirectResponse.cookies.delete(name)
+    }
+    return redirectResponse
+  }
+
   // ============================================
   // SESSION TIMEOUT CHECK
   // ============================================
@@ -404,12 +438,7 @@ export async function middleware(request: NextRequest) {
         if (sessionStartAt) {
           const elapsed = Date.now() - parseInt(sessionStartAt, 10)
           if (elapsed > ABSOLUTE_SESSION_TIMEOUT.admin) {
-            const redirectResponse = NextResponse.redirect(
-              new URL('/login?expired=true&reason=absolute', request.url)
-            )
-            redirectResponse.cookies.delete(SESSION_COOKIE_KEYS.LAST_ACTIVE_AT)
-            redirectResponse.cookies.delete(SESSION_COOKIE_KEYS.SESSION_START_AT)
-            return redirectResponse
+            return expiredSessionRedirect('/login?expired=true&reason=absolute')
           }
         }
       }
@@ -421,15 +450,9 @@ export async function middleware(request: NextRequest) {
       if (expired) {
         // Kèm `next`: học sinh đăng nhập lại thì về đúng trang đang xem.
         // Admin bị `resolvePostLoginPath` bỏ qua `next`, vẫn về /admin + OTP.
-        const redirectResponse = NextResponse.redirect(
-          new URL(
-            withNextParam(`/login?expired=true&reason=${reason}`, currentPathAsNext),
-            request.url
-          )
+        return expiredSessionRedirect(
+          withNextParam(`/login?expired=true&reason=${reason}`, currentPathAsNext)
         )
-        redirectResponse.cookies.delete(SESSION_COOKIE_KEYS.LAST_ACTIVE_AT)
-        redirectResponse.cookies.delete(SESSION_COOKIE_KEYS.SESSION_START_AT)
-        return redirectResponse
       }
     }
   }

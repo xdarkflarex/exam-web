@@ -12,14 +12,16 @@
  * gộp hết chúng vào một mã lỗi, nên học sinh không tự nói được cho thầy biết là
  * lý do nào. Thầy phải thấy chúng ngay ở chỗ lấy link, trước khi gửi:
  *   - đề chưa xuất bản;
- *   - gói Cơ bản đang tắt Thi thử (tài khoản tự đăng ký mặc định là gói này);
+ *   - gói Cơ bản đang tắt Thi thử (tài khoản tự đăng ký mặc định là gói này).
+ *     KHÔNG khuyên bật Thi thử cho cả gói hay nâng em mới lên gói Đầy đủ: thầy
+ *     chốt 2026-12-10 chỉ đề mang tên trường mới công khai, đề tự soạn từ ngân
+ *     hàng là riêng — mà công tắc ở `/admin/access` mở cả loại đề một lúc;
  *   - đề gắn với một lớp (`exams.class_id`) — học sinh lớp khác bị chặn;
  *   - khung giờ: ngoài khung vẫn mở được trang, nhưng không bấm Bắt đầu được.
  * Ô "Lớp" (10/11/12) thì ngược lại: chỉ lọc danh sách, KHÔNG chặn link.
  */
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
-import Link from 'next/link'
 import { AlertTriangle, Check, Copy, Info, Link2 } from 'lucide-react'
 import { getFeatureFlags } from '@/lib/auth/access'
 
@@ -112,15 +114,10 @@ export default function ExamShareLink({
       body: (
         <>
           Gói Cơ bản đang <strong>tắt</strong> Thi thử: học sinh tự đăng ký (mặc định gói Cơ
-          bản) mở link sẽ thấy &quot;Tài khoản chưa được mở phần thi thử&quot;. Bật Thi thử cho
-          gói Cơ bản ở{' '}
-          <Link
-            href="/admin/access"
-            className="font-medium underline underline-offset-2 hover:text-amber-900 dark:hover:text-amber-100"
-          >
-            Phân quyền
-          </Link>
-          , hoặc nâng từng em lên gói Đầy đủ.
+          bản) mở link sẽ thấy &quot;Tài khoản chưa được mở phần thi thử&quot;, nên link này hiện
+          chỉ dùng được cho học sinh gói Đầy đủ. Đừng bật Thi thử cho cả gói Cơ bản ở trang
+          Phân quyền, hay nâng em mới lên gói Đầy đủ, chỉ để làm đề này: làm vậy là mở luôn
+          mọi đề thi thử khác, kể cả đề thầy tự soạn.
         </>
       ),
     })

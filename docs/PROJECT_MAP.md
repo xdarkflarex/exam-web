@@ -219,13 +219,14 @@ Hệ quả: `/exam`, `/practice`, `/homework`, `/leaderboard`, `/bookmarks`, `/b
 Thầy phát link `/exam/prepare/<id>`; học sinh chưa đăng nhập phải quay về đúng đề sau mọi bước xác thực.
 
 - Middleware chuyển sang `/login`, `/complete-profile`, `/change-password` (và `/login?expired=…` khi hết phiên) đều kèm `?next=<đường dẫn đang mở>`, bỏ `_rsc`. Nếu chính trang đang mở là một bước xác thực thì chuyển tiếp `next` mà nó đang mang.
+- Hết phiên thì middleware đăng xuất ở server trước khi chuyển (`signOut({ scope: 'local' })`, xoá cookie `sb-*-auth-token*`). Thiếu bước này, `/login` thấy phiên Supabase còn sống và đẩy thẳng về `next`: phiên treo vào lại đề không cần mật khẩu.
 - Mọi chỗ đọc `next` đi qua `src/lib/auth/next-path.ts`: chỉ nhận đường dẫn nội bộ (chặn `//host`, `\`, ký tự điều khiển, URL tuyệt đối; kiểm lại bằng `URL` cùng origin), không bao giờ trỏ về `/login`, `/signup`, `/auth`, `/api`, `/change-password`, `/complete-profile`, `/admin/verify-otp`. Có test negative ở `next-path.test.ts`.
 - Chỉ `student` đi theo `next` (`resolvePostLoginPath`); `admin`/`teacher` luôn về `/admin`, admin vẫn qua OTP.
 - Đăng nhập Google mang `next` bằng cookie `auth_next` (`Path=/auth/callback`, 10 phút, `SameSite=Lax`), không nằm trong `redirectTo` vì Supabase so `redirectTo` với danh sách Redirect URLs và lặng lẽ rơi về Site URL. `/auth/callback` lọc rồi xoá cookie ở mọi nhánh.
 - `POST /api/auth/change-password` nhận `next` tuỳ chọn; chỉ ảnh hưởng `redirectTo` trả về, đã lọc phía server.
 - Middleware import được `next-path` vì module này thuần như `roles` (không `window`, không API Node). Quy ước "middleware không import từ `lib`" thực chất là "không import module phụ thuộc trình duyệt/Node" — `src/lib/session/utils.ts` vẫn thuộc loại đó.
 - `/exam/prepare/[examId]` không còn đẩy im lặng về `/student/exams` khi `get_exam_preparation` trả `EXAM_NOT_AVAILABLE`: trang hỏi thêm vai trò của chính mình và `student_has_feature('simulation')` rồi nói lý do (`src/lib/exam/preparation-block.ts`).
-- Admin lấy link ở `/admin/exams/[examId]/publish`, khối "Link phát đề" (chỉ đề `simulation`), kèm cảnh báo: đề nháp, gói Cơ bản đang tắt Thi thử, đề gắn `class_id`, khung giờ. `exams.grade` chỉ lọc danh sách — không chặn người có link.
+- Admin lấy link ở `/admin/exams/[examId]/publish`, khối "Link phát đề" (chỉ đề `simulation`), kèm cảnh báo: đề nháp, gói Cơ bản đang tắt Thi thử, đề gắn `class_id`, khung giờ. `exams.grade` chỉ lọc danh sách — không chặn người có link. Cảnh báo gói **không** khuyên bật Thi thử cho cả gói Cơ bản: thầy chốt 2026-12-10 chỉ đề mang tên trường mới công khai, đề tự soạn là riêng, mà công tắc ở `/admin/access` mở cả loại đề một lúc.
 
 ## Luồng dữ liệu chính
 
