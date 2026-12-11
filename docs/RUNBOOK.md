@@ -25,7 +25,7 @@ khi cả bốn đã live.
 | `20260910` thêm chương Dãy số | đã nạp | 4 bản ghi `categories` khớp "dãy số"/"cấp số" |
 | `20260920` RLS góp ý + nhật ký chống gian lận | **chưa nạp** (viết 2026-09-20) | checklist áp ở mục 8novendecies; sau khi nạp: `to_regprocedure('public.owns_exam_attempt(text)')` khác NULL, và `pg_class.relrowsecurity` của `question_feedbacks` = true |
 | `20261027` phân loại đề ở trang chủ | đã nạp 2026-12-10 | postflight 12/12 = 0; `has_column_privilege('anon', 'public.exams', 'grade', 'SELECT')` = true |
-| `20261211` đề Công khai là đề thi thử | chưa nạp | mục 8duovicies; preflight, postflight ở `supabase/preflight/20261211_*` |
+| `20261211` đề Công khai là đề thi thử | đã nạp 2026-12-11 | khối tự kiểm cuối migration đạt; phép thử bằng anon key 10/10: đúng 30 đề trường, cả 30 là thi thử 90 phút; mục 8duovicies |
 | `20261210` đề Công khai / Riêng | đã nạp 2026-12-10 | postflight đạt; phép thử bằng anon key 9/9 (2026-12-11); `to_regprocedure('public.student_can_open_exam(boolean)')` khác NULL. Nạp xong mọi đề là Riêng: mở Công khai ở `/admin/exams` |
 
 ### Cách kiểm, và cái bẫy của từng cách
@@ -1466,7 +1466,11 @@ Sau khi nạp xong: sửa dòng trạng thái đầu mục này kèm ngày, và 
 
 ## 8duovicies. Nạp `20261211_public_exams_simulation_only.sql` — đề Công khai là đề thi thử
 
-**CHƯA NẠP** (viết 2026-12-11). Cần `20261210` đã nạp (mục 8unvicies).
+**ĐÃ NẠP 2026-12-11.** Thầy dán migration vào SQL Editor. Preflight sạch: 1 bài ôn
+tập làm dở bị bỏ; chưa em nào nộp bài trên 30 đề nên không ai mất lượt. Postflight
+không chạy riêng: khối tự kiểm cuối migration đòi đúng các điều đó trước `COMMIT`,
+và 30 đề đã đổi nên khối đó đã đạt. Phép thử bằng anon key 10/10: khách thấy đúng
+30 đề trường, cả 30 là thi thử 90 phút. Còn bước 6 và 7.
 
 Thầy chốt 2026-12-11: thi thử (đồng hồ, giới hạn lượt) thì Công khai; ôn tập
 (không đồng hồ, làm lại không giới hạn) thì Riêng, vì mở cho đông người thì số bài
