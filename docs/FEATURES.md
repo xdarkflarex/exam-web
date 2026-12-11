@@ -15,7 +15,7 @@ Access tier của học sinh:
 
 - `full`: được phép tất cả feature.
 - `basic`: theo `site_settings['access.feature_flags']` cho `practice`, `simulation`, `theories`, `graph`, `homework`, `history`, `analytics`.
-- Riêng đề thi thử / ôn tập thì đi theo từng đề từ `20261210`: đề Công khai mọi tài khoản làm được, đề Riêng chỉ gói `full`; công tắc `practice` / `simulation` chỉ còn ẩn/hiện menu.
+- Riêng đề thi thử / ôn tập thì đi theo từng đề từ `20261210`: đề Công khai mọi tài khoản làm được, đề Riêng chỉ gói `full`; công tắc `practice` / `simulation` chỉ còn ẩn/hiện menu. Từ `20261211` chỉ đề thi thử mới Công khai được; đề ôn tập luôn Riêng (ràng buộc `exams_practice_never_public`).
 - Hiện feature flags chủ yếu lọc sidebar; chưa phải rào chắn route/data hoàn chỉnh.
 
 ## Bề mặt công khai
@@ -24,7 +24,7 @@ Access tier của học sinh:
 |---|---|---|
 | Landing Minh Math | `/` | Section cấu hình từ `site_settings`, bài viết, đề thi simulation, form tuyển sinh |
 | Đăng ký học | `POST /api/enrollments` | Ghi `enrollment_registrations` bằng service role; cần chống spam/rate limit |
-| Đăng ký tài khoản | `/signup`, `POST /api/auth/signup` | Role bị cố định là `student` |
+| Đăng ký tài khoản | `/signup`, `POST /api/auth/signup` | Role bị cố định là `student`; có ô chống bot Cloudflare Turnstile khi đặt `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (Supabase Auth kiểm token, RUNBOOK mục 3bis) |
 | Đăng nhập | `/login` | Email/password hoặc Google; học sinh có `?next=` hợp lệ thì quay về trang đó (link phát đề), còn lại redirect theo profile role — xem `docs/PROJECT_MAP.md` mục "Quay lại sau đăng nhập" |
 | OAuth callback | `/auth/callback` | Trao đổi code Supabase và tạo/kiểm tra profile |
 | Hoàn thiện hồ sơ | `/complete-profile` | Chỉ user đã auth nhưng chưa có profile |

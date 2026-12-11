@@ -3,6 +3,7 @@ import { LogIn, ArrowLeft } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
 import MinhMathLogo from '@/components/MinhMathLogo'
+import TurnstileWidget, { CAPTCHA_REQUIRED } from '@/components/TurnstileWidget'
 import { oauthNextCookieString, withNextParam } from '@/lib/auth/next-path'
 
 /**
@@ -21,7 +22,8 @@ function GoogleIcon({ className }: { className?: string }) {
 }
 
 interface LoginViewProps {
-  onLogin: (email: string, password: string) => Promise<void>
+  /** `captchaToken`: token Turnstile, `null` khi chưa bật (xem `src/lib/auth/captcha.ts`). */
+  onLogin: (email: string, password: string, captchaToken: string | null) => Promise<void>
   error: string
   sessionExpiredMessage?: string
   /**
@@ -42,18 +44,23 @@ export default function LoginView({
   const [isLoading, setIsLoading] = useState(false)
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
   const [googleError, setGoogleError] = useState('')
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaReset, setCaptchaReset] = useState(0)
 
   const supabase = createClient()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!email || !password) return
+    if (!email || !password || (CAPTCHA_REQUIRED && !captchaToken)) return
 
     setIsLoading(true)
     try {
-      await onLogin(email, password)
+      await onLogin(email, password, captchaToken)
     } finally {
       setIsLoading(false)
+      // Token Turnstile chỉ dùng được một lần: lấy token mới cho lần bấm sau.
+      setCaptchaToken(null)
+      setCaptchaReset(n => n + 1)
     }
   }
 
@@ -188,7 +195,9 @@ export default function LoginView({
                 className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-teal-500 dark:focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 dark:focus:ring-teal-400/20 outline-none transition-all"
               />
             </div>
-            
+
+            <TurnstileWidget action="login" onToken={setCaptchaToken} resetSignal={captchaReset} />
+
             {/* Error Message */}
             {error && (
               <div className="p-3 rounded-xl bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 text-sm flex items-center gap-2">
@@ -200,7 +209,7 @@ export default function LoginView({
             {/* Submit Button */}
             <button 
               type="submit"
-              disabled={isLoading || isGoogleLoading || !email || !password}
+              disabled={isLoading || isGoogleLoading || !email || !password || (CAPTCHA_REQUIRED && !captchaToken)}
               className="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:bg-slate-400 dark:disabled:bg-slate-600 disabled:cursor-not-allowed text-white font-semibold shadow-lg shadow-teal-600/20 dark:shadow-teal-500/20 btn-action mt-2 flex items-center justify-center gap-2"
             >
               {isLoading ? (

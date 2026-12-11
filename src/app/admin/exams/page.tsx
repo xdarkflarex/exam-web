@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { FileText, Clock, Users, CheckCircle, Plus, Search, Filter, ChevronRight, Globe, Lock, Loader2 } from 'lucide-react'
 import { AdminHeader } from '@/components/admin'
 import ConfirmModal from '@/components/ConfirmModal'
+import { isPracticeExam } from '@/lib/exam/exam-schedule'
 
 interface Exam {
   id: string
@@ -121,6 +122,13 @@ export default function AdminExamsPage() {
   })
 
   const selectedCount = selectedIds.size
+  // 20261211: đề ôn tập luôn Riêng (ràng buộc `exams_practice_never_public`).
+  // Gửi lẫn một đề ôn tập là database từ chối CẢ lệnh, nên "Mở công khai" chỉ
+  // gửi đề thi thử và nói rõ đã bỏ qua bao nhiêu đề ôn tập.
+  const selectedPracticeIds = exams
+    .filter(exam => selectedIds.has(exam.id) && isPracticeExam(exam.exam_mode))
+    .map(exam => exam.id)
+  const publicCandidateCount = selectedCount - selectedPracticeIds.length
   const allFilteredSelected =
     filteredExams.length > 0 && filteredExams.every(exam => selectedIds.has(exam.id))
 
@@ -144,8 +152,10 @@ export default function AdminExamsPage() {
   }
 
   const applyAudience = async (nextPublic: boolean) => {
-    const ids = Array.from(selectedIds)
+    const skipped = nextPublic ? selectedPracticeIds : []
+    const ids = Array.from(selectedIds).filter(id => !skipped.includes(id))
     if (ids.length === 0 || bulkSaving) return
+    const skippedNote = skipped.length > 0 ? ` Bỏ qua ${skipped.length} đề ôn tập: đề ôn tập luôn Riêng.` : ''
     setBulkSaving(true)
     setBulkMessage(null)
     // Không dùng `finally`: React Compiler 1.0 gặp nó là bỏ qua cả component.
@@ -160,7 +170,12 @@ export default function AdminExamsPage() {
 
       if (error) {
         console.error('Bulk audience error:', error)
-        message = { tone: 'error', text: 'Không đổi được: ' + error.message }
+        message = {
+          tone: 'error',
+          text: error.message.includes('exams_practice_never_public')
+            ? 'Không đổi được: trong số đã chọn có đề ôn tập, mà đề ôn tập luôn Riêng.'
+            : 'Không đổi được: ' + error.message,
+        }
       } else {
         const changed = new Set((data ?? []).map(row => row.id as string))
         setExams(prev => prev.map(exam => (changed.has(exam.id) ? { ...exam, is_public: nextPublic } : exam)))
@@ -168,10 +183,10 @@ export default function AdminExamsPage() {
         const label = nextPublic ? 'Đã mở công khai' : 'Đã chuyển về riêng'
         message =
           changed.size === ids.length
-            ? { tone: 'ok', text: `${label} ${changed.size} đề.` }
+            ? { tone: 'ok', text: `${label} ${changed.size} đề.${skippedNote}` }
             : {
                 tone: 'error',
-                text: `${label} ${changed.size}/${ids.length} đề. Các đề còn lại (vẫn đang chọn) tài khoản này không có quyền sửa.`,
+                text: `${label} ${changed.size}/${ids.length} đề. Các đề còn lại (vẫn đang chọn) tài khoản này không có quyền sửa.${skippedNote}`,
               }
       }
     } catch (err) {
@@ -353,7 +368,7 @@ export default function AdminExamsPage() {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                disabled={selectedCount === 0 || bulkSaving}
+                disabled={publicCandidateCount === 0 || bulkSaving}
                 onClick={() => setConfirmPublicOpen(true)}
                 className="flex items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-40"
               >
@@ -380,6 +395,12 @@ export default function AdminExamsPage() {
               )}
             </div>
           </div>
+          {selectedPracticeIds.length > 0 && (
+            <p className="mb-3 text-xs text-amber-700 dark:text-amber-300">
+              {selectedPracticeIds.length} đề ôn tập đang chọn sẽ được bỏ qua khi mở công khai: đề ôn tập luôn Riêng
+              (không đồng hồ, không giới hạn lượt).
+            </p>
+          )}
           {bulkMessage && (
             <p
               role="status"
@@ -487,8 +508,13 @@ export default function AdminExamsPage() {
           setConfirmPublicOpen(false)
           void applyAudience(true)
         }}
-        title={`Mở công khai ${selectedCount} đề?`}
-        message="Mọi tài khoản sẽ làm được các đề này, kể cả em vừa tự đăng ký, và đề đã xuất bản hiện ở trang chủ cho cả khách chưa đăng nhập. Chỉ nên mở đề mang tên trường; đề thầy tự soạn để Riêng."
+        title={`Mở công khai ${publicCandidateCount} đề thi thử?`}
+        message={
+          'Mọi tài khoản sẽ làm được các đề này, kể cả em vừa tự đăng ký, và đề đã xuất bản hiện ở trang chủ cho cả khách chưa đăng nhập. Chỉ nên mở đề thi thử mang tên trường; đề thầy tự soạn để Riêng.' +
+          (selectedPracticeIds.length > 0
+            ? ` ${selectedPracticeIds.length} đề ôn tập đang chọn sẽ được bỏ qua: đề ôn tập luôn Riêng.`
+            : '')
+        }
         confirmText="Mở công khai"
         type="warning"
       />

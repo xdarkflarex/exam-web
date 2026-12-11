@@ -37,6 +37,8 @@ import {
 } from 'lucide-react'
 import { useTheme } from '@/contexts/ThemeContext'
 import PageHero from '@/components/student/PageHero'
+import TurnstileWidget, { CAPTCHA_REQUIRED } from '@/components/TurnstileWidget'
+import { CAPTCHA_ERROR_MESSAGE, isCaptchaError, withCaptchaToken } from '@/lib/auth/captcha'
 
 const FIELD_CLASS =
   'w-full rounded-xl border border-slate-200 bg-[var(--background-raised)] px-4 py-2.5 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 dark:border-slate-600 dark:bg-slate-700 dark:text-white'
@@ -69,6 +71,10 @@ export default function StudentSettingsPage() {
   const [changingPassword, setChangingPassword] = useState(false)
   const [passwordSuccess, setPasswordSuccess] = useState(false)
   const [passwordError, setPasswordError] = useState<string | null>(null)
+  // Xác minh mật khẩu cũ là một lần đăng nhập lại, nên cũng cần token Turnstile
+  // khi Supabase bật CAPTCHA (src/lib/auth/captcha.ts). Token dùng một lần.
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaReset, setCaptchaReset] = useState(0)
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -182,7 +188,14 @@ export default function StudentSettingsPage() {
       setPasswordError('Mật khẩu xác nhận không khớp')
       return
     }
+    if (CAPTCHA_REQUIRED && !captchaToken) {
+      setPasswordError('Đợi ô kiểm tra chống bot báo thành công rồi bấm lại.')
+      return
+    }
 
+    const token = captchaToken
+    setCaptchaToken(null)
+    setCaptchaReset(n => n + 1)
     setChangingPassword(true)
 
     try {
@@ -195,11 +208,12 @@ export default function StudentSettingsPage() {
 
       const { error: signInError } = await supabase.auth.signInWithPassword({
         email: user.email,
-        password: passwordData.currentPassword
+        password: passwordData.currentPassword,
+        options: withCaptchaToken({}, token),
       })
 
       if (signInError) {
-        setPasswordError('Mật khẩu hiện tại không đúng')
+        setPasswordError(isCaptchaError(signInError) ? CAPTCHA_ERROR_MESSAGE : 'Mật khẩu hiện tại không đúng')
         return
       }
 
@@ -426,13 +440,14 @@ export default function StudentSettingsPage() {
                 onChange={(value) => handlePasswordChange('confirmPassword', value)}
                 autoComplete="new-password"
               />
+              <TurnstileWidget action="change-password" onToken={setCaptchaToken} resetSignal={captchaReset} />
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={handleChangePassword}
-                disabled={changingPassword}
+                disabled={changingPassword || (CAPTCHA_REQUIRED && !captchaToken)}
                 className="inline-flex items-center gap-2 rounded-xl bg-slate-800 px-5 py-2.5 font-medium text-white transition-colors hover:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 disabled:bg-slate-400 dark:bg-slate-600 dark:hover:bg-slate-500 dark:focus:ring-offset-slate-800"
               >
                 {changingPassword ? (

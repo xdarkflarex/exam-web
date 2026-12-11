@@ -18,6 +18,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { User, Mail, Lock, Eye, EyeOff, School, Users, CheckCircle } from 'lucide-react'
 import Link from 'next/link'
 import MinhMathLogo from '@/components/MinhMathLogo'
+import TurnstileWidget, { CAPTCHA_REQUIRED } from '@/components/TurnstileWidget'
 import { NEXT_PARAM, sanitizeNextPath, withNextParam } from '@/lib/auth/next-path'
 
 // Password strength checker
@@ -82,6 +83,9 @@ function SignupForm({ nextPath }: { nextPath: string | null }) {
   const [isLoading, setIsLoading] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [serverError, setServerError] = useState('')
+  // Token Turnstile dùng một lần: gửi xong (đúng hay sai) là lấy token mới.
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaReset, setCaptchaReset] = useState(0)
 
   /**
    * Handle input changes
@@ -141,9 +145,13 @@ function SignupForm({ nextPath }: { nextPath: string | null }) {
     if (!validateForm()) {
       return
     }
+    if (CAPTCHA_REQUIRED && !captchaToken) return
 
     setIsLoading(true)
     setServerError('')
+    const token = captchaToken
+    setCaptchaToken(null)
+    setCaptchaReset(n => n + 1)
 
     try {
       const response = await fetch('/api/auth/signup', {
@@ -157,6 +165,7 @@ function SignupForm({ nextPath }: { nextPath: string | null }) {
           // Gửi KHỐI (10/11/12), không gửi `class_id`. Server tra ra khoá lớp
           // thật — xem chú thích ở `src/app/api/auth/signup/route.ts`.
           grade: formData.grade ? Number(formData.grade) : null,
+          captchaToken: token,
         }),
       })
 
@@ -383,10 +392,12 @@ function SignupForm({ nextPath }: { nextPath: string | null }) {
               </p>
             </div>
 
+            <TurnstileWidget action="signup" onToken={setCaptchaToken} resetSignal={captchaReset} />
+
             {/* Submit Button */}
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={isLoading || (CAPTCHA_REQUIRED && !captchaToken)}
               className="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:bg-slate-400 dark:disabled:bg-slate-600 disabled:cursor-not-allowed text-white font-semibold shadow-lg shadow-teal-600/20 dark:shadow-teal-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2"
             >
               {isLoading ? (

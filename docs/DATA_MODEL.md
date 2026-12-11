@@ -55,7 +55,7 @@ Hardening 20260722 đã thêm `questions.created_by`. Backfill chỉ gán owner 
 
 | Object | Vai trò |
 |---|---|
-| `exams` | Metadata, `exam_mode`, `scoring_profile`, publish/rule/time, `is_public` (Công khai / Riêng, `20261210`) |
+| `exams` | Metadata, `exam_mode`, `scoring_profile`, publish/rule/time, `is_public` (Công khai / Riêng, `20261210`; đề ôn tập luôn Riêng: ràng buộc `exams_practice_never_public`, `20261211`) |
 | `exam_questions` | Snapshot/thứ tự câu theo part |
 | `exam_attempts` | Attempt của học sinh |
 | `student_answers` | Câu trả lời, trạng thái chấm và điểm |

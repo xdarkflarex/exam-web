@@ -145,6 +145,12 @@ Quy tắc này rút ra từ **ba lỗi thật trong cùng ngày 2026-08-07**, ba
   nâng học sinh mới lên gói `full` chỉ để làm một đề — làm vậy là mở mọi đề Riêng.
 - Ba cột, ba việc: `exams.grade` lọc danh sách, `exams.class_id` chặn theo lớp,
   `exams.is_public` chặn theo nhóm học sinh của thầy. Đừng dùng cột này thay cột kia.
+- **Đề Công khai là đề thi thử; đề ôn tập luôn Riêng** (`20261211`, thầy chốt
+  2026-12-11): ôn tập không đồng hồ, không giới hạn lượt, mở cho đông người thì số
+  bài làm không có trần. Ràng buộc `exams_practice_never_public` chặn ở database;
+  trang xuất bản và nút "Mở công khai" hàng loạt chỉ chặn sớm. Muốn mở một đề cho
+  mọi người thì đề đó phải là `simulation`. `exam_mode` không sửa được từ giao
+  diện: đổi loại đề là việc của migration.
 
 ### GRANT theo danh sách cột đóng
 
@@ -174,6 +180,11 @@ Ngân hàng câu hỏi phân loại theo **cây cũ**; lý thuyết và `/learn`
 - Thay đổi auth, OTP, RLS, service-role hoặc tạo tài khoản là thay đổi bảo mật cao: cần test negative case 401/403 và cross-user/cross-class.
 - Hết hạn phiên có **hai** công tắc trong `site_settings` dòng `admin.settings`: `requireAdminOTP` và `adminSessionTimeout` (2026-08-30). Cả hai chỉ tắt khi giá trị là `false` **tường minh**; thiếu trường, sai kiểu hay không đọc được cấu hình đều giữ BẬT. `adminSessionTimeout` chỉ áp cho `role = 'admin'` — hết hạn phiên của học sinh là một phần chống gian lận, không có công tắc. Cổng được ép ở **hai nơi**: `src/middleware.ts` (server) và `src/components/SessionTimeoutProvider.tsx` (client); thiếu một nơi thì tắt không có tác dụng hoặc bật không chặn được. Middleware cố ý **không import từ `lib`** nên `isAdminSessionTimeoutEnabled` tồn tại hai bản — sửa một bản phải sửa bản kia; bản có test là `src/lib/session/utils.ts`.
 - Mốc hoạt động (`session_last_active_at`) còn một nơi ghi thứ ba (2026-12-08): `src/components/SessionActivityHeartbeat.tsx`, gắn ở layout `/exam`, `/practice`, `/homework`. Đó là nơi có trang làm bài thật, nằm ngoài các layout có `SessionTimeoutProvider`. Thiếu nó, làm bài quá 30 phút là bị đăng xuất ngay khi sang `/result` hay `/student/homework`. Nhịp này **chỉ ghi, không đăng xuất**, và đứng im nếu phiên đã quá hạn lúc vào trang, để không thành cửa sau hồi sinh phiên. Song song, middleware áp cổng hết phiên của học sinh ở trang vào bài `/exam/prepare/*`, `/homework/prepare/*` (`isAssessmentEntryPath`): phiên treo quá hạn đăng nhập lại trước khi làm bài, `?next=` đưa về đúng đề. Trang đang làm bài vẫn không bao giờ bị chặn. Khi chuyển sang `/login?expired=…`, middleware **đăng xuất luôn ở server** (`signOut({ scope: 'local' })` rồi xoá cookie `sb-*-auth-token*` trên phản hồi, `src/lib/auth/supabase-auth-cookies.ts`); chỉ xoá cookie mốc thời gian như trước 2026-12-10 thì chính middleware ở `/login` thấy phiên Supabase còn sống và đẩy thẳng về `next`, phiên treo sống lại không cần mật khẩu. Logic thuần và test ở `src/lib/session/activity-heartbeat.ts`. Lỗ có sẵn, chưa sửa: `isExamRoute` (middleware và provider) so tiền tố `/student/exam`, nên trang danh sách `/student/exams` cũng được miễn kiểm treo máy và provider ở đó làm tươi lại mốc khi mount.
+- **CAPTCHA chống bot (Cloudflare Turnstile) do Supabase Auth kiểm**, không phải
+  app (`src/lib/auth/captcha.ts`, `src/components/TurnstileWidget.tsx`). Mọi lời
+  gọi `signUp` / `signInWithPassword` mới phải gửi `captchaToken`, kể cả chỗ đăng
+  nhập lại để xác minh mật khẩu cũ: thiếu là chỗ đó hỏng ngay khi bật CAPTCHA.
+  Token dùng một lần. Thứ tự bật ở RUNBOOK mục 3bis.
 
 ## 5. Secret và dữ liệu
 

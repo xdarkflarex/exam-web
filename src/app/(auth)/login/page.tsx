@@ -12,6 +12,7 @@ import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import LoginView from '@/components/LoginView'
+import { CAPTCHA_ERROR_MESSAGE, isCaptchaError, withCaptchaToken } from '@/lib/auth/captcha'
 import {
   NEXT_PARAM,
   resolvePostLoginPath,
@@ -119,7 +120,7 @@ function LoginPageContent() {
     checkExistingSession()
   }, [searchParams, router, supabase])
 
-  const handleLogin = async (email: string, password: string) => {
+  const handleLogin = async (email: string, password: string, captchaToken: string | null) => {
     setError('')
     setIsLoading(true)
 
@@ -127,12 +128,15 @@ function LoginPageContent() {
       const { data, error: authError } =
         await supabase.auth.signInWithPassword({
           email,
-          password
+          password,
+          options: withCaptchaToken({}, captchaToken),
         })
 
       if (authError) {
         // Handle specific auth errors with Vietnamese messages
-        if (authError.message.includes('Invalid login credentials')) {
+        if (isCaptchaError(authError)) {
+          setError(CAPTCHA_ERROR_MESSAGE)
+        } else if (authError.message.includes('Invalid login credentials')) {
           setError('Email hoặc mật khẩu không đúng')
         } else if (authError.message.includes('Email not confirmed')) {
           setError('Email chưa được xác minh. Vui lòng kiểm tra hộp thư.')

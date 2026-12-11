@@ -2,6 +2,7 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { CAPTCHA_ERROR_MESSAGE, isCaptchaError, readCaptchaToken, withCaptchaToken } from '@/lib/auth/captcha'
 
 /**
  * POST /api/auth/signup
@@ -35,6 +36,8 @@ export async function POST(request: NextRequest) {
     }
     
     const { email, password, fullName, school, grade } = body
+    // Token Turnstile từ trình duyệt; Supabase Auth mới là nơi kiểm (src/lib/auth/captcha.ts).
+    const captchaToken = readCaptchaToken(body?.captchaToken)
 
     // ============================================
     // INPUT VALIDATION
@@ -150,16 +153,26 @@ export async function POST(request: NextRequest) {
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email: normalizedEmail,
       password: password,
-      options: {
-        data: {
-          full_name: trimmedFullName,
-        }
-      }
+      options: withCaptchaToken(
+        {
+          data: {
+            full_name: trimmedFullName,
+          },
+        },
+        captchaToken
+      ),
     })
 
     if (authError) {
       console.error('Supabase auth signup error:', authError.message, authError.code)
-      
+
+      if (isCaptchaError(authError)) {
+        return NextResponse.json(
+          { error: CAPTCHA_ERROR_MESSAGE, code: 'CAPTCHA_FAILED' },
+          { status: 400 }
+        )
+      }
+
       // Handle specific Supabase errors with user-friendly messages
       const errorMessage = authError.message.toLowerCase()
       

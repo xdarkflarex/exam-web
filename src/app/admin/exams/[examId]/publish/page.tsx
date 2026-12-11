@@ -37,6 +37,11 @@ interface ExamConfig {
  * AI ĐƯỢC LÀM ĐỀ (20261210) — thầy chốt: đề mang tên trường thì Công khai để
  * quảng bá, đề tự soạn từ ngân hàng câu hỏi thì Riêng.
  *
+ * 20261211: Công khai chỉ dành cho đề THI THỬ (đồng hồ, giới hạn lượt). Đề ôn
+ * tập luôn Riêng: không giới hạn lượt, mở cho đông người thì số bài làm cứ thế
+ * tăng. Database chặn bằng ràng buộc `exams_practice_never_public`; trang này
+ * chỉ khoá nút để thầy khỏi bấm vào chỗ chắc chắn bị từ chối.
+ *
  * Server mới là nơi chặn (`student_can_open_exam` trong mọi RPC mở / làm / nộp
  * bài, và policy danh mục của khách). Ô này chỉ ghi cột `exams.is_public`.
  */
@@ -44,16 +49,20 @@ const AUDIENCE_OPTIONS = [
   {
     isPublic: false,
     label: 'Riêng',
-    description: 'Chỉ học sinh gói Đầy đủ (lớp của thầy). Không hiện ở trang chủ. Dùng cho đề thầy tự soạn.',
+    description: 'Chỉ học sinh gói Đầy đủ (lớp của thầy). Không hiện ở trang chủ. Dùng cho đề thầy tự soạn và mọi đề ôn tập.',
     Icon: Lock,
   },
   {
     isPublic: true,
     label: 'Công khai',
-    description: 'Mọi tài khoản đều làm được, kể cả em vừa đăng ký. Hiện ở trang chủ. Dùng cho đề mang tên trường.',
+    description: 'Mọi tài khoản đều làm được, kể cả em vừa đăng ký. Hiện ở trang chủ. Dùng cho đề thi thử mang tên trường.',
     Icon: Globe,
   },
 ] as const
+
+/** Đề ôn tập không mở Công khai được (20261211). */
+const PRACTICE_ALWAYS_PRIVATE =
+  'Đề ôn tập luôn Riêng: không đồng hồ, không giới hạn lượt, nên không mở cho mọi người. Muốn mở cho mọi người thì dùng đề thi thử.'
 
 /**
  * HAI LOẠI ĐỀ, HAI CÁCH ĐẶT THỜI GIAN — và đây là chỗ trước nay trộn chúng làm một.
@@ -295,6 +304,10 @@ export default function ExamPublishPage() {
      `handleSave` cố ý KHÔNG ghi cột này, để form cũ không ghi đè lựa chọn mới. */
   const handleAudienceChange = async (nextPublic: boolean) => {
     if (nextPublic === isPublic || saving) return
+    if (nextPublic && isPracticeExam(exam?.exam_mode)) {
+      setError(PRACTICE_ALWAYS_PRIVATE)
+      return
+    }
     setIsPublic(nextPublic)
     setSaving(true)
     setError(null)
@@ -311,9 +324,11 @@ export default function ExamPublishPage() {
       if (error || !data || data.length === 0) {
         console.error('Audience update error:', error)
         setError(
-          error
-            ? 'Không thể đổi chế độ: ' + error.message
-            : 'Không thể đổi chế độ: tài khoản này không có quyền sửa đề này.'
+          error?.message.includes('exams_practice_never_public')
+            ? PRACTICE_ALWAYS_PRIVATE
+            : error
+              ? 'Không thể đổi chế độ: ' + error.message
+              : 'Không thể đổi chế độ: tài khoản này không có quyền sửa đề này.'
         )
         setIsPublic(!nextPublic)
         setSaving(false)
@@ -650,13 +665,16 @@ export default function ExamPublishPage() {
             >
               {AUDIENCE_OPTIONS.map(option => {
                 const selected = isPublic === option.isPublic
+                // Đề ôn tập không chọn được Công khai (20261211). Đề ôn tập đang
+                // Công khai từ trước (chưa nạp ràng buộc) thì vẫn chuyển về Riêng được.
+                const locked = option.isPublic && practiceExam && !selected
                 return (
                   <button
                     key={option.label}
                     type="button"
                     role="radio"
                     aria-checked={selected}
-                    disabled={saving}
+                    disabled={saving || locked}
                     onClick={() => handleAudienceChange(option.isPublic)}
                     className={`flex gap-3 rounded-lg border p-4 text-left transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
                       selected
@@ -682,6 +700,9 @@ export default function ExamPublishPage() {
                 )
               })}
             </div>
+            {practiceExam && (
+              <p className="mt-2 text-sm text-amber-700 dark:text-amber-300">{PRACTICE_ALWAYS_PRIVATE}</p>
+            )}
           </div>
 
           {/* Publish Section */}

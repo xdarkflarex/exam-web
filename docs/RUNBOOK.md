@@ -25,6 +25,7 @@ khi cả bốn đã live.
 | `20260910` thêm chương Dãy số | đã nạp | 4 bản ghi `categories` khớp "dãy số"/"cấp số" |
 | `20260920` RLS góp ý + nhật ký chống gian lận | **chưa nạp** (viết 2026-09-20) | checklist áp ở mục 8novendecies; sau khi nạp: `to_regprocedure('public.owns_exam_attempt(text)')` khác NULL, và `pg_class.relrowsecurity` của `question_feedbacks` = true |
 | `20261027` phân loại đề ở trang chủ | đã nạp 2026-12-10 | postflight 12/12 = 0; `has_column_privilege('anon', 'public.exams', 'grade', 'SELECT')` = true |
+| `20261211` đề Công khai là đề thi thử | chưa nạp | mục 8duovicies; preflight, postflight ở `supabase/preflight/20261211_*` |
 | `20261210` đề Công khai / Riêng | đã nạp 2026-12-10 | postflight đạt; phép thử bằng anon key 9/9 (2026-12-11); `to_regprocedure('public.student_can_open_exam(boolean)')` khác NULL. Nạp xong mọi đề là Riêng: mở Công khai ở `/admin/exams` |
 
 ### Cách kiểm, và cái bẫy của từng cách
@@ -80,6 +81,7 @@ Không dùng `npm install` chỉ để chạy project nếu không chủ ý cậ
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser + server session client | Có |
 | `SUPABASE_SERVICE_KEY` | Enrollment/account creation server-only | Có cho các flow đó |
 | `NEXT_PUBLIC_SITE_URL` | OAuth callback origin chuẩn | Production |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Site key Cloudflare Turnstile cho ô chống bot ở đăng ký / đăng nhập (công khai theo thiết kế) | Không; để trống là tắt. Secret key nằm ở Supabase, không ở app: mục 3bis |
 | `RESEND_API_KEY` | Gửi OTP admin | Production nếu OTP bật |
 | `EMAIL_FROM` | Sender OTP | Production nếu OTP bật |
 | `OCR_PROVIDER`, `OCR_API_KEY`, `OCR_MODEL` | OCR ảnh tự luận, server-only | Không; để trống thì pipeline tắt |
@@ -94,6 +96,48 @@ Không đặt Gemini/DeepSeek/OpenAI key vào biến `NEXT_PUBLIC_*`. Tiền t�
 Trạng thái pipeline chấm tự động ngày 2026-08-04: đã đủ đường đi đầu-cuối. `src/lib/essay-ai/` có lớp logic thuần và worker (`worker.ts`); `POST /api/essay-ai/grade-queue` là điểm gọi; `/admin/essay-ai` là trang theo dõi chi phí và tỷ lệ chấm đè. Migration `20260804_essay_ai_auto_grading.sql` đã áp; `20260805_essay_ai_usage.sql` **chưa áp** — thiếu nó thì worker không ghi được nhật ký chi phí và dashboard trả 503. Xem mục 8 để nạp và vận hành.
 
 Trạng thái thang điểm ngày 2026-08-05: source đã chuyển sang thang Bộ GD&ĐT cho **đề thi thử** (`src/lib/exam/scoring.ts` + ba trang cấu hình điểm), và migration `20260806_moet_scoring_scale.sql` **đã áp** — postflight 30/30 dòng `must_be_zero = 0`, cột `exams.scoring_profile` và hàm `moet_true_false_score` đều tồn tại, trang tạo đề hết đứt. Chuỗi gọi cũng đã xác minh đủ: wrapper → `_trusted_internal` → hàm bậc thang, không còn tàn dư công thức tuyến tính, và bảng giá trị bậc thang được **gọi thật** ra đúng `0 / 0,1 / 0,25 / 0,5 / 1,0`. Phần chưa phủ là cách đếm số ý đúng bên trong vòng lặp plpgsql — chỉ phép thử end-to-end (bước 6 mục 8) mới đóng được, rủi ro thấp và **chưa chạy**. Bước 5 (rà đề học kì bị backfill nâng nhầm lên `moet_standard`) cũng chưa làm. Đề thi học kì, ôn tập và bài tập về nhà không dùng thang Bộ theo thiết kế; quy trình nạp ở mục 8, thang điểm và phạm vi theo loại đề ở [`SCORING.md`](SCORING.md).
+
+## 3bis. Chống bot ở đăng ký / đăng nhập — Cloudflare Turnstile
+
+**CHƯA BẬT** (code viết 2026-12-11). Supabase Auth là nơi kiểm token; app chỉ lấy
+token ở trình duyệt rồi gửi kèm (`src/lib/auth/captcha.ts`,
+`src/components/TurnstileWidget.tsx`). Ô kiểm tra có ở `/login`, `/signup` và
+form đổi mật khẩu trong `/student/settings` (form này xác minh mật khẩu cũ bằng
+một lần đăng nhập lại). Đăng nhập Google, tài khoản admin tạo và nút đặt lại mật
+khẩu học sinh không bị ảnh hưởng.
+
+**Thứ tự là bắt buộc.** Bật CAPTCHA ở Supabase trước khi site có ô kiểm tra là
+không ai đăng nhập bằng mật khẩu được.
+
+1. **Cloudflare** (gói miễn phí) → Turnstile → Add widget: đặt tên, thêm tên miền
+   của site (không ghi `https://`) và `localhost`, chế độ **Managed**. Lấy
+   **Site key** và **Secret key**.
+2. **Vercel** → Project → Settings → Environment Variables: thêm
+   `NEXT_PUBLIC_TURNSTILE_SITE_KEY` = Site key, rồi **deploy lại**: biến
+   `NEXT_PUBLIC_*` được nhúng lúc build, đổi biến mà không build lại là chưa có.
+   Máy dev: thêm đúng dòng đó vào `.env` (Site key thật, vì máy dev dùng chung
+   database và Auth với site).
+3. **Kiểm** ở cửa sổ ẩn danh: `/login` có ô Cloudflare báo thành công, nút Đăng
+   nhập sáng lên, đăng nhập vẫn được (Supabase chưa kiểm token).
+4. **Supabase** → Authentication → Attack Protection (bản cũ: Bot and Abuse
+   Protection) → bật **Enable CAPTCHA protection**, chọn **Turnstile by
+   Cloudflare**, dán **Secret key**, Save.
+5. **Thử ngay** ở cửa sổ ẩn danh: đăng ký một tài khoản thử, đăng nhập bằng mật
+   khẩu, đổi mật khẩu trong Cài đặt. Cả ba phải chạy.
+
+**Gỡ khẩn cấp:** tắt CAPTCHA ở Supabase (bước 4) là đủ, đăng nhập chạy lại ngay;
+ô kiểm tra vẫn hiện nhưng token bị bỏ qua. Muốn bỏ hẳn ô kiểm tra thì xoá biến ở
+bước 2 rồi deploy lại.
+
+Thử giao diện ở máy dev khi Supabase CHƯA bật CAPTCHA: đặt
+`NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA` (key thử của Cloudflare,
+luôn qua; `2x00000000000000000000AB` luôn chặn; `3x00000000000000000000FF` luôn
+bắt bấm). Token của key thử không qua được secret thật, và đừng bao giờ dán secret
+thử vào Supabase: làm vậy là token nào cũng qua.
+
+Giới hạn còn lại: `POST /api/auth/signup` vẫn trả "Email này đã được đăng ký"
+TRƯỚC khi Supabase kiểm token. CAPTCHA chặn tạo tài khoản hàng loạt, chưa chặn dò
+xem email nào đã có tài khoản.
 
 ## 4. Lệnh phát triển
 
@@ -1339,7 +1383,9 @@ Sau khi nạp xong: sửa dòng trạng thái đầu mục này kèm ngày, và 
 
 ## 8unvicies. Nạp `20261210_exam_public_private.sql` — đề Công khai / Riêng
 
-**CHƯA NẠP** (viết 2026-12-10). Cần quyền database nên chỉ chủ dự án chạy được.
+**ĐÃ NẠP 2026-12-10** (postflight đạt). Ngày 2026-12-11 thầy mở Công khai 30 đề
+trường bằng SQL Editor; phép thử bằng anon key 9/9. Cần quyền database nên chỉ
+chủ dự án chạy được.
 **Cần `20261027` nạp trước** (mục 8vicies): file này viết lại hai policy của nó.
 
 Thầy chốt 2026-12-10: đề mang tên trường thì Công khai để quảng bá, đề tự soạn từ
@@ -1417,6 +1463,77 @@ gói như trước.
 
 Sau khi nạp xong: sửa dòng trạng thái đầu mục này kèm ngày, và cập nhật dòng
 `20261210` ở mục 0.
+
+## 8duovicies. Nạp `20261211_public_exams_simulation_only.sql` — đề Công khai là đề thi thử
+
+**CHƯA NẠP** (viết 2026-12-11). Cần `20261210` đã nạp (mục 8unvicies).
+
+Thầy chốt 2026-12-11: thi thử (đồng hồ, giới hạn lượt) thì Công khai; ôn tập
+(không đồng hồ, làm lại không giới hạn) thì Riêng, vì mở cho đông người thì số bài
+ôn tập, và dung lượng, không có trần. Nhưng 30 đề trường mở Công khai hôm
+2026-12-11 đều là đề ôn tập. File này, trong một giao dịch:
+
+- chuyển đúng 30 đề đó (danh sách id viết cứng trong file) sang thi thử: 90 phút,
+  2 lượt, luôn mở (bỏ khung ngày), nộp xong xem điểm và đáp án ngay; vẫn Công khai;
+- chuyển bài ôn tập đang làm dở trên 30 đề sang `abandoned`: hàm nộp bài ôn tập
+  từ chối đề không còn là ôn tập, còn trang thi thử tính giờ từ lúc bắt đầu bài cũ;
+- thêm ràng buộc `exams_practice_never_public`: database từ chối mọi đề ôn tập
+  Công khai.
+
+Không định nghĩa lại hàm hay policy nào. Trang quản trị không tự làm được việc
+đầu vì `exam_mode` cố ý không nằm trong danh sách cột được UPDATE.
+
+### Đổi ngay lúc chạy — đọc trước
+
+- **Bài đã nộp tính vào 2 lượt.** `start_exam_attempt` đếm mọi bài đã nộp của đề,
+  kể cả bài làm lúc đề còn là ôn tập. Em đã nộp 2 bài một đề là hết lượt đề đó
+  (`canh_bao_hoc_sinh_het_luot_ngay` của preflight). Cần thì tăng số lượt ở trang
+  xuất bản của đề.
+- **Bài ôn tập đang làm dở bị bỏ** (`canh_bao_bai_dang_lam_do_se_bo`). Em đó mở
+  lại đề là bắt đầu lượt mới, có đồng hồ.
+- Bài cũ vẫn xem lại được, từ nay hiện như bài thi thử.
+- Đề mới vẫn mặc định Riêng. Muốn Công khai thì đề phải là đề thi thử.
+
+### Thứ tự
+
+Khi máy không vào được database (mạng không có IPv6), thầy dán từng file vào
+Supabase → SQL Editor → New query → Run.
+
+1. **Preflight** — [`../supabase/preflight/20261211_public_exams_simulation_only_preflight.sql`](../supabase/preflight/20261211_public_exams_simulation_only_preflight.sql).
+   Một bảng. Mọi `chan_*` **= 0**; `xac_nhan_dang_co_de_on_tap_cong_khai` **= 1**;
+   đọc hai dòng `canh_bao_*`.
+   - `chan_de_khong_dung_trang_thai` hoặc `chan_tap_cong_khai_da_doi` khác 0: tập
+     đề Công khai không còn đúng 30 đề trường (có ai đã đổi ở `/admin/exams`). Dừng
+     và xem lại; đừng sửa file cho khớp.
+   - `chan_co_cau_tu_luan`, `chan_diem_cau_khong_hop_le`, `chan_de_khong_co_cau`:
+     hàm nộp bài thi thử khắt khe hơn hàm ôn tập (từ chối cả bài nếu một câu có
+     điểm trống hoặc 0; tự luận phải chờ chấm). Sửa đề trước.
+   - `chan_ket_qua_cu_se_bi_an`: có bài đã nộp chưa ở trạng thái chấm xong; đề thi
+     thử chỉ hiện kết quả bài đã chấm xong.
+2. **Migration** — chạy trọn [`../supabase/migrations/20261211_public_exams_simulation_only.sql`](../supabase/migrations/20261211_public_exams_simulation_only.sql).
+   Tự dừng và không đổi gì nếu một điều kiện ở bước 1 sai, nếu danh sách id trong
+   file bị sửa, hoặc nếu đã nạp rồi.
+3. **Postflight** — [`../supabase/preflight/20261211_public_exams_simulation_only_postflight.sql`](../supabase/preflight/20261211_public_exams_simulation_only_postflight.sql).
+   Mọi `chan_*` **= 0**.
+4. **Phép thử bằng anon key** — câu lệnh ở mục 8unvicies bước 6. Câu 1 vẫn đúng 30
+   đề trường, giờ `exam_mode` là `simulation`; ba câu chốt ngược giữ nguyên.
+5. **Push code**: trang xuất bản khoá Công khai cho đề ôn tập, "Mở công khai" hàng
+   loạt bỏ qua đề ôn tập. Code chạy đúng cả trước lẫn sau migration.
+6. **`/admin/access`, gói Cơ bản:** bật Thi thử, tắt Ôn tập (không còn đề ôn tập
+   nào các em làm được).
+7. **Thử bằng tài khoản gói Cơ bản:** mở link một đề trường → trang chuẩn bị ghi 90
+   phút, còn 2 lượt; làm, nộp, thấy điểm và đáp án.
+
+Diễn tập trên PGlite (bảng dựng tay, không có RLS, không có hàm thật) ngày
+2026-12-11: 50 phép đạt, gồm 10 trường hợp cố ý làm hỏng để chắc migration tự dừng
+mà không đổi gì. Nó không thay được bước 4 và 7.
+
+**Rollback:** [`../supabase/rollback/20261211_public_exams_simulation_only_rollback.sql`](../supabase/rollback/20261211_public_exams_simulation_only_rollback.sql).
+Bỏ ràng buộc, đưa 30 đề về ôn tập (0 phút, không giới hạn lượt). Không khôi phục
+bài đã bỏ và khung ngày cũ. 30 đề vẫn Công khai sau khi gỡ.
+
+Sau khi nạp xong: sửa dòng trạng thái đầu mục này kèm ngày, và cập nhật dòng
+`20261211` ở mục 0.
 
 ## 9. Database troubleshooting
 
