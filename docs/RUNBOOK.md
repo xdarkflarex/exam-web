@@ -9,6 +9,7 @@ khi cả bốn đã live.
 
 | Migration | Trạng thái | Xác minh bằng |
 |---|---|---|
+| `20260803` số lượt còn lại ở trang chuẩn bị đề | đã nạp 2026-12-10 | postflight 8/8 = 0, chạy ngay sau khi nạp (`20261210` định nghĩa lại hàm này sau đó) |
 | `20260827` homework test phase | đã nạp | hồ sơ 2026-08-28 |
 | `20260830` question audit | đã nạp | hai bảng `question_audit_*` đọc được |
 | `20260831` audit full check | đã nạp | ba cột `loi_de`, `mo_ta_dap_an`, `mo_ta_loi_giai` |
@@ -23,8 +24,8 @@ khi cả bốn đã live.
 | `20260909` sửa lớp của đề | đã nạp | `has_column_privilege(...)` = true |
 | `20260910` thêm chương Dãy số | đã nạp | 4 bản ghi `categories` khớp "dãy số"/"cấp số" |
 | `20260920` RLS góp ý + nhật ký chống gian lận | **chưa nạp** (viết 2026-09-20) | checklist áp ở mục 8novendecies; sau khi nạp: `to_regprocedure('public.owns_exam_attempt(text)')` khác NULL, và `pg_class.relrowsecurity` của `question_feedbacks` = true |
-| `20261027` phân loại đề ở trang chủ | **chưa nạp** (viết 2026-10-27) | checklist áp ở mục 8vicies; sau khi nạp: `has_column_privilege('anon', 'public.exams', 'grade', 'SELECT')` = true |
-| `20261210` đề Công khai / Riêng | **chưa nạp** (viết 2026-12-10) | cần `20261027` nạp trước; checklist áp ở mục 8unvicies; sau khi nạp: `to_regprocedure('public.student_can_open_exam(boolean)')` khác NULL |
+| `20261027` phân loại đề ở trang chủ | đã nạp 2026-12-10 | postflight 12/12 = 0; `has_column_privilege('anon', 'public.exams', 'grade', 'SELECT')` = true |
+| `20261210` đề Công khai / Riêng | đã nạp 2026-12-10 | postflight đạt; phép thử bằng anon key 9/9 (2026-12-11); `to_regprocedure('public.student_can_open_exam(boolean)')` khác NULL. Nạp xong mọi đề là Riêng: mở Công khai ở `/admin/exams` |
 
 ### Cách kiểm, và cái bẫy của từng cách
 
