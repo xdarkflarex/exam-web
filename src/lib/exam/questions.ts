@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/client'
 import { describeAttemptLoadError } from '@/lib/exam/attempt-errors'
+import { displayPartNumber } from '@/lib/exam/parts'
 import type { Answer, ExamData, ExamMeta, Question } from '@/types'
 
 interface ExamAttemptQuestionBundleExam {
@@ -125,6 +126,7 @@ export async function getExamQuestionsForStudent(attemptId: string): Promise<{
   const part1: Question[] = []
   const part2: Question[] = []
   const part3: Question[] = []
+  const part4: Question[] = []
 
   const sortedQuestions = [...bundle.questions].sort((left, right) => {
     const partDifference = left.part_number - right.part_number
@@ -137,28 +139,31 @@ export async function getExamQuestionsForStudent(attemptId: string): Promise<{
     const answers = [...(row.answers || [])].sort(
       (left, right) => left.order_index - right.order_index
     )
+    const partNumber = displayPartNumber(row.question_type, row.part_number)
     const question: Question = {
       id: row.id,
       content: row.content,
       question_type: row.question_type,
       explanation: row.explanation ?? row.solution ?? undefined,
-      part_number: row.part_number,
+      part_number: partNumber,
       order_in_part: row.order_in_part,
       tikz_image_url: row.tikz_image_url ?? undefined,
       answers: row.question_type === 'essay' ? undefined : answers,
     }
 
-    if (row.part_number === 1) {
+    if (partNumber === 1) {
       part1.push(question)
-    } else if (row.part_number === 2) {
+    } else if (partNumber === 2) {
       part2.push(question)
-    } else if (row.part_number === 3) {
+    } else if (partNumber === 3) {
       part3.push(question)
+    } else if (partNumber === 4) {
+      part4.push(question)
     }
   }
 
   return {
-    examData: { part1, part2, part3, examMeta },
+    examData: { part1, part2, part3, part4, examMeta },
     examMode: bundle.exam.exam_mode,
     error: null,
   }

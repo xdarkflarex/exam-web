@@ -133,13 +133,18 @@ export interface PartGroup {
 }
 
 /**
- * Groups questions by question_type into the 3 standard parts.
+ * Groups questions by question_type into the standard parts, plus PHẦN IV for
+ * essays (`src/lib/exam/parts.ts`).
  */
 export function groupByPart(questions: ExportQuestion[]): PartGroup[] {
   const mc = questions.filter((q) => q.question_type === 'multiple_choice')
   const tf = questions.filter((q) => q.question_type === 'true_false')
+  const essay = questions.filter((q) => q.question_type === 'essay')
   const sa = questions.filter(
-    (q) => q.question_type !== 'multiple_choice' && q.question_type !== 'true_false'
+    (q) =>
+      q.question_type !== 'multiple_choice' &&
+      q.question_type !== 'true_false' &&
+      q.question_type !== 'essay'
   )
 
   const groups: PartGroup[] = []
@@ -165,6 +170,12 @@ export function groupByPart(questions: ExportQuestion[]): PartGroup[] {
     groups.push({
       label: 'PHẦN III. Thí sinh trả lời từ câu 1 đến câu ' + sa.length + '.',
       questions: sa,
+    })
+  }
+  if (essay.length) {
+    groups.push({
+      label: 'PHẦN IV. Tự luận. Thí sinh trình bày lời giải từ câu 1 đến câu ' + essay.length + '.',
+      questions: essay,
     })
   }
   return groups
@@ -200,6 +211,7 @@ export function buildExBlocksOrdered(
     if (part === 1) return 'PHẦN I.'
     if (part === 2) return 'PHẦN II.'
     if (part === 3) return 'PHẦN III.'
+    if (part === 4) return 'PHẦN IV.'
     return ''
   }
 

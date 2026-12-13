@@ -13,6 +13,7 @@
 // ============================================================================
 
 import type { EssayRubricCriterion } from '@/lib/essay-grading/prompt'
+import { displayPartNumber } from '../exam/parts.ts'
 
 export type QuestionType = 'multiple_choice' | 'true_false' | 'short_answer' | 'essay'
 
@@ -283,9 +284,13 @@ export interface SupabaseAttemptQueryResult {
 export function prepareRawAttemptData(queryResult: SupabaseAttemptQueryResult): RawAttemptData {
   const { examQuestions, studentAnswers, allAnswers } = queryResult
 
-  // Sort exam questions by part_number and order_in_part
+  // Sort exam questions by part and order_in_part. Phần hiển thị, không phải cột
+  // đã lưu — đề cũ lưu tự luận ở phần 3 (`src/lib/exam/parts.ts`); thiếu bước này
+  // thì số thứ tự câu ở trang kết quả lệch với trang làm bài.
+  const partOf = (eq: (typeof examQuestions)[number]) =>
+    displayPartNumber(eq.questions?.question_type ?? '', eq.part_number || 0)
   const sortedExamQuestions = [...examQuestions].sort((a, b) => {
-    const partDiff = (a.part_number || 0) - (b.part_number || 0)
+    const partDiff = partOf(a) - partOf(b)
     if (partDiff !== 0) return partDiff
     return (a.order_in_part || 0) - (b.order_in_part || 0)
   })

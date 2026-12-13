@@ -250,7 +250,7 @@ Chi tiết bắt buộc biết khi sửa hàm chấm: `20260722:1195-1205` **REN
 ### Pilot tự luận simulation
 
 1. Admin/teacher tạo `essay` + đáp án tham chiếu + rubric ở `/admin/questions/essay/new` qua RPC `create_essay_question`.
-2. Tạo đề simulation xếp `multiple_choice` vào phần 1, `true_false` phần 2, `short_answer|essay` phần 3; essay dùng **tổng thang điểm rubric** làm trọng số (`rubricTotal()` trong `src/lib/exam/scoring.ts`), khớp ngưỡng 0,0001 của `ESSAY_RUBRIC_SCORE_MISMATCH`.
+2. Tạo đề simulation xếp `multiple_choice` vào phần 1, `true_false` phần 2, `short_answer` phần 3, `essay` phần 4 (`partNumberForType` trong `src/lib/exam/parts.ts`; đề tạo trước 2026-12-13 lưu essay ở phần 3 và được hiển thị ở Phần 4 qua `displayPartNumber`); essay dùng **tổng thang điểm rubric** làm trọng số (`rubricTotal()` trong `src/lib/exam/scoring.ts`), khớp ngưỡng 0,0001 của `ESSAY_RUBRIC_SCORE_MISMATCH`.
 3. Học sinh nhập văn bản/LaTeX; submit RPC ghi answer hash/rubric version và trạng thái chờ duyệt.
 4. Admin results dẫn tới attempt detail. `EssayGradingPanel` tạo gói không kèm định danh, giáo viên copy sang AI và paste JSON về.
 5. Parser kiểm tra schema/ref/rubric/criteria/score. Giáo viên tự sửa rồi gọi `review_essay_answer`; RPC ghi `essay_grading_reviews` và tính lại điểm thang 10.

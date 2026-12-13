@@ -112,3 +112,16 @@ test('đường admin (student_answers nối questions): Đúng/Sai lưu rỗng 
   assert.equal(tf.trueFalseDetails?.length, 4)
   assert.ok(tf.trueFalseDetails?.every((d) => d.studentAnswer === null))
 })
+
+test('đề cũ lưu tự luận ở phần 3: trang kết quả vẫn xếp tự luận sau trả lời ngắn, như trang làm bài', () => {
+  const raw = prepareRawAttemptData({
+    examQuestions: [
+      { part_number: 3, order_in_part: 1, questions: question('q-essay', 'essay', []) },
+      { part_number: 3, order_in_part: 2, questions: question('q-sa', 'short_answer', SA_ANSWERS) },
+      { part_number: 1, order_in_part: 1, questions: question('q-mc', 'multiple_choice', MC_ANSWERS) },
+    ],
+    studentAnswers: [],
+    allAnswers: [...MC_ANSWERS, ...SA_ANSWERS],
+  })
+  assert.deepEqual(raw.questions.map((q) => q.id), ['q-mc', 'q-sa', 'q-essay'])
+})

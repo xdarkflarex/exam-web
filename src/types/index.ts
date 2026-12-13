@@ -49,5 +49,7 @@ export interface ExamData {
   part1: Question[];
   part2: Question[];
   part3: Question[];
+  /** Tự luận — xem `src/lib/exam/parts.ts`. */
+  part4: Question[];
   examMeta: ExamMeta;
 }
