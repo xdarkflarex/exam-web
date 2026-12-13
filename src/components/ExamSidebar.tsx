@@ -69,6 +69,7 @@ export default function ExamSidebar({
   const part1Questions = questions.filter(q => q.part_number === 1)
   const part2Questions = questions.filter(q => q.part_number === 2)
   const part3Questions = questions.filter(q => q.part_number === 3)
+  const part4Questions = questions.filter(q => q.part_number === 4)
 
   const handleQuestionClickMobile = (questionId: string, partNumber: number) => {
     onQuestionClick(questionId, partNumber)
@@ -216,7 +217,8 @@ export default function ExamSidebar({
 
               {renderQuestionGrid(part1Questions, 'Phần 1 - Trắc nghiệm', 0, true)}
               {renderQuestionGrid(part2Questions, 'Phần 2 - Đúng/Sai', part1Questions.length, true)}
-              {renderQuestionGrid(part3Questions, 'Phần 3 - Trả lời ngắn & Tự luận', part1Questions.length + part2Questions.length, true)}
+              {renderQuestionGrid(part3Questions, 'Phần 3 - Trả lời ngắn', part1Questions.length + part2Questions.length, true)}
+              {renderQuestionGrid(part4Questions, 'Phần 4 - Tự luận', part1Questions.length + part2Questions.length + part3Questions.length, true)}
 
               {/* Legend */}
               <div className="flex items-center gap-4 mt-4 pt-4 border-t border-slate-300 dark:border-slate-700">
@@ -309,7 +311,8 @@ export default function ExamSidebar({
             
             {renderQuestionGrid(part1Questions, 'Phần 1 - Trắc nghiệm', 0)}
             {renderQuestionGrid(part2Questions, 'Phần 2 - Đúng/Sai', part1Questions.length)}
-            {renderQuestionGrid(part3Questions, 'Phần 3 - Trả lời ngắn & Tự luận', part1Questions.length + part2Questions.length)}
+            {renderQuestionGrid(part3Questions, 'Phần 3 - Trả lời ngắn', part1Questions.length + part2Questions.length)}
+            {renderQuestionGrid(part4Questions, 'Phần 4 - Tự luận', part1Questions.length + part2Questions.length + part3Questions.length)}
 
             {/* Legend */}
             <div className="flex items-center gap-4 mt-4 pt-4 border-t border-slate-300 dark:border-slate-700">

@@ -17,7 +17,8 @@ import {
  *
  * NHÓM THEO PHẦN, SUY TỪ `questionType`. Cấu trúc đề của Bộ GD&ĐT chính là
  * cấu trúc theo dạng câu: Phần 1 trắc nghiệm, Phần 2 đúng/sai, Phần 3 trả lời
- * ngắn (xem `docs/SCORING.md` và `ExamData.part1/2/3`). Nên không cần đọc thêm
+ * ngắn, Phần 4 tự luận (xem `docs/SCORING.md`, `src/lib/exam/parts.ts` và
+ * `ExamData.part1..4`). Nên không cần đọc thêm
  * `part_number` — thứ `AttemptQuestionView` không mang sang — mà vẫn ra đúng
  * cách chia mà học sinh thấy trong phòng thi.
  *

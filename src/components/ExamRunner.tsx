@@ -373,7 +373,7 @@ export default function ExamRunner({ attemptId, examData, startTime }: ExamRunne
     }
   }
 
-  const allQuestions = [...examData.part1, ...examData.part2, ...examData.part3]
+  const allQuestions = [...examData.part1, ...examData.part2, ...examData.part3, ...examData.part4]
 
   /*
     LƯU NHÁP BÀI LÀM TRÊN MÁY HỌC SINH — xem `src/lib/exam/draft.ts`.
@@ -393,7 +393,7 @@ export default function ExamRunner({ attemptId, examData, startTime }: ExamRunne
   useEffect(() => {
     pruneDrafts()
     const ids = new Set(
-      [...examData.part1, ...examData.part2, ...examData.part3].map((question) => question.id)
+      [...examData.part1, ...examData.part2, ...examData.part3, ...examData.part4].map((question) => question.id)
     )
     const draft = loadDraft(attemptId, ids)
     if (!draft) return
@@ -436,7 +436,8 @@ export default function ExamRunner({ attemptId, examData, startTime }: ExamRunne
   const PARTS = [
     { number: 1, questions: examData.part1, label: 'Phần 1', title: 'Phần 1: Trắc nghiệm nhiều lựa chọn', startIndex: 0 },
     { number: 2, questions: examData.part2, label: 'Phần 2', title: 'Phần 2: Đúng / Sai', startIndex: examData.part1.length },
-    { number: 3, questions: examData.part3, label: 'Phần 3', title: 'Phần 3: Trả lời ngắn và tự luận', startIndex: examData.part1.length + examData.part2.length },
+    { number: 3, questions: examData.part3, label: 'Phần 3', title: 'Phần 3: Trả lời ngắn', startIndex: examData.part1.length + examData.part2.length },
+    { number: 4, questions: examData.part4, label: 'Phần 4', title: 'Phần 4: Tự luận', startIndex: examData.part1.length + examData.part2.length + examData.part3.length },
   ] as const
 
   const getAnsweredQuestionIds = (): Set<string> => {

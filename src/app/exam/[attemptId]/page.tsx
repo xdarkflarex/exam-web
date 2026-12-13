@@ -93,11 +93,12 @@ export default function ExamEntryPage() {
       }
 
       // Debug: Log questions count
-      const totalQuestions = examData.part1.length + examData.part2.length + examData.part3.length
+      const totalQuestions = examData.part1.length + examData.part2.length + examData.part3.length + examData.part4.length
       console.log('✅ Questions loaded successfully:')
       console.log('   - Part 1:', examData.part1.length)
       console.log('   - Part 2:', examData.part2.length) 
       console.log('   - Part 3:', examData.part3.length)
+      console.log('   - Part 4:', examData.part4.length)
       console.log('   - Total questions:', totalQuestions)
 
       if (totalQuestions === 0) {

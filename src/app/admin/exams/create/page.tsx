@@ -16,6 +16,7 @@ import {
   rubricTotal,
 } from '@/lib/exam/scoring'
 import type { ScoringProfile } from '@/lib/exam/scoring'
+import { partNumberForType } from '@/lib/exam/parts'
 import type { ExamMode } from '@/types'
 
 /**
@@ -501,9 +502,7 @@ export default function CreateExamPage() {
 
     const orderByPart: Record<number, number> = { 1: 0, 2: 0, 3: 0 }
     const examQuestions = pickedQuestions.map((question) => {
-      const partNumber = question.questionType === 'multiple_choice'
-        ? 1
-        : question.questionType === 'true_false' ? 2 : 3
+      const partNumber = partNumberForType(question.questionType)
       orderByPart[partNumber] += 1
       return {
         exam_id: examId,

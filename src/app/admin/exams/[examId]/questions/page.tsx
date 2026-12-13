@@ -25,6 +25,7 @@ import {
   rubricTotal,
 } from '@/lib/exam/scoring'
 import type { ScoringProfile } from '@/lib/exam/scoring'
+import { displayPartNumber } from '@/lib/exam/parts'
 
 interface Answer {
   id: string
@@ -101,7 +102,8 @@ interface ScoreIssue {
 const partLabel: Record<number, string> = {
   1: 'Phần I — Trắc nghiệm',
   2: 'Phần II — Đúng / Sai',
-  3: 'Phần III — Trả lời ngắn / Tự luận',
+  3: 'Phần III — Trả lời ngắn',
+  4: 'Phần IV — Tự luận',
 }
 
 /** Thứ tự hiển thị trong bảng tổng kết điểm — theo thứ tự phần của đề thi. */
@@ -243,7 +245,8 @@ export default function ExamQuestionsPage() {
           question_type: q.question_type,
           solution: q.solution,
           tikz_code: q.tikz_code,
-          part_number: eq.part_number,
+          // Phần hiển thị, không phải cột đã lưu: đề cũ lưu tự luận ở phần 3.
+          part_number: displayPartNumber(q.question_type, eq.part_number),
           order_in_part: eq.order_in_part,
           answers: answersByQuestion[q.id] || [],
           score: typeof eq.score === 'number' ? eq.score : 0,
@@ -252,6 +255,9 @@ export default function ExamQuestionsPage() {
         }]
       })
 
+      formattedQuestions.sort((a, b) =>
+        a.part_number - b.part_number || a.order_in_part - b.order_in_part
+      )
       setQuestions(formattedQuestions)
       setScoreDraft(Object.fromEntries(
         formattedQuestions.map(question => [question.id, formatScoreInput(question.score)])
