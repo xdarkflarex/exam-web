@@ -500,7 +500,7 @@ export default function CreateExamPage() {
       }
     }
 
-    const orderByPart: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0 }
+    const orderByPart: Record<number, number> = { 1: 0, 2: 0, 3: 0 }
     const examQuestions = pickedQuestions.map((question) => {
       const partNumber = partNumberForType(question.questionType)
       orderByPart[partNumber] += 1
