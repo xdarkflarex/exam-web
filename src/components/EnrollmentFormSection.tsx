@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import TurnstileWidget, { CAPTCHA_REQUIRED } from '@/components/TurnstileWidget'
 import { Phone, Mail, User, Users, GraduationCap, CheckCircle, AlertCircle, Loader2, ArrowRight, MessageSquare } from 'lucide-react'
 import SectionHeading from '@/components/landing/SectionHeading'
 import { surfaceClass, type SectionSurface } from '@/components/landing/sectionSurface'
@@ -42,6 +43,12 @@ export default function EnrollmentFormSection({
   const [errors, setErrors] = useState<Partial<FormState>>({})
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [message, setMessage] = useState('')
+  // Chống bot (2026-12-14): token Turnstile dùng một lần, lấy mới sau mỗi lần gửi.
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaReset, setCaptchaReset] = useState(0)
+  // Form nằm cuối trang chủ: chỉ nạp ô Cloudflare khi người xem bắt đầu điền,
+  // không bắt mọi lượt xem trang chủ tải script của Cloudflare.
+  const [engaged, setEngaged] = useState(false)
 
   const validate = (): boolean => {
     const newErrors: Partial<FormState> = {}
@@ -73,6 +80,13 @@ export default function EnrollmentFormSection({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!validate()) return
+    if (CAPTCHA_REQUIRED && !captchaToken) {
+      setStatus('error')
+      setMessage('Đợi ô kiểm tra chống bot báo thành công rồi bấm gửi.')
+      return
+    }
+    const token = captchaToken
+    setCaptchaToken(null)
 
     setStatus('loading')
     setMessage('')
@@ -81,7 +95,7 @@ export default function EnrollmentFormSection({
       const res = await fetch('/api/enrollments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, captchaToken: token }),
       })
 
       const data = await res.json()
@@ -98,6 +112,8 @@ export default function EnrollmentFormSection({
     } catch {
       setStatus('error')
       setMessage('Không thể kết nối. Vui lòng kiểm tra mạng và thử lại.')
+    } finally {
+      setCaptchaReset(value => value + 1)
     }
   }
 
@@ -156,7 +172,7 @@ export default function EnrollmentFormSection({
 
           {/* Form */}
           {status !== 'success' && (
-            <form onSubmit={handleSubmit} noValidate>
+            <form onSubmit={handleSubmit} onFocus={() => setEngaged(true)} noValidate>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 {/* Tên học viên */}
                 <div className="sm:col-span-2">
@@ -321,10 +337,17 @@ export default function EnrollmentFormSection({
                 </div>
               )}
 
+              {/* Ô chống bot Cloudflare; chỉ hiện khi đã đặt site key. */}
+              {CAPTCHA_REQUIRED && (
+                <div className="mt-5">
+                  {engaged && <TurnstileWidget action="enrollment" onToken={setCaptchaToken} resetSignal={captchaReset} />}
+                </div>
+              )}
+
               {/* Submit */}
               <button
                 type="submit"
-                disabled={status === 'loading'}
+                disabled={status === 'loading' || (CAPTCHA_REQUIRED && !captchaToken)}
                 className="mt-6 w-full sm:w-auto px-8 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-400 text-white font-semibold text-base shadow-lg shadow-teal-600/20 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-2"
               >
                 {status === 'loading' ? (

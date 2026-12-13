@@ -82,12 +82,14 @@ Không dùng `npm install` chỉ để chạy project nếu không chủ ý cậ
 | `SUPABASE_SERVICE_KEY` | Enrollment/account creation server-only | Có cho các flow đó |
 | `NEXT_PUBLIC_SITE_URL` | OAuth callback origin chuẩn | Production |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Site key Cloudflare Turnstile cho ô chống bot ở đăng ký / đăng nhập (công khai theo thiết kế) | Không; để trống là tắt. Secret key nằm ở Supabase, không ở app: mục 3bis |
+| `TURNSTILE_SECRET_KEY` | Secret Turnstile cho form Đăng ký học `POST /api/enrollments` (app tự hỏi Cloudflare, vì form này không qua Supabase Auth). Server-only | Không; trống là không kiểm. Đặt cùng lúc với site key: mục 3bis |
 | `RESEND_API_KEY` | Gửi OTP admin | Production nếu OTP bật |
 | `EMAIL_FROM` | Sender OTP | Production nếu OTP bật |
 | `OCR_PROVIDER`, `OCR_API_KEY`, `OCR_MODEL` | OCR ảnh tự luận, server-only | Không; để trống thì pipeline tắt |
 | `DEEPSEEK_API_KEY`, `DEEPSEEK_MODEL` | Chấm tự luận theo rubric, server-only | Không; để trống thì pipeline tắt |
 | `ESSAY_AI_ENABLED`, `ESSAY_AI_AUTO_FINALIZE` | Hai kill-switch tách rời của pipeline chấm AI | Không; mặc định `false` |
 | `ESSAY_AI_CONFIDENCE_MIN`, `ESSAY_AI_MONTHLY_COST_CAP` | Ngưỡng auto-chốt và trần chi phí | Không; thiếu thì fail-closed |
+| `ESSAY_AI_MAX_ATTEMPTS_PER_EXAM_PER_DAY` | Mỗi người, mỗi đề tối đa bao nhiêu lượt được AI chấm tự luận trong một ngày giờ VN (`src/lib/essay-ai/daily-exam-limit.ts`) | Không; trống = 1 (thầy chốt 2026-12-14), `0` = bỏ giới hạn |
 | `ESSAY_AI_OVERRIDE_MIN_COMPARED`, `ESSAY_AI_OVERRIDE_MAX_CHANGED_RATE`, `ESSAY_AI_OVERRIDE_MAX_SERIOUS_RATE` | Ngưỡng của kill-switch tự động theo mức chấm đè | Không; thiếu hoặc sai định dạng thì dùng mặc định thận trọng (20 / 0.3 / 0.05) |
 | `CRON_SECRET` | Bearer token cho `POST /api/essay-ai/grade-queue` | Có, nếu muốn chạy worker; thiếu thì route trả 503 |
 
@@ -135,9 +137,25 @@ luôn qua; `2x00000000000000000000AB` luôn chặn; `3x00000000000000000000FF` l
 bắt bấm). Token của key thử không qua được secret thật, và đừng bao giờ dán secret
 thử vào Supabase: làm vậy là token nào cũng qua.
 
-Giới hạn còn lại: `POST /api/auth/signup` vẫn trả "Email này đã được đăng ký"
-TRƯỚC khi Supabase kiểm token. CAPTCHA chặn tạo tài khoản hàng loạt, chưa chặn dò
-xem email nào đã có tài khoản.
+**Form Đăng ký học** (`/api/enrollments`, nút nổi góc phải và khối cuối trang
+chủ, từ 2026-12-14) không đi qua Supabase Auth nên app tự kiểm token với
+Cloudflare. Ở bước 2 thêm luôn `TURNSTILE_SECRET_KEY` = **Secret key** (cùng
+secret dán ở bước 4) vào Vercel. Đặt secret mà chưa có site key là form từ chối
+mọi đơn; có site key mà chưa có secret thì form có ô kiểm tra nhưng server chưa
+kiểm. Thử ở bước 5: gửi một đơn đăng ký học, đơn phải hiện ở `/admin/enrollments`.
+
+**Supabase Auth → Rate Limits** (cùng trang Attack Protection): giữ mức mặc định
+hoặc siết "Sign-ups and sign-ins" theo IP. Trường học dùng chung một IP Wi-Fi, nên
+đừng siết dưới khoảng 30 lần/5 phút cho đăng nhập.
+
+**Nhánh `feat/link-khach`** (khách làm đề không cần tài khoản) dùng anonymous
+sign-in. Bật CAPTCHA ở Supabase là `signInAnonymously` cũng phải kèm token; xem
+lại nhánh đó trước khi gộp nếu CAPTCHA đã bật.
+
+Đã vá 2026-12-14: `POST /api/auth/signup` không còn tự đọc `profiles` để báo
+"Email này đã được đăng ký" TRƯỚC khi Supabase kiểm token. Email trùng giờ chỉ
+được báo sau khi token đạt, nên bot không qua ô kiểm tra thì không dò được email
+nào đã có tài khoản.
 
 ## 4. Lệnh phát triển
 

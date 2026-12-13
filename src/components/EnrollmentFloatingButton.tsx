@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import TurnstileWidget, { CAPTCHA_REQUIRED } from '@/components/TurnstileWidget'
 import { UserPlus, X, Phone, Mail, User, Users, GraduationCap, CheckCircle, AlertCircle, Loader2, ArrowRight, MessageSquare } from 'lucide-react'
 
 const CLASSES = ['Toán 10', 'Toán 11', 'Toán 12', 'Tin học'] as const
@@ -31,6 +32,9 @@ export default function EnrollmentFloatingButton() {
   const [errors, setErrors] = useState<Partial<FormState>>({})
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [message, setMessage] = useState('')
+  // Chống bot (2026-12-14): token Turnstile dùng một lần, lấy mới sau mỗi lần gửi.
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaReset, setCaptchaReset] = useState(0)
   const [pulse, setPulse] = useState(true)
 
   useEffect(() => {
@@ -62,13 +66,20 @@ export default function EnrollmentFloatingButton() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!validate()) return
+    if (CAPTCHA_REQUIRED && !captchaToken) {
+      setStatus('error')
+      setMessage('Đợi ô kiểm tra chống bot báo thành công rồi bấm gửi.')
+      return
+    }
+    const token = captchaToken
+    setCaptchaToken(null)
     setStatus('loading')
     setMessage('')
     try {
       const res = await fetch('/api/enrollments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, captchaToken: token }),
       })
       const data = await res.json()
       if (data.success) {
@@ -83,6 +94,8 @@ export default function EnrollmentFloatingButton() {
     } catch {
       setStatus('error')
       setMessage('Không thể kết nối. Vui lòng thử lại.')
+    } finally {
+      setCaptchaReset(value => value + 1)
     }
   }
 
@@ -289,10 +302,17 @@ export default function EnrollmentFloatingButton() {
                     </div>
                   )}
 
+                  {/* Ô chống bot Cloudflare; chỉ hiện khi đã đặt site key. */}
+                  {CAPTCHA_REQUIRED && (
+                    <div className="mt-5">
+                      <TurnstileWidget action="enrollment" onToken={setCaptchaToken} resetSignal={captchaReset} />
+                    </div>
+                  )}
+
                   {/* Submit */}
                   <button
                     type="submit"
-                    disabled={status === 'loading'}
+                    disabled={status === 'loading' || (CAPTCHA_REQUIRED && !captchaToken)}
                     className="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-400 text-white font-semibold shadow-lg shadow-teal-600/20 transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                   >
                     {status === 'loading' ? (

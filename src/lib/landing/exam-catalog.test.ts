@@ -9,11 +9,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  catalogPageHref,
   countByGrade,
   countByMode,
   examBadges,
   filterCatalog,
   filterHref,
+  groupCatalogByGrade,
   normalize,
   readGradeFilter,
   readModeFilter,
@@ -92,4 +94,44 @@ test('chip giữ nguyên bộ lọc khác và luôn neo về #exams', () => {
   assert.equal(filterHref({ q: 'tích phân' }, { lop: '12' }), '/?q=t%C3%ADch+ph%C3%A2n&lop=12#exams')
   assert.equal(filterHref({ lop: '12', kieu: 'on-tap' }, { lop: null }), '/?kieu=on-tap#exams')
   assert.equal(filterHref({}, {}), '/#exams')
+})
+
+test('groupCatalogByGrade: 12 → 11 → 10 → mọi lớp, mỗi đề đúng một khối, bỏ khối rỗng', () => {
+  const exams = [
+    { id: 'a', title: 'A', duration: 90, grade: 10 },
+    { id: 'b', title: 'B', duration: 90, grade: 12 },
+    { id: 'c', title: 'C', duration: 90, grade: null },
+    { id: 'd', title: 'D', duration: 90, grade: 12 },
+  ]
+  const groups = groupCatalogByGrade(exams)
+  assert.deepEqual(
+    groups.map((g) => [g.key, g.exams.map((e) => e.id)]),
+    [
+      ['lop-12', ['b', 'd']],
+      ['lop-10', ['a']],
+      ['moi-lop', ['c']],
+    ]
+  )
+})
+
+test('groupCatalogByGrade: chưa đọc được cột grade thì một khối "Tất cả đề", không đoán lớp', () => {
+  const groups = groupCatalogByGrade([
+    { id: 'a', title: 'A', duration: 90 },
+    { id: 'b', title: 'B', duration: 90 },
+  ])
+  assert.equal(groups.length, 1)
+  assert.equal(groups[0].key, 'tat-ca')
+  assert.equal(groups[0].exams.length, 2)
+  assert.deepEqual(groupCatalogByGrade([]), [])
+})
+
+test('groupCatalogByGrade: đề lớp lạ không biến mất', () => {
+  const groups = groupCatalogByGrade([{ id: 'x', title: 'X', duration: 0, grade: 9 }])
+  assert.deepEqual(groups.map((g) => g.key), ['khac'])
+})
+
+test('catalogPageHref giữ bộ lọc khác và bỏ tham số rỗng', () => {
+  assert.equal(catalogPageHref({}, { lop: '12' }), '/de-thi?lop=12')
+  assert.equal(catalogPageHref({ q: 'hk1', lop: '11' }, { lop: null }), '/de-thi?q=hk1')
+  assert.equal(catalogPageHref({ lop: '11' }, { kieu: 'thi-thu' }), '/de-thi?lop=11&kieu=thi-thu')
 })

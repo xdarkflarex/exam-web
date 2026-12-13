@@ -1,6 +1,3 @@
-import { createClient } from '@supabase/supabase-js'
-import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
 import Link from 'next/link'
 import { BookOpen, Target, TrendingUp, Clock, Award, ArrowRight, CheckCircle, Sparkles, ListOrdered } from 'lucide-react'
 import ScrollRevealClient from '@/components/ScrollRevealClient'
@@ -33,7 +30,13 @@ import {
   readModeFilter,
   type CatalogExam,
 } from '@/lib/landing/exam-catalog'
-import { withNextParam } from '@/lib/auth/next-path'
+import { examEntryHref, getIsAuthenticated } from '@/lib/landing/session'
+import {
+  createPublicSupabaseClient,
+  getPublishedExamCatalog,
+  withQuestionCountsBulk,
+} from '@/lib/landing/public-catalog'
+import ExamSlider from '@/components/landing/ExamSlider'
 
 export const dynamic = 'force-dynamic'
 
@@ -96,58 +99,6 @@ const DEFAULT_CONTENT = {
 }
 
 /**
- * Create public Supabase client for landing page
- * Uses anon key - no authentication required
- */
-function createPublicSupabaseClient() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      global: {
-        fetch: (url: any, options: any) =>
-          fetch(url, { ...options, cache: 'no-store' }),
-      },
-    }
-  )
-}
-
-/**
- * Kiểm tra người dùng hiện tại đã đăng nhập chưa.
- *
- * Dùng `createServerClient` (@supabase/ssr) để đọc cookie session — khác với
- * `createPublicSupabaseClient()` ở trên vốn luôn ở mức anon. Chỉ cần biết
- * "có session hay không" để bỏ nhãn "Cần đăng nhập" ở lưới truy cập nhanh;
- * KHÔNG đọc profile/email/lớp của học sinh và không dùng để nới quyền dữ liệu.
- *
- * Trang này đã `force-dynamic` nên việc đọc cookie không làm mất cache.
- */
-async function getIsAuthenticated() {
-  try {
-    const cookieStore = await cookies()
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          get(name: string) {
-            return cookieStore.get(name)?.value
-          },
-          // Landing page là Server Component: không được ghi cookie ở đây.
-          // Việc refresh session do middleware lo.
-          set() {},
-          remove() {},
-        },
-      }
-    )
-    const { data: { user } } = await supabase.auth.getUser()
-    return Boolean(user)
-  } catch {
-    return false
-  }
-}
-
-/**
  * Fetch landing page content from site_settings
  * Uses public client - no authentication required
  */
@@ -191,77 +142,6 @@ async function getLandingContent() {
     console.error('Error fetching landing content:', error)
     return DEFAULT_CONTENT
   }
-}
-
-/**
- * Danh mục đề công khai cho trang chủ.
- *
- * HAI ĐIỀU PHẢI NHỚ KHI SỬA CÂU SELECT NÀY:
- *
- * 1. `anon` chỉ được cấp vài CỘT của `exams` (`20260722:3339`), và grant theo
- *    cột của Postgres từ chối **cả câu** khi chạm cột chưa cấp. Thêm `grade`
- *    mà chưa nạp `20261027_landing_exam_catalog.sql` là khối đề biến mất sạch
- *    khỏi trang chủ với mọi khách, im lặng. Vì vậy có hai câu: câu đầy đủ, và
- *    câu rút gọn chạy khi câu đầy đủ bị từ chối.
- * 2. Trước bản này, hàm đếm số câu hỏi cho MỌI đề lấy về. Danh mục giờ lấy tới
- *    60 đề để đếm cho các chip lọc, nên đếm số câu phải tách ra và chỉ chạy
- *    cho những đề THỰC SỰ hiện lên — 6 request thay vì 60.
- *
- * Trả `classified: false` khi chưa đọc được `grade`; giao diện tự ẩn phần lọc
- * theo lớp thay vì hiện một bộ lọc không lọc được gì.
- */
-async function getPublishedExamCatalog(poolSize: number = 60): Promise<{
-  exams: CatalogExam[]
-  classified: boolean
-}> {
-  const supabase = createPublicSupabaseClient()
-
-  const query = (columns: string) =>
-    supabase
-      .from('exams')
-      .select(columns)
-      .eq('is_published', true)
-      .in('exam_mode', ['simulation', 'practice'])
-      .order('created_at', { ascending: false })
-      .limit(poolSize)
-
-  try {
-    const full = await query('id, title, subject, duration, exam_mode, grade, description')
-    if (!full.error && full.data) {
-      return { exams: full.data as unknown as CatalogExam[], classified: true }
-    }
-
-    const lite = await query('id, title, subject, duration, exam_mode')
-    return { exams: (lite.data || []) as unknown as CatalogExam[], classified: false }
-  } catch (error) {
-    console.error('Error fetching exam catalog:', error)
-    return { exams: [], classified: false }
-  }
-}
-
-/**
- * Bổ sung số câu hỏi cho đúng những đề sắp hiện.
- *
- * Đếm bằng `count: 'exact', head: true` nên không tải nội dung câu hỏi nào về.
- * Nếu `anon` không đọc được `exam_questions` (RLS) thì count = 0 và card ẩn
- * dòng đó — không hiện số bịa.
- */
-async function withQuestionCounts(exams: CatalogExam[]): Promise<CatalogExam[]> {
-  if (exams.length === 0) return []
-  const supabase = createPublicSupabaseClient()
-  return await Promise.all(
-    exams.map(async (exam) => {
-      try {
-        const { count } = await supabase
-          .from('exam_questions')
-          .select('id', { count: 'exact', head: true })
-          .eq('exam_id', exam.id)
-        return { ...exam, question_count: count || 0 }
-      } catch {
-        return { ...exam, question_count: 0 }
-      }
-    })
-  )
 }
 
 /**
@@ -378,13 +258,8 @@ const BENEFIT_TONES = [
  */
 const EXAM_RAILS = ['#14b8a6', '#6366f1', '#f59e0b', '#10b981'] as const
 
-/**
- * Link của một thẻ đề. Chưa đăng nhập thì đi thẳng tới /login mang `next` (thay
- * vì để middleware chuyển hướng thêm một bước), đăng nhập xong vào đúng đề.
- */
-function examEntryHref(preparePath: string, isAuthenticated: boolean): string {
-  return isAuthenticated ? preparePath : withNextParam('/login', preparePath)
-}
+/** Số đề trên slide đề chạy. Đủ để chạy vài vòng, không bắt tải cả kho. */
+const SLIDER_COUNT = 12
 
 function examRail(subject?: string | null): string {
   const key = (subject || '').trim()
@@ -469,7 +344,22 @@ export default async function LandingPage({
     mode: modeFilter,
     query,
   })
-  const exams = await withQuestionCounts(matching.slice(0, displayCount))
+  /*
+    Slide đề chạy: các đề MỚI NHẤT của cả danh mục, không theo bộ lọc của khối
+    đề bên dưới — slide là "đề đang mở", bộ lọc là việc của khối kia. Đếm số câu
+    một lần cho hợp của hai tập (một truy vấn, `withQuestionCountsBulk`).
+  */
+  const sliderPool = catalog.exams.slice(0, SLIDER_COUNT)
+  const shown = matching.slice(0, displayCount)
+  const counted = await withQuestionCountsBulk(
+    [...new Map([...shown, ...sliderPool].map((exam) => [exam.id, exam])).values()]
+  )
+  const countOf = new Map(counted.map((exam) => [exam.id, exam.question_count ?? 0]))
+  const exams = shown.map((exam) => ({ ...exam, question_count: countOf.get(exam.id) ?? 0 }))
+  const sliderSlides = sliderPool.map((exam) => ({
+    exam: { ...exam, question_count: countOf.get(exam.id) ?? 0 },
+    href: examEntryHref(exam.id, isAuthenticated),
+  }))
   const hiddenCount = Math.max(0, matching.length - exams.length)
   const filterActive = Boolean(query || gradeFilter || modeFilter)
 
@@ -482,6 +372,7 @@ export default async function LandingPage({
 
   const defaultSectionsOrder = [
     { id: 'hero', label: 'Hero Carousel', visible: true },
+    { id: 'exam_slider', label: 'Slide đề thi chạy', visible: true },
     { id: 'exam_countdown', label: 'Đếm ngược kỳ thi', visible: true },
     { id: 'stats', label: 'Số liệu nền tảng', visible: true },
     { id: 'quick_access', label: 'Truy cập nhanh', visible: true },
@@ -538,6 +429,8 @@ export default async function LandingPage({
     switch (id) {
       case 'exam_countdown':
         return countdown.visible
+      case 'exam_slider':
+        return showExams && sliderSlides.length >= 2
       case 'stats':
         return stats.exams > 0 || stats.topics > 0 || stats.theories > 0 || stats.posts > 0
       case 'knowledge_topics':
@@ -725,6 +618,35 @@ export default async function LandingPage({
               </section>
             )
 
+          case 'exam_slider':
+            return showExams && sliderSlides.length >= 2 ? (
+              <section
+                key="exam_slider"
+                aria-labelledby="exam-slider-title"
+                className={`py-12 sm:py-14 ${surfaceClass(sectionSurface('exam_slider'))}`}
+              >
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                  <SectionHeading
+                    id="exam-slider-title"
+                    kicker="Đề mới"
+                    title="Đề thi đang mở"
+                    subtitle="Đề công khai mới nhất — bấm vào là làm."
+                    className="mb-8"
+                  />
+                  <ExamSlider slides={sliderSlides} />
+                  <p className="mt-6 text-center">
+                    <Link
+                      href="/de-thi"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:underline dark:text-teal-300"
+                    >
+                      Xem kho đề theo lớp
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </Link>
+                  </p>
+                </div>
+              </section>
+            ) : null
+
           case 'exam_countdown':
             return countdown.visible ? (
               <ExamCountdown
@@ -811,7 +733,7 @@ export default async function LandingPage({
                       */}
                       <ScrollRevealClient className={examLeadSpan}>
                         <Link
-                          href={examEntryHref(`/exam/prepare/${exams[0].id}`, isAuthenticated)}
+                          href={examEntryHref(exams[0].id, isAuthenticated)}
                           className={`group flex h-full flex-col justify-between overflow-hidden bento-tile-lead paper-grid ruler-edge p-6 pt-9 sm:p-8 sm:pt-11 ${
                             examLeadIsWide ? 'lg:flex-row lg:items-center lg:gap-12' : ''
                           }`}
@@ -895,7 +817,7 @@ export default async function LandingPage({
                           }
                         >
                           <Link
-                            href={examEntryHref(`/exam/prepare/${exam.id}`, isAuthenticated)}
+                            href={examEntryHref(exam.id, isAuthenticated)}
                             className="group bento-tile flex h-full flex-col py-4 pl-6 pr-4 bento-rail"
                             style={{ '--rail': examRail(exam.subject) } as React.CSSProperties}
                           >
@@ -954,17 +876,17 @@ export default async function LandingPage({
                     {/* Nói thẳng còn bao nhiêu đề nữa, kèm đường đi tới chúng.
                         Đây là chỗ duy nhất trên trang chủ mà việc đăng nhập có
                         một lý do CỤ THỂ, đo được, thay vì một lời mời chung. */}
-                    {hiddenCount > 0 && (
-                      <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
-                        Còn {hiddenCount} đề nữa trong phần này.{' '}
-                        <Link
-                          href={isAuthenticated ? '/student/exams' : '/login'}
-                          className="font-semibold text-teal-700 dark:text-teal-300 hover:underline"
-                        >
-                          {isAuthenticated ? 'Xem tất cả đề' : 'Đăng nhập để xem tất cả'}
-                        </Link>
-                      </p>
-                    )}
+                    {/* Kho đề `/de-thi` là công khai, nên link không còn phải
+                        rẽ theo đã/chưa đăng nhập như bản trước. */}
+                    <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
+                      {hiddenCount > 0 ? `Còn ${hiddenCount} đề nữa trong phần này. ` : ''}
+                      <Link
+                        href={gradeFilter ? `/de-thi?lop=${gradeFilter}` : '/de-thi'}
+                        className="font-semibold text-teal-700 dark:text-teal-300 hover:underline"
+                      >
+                        Xem kho đề theo lớp →
+                      </Link>
+                    </p>
                     </>
                   ) : filterActive ? (
                     <div className="text-center py-12">

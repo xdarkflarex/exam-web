@@ -68,6 +68,7 @@ import {
 } from './override-guard'
 import { computeOverrideStats, type TeacherReviewRow } from './override-stats'
 import { redactPii } from './redaction'
+import { attemptAllowedToday, readDailyExamLimit, startOfVietnamDay } from './daily-exam-limit'
 import {
   clampLimit,
   mapPackageError,
@@ -119,6 +120,12 @@ export interface BatchReport {
   triggerCounts: Partial<Record<ReviewTrigger, number>>
   /** Đếm theo lý do bỏ qua. */
   skipReasons: Partial<Record<SkipReason, number>>
+  /**
+   * Số bài để sang ngày mai vì cùng người đã được AI chấm đề này hôm nay
+   * (`daily-exam-limit.ts`). Đã tính trong `skipped`; tách riêng để trang làm
+   * bài báo được cho học sinh biết vì sao chưa có điểm.
+   */
+  deferredToday: number
   estimatedCostUsd: number
   monthToDateCostUsd: number
   flags: {
@@ -185,6 +192,7 @@ export async function runGradingBatch(
     providerErrors: 0,
     triggerCounts: {},
     skipReasons: {},
+    deferredToday: 0,
     estimatedCostUsd: 0,
     monthToDateCostUsd: 0,
     flags: { enabled: flags.enabled, autoFinalize: flags.autoFinalize },
@@ -267,6 +275,9 @@ export async function runGradingBatch(
   }
   report.overrideGuardBlocked = overrideGuard.blocked
 
+  const dailyLimit = readDailyExamLimit(process.env)
+  const dailyVerdicts = new Map<string, DailyVerdict>()
+
   for (const item of queue) {
     await processOne({
       admin,
@@ -275,6 +286,8 @@ export async function runGradingBatch(
       modelName,
       flags,
       overrideGuard,
+      dailyLimit,
+      dailyVerdicts,
       item,
       report,
     })
@@ -386,6 +399,9 @@ async function evaluateOverrideForBatch(
 interface QueueItem {
   studentAnswerId: string
   attemptId: string
+  /** Chủ bài và đề, để áp hạn mức "mỗi đề AI chấm tối đa N lượt mỗi ngày". */
+  studentId: string | null
+  examId: string | null
   questionId: string
   /** Snapshot lúc nộp. `ai_finalize_essay_answer` so với chính giá trị này. */
   gradingRubricVersion: number | null
@@ -403,9 +419,15 @@ interface ProcessContext {
    * bài trong cùng lượt, và tính lại chỉ thêm truy vấn.
    */
   overrideGuard: OverrideVerdict
+  /** `ESSAY_AI_MAX_ATTEMPTS_PER_EXAM_PER_DAY`, đọc một lần cho cả lượt. 0 = không giới hạn. */
+  dailyLimit: number
+  /** Kết quả hạn mức theo ngày, nhớ theo attempt để lượt nhiều câu chỉ hỏi một lần. */
+  dailyVerdicts: Map<string, DailyVerdict>
   item: QueueItem
   report: BatchReport
 }
+
+type DailyVerdict = 'allowed' | 'deferred' | 'check_failed'
 
 async function processOne(ctx: ProcessContext): Promise<void> {
   const { admin, item, report } = ctx
@@ -449,6 +471,16 @@ async function processOne(ctx: ProcessContext): Promise<void> {
   // không trả tiền lần nữa; kết quả cũ vẫn còn nguyên trong nhật ký.
   if (await usageExists(admin, inputHash)) {
     recordSkip(report, 'already_graded_same_input')
+    return
+  }
+
+  // Hạn mức theo ngày: đặt SAU các phép bỏ qua miễn phí ở trên và NGAY TRƯỚC
+  // lời gọi tốn tiền. Bài bị hoãn KHÔNG ghi `essay_ai_usage` (không tốn gì) và
+  // vẫn `pending_review`, nên cron ngày mai lấy lại được.
+  const daily = await checkDailyExamLimit(ctx)
+  if (daily !== 'allowed') {
+    if (daily === 'deferred') report.deferredToday += 1
+    recordSkip(report, daily === 'deferred' ? 'daily_exam_limit' : 'daily_limit_check_failed')
     return
   }
 
@@ -506,6 +538,61 @@ async function processOne(ctx: ProcessContext): Promise<void> {
     grade,
     triggers: decision.triggers,
   })
+}
+
+/**
+ * Lượt làm này có được AI chấm hôm nay không (`daily-exam-limit.ts`).
+ *
+ * Đếm những lượt KHÁC của cùng người trên cùng đề đã tốn AI kể từ 0 giờ hôm nay
+ * (giờ Việt Nam). Dòng `skipped` không tốn tiền nên không tính; `provider_error`
+ * có tính, vì lời gọi đã đi ra ngoài.
+ *
+ * Hỏng ở đâu cũng KHÔNG gọi AI (đóng khi lỗi): bài vẫn chờ, lượt sau thử lại.
+ * Thiếu chủ bài hoặc đề (dòng hàng chờ méo) cũng vậy.
+ */
+async function checkDailyExamLimit(ctx: ProcessContext): Promise<DailyVerdict> {
+  const { admin, item, dailyLimit, dailyVerdicts } = ctx
+  if (dailyLimit <= 0) return 'allowed'
+
+  const cached = dailyVerdicts.get(item.attemptId)
+  if (cached) return cached
+
+  const verdict = await (async (): Promise<DailyVerdict> => {
+    if (!item.studentId || !item.examId) return 'check_failed'
+
+    const { data: attempts, error: attemptsError } = await admin
+      .from('exam_attempts')
+      .select('id')
+      .eq('student_id', item.studentId)
+      .eq('exam_id', item.examId)
+      .neq('id', item.attemptId)
+      .limit(200)
+    if (attemptsError) {
+      console.error('[essay-ai worker] daily limit: attempts query failed:', attemptsError.message)
+      return 'check_failed'
+    }
+
+    const otherIds = ((attempts ?? []) as { id: string }[]).map((row) => row.id)
+    if (otherIds.length === 0) return 'allowed'
+
+    const { data: usage, error: usageError } = await admin
+      .from('essay_ai_usage')
+      .select('attempt_id')
+      .in('attempt_id', otherIds)
+      .neq('outcome', 'skipped')
+      .gte('created_at', startOfVietnamDay(new Date()).toISOString())
+      .limit(500)
+    if (usageError) {
+      console.error('[essay-ai worker] daily limit: usage query failed:', usageError.message)
+      return 'check_failed'
+    }
+
+    const gradedToday = ((usage ?? []) as { attempt_id: string }[]).map((row) => row.attempt_id)
+    return attemptAllowedToday(item.attemptId, gradedToday, dailyLimit) ? 'allowed' : 'deferred'
+  })()
+
+  dailyVerdicts.set(item.attemptId, verdict)
+  return verdict
 }
 
 // ---------------------------------------------------------------------------
@@ -618,6 +705,7 @@ interface QueueRow {
   attempt_id: string
   question_id: string
   grading_rubric_version: number | null
+  exam_attempts?: { student_id?: string | null; exam_id?: string | null } | null
 }
 
 async function fetchQueue(
@@ -630,7 +718,7 @@ async function fetchQueue(
     .from('student_answers')
     .select(
       'id, attempt_id, question_id, grading_rubric_version, ' +
-        'exam_attempts!inner(status, exams!inner(exam_mode))'
+        'exam_attempts!inner(status, student_id, exam_id, exams!inner(exam_mode))'
     )
     .eq('question_type', 'essay')
     .eq('grading_status', 'pending_review')
@@ -664,6 +752,8 @@ async function fetchQueue(
   return ((data ?? []) as unknown as QueueRow[]).map((row) => ({
     studentAnswerId: row.id,
     attemptId: row.attempt_id,
+    studentId: row.exam_attempts?.student_id ?? null,
+    examId: row.exam_attempts?.exam_id ?? null,
     questionId: row.question_id,
     gradingRubricVersion: row.grading_rubric_version,
   }))

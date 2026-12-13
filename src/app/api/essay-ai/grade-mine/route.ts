@@ -24,6 +24,10 @@ import { gateAttempt } from '@/lib/essay-ai/uploads'
  * `pending_review`, attempt đã `submitted`, đề `simulation`, text không rỗng).
  * Nhờ vậy một học sinh không thể dùng route này để bắt chấm lại bài đã chốt điểm.
  *
+ * HẠN MỨC THEO NGÀY: mỗi người, mỗi đề chỉ một lượt được AI chấm mỗi ngày
+ * (`daily-exam-limit.ts`, thầy chốt 2026-12-14). Lượt thứ hai trong ngày trả
+ * `deferredToday > 0` và được cron chấm vào ngày hôm sau.
+ *
  * CHỐNG LẠM DỤNG: `gateAttempt` đòi attempt thuộc người gọi. Gọi lặp lại vô hại vì
  * `usageExists(inputHash)` chặn gọi provider lần hai cho cùng bài + rubric + model,
  * và bài đã chấm không còn `pending_review` nên rơi ra khỏi hàng chờ.
@@ -40,6 +44,11 @@ interface ApiResponse {
   pendingReview?: number
   /** Số bài lấy từ hàng chờ. 0 nghĩa là không có câu tự luận nào cần chấm. */
   picked?: number
+  /**
+   * Số bài để sang ngày mai: hôm nay người này đã được AI chấm đề này rồi
+   * (`src/lib/essay-ai/daily-exam-limit.ts`). Bài vẫn chờ, không mất.
+   */
+  deferredToday?: number
   error?: string
   code: string
 }
@@ -93,6 +102,7 @@ export async function POST(request: NextRequest) {
       autoFinalized: report.autoFinalized,
       pendingReview: report.pendingReview,
       picked: report.picked,
+      deferredToday: report.deferredToday,
       code: 'OK',
     })
   } catch (error) {

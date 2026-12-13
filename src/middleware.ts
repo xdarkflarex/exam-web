@@ -189,6 +189,12 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
+  // Kho đề công khai (/de-thi): cùng nhóm với trang chủ — chỉ đọc danh mục đề
+  // Công khai bằng vai trò anon, không có gì sau đăng nhập.
+  if (pathname === '/de-thi') {
+    return response
+  }
+
   /**
    * Chưa đăng nhập mà còn cookie mốc thời gian: chúng là của phiên TRƯỚC. Nút
    * đăng xuất không xoá chúng, và chúng sống 24 giờ. Để lại thì lần đăng nhập kế

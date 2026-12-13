@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { CAPTCHA_ERROR_MESSAGE, readCaptchaToken } from '@/lib/auth/captcha'
+import { turnstileSecret, verifyTurnstileToken } from '@/lib/auth/turnstile-verify'
 
 const ALLOWED_CLASSES = ['Toán 10', 'Toán 11', 'Toán 12', 'Tin học'] as const
 
@@ -88,6 +90,29 @@ export async function POST(request: NextRequest) {
       if (!/^[0-9]{9,11}$/.test(cleanParentPhone)) {
         return NextResponse.json(
           { success: false, message: 'Số điện thoại phụ huynh không hợp lệ (9–11 chữ số).' },
+          { status: 400 }
+        )
+      }
+    }
+
+    // Chống bot (2026-12-14): form này ghi bằng service key, Supabase Auth không
+    // thấy nó, nên app tự hỏi Cloudflare. Chưa đặt TURNSTILE_SECRET_KEY thì bỏ
+    // qua (như trước); đặt rồi thì thiếu hay sai token là không nhận đơn.
+    const secret = turnstileSecret(process.env)
+    if (secret) {
+      const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+      const verdict = await verifyTurnstileToken({
+        token: readCaptchaToken(body?.captchaToken),
+        secret,
+        remoteIp: forwarded || request.headers.get('x-real-ip'),
+        expectedAction: 'enrollment',
+      })
+      if (!verdict.ok) {
+        if (verdict.reason === 'unreachable') {
+          console.error('[enrollments] Không hỏi được Cloudflare Turnstile')
+        }
+        return NextResponse.json(
+          { success: false, message: CAPTCHA_ERROR_MESSAGE, code: 'CAPTCHA_FAILED' },
           { status: 400 }
         )
       }

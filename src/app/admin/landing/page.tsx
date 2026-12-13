@@ -51,6 +51,7 @@ const DEF_BENEFITS: Benefit[] = [
 const DEF_CONFIG: LandingConfig = { show_featured_exams: true, featured_exams_count: 6 }
 const SECTION_CATALOG: { id: string; label: string }[] = [
   { id: 'hero', label: 'Hero Carousel' },
+  { id: 'exam_slider', label: 'Slide đề thi chạy' },
   { id: 'exam_countdown', label: 'Đếm ngược kỳ thi' },
   { id: 'stats', label: 'Số liệu nền tảng' },
   { id: 'quick_access', label: 'Truy cập nhanh' },

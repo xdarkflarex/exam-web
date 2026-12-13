@@ -87,6 +87,7 @@ Route group `(auth)` và `(student)` không xuất hiện trong URL.
 
 ```text
 /
+/de-thi                           kho đề Công khai chia theo lớp (anon, middleware cho qua như /)
 /login
 /signup
 /complete-profile
@@ -200,7 +201,7 @@ Admin API:
 
 | Pattern | Hành vi hiện tại |
 |---|---|
-| `/`, `/login`, `/signup`, `/auth/callback` | public/special handling |
+| `/`, `/de-thi`, `/login`, `/signup`, `/auth/callback` | public/special handling |
 | `/api/*` | middleware bỏ qua; handler phải tự bảo vệ |
 | `/complete-profile` | chỉ user đã auth nhưng chưa có profile |
 | `/change-password` | chỉ user bị đánh dấu phải đổi mật khẩu; gọi `POST /api/auth/change-password`, không ghi trực tiếp `profiles.must_change_password` từ client |

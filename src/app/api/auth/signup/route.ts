@@ -11,7 +11,8 @@ import { CAPTCHA_ERROR_MESSAGE, isCaptchaError, readCaptchaToken, withCaptchaTok
  * 
  * SECURITY:
  * - Role is hardcoded as 'student' (no user input)
- * - Email uniqueness check (both auth.users and profiles)
+ * - Email uniqueness: do Supabase Auth báo, SAU bước kiểm Turnstile (không tự
+ *   đọc `profiles` trước — xem ghi chú ở thân hàm)
  * - Password validation
  * - No auto-login after signup
  * 
@@ -124,28 +125,19 @@ export async function POST(request: NextRequest) {
     )
 
     // ============================================
-    // CHECK IF EMAIL ALREADY EXISTS IN PROFILES
+    // KHÔNG KIỂM "EMAIL ĐÃ CÓ" TRƯỚC SUPABASE AUTH (bỏ 2026-12-14)
     // ============================================
-    const { data: existingProfile, error: profileCheckError } = await supabase
-      .from('profiles')
-      .select('id, email')
-      .eq('email', normalizedEmail)
-      .maybeSingle()
-
-    if (profileCheckError) {
-      console.error('Profile check error:', profileCheckError)
-      return NextResponse.json(
-        { error: 'Không thể kiểm tra email. Vui lòng thử lại.', code: 'PROFILE_CHECK_ERROR' },
-        { status: 500 }
-      )
-    }
-
-    if (existingProfile) {
-      return NextResponse.json(
-        { error: 'Email này đã được đăng ký. Vui lòng đăng nhập hoặc sử dụng email khác.', code: 'EMAIL_EXISTS' },
-        { status: 409 }
-      )
-    }
+    //
+    // Bản trước đọc `profiles` theo email ngay đây và trả 409 "Email này đã được
+    // đăng ký" — TRƯỚC khi Supabase kiểm token Turnstile. Tức là bot không cần
+    // qua ô chống bot vẫn dò được email nào đã có tài khoản, và mỗi lần dò là
+    // một truy vấn database miễn phí. Token Turnstile chỉ dùng được MỘT lần nên
+    // không thể kiểm nó ở đây rồi gửi tiếp cho Supabase.
+    //
+    // `signUp` tự báo email trùng (lỗi `user_already_exists`, hoặc user giả có
+    // `identities` rỗng khi bật xác minh email) — và chỉ báo SAU khi token đạt.
+    // `profiles.id` trỏ về `auth.users`, nên không có email nào nằm trong
+    // `profiles` mà thiếu trong Auth: bỏ bước này không để lọt trường hợp nào.
 
     // ============================================
     // CREATE SUPABASE AUTH USER
@@ -234,7 +226,9 @@ export async function POST(request: NextRequest) {
     // In this case, identities array will be empty
     if (authData.user?.identities?.length === 0) {
       return NextResponse.json(
-        { error: 'Email này đã được đăng ký nhưng chưa xác minh. Vui lòng kiểm tra email hoặc đăng nhập.', code: 'EMAIL_UNVERIFIED' },
+        // Supabase trả đúng dạng này cho email ĐÃ có tài khoản (đã xác minh
+        // hay chưa), để không lộ trạng thái — nên lời báo phải đúng cho cả hai.
+        { error: 'Email này đã được đăng ký. Vui lòng đăng nhập, hoặc kiểm tra hộp thư nếu chưa xác minh email.', code: 'EMAIL_UNVERIFIED' },
         { status: 409 }
       )
     }

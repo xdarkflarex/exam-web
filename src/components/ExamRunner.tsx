@@ -692,6 +692,14 @@ export default function ExamRunner({ attemptId, examData, startTime }: ExamRunne
           })
           if (!response.ok) {
             console.warn('[ExamRunner] chấm ngay không thành công:', response.status)
+          } else {
+            // Mỗi đề chỉ một lượt được AI chấm mỗi ngày. Lượt này bị để sang
+            // mai thì nói rõ, kẻo học sinh tưởng hệ thống hỏng khi thấy "chờ chấm".
+            const result = (await response.json().catch(() => null)) as { deferredToday?: number } | null
+            if ((result?.deferredToday ?? 0) > 0) {
+              showLoading('Hôm nay em đã được chấm đề này rồi. Phần tự luận của lượt này sẽ được chấm tự động vào ngày mai.')
+              await new Promise((resolve) => setTimeout(resolve, 3500))
+            }
           }
         } catch (gradeError) {
           console.warn(

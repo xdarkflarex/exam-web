@@ -27,7 +27,9 @@ import MinhMathLogo from '@/components/MinhMathLogo'
 */
 const NAV_ITEMS = [
   { label: 'Kiến thức', href: '/learn' },
-  { label: 'Luyện đề', href: '/practice' },
+  // Kho đề công khai thay cho /practice (2026-12-14): /practice nằm sau đăng
+  // nhập và là đề ôn tập Riêng, người lạ bấm vào chỉ gặp trang đăng nhập.
+  { label: 'Kho đề', href: '/de-thi' },
   { label: 'Giới thiệu', href: '/#benefits' },
 ] as const
 

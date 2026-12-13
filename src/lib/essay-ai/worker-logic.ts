@@ -38,6 +38,10 @@ export type SkipReason =
   | 'answer_no_longer_pending'
   | 'already_graded_same_input'
   | 'package_unavailable'
+  /** Cùng người đã được AI chấm đề này hôm nay; bài chờ tới ngày mai (daily-exam-limit.ts). */
+  | 'daily_exam_limit'
+  /** Không đọc được hạn mức theo ngày: không gọi provider (đóng khi lỗi). */
+  | 'daily_limit_check_failed'
 
 export const DEFAULT_LIMIT = 10
 export const MAX_LIMIT = 25

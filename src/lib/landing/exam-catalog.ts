@@ -130,3 +130,66 @@ export function filterHref(current: { q?: string; lop?: string; kieu?: string },
   const search = params.toString()
   return `/${search ? `?${search}` : ''}#exams`
 }
+
+export interface CatalogGroup {
+  /** Dùng làm id neo trong trang (`#lop-12`). */
+  key: string
+  label: string
+  grade: number | null
+  exams: CatalogExam[]
+}
+
+/**
+ * Chia danh mục thành từng khối theo lớp cho kho đề `/de-thi`: Lớp 12 → 11 → 10
+ * (học sinh cuối cấp là người tìm đề nhiều nhất), rồi "Dùng cho mọi lớp".
+ *
+ * KHÁC `filterCatalog`: ở đây mỗi đề nằm ĐÚNG MỘT khối. Đề `grade = null` hiện ở
+ * mọi tab khi LỌC (một học sinh lớp 11 vẫn làm được), nhưng khi XẾP KHỐI mà chép
+ * nó vào cả ba khối thì trang dài gấp ba và người đọc tưởng có ba đề khác nhau.
+ *
+ * Chưa đọc được cột `grade` (`undefined`) thì không đoán: trả một khối "Tất cả
+ * đề". Khối rỗng bị bỏ. Thứ tự đề trong khối giữ nguyên thứ tự đầu vào (mới nhất
+ * trước).
+ */
+export function groupCatalogByGrade(exams: readonly CatalogExam[]): CatalogGroup[] {
+  const unclassified = exams.some((exam) => exam.grade === undefined)
+  if (unclassified) {
+    return exams.length > 0
+      ? [{ key: 'tat-ca', label: 'Tất cả đề', grade: null, exams: [...exams] }]
+      : []
+  }
+
+  const groups: CatalogGroup[] = [...GRADES]
+    .sort((a, b) => b - a)
+    .map((grade) => ({
+      key: `lop-${grade}`,
+      label: `Lớp ${grade}`,
+      grade,
+      exams: exams.filter((exam) => exam.grade === grade),
+    }))
+  groups.push({
+    key: 'moi-lop',
+    label: 'Dùng cho mọi lớp',
+    grade: null,
+    exams: exams.filter((exam) => exam.grade === null),
+  })
+  // Đề gắn lớp lạ (ví dụ 9) không thuộc khối nào ở trên: gom vào khối cuối để
+  // không đề nào biến mất khỏi kho.
+  const known = new Set<number | null>([...GRADES, null])
+  const others = exams.filter((exam) => !known.has(exam.grade ?? null))
+  if (others.length > 0) {
+    groups.push({ key: 'khac', label: 'Lớp khác', grade: null, exams: others })
+  }
+  return groups.filter((group) => group.exams.length > 0)
+}
+
+/** Đường dẫn chip lọc trong kho đề `/de-thi` (khác `filterHref` của trang chủ). */
+export function catalogPageHref(current: { q?: string; lop?: string; kieu?: string }, patch: { lop?: string | null; kieu?: string | null; q?: string | null }): string {
+  const params = new URLSearchParams()
+  const next = { ...current, ...patch }
+  if (next.q) params.set('q', next.q)
+  if (next.lop) params.set('lop', next.lop)
+  if (next.kieu) params.set('kieu', next.kieu)
+  const search = params.toString()
+  return `/de-thi${search ? `?${search}` : ''}`
+}
