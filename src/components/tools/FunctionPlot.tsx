@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId } from 'react'
+import { useSvgTextScale } from './useSvgTextScale'
 import type { Analysis, Column } from '@/lib/tools/function-analysis/analyze'
 import type { FnStage } from '@/lib/tools/function-analysis/steps'
 
@@ -91,21 +92,7 @@ function fmtNum(v: number): string {
 
 export default function FunctionPlot({ analysis: a, stage, showCurve, title }: Props) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
-  // Hình 560 đơn vị co vào màn điện thoại ~310px thì chữ 13 còn ~7px. Phóng chữ
-  // (không phóng nét) theo bề rộng thật, tối đa 1,7 lần.
-  const svgRef = useRef<SVGSVGElement>(null)
-  const [k, setK] = useState(1)
-  useEffect(() => {
-    const el = svgRef.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(([entry]) => {
-      const w = entry.contentRect.width
-      // Giữ chữ 13 đơn vị hiện ra ≥ 11px: k = (11/13)·(W/w).
-      if (w > 0) setK(Math.min(1.7, Math.max(1, (W / w) * 0.85)))
-    })
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
+  const { ref: svgRef, k } = useSvgTextScale(W)
   const v = computeFnView(a)
   const sx = (x: number) => ((x - v.xmin) / (v.xmax - v.xmin)) * W
   const sy = (y: number) => H - ((y - v.ymin) / (v.ymax - v.ymin)) * H

@@ -72,7 +72,7 @@ hỏng — lỗi này đang có thật ở `hybrid-sync.ts` bên question-bank.
 
 ### Pilot tự luận có AI hỗ trợ
 
-- Pilot hiện chỉ áp dụng cho `simulation`; không thêm `essay` vào practice hoặc homework khi chưa có thiết kế/chấm server-side tương ứng.
+- Pilot chạy trên `simulation`. **Chủ dự án quyết ngày 2026-10-31 mở cho cả `practice`**, chấm bằng đúng đường của thi thử; `homework` vẫn không nhận `essay`. Trạng thái: `20261031_practice_essay_grading.sql` đã soạn và chạy thử trên Postgres cục bộ, **chưa nạp**; source (`PracticeRunner`, trang tạo đề, `fetchQueue` của worker) chưa đổi, nên đề ôn tập chưa dùng được tự luận.
 - Luồng đang chạy trên source hiện tại là thủ công: giáo viên copy gói chấm không kèm profile/email/lớp, paste JSON gợi ý về, tự kiểm tra/sửa và gọi `review_essay_answer` để duyệt. Luồng này vẫn phải hoạt động kể cả sau khi có pipeline tự động, vì nó là đường lui khi provider hỏng.
 - Chủ dự án đã quyết định ngày 2026-08-03 rằng AI **được phép** tự chốt điểm và công bố cho học sinh khi giáo viên offline. Quyết định này thay thế bất biến "AI không được tự chốt điểm" trước đó. Các ràng buộc dưới đây là điều kiện đi kèm, không phải khuyến nghị:
   - Điểm AI chỉ được ghi qua trusted RPC server-side sau khi validator đạt; không có đường nào cho client hoặc worker ghi thẳng trường điểm.

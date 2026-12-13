@@ -12,7 +12,7 @@ Tài liệu này trả lời ba câu: làm công cụ nào, theo thứ tự nào
 | Đợt | Nội dung | Trạng thái |
 |---|---|---|
 | 1 | Cây xác suất & Bayes · Ghép nhóm · "Tự làm" cho miền nghiệm | ✅ xong 2026-09-14 (mục 7) |
-| 2 | Khảo sát hàm số · Tích phân | khảo sát hàm số ✅ 2026-09-15 (mục 8) · tích phân chưa làm |
+| 2 | Khảo sát hàm số · Tích phân | ✅ 2026-09-15 (mục 8, 9) |
 | 3 | Oxyz xoay được · Đường tròn lượng giác | chưa làm |
 
 ---
@@ -314,4 +314,31 @@ nguyên nhỏ; thế chính xác) → cực trị (giá trị dạng căn kèm �
    từ bước 1 — trình đọc màn hình đọc được nghiệm y′ = 0 trước câu hỏi. Tên trợ năng phải
    lộ đúng bằng phần hình đang hiện.
 2. **Chữ trong SVG co theo hình.** Hình 560 đơn vị trên màn 310px thì chữ 13 còn ~7px.
-   `FunctionPlot` đo bề rộng thật (ResizeObserver) và phóng chữ tới 1,7 lần; nét giữ nguyên.
+   `useSvgTextScale` đo bề rộng thật (ResizeObserver) và phóng chữ tới 1,7 lần; nét giữ nguyên.
+
+---
+
+## 9. Đợt 2 · Tích phân — đã làm (2026-09-15)
+
+`lib/tools/integral/`: `area.ts`, `riemann.ts`, `steps.ts`; giao diện `IntegralTool` +
+`IntegralPlot`. Dùng lại lõi của mục 8 (`Poly` thêm `antiderivative`, `exactRoots`,
+`Surd`, `pickTestPoint`, `parsePolynomial` — nhận cả biến `t` cho v(t)).
+
+**Diện tích · Thể tích** — cận để trống thì lấy giao điểm (dạng "giới hạn bởi hai đồ
+thị"); năm bước như bài giải tay: lập S = ∫|f − g| → nghiệm NẰM GIỮA hai cận → dấu
+từng khúc bằng điểm thử hữu tỉ → một nguyên hàm → tính từng khúc, cộng trị tuyệt đối.
+Bước 6 là V = π∫f² khi hình phẳng tựa trên Ox. Cận là căn vẫn chính xác (S = 8√2/3).
+Tự làm hỏi số giao điểm / số nghiệm bên trong, dấu từng khúc, và **bẫy bỏ trị tuyệt
+đối** (y = x³ − x trên [−1; 2]: S = 11/4 nhưng ∫ = 9/4; v(t) = t² − 4t + 3 trên [0; 3]:
+quãng đường 8/3, độ dịch chuyển 0). Hình tô xanh khúc f ≥ g, cam khúc f < g sau khi xét dấu.
+
+**Tổng Riemann** — kéo n (1–100), chọn đầu mút trái/phải/điểm giữa; tổng tính bằng
+phân số chính xác, bảng chênh lệch n = 4…64 cho thấy trái/phải giảm cỡ 1/n, điểm giữa
+cỡ 1/n². Tự làm hỏi "tổng lớn hơn hay nhỏ hơn tích phân" trước khi hiện số.
+
+Ngoài phạm vi thì báo lý do: hàm không phải đa thức, giao điểm cần căn bậc ba, giao
+điểm có hai loại căn khác nhau.
+
+**Bẫy gặp thật:** xoá route tạm (`app/tools-preview.png`) khi dev server đã sinh kiểu
+cho nó thì `npm run build` hỏng ở `.next/dev/types/validator.ts` (tsconfig có đọc thư
+mục này). Xoá `.next/dev` — bộ đệm của dev server, tự sinh lại.

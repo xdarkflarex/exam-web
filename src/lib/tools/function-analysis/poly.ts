@@ -77,6 +77,11 @@ export class Poly {
     return out
   }
 
+  /** Nguyên hàm có hằng số C = 0. */
+  antiderivative(): Poly {
+    return new Poly([Frac.ZERO, ...this.c.map((v, i) => v.div(Frac.of(i + 1)))])
+  }
+
   derivative(): Poly {
     return new Poly(this.c.slice(1).map((v, i) => v.mul(Frac.of(i + 1))))
   }

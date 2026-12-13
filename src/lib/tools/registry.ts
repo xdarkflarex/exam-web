@@ -12,7 +12,7 @@
  * Lộ trình và lý do chọn công cụ: docs/STUDENT_TOOLS_ROADMAP.md.
  */
 
-export type ToolIcon = 'region' | 'tree' | 'histogram' | 'curve'
+export type ToolIcon = 'region' | 'tree' | 'histogram' | 'curve' | 'area'
 
 export interface StudentTool {
   slug: string
@@ -37,6 +37,16 @@ export const STUDENT_TOOLS: readonly StudentTool[] = [
     summary:
       'Nhập hàm bậc ba, trùng phương hoặc phân thức; đi từng bước đạo hàm, xét dấu, cực trị, tiệm cận — bảng biến thiên và đồ thị lập dần theo lời giải.',
     lesson: 'Chương 1 · Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số',
+    grade: 'Lớp 12',
+  },
+  {
+    slug: 'integral',
+    title: 'Tích phân · Diện tích · Thể tích',
+    short: 'Tích phân',
+    icon: 'area',
+    summary:
+      'Tính diện tích hình phẳng từng bước (tìm nghiệm, xét dấu từng khúc, bỏ trị tuyệt đối), thể tích khối tròn xoay, và xem tổng Riemann tiến tới tích phân.',
+    lesson: 'Chương 4 · Nguyên hàm, tích phân và ứng dụng',
     grade: 'Lớp 12',
   },
   {

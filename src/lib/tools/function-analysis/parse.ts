@@ -79,8 +79,8 @@ function normalize(src: string): string {
     .replace(/[·×]/g, '*')
     .replace(/X/g, 'x')
     .trim()
-  // Bỏ vế trái "y =", "f(x) =".
-  s = s.replace(/^\s*(?:y|f\s*\(\s*x\s*\))\s*=\s*/, '')
+  // Bỏ vế trái "y =", "f(x) =", "v(t) =".
+  s = s.replace(/^\s*[a-z](?:\s*\(\s*[xt]\s*\))?\s*=\s*/, '')
   return s
 }
 
@@ -282,6 +282,29 @@ export function parseFunction(src: string): ParseResult {
     return { ok: false, error: e instanceof Error ? e.message : 'Không đọc được biểu thức.' }
   }
   return classify(rat)
+}
+
+export type PolyParseResult = { ok: true; poly: Poly } | { ok: false; error: string }
+
+/**
+ * Đọc một ĐA THỨC bậc ≤ `maxDegree` (dùng cho công cụ tích phân). Biến `t` được
+ * coi như `x` để gõ được v(t) của bài toán chuyển động.
+ */
+export function parsePolynomial(src: string, maxDegree = 6): PolyParseResult {
+  const text = normalize(src).replace(/t/g, 'x')
+  if (!text) return { ok: false, error: 'Nhập một đa thức, ví dụ x^2 - 2x.' }
+  const tokens = tokenize(text)
+  if (typeof tokens === 'string') return { ok: false, error: tokens }
+  let rat: Rat
+  try {
+    rat = new Parser(tokens).parse()
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : 'Không đọc được biểu thức.' }
+  }
+  const { num, den } = tidy(rat)
+  if (den.degree !== 0) return { ok: false, error: 'Chỉ nhận đa thức (không có x ở mẫu), ví dụ x^3 - 3x + 1.' }
+  if (num.degree > maxDegree) return { ok: false, error: `Đa thức bậc tối đa ${maxDegree}.` }
+  return { ok: true, poly: num }
 }
 
 /** Xếp dạng — cũng dùng khi học sinh bấm +/− hệ số. */

@@ -22,6 +22,7 @@ khi cả bốn đã live.
 | `20260908` `get_my_grade` | đã nạp | `to_regprocedure` khác NULL |
 | `20260909` sửa lớp của đề | đã nạp | `has_column_privilege(...)` = true |
 | `20260910` thêm chương Dãy số | đã nạp | 4 bản ghi `categories` khớp "dãy số"/"cấp số" |
+| `20261031` ôn tập nhận tự luận | **chưa nạp** (soạn 2026-10-31) | chạy `supabase/preflight/20261031_practice_essay_grading_postflight.sql` |
 
 ### Cách kiểm, và cái bẫy của từng cách
 
