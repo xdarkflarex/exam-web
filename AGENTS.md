@@ -185,6 +185,27 @@ Ngân hàng câu hỏi phân loại theo **cây cũ**; lý thuyết và `/learn`
   gọi `signUp` / `signInWithPassword` mới phải gửi `captchaToken`, kể cả chỗ đăng
   nhập lại để xác minh mật khẩu cũ: thiếu là chỗ đó hỏng ngay khi bật CAPTCHA.
   Token dùng một lần. Thứ tự bật ở RUNBOOK mục 3bis.
+- **Khách làm bài qua link (`20261213_guest_exam_links`).** Khách là user
+  **Supabase anonymous sign-in** có hồ sơ `role = 'student'`, gói `basic`,
+  `profiles.is_guest = true`. Bất biến:
+  - Giữ role `student` có chủ ý: các trigger chống sửa điểm chỉ bỏ qua vai trò
+    KHÁC `student`. **Không** tạo role `guest` riêng — khách sẽ tự ghi được điểm.
+  - `is_guest` do trigger hồ sơ gán từ claim `is_anonymous` của JWT; client không
+    đặt được, chỉ admin đổi được. Server dùng `user.is_anonymous` (Supabase Auth),
+    không tin cờ từ client.
+  - Link luôn là khách: `claim_guest_link` / `start_self_guest_attempt` từ chối
+    phiên không ẩn danh (`GUEST_SESSION_REQUIRED`). Middleware coi phiên khách như
+    chưa đăng nhập ở mọi trang trừ `/l/*`.
+  - Quyền đề Riêng của khách chỉ đi qua `guest_link_grants_attempt(attempt_id)`:
+    đúng người đã nhận link, đúng bài của link, link chưa thu hồi. Không nới
+    `student_can_open_exam` cho khách.
+  - Token link (`guest_exam_links.token`) là quyền xem kết quả: ai có link đều xem
+    được sau khi nộp. Không log token, không đưa vào URL nào khác ngoài `/l/<token>`.
+  - Chi phí AI của khách: bài khách tự vào phải xin lượt qua `guest_ai_claim_slot`
+    (`src/lib/guest/ai-slot.ts`) trước OCR/chấm; lượt cron chung bỏ qua bài của
+    khách (`fetchQueue`). Bỏ một trong hai là hạn mức thành vô nghĩa.
+  - Danh sách học sinh ở trang quản trị lọc `is_guest = false`; bảng xếp hạng bỏ
+    khách ở SQL. Truy vấn danh sách học sinh mới phải lọc tương tự.
 
 ## 5. Secret và dữ liệu
 

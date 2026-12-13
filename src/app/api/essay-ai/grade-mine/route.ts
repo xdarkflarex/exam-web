@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { runGradingBatch } from '@/lib/essay-ai/worker'
 import { gateAttempt } from '@/lib/essay-ai/uploads'
+import { claimGuestAiSlot } from '@/lib/guest/ai-slot'
 
 /**
  * POST /api/essay-ai/grade-mine
@@ -27,6 +28,11 @@ import { gateAttempt } from '@/lib/essay-ai/uploads'
  * CHỐNG LẠM DỤNG: `gateAttempt` đòi attempt thuộc người gọi. Gọi lặp lại vô hại vì
  * `usageExists(inputHash)` chặn gọi provider lần hai cho cùng bài + rubric + model,
  * và bài đã chấm không còn `pending_review` nên rơi ra khỏi hàng chờ.
+ *
+ * KHÁCH (link làm bài, `20261213_guest_exam_links`): phải xin được lượt AI theo
+ * hạn mức khách trước khi chấm (`claimGuestAiSlot`). Hết lượt thì trả 429 và câu
+ * tự luận ở lại `pending_review` cho giáo viên; lượt cron chung bỏ qua bài của
+ * khách (`fetchQueue`), nên hết lượt là hết thật chứ không bị cron chấm bù.
  */
 
 export const dynamic = 'force-dynamic'
@@ -84,6 +90,13 @@ export async function POST(request: NextRequest) {
   // rõ ràng ở đây thay vì để client nhận `picked: 0` và không biết vì sao.
   if (gate.attemptStatus === 'in_progress') {
     return json({ error: 'Bài thi chưa nộp.', code: 'ATTEMPT_NOT_SUBMITTED' }, 409)
+  }
+
+  if (gate.isGuest) {
+    const slot = await claimGuestAiSlot({ attemptId, headers: request.headers, purpose: 'grade' })
+    if (!slot.ok) {
+      return json({ error: slot.error, code: slot.code }, slot.status)
+    }
   }
 
   try {

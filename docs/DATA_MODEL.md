@@ -27,7 +27,7 @@ Không có generated TypeScript Database types, nên `supabase.from('...')` và 
 | Object | Vai trò |
 |---|---|
 | `auth.users` | Identity do Supabase Auth quản lý |
-| `profiles` | Role, tên, lớp, access tier, cờ đổi mật khẩu |
+| `profiles` | Role, tên, lớp, access tier, cờ đổi mật khẩu; `is_guest` (khách anonymous sign-in, `20261213`; trigger gán từ JWT, chỉ admin đổi) |
 | `classes` | Lớp học và `teacher_id` |
 | `site_settings` | Landing config, admin settings, feature flags |
 | `enrollment_registrations` | Đơn đăng ký học và trạng thái tạo account |
@@ -63,6 +63,8 @@ Hardening 20260722 đã thêm `questions.created_by`. Backfill chỉ gán owner 
 | `anti_cheat_logs` | Tín hiệu tab/fullscreen/copy phía client |
 | `exam_assignments` | Assignment legacy trên exam domain |
 | `essay_grading_reviews` | Audit mỗi lần giáo viên chốt/cập nhật điểm tự luận; chỉ xuất hiện sau migration pilot |
+| `guest_exam_links` | Link làm bài cho khách (`20261213`): `token` (uuid ngẫu nhiên, 32 hex), `kind` `teacher` / `self`, người nhận (`bound_user_id`), bài làm (`attempt_id`), hạn nhận, thu hồi. RLS bật; chỉ admin SELECT; mọi ghi qua RPC |
+| `guest_ai_usage` | Lượt AI đã cấp cho bài của khách tự vào, một dòng mỗi bài; `ip_hash` là HMAC. Không vai trò client nào đọc; chỉ `guest_ai_claim_slot` ghi |
 
 `simulation` và `practice` dùng domain này nhưng mọi query bề mặt phải filter đúng mode.
 

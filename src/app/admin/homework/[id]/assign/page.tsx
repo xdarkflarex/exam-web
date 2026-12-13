@@ -28,7 +28,7 @@ export default function AssignHomeworkPage() {
       const [homeworkRes, classesRes, studentsRes] = await Promise.all([
         supabase.from('homeworks').select('title').eq('id', homeworkId).single(),
         supabase.from('classes').select('id, name').order('name'),
-        supabase.from('profiles').select('id, full_name, email, class_id').eq('role', 'student').order('full_name'),
+        supabase.from('profiles').select('id, full_name, email, class_id').eq('role', 'student').eq('is_guest', false).order('full_name'),
       ])
       const name = homeworkRes.data?.title || ''
       setHomeworkTitle(name)

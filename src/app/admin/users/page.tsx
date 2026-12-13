@@ -65,6 +65,8 @@ export default function AdminUsersPage() {
       const { data: profiles, error } = await supabase
         .from('profiles')
         .select('*')
+        // Khách (link làm bài, 20261213) không phải tài khoản: không quản lý ở đây.
+        .eq('is_guest', false)
         .order('created_at', { ascending: false })
 
       if (error) {

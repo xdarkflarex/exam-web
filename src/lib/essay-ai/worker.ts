@@ -630,7 +630,7 @@ async function fetchQueue(
     .from('student_answers')
     .select(
       'id, attempt_id, question_id, grading_rubric_version, ' +
-        'exam_attempts!inner(status, exams!inner(exam_mode))'
+        'exam_attempts!inner(status, exams!inner(exam_mode), profiles!inner(is_guest))'
     )
     .eq('question_type', 'essay')
     .eq('grading_status', 'pending_review')
@@ -652,6 +652,17 @@ async function fetchQueue(
   // Thu hẹp thêm, KHÔNG thay thế: các điều kiện an toàn ở trên vẫn áp dụng.
   if (attemptId) {
     query = query.eq('attempt_id', attemptId)
+  }
+
+  // Bài của KHÁCH (`20261213_guest_exam_links`) chỉ được chấm khi gọi đích danh:
+  // `grade-mine` đã xin lượt AI theo hạn mức khách trước khi gọi tới đây. Lượt
+  // cron chung (không attemptId, không answerIds) bỏ qua chúng. Không bỏ qua thì
+  // (1) bài đã hết lượt vẫn bị cron chấm, hạn mức thành vô nghĩa, và (2) bài khách
+  // hết lượt nằm mãi đầu hàng chờ (sắp theo `answered_at`), chiếm hết `limit` của
+  // mọi lượt cron sau.
+  const scoped = Boolean(attemptId) || Boolean(answerIds && answerIds.length > 0)
+  if (!scoped) {
+    query = query.eq('exam_attempts.profiles.is_guest', false)
   }
 
   const { data, error } = await query

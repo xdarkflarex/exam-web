@@ -24,6 +24,11 @@ import { UPLOAD_BUCKET, createAdminClient } from '@/lib/essay-ai/uploads'
  *
  * XOÁ TỆP LÀ VIỆC KHÔNG HOÀN LẠI. Vì vậy route có `dryRun`, và mặc định `limit`
  * nhỏ: lần chạy đầu nên xem trước nó định xoá gì.
+ *
+ * ẢNH CỦA KHÁCH (`20261213_guest_exam_links`): khách tự vào đề Công khai chỉ được
+ * giữ ảnh 3 ngày, không theo TTL chung. Danh sách do hàm SQL
+ * `guest_uploads_due_for_purge` chọn (bài của khách, trừ bài nộp qua link giáo
+ * viên); lượt này gộp chung với ảnh quá TTL rồi dọn cùng một đường.
  */
 
 export const dynamic = 'force-dynamic'
@@ -40,6 +45,8 @@ interface TtlReport {
   ttlDays: number
   /** Số ảnh quá hạn tìm thấy trong lượt này (đã giới hạn bởi `limit`). */
   found: number
+  /** Trong `found`, số ảnh của khách quá 3 ngày. */
+  guestFound: number
   /** Số tệp đã xoá khỏi Storage. */
   filesRemoved: number
   /** Số dòng đã đánh dấu `purged_at`. */
@@ -151,10 +158,29 @@ export async function POST(request: NextRequest) {
     return json({ error: 'Không đọc được danh sách ảnh.', code: 'LOOKUP_FAILED' }, 500)
   }
 
-  const rows = data ?? []
+  const { data: guestData, error: guestError } = await admin.rpc('guest_uploads_due_for_purge', {
+    p_limit: limit,
+  })
+
+  if (guestError) {
+    console.error('[essay-ai uploads-ttl] tra ảnh khách hỏng:', guestError.message)
+    return json({ error: 'Không đọc được danh sách ảnh.', code: 'GUEST_LOOKUP_FAILED' }, 500)
+  }
+
+  // Một ảnh có thể nằm trong cả hai danh sách (khách cũ hơn TTL chung): gộp theo id.
+  const guestRows = (Array.isArray(guestData) ? guestData : []) as Array<{
+    id: string
+    storage_path: string
+  }>
+  const byId = new Map<string, { id: string; storage_path: string }>()
+  for (const row of [...(data ?? []), ...guestRows]) {
+    byId.set(String(row.id), { id: String(row.id), storage_path: String(row.storage_path) })
+  }
+  const rows = Array.from(byId.values())
   const report: TtlReport = {
     ttlDays,
     found: rows.length,
+    guestFound: guestRows.length,
     filesRemoved: 0,
     marked: 0,
     failed: 0,

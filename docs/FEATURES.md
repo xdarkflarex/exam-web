@@ -29,6 +29,8 @@ Access tier của học sinh:
 | OAuth callback | `/auth/callback` | Trao đổi code Supabase và tạo/kiểm tra profile |
 | Hoàn thiện hồ sơ | `/complete-profile` | Chỉ user đã auth nhưng chưa có profile |
 | Đổi mật khẩu bắt buộc | `/change-password` | Dùng cho tài khoản được admin tạo từ đơn đăng ký |
+| Link làm bài cho khách | `/l/<token>` | Không cần tài khoản: nhập họ tên, làm bài, nộp xong link thành trang xem kết quả (ai có link cũng xem được). Link của giáo viên cho cả đề Riêng; `20261213`, RUNBOOK mục 8trevicies |
+| Khách tự vào đề Công khai | `/l/new?exam=<id>`; lối vào ở `/login` khi `next` là một đề | Chỉ đề thi thử Công khai, theo giới hạn lượt của đề; kết quả xem được 3 ngày. Chấm AI có hạn mức: 2 bài mỗi khách, 5 bài mỗi IP mỗi 24 giờ, 100 bài mỗi 24 giờ cả site; tối đa 3 ảnh mỗi câu |
 
 ## Học sinh
 
@@ -84,7 +86,7 @@ Access tier của học sinh:
 |---|---|
 | Tổng quan | `/admin`, recent exams/feedback/stats |
 | Ngân hàng câu hỏi | `/admin/questions`, `/admin/questions/sources`, `/admin/questions/essay/new`, editor, media, taxonomy/tag/filter, rubric tự luận |
-| Đề thi | `/admin/exams`, create, detail, questions, publish, results |
+| Đề thi | `/admin/exams`, create, detail, questions, publish (kèm bảng "Link làm bài cho khách": tạo, sao chép, thu hồi), results (bài của khách có nhãn "Khách") |
 | Homework | `/admin/homework`, create, detail, assign, results, knowledge targets |
 | Kiến thức | `/admin/theories`, new/edit/import/export/edges, `/admin/knowledge-links` |
 | Người học | `/admin/students`, detail, `/admin/users`, `/admin/classes` |

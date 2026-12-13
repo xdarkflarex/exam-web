@@ -96,6 +96,50 @@ export async function getExamAttemptQuestionBundle(attemptId: string): Promise<{
   }
 }
 
+export interface GuestLinkResultBundle extends ExamAttemptQuestionBundle {
+  guest: {
+    name: string | null
+    label: string | null
+    kind: 'teacher' | 'self'
+  }
+}
+
+/**
+ * Kết quả xem bằng link của khách (`get_guest_link_result`, 20261213). Ai có
+ * token cũng gọi được, kể cả chưa đăng nhập; RPC chỉ trả khi bài đã nộp và áp
+ * đúng luật công bố điểm / đáp án như `get_exam_attempt_questions`.
+ */
+export async function getGuestLinkResultBundle(token: string): Promise<{
+  bundle: GuestLinkResultBundle | null
+  error: string | null
+}> {
+  const supabase = createClient()
+
+  try {
+    const { data, error } = await supabase.rpc('get_guest_link_result', { p_token: token })
+
+    if (error) {
+      return { bundle: null, error: error.message }
+    }
+
+    const bundle = data as unknown as GuestLinkResultBundle | null
+    if (
+      !bundle?.exam ||
+      !bundle.attempt ||
+      typeof bundle.attempt.id !== 'string' ||
+      !Array.isArray(bundle.questions) ||
+      !Array.isArray(bundle.student_answers) ||
+      !bundle.guest
+    ) {
+      return { bundle: null, error: 'Dữ liệu kết quả không hợp lệ' }
+    }
+
+    return { bundle, error: null }
+  } catch {
+    return { bundle: null, error: 'Lỗi kết nối' }
+  }
+}
+
 /**
  * Tải đề theo attempt đã được RPC xác thực.
  * RPC là nơi quyết định có trả đáp án/lời giải hay không theo mode và trạng thái.

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import MinhMathLogo from '@/components/MinhMathLogo'
 import TurnstileWidget, { CAPTCHA_REQUIRED } from '@/components/TurnstileWidget'
 import { oauthNextCookieString, withNextParam } from '@/lib/auth/next-path'
+import { guestStartPathFromNext } from '@/lib/guest/link-state'
 
 /**
  * Google Icon SVG Component
@@ -39,6 +40,7 @@ export default function LoginView({
   sessionExpiredMessage,
   nextPath = null,
 }: LoginViewProps) {
+  const guestPath = guestStartPathFromNext(nextPath)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -238,6 +240,21 @@ export default function LoginView({
               </a>
             </p>
           </div>
+
+          {/* Làm thử với tư cách khách (20261213): chỉ khi học sinh tới đây từ
+              một thẻ đề ở trang chủ (`next=/exam/prepare/<id>`). Trang `/l/new`
+              tự kiểm đề có mở cho khách không. */}
+          {guestPath && (
+            <div className="mt-4 rounded-xl border border-teal-200 bg-teal-50 p-4 text-center dark:border-teal-800 dark:bg-teal-900/20">
+              <p className="text-sm text-slate-700 dark:text-slate-200">Chỉ muốn làm thử đề này?</p>
+              <Link
+                href={guestPath}
+                className="mt-1 inline-block text-sm font-medium text-teal-700 hover:text-teal-800 hover:underline dark:text-teal-300 dark:hover:text-teal-200"
+              >
+                Làm với tư cách khách, chỉ cần nhập họ tên
+              </Link>
+            </div>
+          )}
 
           {/* Đường về trang chủ.
 

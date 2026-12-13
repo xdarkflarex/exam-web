@@ -227,6 +227,7 @@ export default function TeacherAnalyticsPage() {
           .from('profiles')
           .select('id, full_name, email, class_id, access_tier')
           .eq('role', 'student')
+          .eq('is_guest', false)
         if (!isSystemAdmin) {
           if (classIds.size === 0) {
             classStudentQuery = classStudentQuery.in('class_id', ['__no_class__'])
@@ -300,6 +301,7 @@ export default function TeacherAnalyticsPage() {
             .from('profiles')
             .select('id, full_name, email, class_id, access_tier')
             .eq('role', 'student')
+            .eq('is_guest', false)
             .in('id', directStudentIds)
           if (directStudentRes.error) throw directStudentRes.error
           for (const student of directStudentRes.data || []) {

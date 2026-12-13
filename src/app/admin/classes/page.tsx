@@ -82,6 +82,7 @@ export default function ClassesManagementPage() {
         .from('profiles')
         .select('class_id')
         .eq('role', 'student')
+        .eq('is_guest', false)
 
       const studentCountMap = new Map<string, number>()
       for (const profile of profilesData || []) {
@@ -128,6 +129,7 @@ export default function ClassesManagementPage() {
         .from('profiles')
         .select('id, full_name, email, class_id')
         .eq('role', 'student')
+        .eq('is_guest', false)
         .order('full_name')
 
       setStudents(allStudents || [])

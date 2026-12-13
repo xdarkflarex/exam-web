@@ -557,6 +557,7 @@ export async function fetchStudentPerformanceOverview(): Promise<StudentOverview
       .from('profiles')
       .select('id, full_name, email, school, class_id, grade, access_tier, created_at')
       .eq('role', 'student')
+      .eq('is_guest', false)
       .order('full_name'),
     supabase
       .from('classes')

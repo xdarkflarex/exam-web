@@ -31,6 +31,12 @@ interface ExamRunnerProps {
   examData: ExamData
   studentId: string
   startTime: string
+  /**
+   * Gọi sau khi nộp xong (và đã thử chấm tự luận), THAY cho việc chuyển tới
+   * `/result/<attemptId>`. Trang link của khách (`/l/[token]`) dùng để chuyển
+   * chính trang đó sang chế độ xem kết quả — khách không vào được `/result`.
+   */
+  onSubmitted?: () => void
 }
 
 interface OcrUiState {
@@ -60,7 +66,7 @@ interface UploadedImage {
   ocrText: string | null
 }
 
-export default function ExamRunner({ attemptId, examData, startTime }: ExamRunnerProps) {
+export default function ExamRunner({ attemptId, examData, startTime, onSubmitted }: ExamRunnerProps) {
   const router = useRouter()
   const supabase = createClient()
   const { showLoading, hideLoading } = useLoading()
@@ -702,7 +708,11 @@ export default function ExamRunner({ attemptId, examData, startTime }: ExamRunne
       }
 
       hideLoading()
-      router.push(`/result/${attemptId}`)
+      if (onSubmitted) {
+        onSubmitted()
+      } else {
+        router.push(`/result/${attemptId}`)
+      }
     } catch (err) {
       console.error('Submit error:', err)
       hideLoading()

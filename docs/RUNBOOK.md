@@ -26,6 +26,7 @@ khi cả bốn đã live.
 | `20260920` RLS góp ý + nhật ký chống gian lận | **chưa nạp** (viết 2026-09-20) | checklist áp ở mục 8novendecies; sau khi nạp: `to_regprocedure('public.owns_exam_attempt(text)')` khác NULL, và `pg_class.relrowsecurity` của `question_feedbacks` = true |
 | `20261027` phân loại đề ở trang chủ | đã nạp 2026-12-10 | postflight 12/12 = 0; `has_column_privilege('anon', 'public.exams', 'grade', 'SELECT')` = true |
 | `20261211` đề Công khai là đề thi thử | đã nạp 2026-12-11 | khối tự kiểm cuối migration đạt; phép thử bằng anon key 10/10: đúng 30 đề trường, cả 30 là thi thử 90 phút; mục 8duovicies |
+| `20261213` link làm bài cho khách | **chưa nạp** (viết 2026-12-13) | mục 8trevicies; sau khi nạp: `to_regprocedure('public.claim_guest_link(text, text)')` khác NULL, postflight mọi `chan_*` = 0 |
 | `20261210` đề Công khai / Riêng | đã nạp 2026-12-10 | postflight đạt; phép thử bằng anon key 9/9 (2026-12-11); `to_regprocedure('public.student_can_open_exam(boolean)')` khác NULL. Nạp xong mọi đề là Riêng: mở Công khai ở `/admin/exams` |
 
 ### Cách kiểm, và cái bẫy của từng cách
@@ -90,6 +91,7 @@ Không dùng `npm install` chỉ để chạy project nếu không chủ ý cậ
 | `ESSAY_AI_CONFIDENCE_MIN`, `ESSAY_AI_MONTHLY_COST_CAP` | Ngưỡng auto-chốt và trần chi phí | Không; thiếu thì fail-closed |
 | `ESSAY_AI_OVERRIDE_MIN_COMPARED`, `ESSAY_AI_OVERRIDE_MAX_CHANGED_RATE`, `ESSAY_AI_OVERRIDE_MAX_SERIOUS_RATE` | Ngưỡng của kill-switch tự động theo mức chấm đè | Không; thiếu hoặc sai định dạng thì dùng mặc định thận trọng (20 / 0.3 / 0.05) |
 | `CRON_SECRET` | Bearer token cho `POST /api/essay-ai/grade-queue` | Có, nếu muốn chạy worker; thiếu thì route trả 503 |
+| `GUEST_AI_MAX_PER_GUEST`, `GUEST_AI_MAX_PER_IP_PER_DAY`, `GUEST_AI_MAX_PER_DAY` | Hạn mức AI cho khách tự vào đề Công khai, đếm theo bài làm (`src/lib/guest/quota.ts`) | Không; mặc định 2 / 5 / 100. `0` là không cấp lượt AI nào cho khách; giá trị sai dùng mặc định |
 
 Không đặt Gemini/DeepSeek/OpenAI key vào biến `NEXT_PUBLIC_*`. Tiền tố đó nhúng giá trị vào bundle trình duyệt, tức là công khai key. Key nào từng chạy với tiền tố đó thì coi như đã lộ — **revoke và cấp lại**, đổi tên biến là không đủ.
 
@@ -1538,6 +1540,70 @@ bài đã bỏ và khung ngày cũ. 30 đề vẫn Công khai sau khi gỡ.
 
 Sau khi nạp xong: sửa dòng trạng thái đầu mục này kèm ngày, và cập nhật dòng
 `20261211` ở mục 0.
+
+## 8trevicies. Nạp `20261213_guest_exam_links.sql` — link làm bài cho khách
+
+**CHƯA NẠP.** Viết 2026-12-13 theo yêu cầu: học sinh mới làm bài kiểm tra đầu vào
+không cần tài khoản.
+
+- Giáo viên tạo link ở trang xuất bản đề (bảng "Link làm bài cho khách"), một link
+  cho một học sinh, cho đề thi thử Công khai hoặc Riêng. Hạn nhận link mặc định 7
+  ngày. Em mở link, nhập họ tên, làm bài; nộp xong link thành trang xem kết quả,
+  ai có link cũng xem được. Bài giữ lâu dài.
+- Khách tự vào đề Công khai: `/l/new?exam=<id>` (lối vào ở `/login` khi bấm một đề
+  ở trang chủ). Theo giới hạn lượt của đề; kết quả xem được 3 ngày; ảnh dọn sau 3
+  ngày.
+- Link luôn là khách. Tài khoản đang đăng nhập được mời đăng xuất.
+
+### Đổi ngay lúc chạy — đọc trước
+
+- Thêm cột `profiles.is_guest` (mặc định false), hai bảng mới, 12 hàm mới.
+- Định nghĩa lại bốn hàm (chép nguyên văn + chỗ có chú thích `20261213`):
+  `protect_profile_security_fields`, `get_simulation_leaderboard`,
+  `protect_student_exam_attempt_writes`, `get_exam_attempt_questions`. Với tài
+  khoản thật, hành vi không đổi.
+- **Code phải vào SAU migration.** Code mới lọc `is_guest` ở trang quản trị và ở
+  lượt cron chấm tự luận; gộp code trước là các trang đó và cron lỗi.
+
+### Thứ tự
+
+1. **Bật Turnstile** cho Supabase Auth nếu chưa bật (mục 3bis). Bắt buộc trước bước
+   2: không có CAPTCHA thì ai cũng tạo được khách hàng loạt.
+2. **Bật Anonymous Sign-ins**: Supabase → Authentication → Sign In / Providers →
+   Allow anonymous sign-ins.
+3. **Preflight** — [`../supabase/preflight/20261213_guest_exam_links_preflight.sql`](../supabase/preflight/20261213_guest_exam_links_preflight.sql).
+   Mọi `chan_*` **= 0**. Đọc ảnh chụp 2 (ràng buộc thật trên `profiles`,
+   `exam_attempts`) và 3 (trigger thật, kể cả trên `auth.users`): ràng buộc hay
+   trigger nào không có trong repo thì dừng và hỏi trước.
+4. **Migration** — chạy trọn [`../supabase/migrations/20261213_guest_exam_links.sql`](../supabase/migrations/20261213_guest_exam_links.sql).
+   Tự dừng không đổi gì nếu một hàm trên database khác bản repo, và tự kiểm quyền
+   trước `COMMIT`.
+5. **Postflight** — [`../supabase/preflight/20261213_guest_exam_links_postflight.sql`](../supabase/preflight/20261213_guest_exam_links_postflight.sql).
+   Mọi `chan_*` **= 0**.
+6. **Phép thử bằng anon key**:
+   `node --env-file=.env scripts/guest-link-permission-check.mjs` — nhóm A và V
+   không ghi gì.
+7. **Gộp PR.** Trên site thật: tạo một link cho đề thử, mở ở cửa sổ ẩn danh, nhập
+   tên, làm (có câu tự luận), nộp → thấy kết quả; mở link ở máy khác → cùng kết
+   quả; trang kết quả của đề có nhãn "Khách".
+8. **Phép thử bằng JWT** — chạy lại script với `--guest-token`, `--link`,
+   `--student-token` (tài khoản thử), `--admin-token --exam-id` (cách lấy token ở
+   đầu script). Nhóm admin tạo rồi thu hồi một link nhãn `kiem-thu-quyen`.
+
+**Hạn mức AI của khách** (đếm theo bài làm; bài qua link giáo viên không tính):
+2 bài mỗi khách, 5 bài mỗi IP mỗi 24 giờ, 100 bài mỗi 24 giờ cả site. Đổi bằng
+biến môi trường ở mục 3. Hết lượt: ảnh vẫn lưu, tự luận chờ giáo viên chấm. Đếm
+lượt đã dùng: `SELECT COUNT(*) FROM public.guest_ai_usage WHERE created_at > now() - interval '24 hours';`
+
+**Rollback:** [`../supabase/rollback/20261213_guest_exam_links_rollback.sql`](../supabase/rollback/20261213_guest_exam_links_rollback.sql).
+Revert PR **trước**, rồi chạy file: đưa bốn hàm về bản cũ, xoá hàm mới, giữ cột và
+hai bảng (không mất dữ liệu). Tắt Anonymous Sign-ins.
+
+**Còn mở:** chưa dọn user ẩn danh và bài của khách tự vào sau 3 ngày (chỉ dọn
+ảnh, qua job dọn ảnh hiện có). Người xem bằng link không thấy ảnh bài làm.
+
+Sau khi nạp xong: sửa dòng trạng thái đầu mục này kèm ngày, và dòng `20261213` ở
+mục 0.
 
 ## 9. Database troubleshooting
 

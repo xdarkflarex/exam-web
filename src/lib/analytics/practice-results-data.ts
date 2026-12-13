@@ -94,6 +94,7 @@ export async function fetchPracticeResultsData(): Promise<PracticeResultsData> {
         .from('profiles')
         .select('id, full_name, email, class_id')
         .eq('role', 'student')
+        .eq('is_guest', false)
         .order('id')
         .range(from, to)
     ),

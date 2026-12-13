@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { ArrowLeft, Save, CheckCircle, XCircle, Loader2, Eye, EyeOff, Globe, Lock } from 'lucide-react'
 import GlobalHeader from '@/components/GlobalHeader'
 import ExamShareLink from '@/components/admin/ExamShareLink'
+import GuestExamLinks from '@/components/admin/GuestExamLinks'
 import {
   isPracticeExam,
   toLocalDateInput,
@@ -748,6 +749,15 @@ export default function ExamPublishPage() {
                 startTime={startTime}
                 endTime={endTime}
               />
+            </div>
+          )}
+
+          {/* Link làm bài cho khách (20261213): một link cho một học sinh, không
+              cần tài khoản. Chỉ đề thi thử, như link phát đề. `isPublished` khớp
+              database: nút xuất bản ghi ngay và hoàn lại khi lỗi. */}
+          {exam && !practiceExam && (
+            <div className="pt-6 border-t border-slate-200 dark:border-slate-700">
+              <GuestExamLinks examId={examId} isPublished={isPublished} />
             </div>
           )}
 

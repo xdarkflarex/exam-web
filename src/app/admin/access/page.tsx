@@ -70,6 +70,7 @@ export default function AdminAccessPage() {
         .from('profiles')
         .select('id, full_name, email, class_id, access_tier')
         .eq('role', 'student')
+        .eq('is_guest', false)
         .order('full_name')
 
       if (error) {

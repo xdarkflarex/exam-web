@@ -2,6 +2,25 @@
 
 Ngày baseline toàn repo: **2026-07-19**. Delta pilot tự luận được kiểm tra tĩnh ngày **2026-07-21**; delta runtime hardening được chuẩn bị ngày **2026-07-22** và **đã áp trên Primary** (xác minh 2026-08-06). Delta thang điểm Bộ GD&ĐT: **2026-08-06**, source xong, migration **đã áp 2026-08-05** với postflight 30/30 `must_be_zero=0`, chuỗi gọi wrapper→internal→bậc thang và bảng giá trị bậc thang đều đã xác minh; còn phép thử end-to-end bước 6 chưa chạy.
 
+## Delta 2026-12-13 — khách làm bài qua link (chưa nạp)
+
+`20261213_guest_exam_links.sql` mở một bề mặt mới: người **không có tài khoản**
+làm bài qua Supabase anonymous sign-in. Mô hình và các điểm đã cân nhắc:
+
+- Khách = học sinh gói `basic` (`is_guest = true`). Bề mặt dữ liệu bằng đúng một
+  tài khoản tự đăng ký, vốn đã mở cho mọi người; thêm đúng một nhánh quyền:
+  `guest_link_grants_attempt` cho bài của link giáo viên trên đề Riêng.
+- Chống tạo khách hàng loạt: Turnstile phải bật **trước** Anonymous Sign-ins
+  (CAPTCHA của Supabase Auth áp cho cả đăng nhập ẩn danh).
+- Chi phí AI: hạn mức theo bài làm, khoá advisory trong `guest_ai_claim_slot`;
+  lỗi kiểm hạn mức thì KHÔNG gọi AI. Cron chung bỏ qua bài của khách. Hạn mức
+  theo IP dựa vào `x-forwarded-for` do Vercel đặt; trần thật là hạn mức cả site.
+- Token link 122 bit ngẫu nhiên là quyền xem kết quả; RPC xem bằng link áp đúng
+  luật công bố điểm / đáp án như RPC của chủ bài. Người xem bằng link không thấy
+  ảnh bài làm (ảnh nằm sau policy chủ bài).
+- Còn mở: chưa dọn user ẩn danh và bài của khách tự vào sau hạn xem (chỉ dọn ảnh
+  sau 3 ngày); `npm test`, eslint và E2E chưa chạy trên nhánh — xem PR.
+
 ## Delta 2026-07-22 — schema essay và hardening đều đã live, còn thiếu JWT/E2E
 
 - `20260721_essay_assisted_grading.sql` và backfill sáu câu essay legacy `20260723_essay_legacy_config_backfill.sql` đã được áp trên Primary Database ngày 2026-07-22. Hai hậu kiểm tương ứng đạt 20/20 và 8/8 dòng `must_be_zero=0`; đây là bằng chứng cấu trúc/dữ liệu, chưa phải JWT/E2E.

@@ -8,6 +8,7 @@ import {
   gateAttempt,
   isAllowedUploadMime,
 } from '@/lib/essay-ai/uploads'
+import { GUEST_MAX_PAGES_PER_ANSWER, GUEST_MAX_UPLOADS_PER_ANSWER } from '@/lib/guest/quota'
 
 /**
  * POST /api/essay-ai/upload-url
@@ -120,25 +121,43 @@ export async function POST(request: NextRequest) {
   // Quota và chỉ số trang tính trên ảnh CÒN SỐNG. Ảnh đã xoá mềm không chiếm
   // quota — học sinh chụp lại nhiều lần vì ảnh mờ là chuyện bình thường, chặn
   // họ vì những tấm đã tự bỏ đi là chặn sai người.
-  const { data: alive, error: aliveError } = await admin
+  //
+  // Khách (`20261213_guest_exam_links`): tối đa 3 ảnh còn sống mỗi câu, và tổng
+  // số lần chụp kể cả ảnh đã xoá cũng có trần — xem GUEST_MAX_UPLOADS_PER_ANSWER.
+  // Vì vậy với khách, truy vấn lấy CẢ ảnh đã xoá rồi tự lọc.
+  let pagesQuery = admin
     .from('essay_answer_uploads')
-    .select('page_index')
+    .select('page_index, deleted_at')
     .eq('attempt_id', attemptId)
     .eq('question_id', questionId)
-    .is('deleted_at', null)
-    .order('page_index', { ascending: false })
+  if (!gate.isGuest) {
+    pagesQuery = pagesQuery.is('deleted_at', null)
+  }
+  const { data: rows, error: aliveError } = await pagesQuery.order('page_index', {
+    ascending: false,
+  })
 
   if (aliveError) {
     console.error('[essay-ai upload-url] đếm trang hỏng:', aliveError.message)
     return json({ error: 'Không chuẩn bị được chỗ lưu ảnh.', code: 'PAGE_LOOKUP_FAILED' }, 500)
   }
 
-  const pages = alive ?? []
-  if (pages.length >= MAX_PAGES_PER_ANSWER) {
+  const pages = (rows ?? []).filter((row) => row.deleted_at === null)
+  const maxPages = gate.isGuest ? GUEST_MAX_PAGES_PER_ANSWER : MAX_PAGES_PER_ANSWER
+  if (pages.length >= maxPages) {
     return json(
       {
-        error: `Mỗi câu chỉ lưu tối đa ${MAX_PAGES_PER_ANSWER} ảnh. Hãy xoá ảnh không cần trước khi chụp thêm.`,
+        error: `Mỗi câu chỉ lưu tối đa ${maxPages} ảnh. Hãy xoá ảnh không cần trước khi chụp thêm.`,
         code: 'TOO_MANY_PAGES',
+      },
+      409
+    )
+  }
+  if (gate.isGuest && (rows ?? []).length >= GUEST_MAX_UPLOADS_PER_ANSWER) {
+    return json(
+      {
+        error: 'Câu này đã chụp quá nhiều lần. Bạn có thể gõ tay phần còn lại của bài làm.',
+        code: 'TOO_MANY_UPLOADS',
       },
       409
     )
