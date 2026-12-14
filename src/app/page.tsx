@@ -37,6 +37,7 @@ import {
   withQuestionCountsBulk,
 } from '@/lib/landing/public-catalog'
 import ExamSlider from '@/components/landing/ExamSlider'
+import ExamEntryChooser from '@/components/landing/ExamEntryChooser'
 
 export const dynamic = 'force-dynamic'
 
@@ -1137,6 +1138,9 @@ export default async function LandingPage({
 
       {/* Floating enrollment button + modal */}
       <EnrollmentFloatingButton />
+
+      {/* Chưa đăng nhập: bấm đề thì hỏi làm với tư cách khách hay đăng nhập. */}
+      {!isAuthenticated && <ExamEntryChooser />}
     </div>
   )
 }

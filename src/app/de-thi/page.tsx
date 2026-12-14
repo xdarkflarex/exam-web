@@ -4,6 +4,7 @@ import { BookOpen, Info, Search, UserPlus } from 'lucide-react'
 import LandingHeader from '@/components/landing/LandingHeader'
 import LandingFooter from '@/components/landing/LandingFooter'
 import ExamCatalogCard from '@/components/landing/ExamCatalogCard'
+import ExamEntryChooser from '@/components/landing/ExamEntryChooser'
 import {
   GRADES,
   catalogPageHref,
@@ -202,7 +203,7 @@ export default async function ExamCatalogPage({
             <p>
               {isAuthenticated
                 ? 'Bấm vào một đề để vào phòng chuẩn bị làm bài.'
-                : 'Bấm vào một đề, đăng nhập (hoặc đăng ký miễn phí) là vào thẳng đề đó.'}
+                : 'Bấm vào một đề rồi chọn: làm ngay với tư cách khách (chỉ nhập họ tên), hoặc đăng nhập để lưu bài vào tài khoản.'}
             </p>
             <p>
               Mỗi đề được <strong className="font-semibold">chấm tự động phần tự luận tối đa 1 lượt mỗi ngày</strong>.
@@ -289,6 +290,9 @@ export default async function ExamCatalogPage({
         facebookUrl={brand.facebook_page}
         teacherFacebookUrl={brand.facebook_teacher}
       />
+
+      {/* Chưa đăng nhập: bấm đề thì hỏi làm với tư cách khách hay đăng nhập. */}
+      {!isAuthenticated && <ExamEntryChooser />}
     </div>
   )
 }
