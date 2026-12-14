@@ -63,7 +63,7 @@ interface TurnstileWidgetProps {
   /** Token mới, hoặc `null` khi token hết hạn hay ô kiểm tra lỗi. */
   onToken: (token: string | null) => void
   /** Nhãn hiện trong thống kê Cloudflare, để biết token đến từ trang nào. */
-  action?: 'login' | 'signup' | 'change-password' | 'enrollment'
+  action?: 'login' | 'signup' | 'change-password' | 'enrollment' | 'guest'
   /** Tăng số này sau mỗi lần gửi form để lấy token mới. */
   resetSignal?: number
 }

@@ -24,6 +24,8 @@ interface ExamAttempt {
   start_time: string
   submit_time: string | null
   student_name: string
+  /** Làm qua link khách (20261213), không có tài khoản. */
+  is_guest: boolean
 }
 
 interface ExamInfo {
@@ -39,6 +41,7 @@ interface ExamScope extends ExamInfo {
 
 interface ProfileRelation {
   full_name: string | null
+  is_guest: boolean | null
 }
 
 export default function ExamResultsPage() {
@@ -168,7 +171,8 @@ export default function ExamResultsPage() {
           start_time,
           submit_time,
           profiles!student_id (
-            full_name
+            full_name,
+            is_guest
           )
         `)
         .eq('exam_id', examId)
@@ -197,6 +201,7 @@ export default function ExamResultsPage() {
           start_time: attempt.start_time,
           submit_time: attempt.submit_time,
           student_name: profile?.full_name || 'Không rõ',
+          is_guest: profile?.is_guest === true,
         }
       })
 
@@ -671,6 +676,7 @@ export default function ExamResultsPage() {
                         <div className="min-w-0">
                           <h4 className="truncate font-semibold text-slate-900 dark:text-white">
                             {attempt.student_name}
+                            {attempt.is_guest && <span className="ml-2 inline-flex items-center rounded-full bg-violet-100 px-2 py-0.5 align-middle text-xs font-medium text-violet-800 dark:bg-violet-900/30 dark:text-violet-200" title="Làm qua link khách, không có tài khoản">Khách</span>}
                           </h4>
                           <p className="text-xs text-slate-500 dark:text-slate-400">
                             {attempt.submit_time ? `Nộp ${formatDate(attempt.submit_time)}` : 'Chưa nộp bài'}
@@ -737,7 +743,10 @@ export default function ExamResultsPage() {
                           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-teal-100 dark:bg-teal-900/30">
                             <User className="h-4 w-4 text-teal-700 dark:text-teal-400" />
                           </div>
-                          <p className="font-medium text-slate-900 dark:text-white">{attempt.student_name}</p>
+                          <p className="font-medium text-slate-900 dark:text-white">
+                            {attempt.student_name}
+                            {attempt.is_guest && <span className="ml-2 inline-flex items-center rounded-full bg-violet-100 px-2 py-0.5 align-middle text-xs font-medium text-violet-800 dark:bg-violet-900/30 dark:text-violet-200" title="Làm qua link khách, không có tài khoản">Khách</span>}
+                          </p>
                         </div>
                       </td>
                       <td className="px-5 py-4">

@@ -31,6 +31,12 @@ interface ExamRunnerProps {
   examData: ExamData
   studentId: string
   startTime: string
+  /**
+   * Gọi sau khi nộp xong (và đã thử chấm tự luận), THAY cho việc chuyển tới
+   * `/result/<attemptId>`. Trang link của khách (`/l/[token]`) dùng để chuyển
+   * chính trang đó sang chế độ xem kết quả — khách không vào được `/result`.
+   */
+  onSubmitted?: () => void
 }
 
 interface OcrUiState {
@@ -60,7 +66,7 @@ interface UploadedImage {
   ocrText: string | null
 }
 
-export default function ExamRunner({ attemptId, examData, startTime }: ExamRunnerProps) {
+export default function ExamRunner({ attemptId, examData, startTime, onSubmitted }: ExamRunnerProps) {
   const router = useRouter()
   const supabase = createClient()
   const { showLoading, hideLoading } = useLoading()
@@ -697,7 +703,13 @@ export default function ExamRunner({ attemptId, examData, startTime }: ExamRunne
             // mai thì nói rõ, kẻo học sinh tưởng hệ thống hỏng khi thấy "chờ chấm".
             const result = (await response.json().catch(() => null)) as { deferredToday?: number } | null
             if ((result?.deferredToday ?? 0) > 0) {
-              showLoading('Hôm nay em đã được chấm đề này rồi. Phần tự luận của lượt này sẽ được chấm tự động vào ngày mai.')
+              // Khách (`onSubmitted` chỉ trang /l truyền) không được cron chấm bù:
+              // bài của khách nằm lại cho giáo viên chấm.
+              showLoading(
+                onSubmitted
+                  ? 'Hôm nay em đã được chấm đề này rồi. Phần tự luận của lượt này sẽ do giáo viên chấm.'
+                  : 'Hôm nay em đã được chấm đề này rồi. Phần tự luận của lượt này sẽ được chấm tự động vào ngày mai.'
+              )
               await new Promise((resolve) => setTimeout(resolve, 3500))
             }
           }
@@ -710,7 +722,11 @@ export default function ExamRunner({ attemptId, examData, startTime }: ExamRunne
       }
 
       hideLoading()
-      router.push(`/result/${attemptId}`)
+      if (onSubmitted) {
+        onSubmitted()
+      } else {
+        router.push(`/result/${attemptId}`)
+      }
     } catch (err) {
       console.error('Submit error:', err)
       hideLoading()

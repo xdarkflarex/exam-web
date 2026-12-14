@@ -10,6 +10,7 @@ import {
   hashBytes,
   isAllowedUploadMime,
 } from '@/lib/essay-ai/uploads'
+import { claimGuestAiSlot } from '@/lib/guest/ai-slot'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 /**
@@ -236,6 +237,16 @@ export async function POST(request: NextRequest) {
   }
 
   await markUploadStatus(admin, uploadId, 'stored')
+
+  // Khách: xin lượt AI ngay trước khi gọi provider, sau mọi bước kiểm ảnh, để
+  // ảnh hỏng không tiêu lượt. Hết lượt thì ảnh vẫn nằm trên Storage (`stored`)
+  // cho giáo viên đọc; chỉ là không có bản nhận dạng.
+  if (gate.isGuest) {
+    const slot = await claimGuestAiSlot({ attemptId, headers: request.headers, purpose: 'ocr' })
+    if (!slot.ok) {
+      return json({ error: slot.error, code: slot.code }, slot.status)
+    }
+  }
 
   try {
     const provider = createOcrProvider()

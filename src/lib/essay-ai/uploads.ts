@@ -87,6 +87,12 @@ export type AttemptGateSuccess = {
   ok: true
   userId: string
   attemptStatus: string
+  /**
+   * Phiên ẩn danh (khách làm bài qua link, `20261213_guest_exam_links`). Lấy từ
+   * user do Supabase Auth trả về, không từ client. Route AI dùng cờ này để áp hạn
+   * mức của khách (`src/lib/guest/ai-slot.ts`).
+   */
+  isGuest: boolean
 }
 
 /**
@@ -210,5 +216,10 @@ export async function gateAttempt(params: {
     }
   }
 
-  return { ok: true, userId: user.id, attemptStatus: attempt.status }
+  return {
+    ok: true,
+    userId: user.id,
+    attemptStatus: attempt.status,
+    isGuest: user.is_anonymous === true,
+  }
 }

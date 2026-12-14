@@ -156,6 +156,11 @@ export async function middleware(request: NextRequest) {
   )
 
   const { data: { user } } = await supabase.auth.getUser()
+  // Phiên ẩn danh = khách làm bài qua link (`20261213_guest_exam_links`). Rạch
+  // ròi với tài khoản thật: ngoài trang `/l/*`, khách được đối xử như CHƯA đăng
+  // nhập — không vào /student, /admin, /result, /exam, /complete-profile; ở
+  // /login và /signup thì thấy form như người chưa đăng nhập.
+  const accountUser = user?.is_anonymous === true ? null : user
   const { pathname } = request.nextUrl
   // `?next=` mà trang đăng nhập / đăng ký / hoàn thiện hồ sơ / đổi mật khẩu đang
   // mang theo. Thô — mọi chỗ dùng đều đi qua `resolvePostLoginPath` hoặc
@@ -195,6 +200,15 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
+  // ============================================
+  // LINK LÀM BÀI CHO KHÁCH "/l/*" - PUBLIC
+  // ============================================
+  // Trang tự xử lý mọi trường hợp: chưa đăng nhập, phiên khách, tài khoản thật
+  // (được mời đăng xuất). Quyền thật nằm ở RPC, không ở đây.
+  if (pathname === '/l' || pathname.startsWith('/l/')) {
+    return response
+  }
+
   /**
    * Chưa đăng nhập mà còn cookie mốc thời gian: chúng là của phiên TRƯỚC. Nút
    * đăng xuất không xoá chúng, và chúng sống 24 giờ. Để lại thì lần đăng nhập kế
@@ -216,12 +230,12 @@ export async function middleware(request: NextRequest) {
   // Allow login page for everyone
   if (pathname === '/login') {
     // If already authenticated, check profile and redirect
-    if (user) {
+    if (accountUser) {
       try {
         const { data: profile } = await supabase
           .from('profiles')
           .select('role')
-          .eq('id', user.id)
+          .eq('id', accountUser.id)
           .single()
 
         if (profile?.role) {
@@ -238,18 +252,18 @@ export async function middleware(request: NextRequest) {
         console.error('Profile fetch error in middleware:', error)
       }
     }
-    return user ? response : withoutStaleSessionTimestamps(response)
+    return accountUser ? response : withoutStaleSessionTimestamps(response)
   }
 
   // Allow signup page for everyone
   if (pathname === '/signup') {
     // If already authenticated, redirect to dashboard
-    if (user) {
+    if (accountUser) {
       try {
         const { data: profile } = await supabase
           .from('profiles')
           .select('role')
-          .eq('id', user.id)
+          .eq('id', accountUser.id)
           .single()
 
         if (profile?.role) {
@@ -266,12 +280,12 @@ export async function middleware(request: NextRequest) {
         console.error('Profile fetch error in middleware:', error)
       }
     }
-    return user ? response : withoutStaleSessionTimestamps(response)
+    return accountUser ? response : withoutStaleSessionTimestamps(response)
   }
 
   // Allow auth callback (OAuth flow)
   if (pathname.startsWith('/auth/callback')) {
-    return user ? response : withoutStaleSessionTimestamps(response)
+    return accountUser ? response : withoutStaleSessionTimestamps(response)
   }
 
   // ============================================
@@ -279,7 +293,7 @@ export async function middleware(request: NextRequest) {
   // ============================================
   if (pathname === '/complete-profile') {
     // Must be authenticated to access
-    if (!user) {
+    if (!accountUser) {
       return NextResponse.redirect(new URL(withNextParam('/login', requestedNext), request.url))
     }
     
@@ -287,7 +301,7 @@ export async function middleware(request: NextRequest) {
     const { data: profile } = await supabase
       .from('profiles')
       .select('role')
-      .eq('id', user.id)
+      .eq('id', accountUser.id)
       .single()
     
     if (profile?.role) {
@@ -306,7 +320,7 @@ export async function middleware(request: NextRequest) {
   
   // Redirect unauthenticated users to login — kèm `next` để đăng nhập xong
   // quay lại đúng trang (link phát đề của thầy).
-  if (!user) {
+  if (!accountUser) {
     return NextResponse.redirect(new URL(withNextParam('/login', currentPathAsNext), request.url))
   }
 
@@ -320,7 +334,7 @@ export async function middleware(request: NextRequest) {
     const { data: profile, error } = await supabase
       .from('profiles')
       .select('role')
-      .eq('id', user.id)
+      .eq('id', accountUser.id)
       .single()
 
     if (!error) {
@@ -336,7 +350,7 @@ export async function middleware(request: NextRequest) {
     const { data: pwdProfile, error } = await supabase
       .from('profiles')
       .select('must_change_password')
-      .eq('id', user.id)
+      .eq('id', accountUser.id)
       .single()
 
     if (!error) {

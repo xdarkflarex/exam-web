@@ -31,7 +31,9 @@ export async function getIsAuthenticated(): Promise<boolean> {
       }
     )
     const { data: { user } } = await supabase.auth.getUser()
-    return Boolean(user)
+    // Phiên khách (anonymous, `20261213_guest_exam_links`) không phải tài khoản:
+    // middleware coi như chưa đăng nhập, nên nút ở đây cũng phải dẫn về /login.
+    return Boolean(user) && user?.is_anonymous !== true
   } catch {
     return false
   }

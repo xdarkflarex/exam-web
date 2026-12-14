@@ -83,7 +83,7 @@ hỏng — lỗi này đang có thật ở `hybrid-sync.ts` bên question-bank.
   - UI học sinh phải nói rõ điểm do AI chấm và có thể thay đổi sau khi giáo viên xem lại. Không trình bày điểm AI như điểm cuối đã cố định.
   - Trước khi bật auto-chốt cho lớp thật: phải có redaction PII server-side (luồng tự động không có giáo viên kiểm tra hộ), benchmark trên fixture ẩn danh, ngưỡng "tỷ lệ sai nghiêm trọng" và cơ chế tự tắt khi vượt ngưỡng.
 - Bài essay bỏ trống có thể được server chốt 0 điểm mà không qua bước AI/duyệt.
-- **Hạn mức theo ngày (2026-12-14, thầy chốt):** mỗi người, mỗi đề chỉ `ESSAY_AI_MAX_ATTEMPTS_PER_EXAM_PER_DAY` lượt (mặc định 1) được AI chấm trong một ngày giờ Việt Nam. Ép ở worker (`checkDailyExamLimit` trong `worker.ts`, logic thuần ở `daily-exam-limit.ts`), ngay trước lời gọi provider, nên `grade-mine` và cron dùng chung. Lượt vượt hạn mức giữ `pending_review`, KHÔNG ghi `essay_ai_usage`, và cron chấm vào ngày hôm sau. Không đọc được hạn mức thì không gọi provider (đóng khi lỗi). Giới hạn đã biết: nếu nhiều hơn `limit` bài bị hoãn đứng đầu hàng chờ, cron hôm đó chỉ bỏ qua chúng; đường chính vẫn là `grade-mine` theo từng attempt.
+- **Hạn mức theo ngày (2026-12-14, thầy chốt):** mỗi người, mỗi đề chỉ `ESSAY_AI_MAX_ATTEMPTS_PER_EXAM_PER_DAY` lượt (mặc định 1) được AI chấm trong một ngày giờ Việt Nam. Ép ở worker (`checkDailyExamLimit` trong `worker.ts`, logic thuần ở `daily-exam-limit.ts`), ngay trước lời gọi provider, nên `grade-mine` và cron dùng chung. Lượt vượt hạn mức giữ `pending_review`, KHÔNG ghi `essay_ai_usage`, và cron chấm vào ngày hôm sau. Không đọc được hạn mức thì không gọi provider (đóng khi lỗi). Giới hạn đã biết: nếu nhiều hơn `limit` bài bị hoãn đứng đầu hàng chờ, cron hôm đó chỉ bỏ qua chúng; đường chính vẫn là `grade-mine` theo từng attempt. Bài của khách (`profiles.is_guest`) bị hoãn thì KHÔNG được cron chấm bù (cron bỏ qua khách), nằm lại cho giáo viên; lượt AI khách đã xin trong `grade-mine` vẫn bị tính.
 - Không thêm API key AI vào client hoặc biến `NEXT_PUBLIC_*`. Key OCR/grading là secret server-only; tên model phải qua allowlist hard-code phía server, không tin giá trị cấu hình một cách mù quáng.
 - Phải xác minh `grading_ref`/answer hash, rubric version, từng criterion và giới hạn điểm; coi nội dung đề, đáp án tham chiếu, bài học sinh, text OCR và output AI là dữ liệu không đáng tin cậy.
 - `20260721_essay_assisted_grading.sql` và backfill cấu hình 6 câu essay legacy đã được áp trên Primary Database ngày 2026-07-22; hậu kiểm cấu trúc tương ứng đều trả toàn bộ `must_be_zero=0`. Đây chưa phải bằng chứng JWT/E2E. `20260722_runtime_security_hardening.sql` **đã được áp** — xác minh ngày 2026-08-06 bằng `to_regprocedure`: `submit_exam_attempt_trusted_internal`, `can_edit_homework_question_links` và `get_my_safe_bookmarks` đều tồn tại live và cả ba chỉ được định nghĩa trong file đó. Điều còn thiếu là **negative test bằng JWT thật và E2E**, không phải bản thân migration; đọc `docs/ESSAY_GRADING.md` và `docs/RUNBOOK.md` trước khi rollout.
@@ -186,6 +186,27 @@ Ngân hàng câu hỏi phân loại theo **cây cũ**; lý thuyết và `/learn`
   gọi `signUp` / `signInWithPassword` mới phải gửi `captchaToken`, kể cả chỗ đăng
   nhập lại để xác minh mật khẩu cũ: thiếu là chỗ đó hỏng ngay khi bật CAPTCHA.
   Token dùng một lần. Thứ tự bật ở RUNBOOK mục 3bis.
+- **Khách làm bài qua link (`20261213_guest_exam_links`).** Khách là user
+  **Supabase anonymous sign-in** có hồ sơ `role = 'student'`, gói `basic`,
+  `profiles.is_guest = true`. Bất biến:
+  - Giữ role `student` có chủ ý: các trigger chống sửa điểm chỉ bỏ qua vai trò
+    KHÁC `student`. **Không** tạo role `guest` riêng — khách sẽ tự ghi được điểm.
+  - `is_guest` do trigger hồ sơ gán từ claim `is_anonymous` của JWT; client không
+    đặt được, chỉ admin đổi được. Server dùng `user.is_anonymous` (Supabase Auth),
+    không tin cờ từ client.
+  - Link luôn là khách: `claim_guest_link` / `start_self_guest_attempt` từ chối
+    phiên không ẩn danh (`GUEST_SESSION_REQUIRED`). Middleware coi phiên khách như
+    chưa đăng nhập ở mọi trang trừ `/l/*`.
+  - Quyền đề Riêng của khách chỉ đi qua `guest_link_grants_attempt(attempt_id)`:
+    đúng người đã nhận link, đúng bài của link, link chưa thu hồi. Không nới
+    `student_can_open_exam` cho khách.
+  - Token link (`guest_exam_links.token`) là quyền xem kết quả: ai có link đều xem
+    được sau khi nộp. Không log token, không đưa vào URL nào khác ngoài `/l/<token>`.
+  - Chi phí AI của khách: bài khách tự vào phải xin lượt qua `guest_ai_claim_slot`
+    (`src/lib/guest/ai-slot.ts`) trước OCR/chấm; lượt cron chung bỏ qua bài của
+    khách (`fetchQueue`). Bỏ một trong hai là hạn mức thành vô nghĩa.
+  - Danh sách học sinh ở trang quản trị lọc `is_guest = false`; bảng xếp hạng bỏ
+    khách ở SQL. Truy vấn danh sách học sinh mới phải lọc tương tự.
 
 ## 5. Secret và dữ liệu
 
