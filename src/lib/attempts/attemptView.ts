@@ -29,6 +29,8 @@ export interface AttemptQuestionView {
   explanation: string | null
   solution: string | null
   tikzImageUrl?: string | null
+  /** Hình minh hoạ lời giải, đã bỏ ô trống. Hiện ở đầu ô "Lời giải". */
+  solutionImageUrls?: string[]
   score?: number | null
   maxScore?: number | null
   gradingStatus?: string | null
@@ -84,8 +86,19 @@ export interface RawQuestion {
   explanation: string | null
   solution: string | null
   tikz_image_url?: string | null
+  solution_tikz_image_url?: string | null
+  solution_tikz_image_url_2?: string | null
   answers?: RawAnswer[]
   question_grading_configs?: QuestionGradingConfig | QuestionGradingConfig[] | null
+}
+
+/** Hình lời giải theo thứ tự 1 → 2, bỏ ô trống. */
+export function solutionImageUrls(question: {
+  solution_tikz_image_url?: string | null
+  solution_tikz_image_url_2?: string | null
+}): string[] {
+  return [question.solution_tikz_image_url, question.solution_tikz_image_url_2]
+    .filter((url): url is string => typeof url === 'string' && url.trim().length > 0)
 }
 
 export interface QuestionGradingConfig {
@@ -248,6 +261,7 @@ export function buildAttemptView(rawData: RawAttemptData): AttemptQuestionView[]
       explanation: question.explanation,
       solution: question.solution,
       tikzImageUrl: question.tikz_image_url,
+      solutionImageUrls: solutionImageUrls(question),
       score: studentAnswer?.score ?? null,
       maxScore: studentAnswer?.max_score ?? null,
       gradingStatus: studentAnswer?.grading_status ?? null,

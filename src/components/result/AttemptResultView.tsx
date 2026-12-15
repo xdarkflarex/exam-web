@@ -23,6 +23,32 @@ import { addBookmark, getBookmarkIdsByQuestion, removeBookmark } from '@/lib/boo
 import ProgressRing from '@/components/viz/ProgressRing'
 import ResultQuestionMap from '@/components/result/ResultQuestionMap'
 
+/*
+  Ô "Lời giải". Hình minh hoạ (nếu có) đứng ĐẦU ô, trước chữ: lời giải dài năm
+  phần, học sinh nhìn hình rồi mới đọc, đọc tới đâu liếc lên hình tới đó. Hình
+  chỉ có khi RPC đã công bố lời giải (cùng điều kiện v_reveal với chữ).
+*/
+function SolutionBox({ question }: { question: AttemptQuestionView }) {
+  const images = question.solutionImageUrls ?? []
+  if (!question.solution && images.length === 0) return null
+  return (
+    <div className="p-3 rounded-lg bg-indigo-50 dark:bg-indigo-900/20">
+      <div className="text-sm font-medium text-indigo-600 dark:text-indigo-400 mb-1">Lời giải:</div>
+      {images.map((src, i) => (
+        <QuestionImage
+          key={src}
+          src={src}
+          alt={images.length > 1 ? `Hình minh hoạ lời giải ${i + 1}` : 'Hình minh hoạ lời giải'}
+          className="my-2"
+        />
+      ))}
+      {question.solution && (
+        <MathContent content={question.solution} className="text-slate-700 dark:text-slate-300 text-sm" />
+      )}
+    </div>
+  )
+}
+
 interface ExamAttempt {
   id: string
   status: string
@@ -137,6 +163,8 @@ export default function AttemptResultView({ attemptId, loadBundle, viewer }: Att
           explanation: question.explanation,
           solution: question.solution,
           tikz_image_url: question.tikz_image_url,
+          solution_tikz_image_url: question.solution_tikz_image_url ?? null,
+          solution_tikz_image_url_2: question.solution_tikz_image_url_2 ?? null,
           answers: question.answers,
         } satisfies RawQuestion,
       }))
@@ -492,12 +520,7 @@ export default function AttemptResultView({ attemptId, loadBundle, viewer }: Att
                 </div>
               )}
 
-              {question.solution && (
-                <div className="p-3 rounded-lg bg-indigo-50 dark:bg-indigo-900/20">
-                  <div className="text-sm font-medium text-indigo-600 dark:text-indigo-400 mb-1">Lời giải:</div>
-                  <MathContent content={question.solution} className="text-slate-700 dark:text-slate-300 text-sm" />
-                </div>
-              )}
+              <SolutionBox question={question} />
             </div>
           ) : (
             <div className="space-y-3">
@@ -520,12 +543,7 @@ export default function AttemptResultView({ attemptId, loadBundle, viewer }: Att
                 </div>
               )}
 
-              {question.solution && (
-                <div className="p-3 rounded-lg bg-indigo-50 dark:bg-indigo-900/20">
-                  <div className="text-sm font-medium text-indigo-600 dark:text-indigo-400 mb-1">Lời giải:</div>
-                  <MathContent content={question.solution} className="text-slate-700 dark:text-slate-300 text-sm" />
-                </div>
-              )}
+              <SolutionBox question={question} />
             </div>
           )}
 

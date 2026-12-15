@@ -54,6 +54,9 @@ export interface ExamAttemptQuestionRow {
   tikz_image_url: string | null
   explanation: string | null
   solution: string | null
+  /** Hình minh hoạ lời giải (20261215). Chưa được xem lời giải thì null; RPC cũ không có khoá. */
+  solution_tikz_image_url?: string | null
+  solution_tikz_image_url_2?: string | null
   answers: Answer[]
 }
 
