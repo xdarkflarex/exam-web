@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Send, X, Menu, Save, LogOut as ExitIcon } from 'lucide-react'
 import { Question } from '@/types'
+import CalculatorToggle from './fx580/CalculatorToggle'
 
 interface PracticeSidebarProps {
   examTitle: string
@@ -80,15 +81,18 @@ export default function PracticeSidebar({
     <>
       {/* Mobile Fixed Bottom Bar */}
       <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-200 dark:bg-slate-800 border-t border-slate-300 dark:border-slate-700 safe-area-bottom">
-        <div className="flex items-center justify-between px-3 py-2">
-          {/* No Timer - Show progress instead */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-bold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20">
-            {answeredCount}/{totalCount}
+        <div className="flex items-center justify-between gap-2 px-3 py-2">
+          {/* No Timer - Show progress instead; máy tính ngay cạnh */}
+          <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-bold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20">
+              {answeredCount}/{totalCount}
+            </div>
+            <CalculatorToggle compact />
           </div>
 
           {/* Progress Bar */}
           <div className="flex items-center gap-2">
-            <div className="w-20 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
+            <div className="hidden min-[360px]:block w-20 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
               <div
                 className="h-full bg-teal-600 dark:bg-teal-500 rounded-full transition-all"
                 style={{ width: `${totalCount > 0 ? (answeredCount / totalCount) * 100 : 0}%` }}
@@ -176,8 +180,9 @@ export default function PracticeSidebar({
         <div className="sticky top-24 space-y-4">
           {/* Info Card - No Timer */}
           <div className="bg-slate-200 dark:bg-slate-800 rounded-xl border border-slate-300 dark:border-slate-700 p-4">
-            <div className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-2">
-              Chế độ ôn tập
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="text-sm font-medium text-slate-500 dark:text-slate-400">Chế độ ôn tập</span>
+              <CalculatorToggle />
             </div>
             <div className="text-sm text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20 rounded-lg p-3 text-center font-medium">
               Không giới hạn thời gian

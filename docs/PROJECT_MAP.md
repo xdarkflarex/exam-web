@@ -115,6 +115,7 @@ Route group `(auth)` và `(student)` không xuất hiện trong URL.
 /student/tools/inequality-region   vẽ miền nghiệm hệ BPT bậc nhất hai ẩn (L10)
 /student/tools/grouped-data        mẫu số liệu ghép nhóm: trung bình, trung vị, tứ phân vị, mốt, phương sai (L11–12)
 /student/tools/conditional-probability  cây xác suất, toàn phần, Bayes, luyện đúng/sai (L12)
+/student/tools/calculator          máy tính cầm tay ảo bấm như fx-580VN X, 12 chế độ (lõi: src/lib/fx580/, giao diện: src/components/fx580/); nút "Máy tính" nổi có ở khu học sinh, trang làm đề /exam /practice /homework và link khách /l
                                    mọi công cụ chạy hoàn toàn ở client (ssr:false), không đọc/ghi DB
 ```
 

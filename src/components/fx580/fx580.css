@@ -1,0 +1,684 @@
+/* Máy tính ảo — bố cục fx-580VN X. Kích thước gốc 300px, phóng bằng --fx-scale. */
+
+.fx-calc {
+  --fx-body: #3f4442;
+  --fx-body-edge: #2b2f2d;
+  --fx-key: #151716;
+  --fx-key-text: #f4f4f4;
+  --fx-num: #ecebe8;
+  --fx-num-text: #2a2a2a;
+  --fx-blue: #3d7ff0;
+  --fx-shift: #f2c94c;
+  --fx-alpha: #f2776b;
+  --fx-hex: #59a8f0;
+  --fx-purple: #b48cf2;
+  --fx-lcd: #c5cfbf;
+  --fx-lcd-ink: #0d120e;
+  width: 300px;
+  padding: 10px 10px 14px;
+  border-radius: 22px 22px 30px 30px;
+  background: linear-gradient(180deg, #4a4f4d 0%, var(--fx-body) 40%, #393d3b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -3px 0 var(--fx-body-edge),
+    0 10px 30px rgba(0, 0, 0, 0.35);
+  font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  outline: none;
+  color: var(--fx-key-text);
+}
+.fx-calc sup,
+.fx-calc sub {
+  position: static;
+  top: auto;
+  bottom: auto;
+  line-height: 1;
+  vertical-align: baseline;
+}
+.fx-calc:focus-visible {
+  box-shadow:
+    0 0 0 3px #7cc4f8,
+    0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.fx-head {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px 4px;
+}
+.fx-solar {
+  width: 62px;
+  height: 12px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, #2c2420 0 14px, #4a3b33 14px 15.5px);
+  box-shadow: inset 0 0 0 1px #1d1714;
+}
+
+.fx-screen-frame {
+  padding: 8px;
+  border-radius: 10px;
+  background: #1d201f;
+  box-shadow: inset 0 0 0 2px #2d312f;
+}
+
+/* ── LCD ──────────────────────────────────────────────────────────────── */
+
+.fx-lcd {
+  position: relative;
+  height: 118px;
+  padding: 2px 6px 4px;
+  border-radius: 3px;
+  background: var(--fx-lcd);
+  color: var(--fx-lcd-ink);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  -webkit-font-smoothing: antialiased;
+}
+.fx-lcd-off {
+  background: #b9c2b3;
+}
+.fx-status {
+  display: flex;
+  gap: 5px;
+  height: 12px;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 12px;
+  letter-spacing: 0.02em;
+}
+.fx-status span {
+  visibility: hidden;
+}
+.fx-status span.on {
+  visibility: visible;
+}
+.fx-grow {
+  flex: 1;
+}
+.fx-body {
+  position: relative;
+  height: calc(100% - 12px);
+  display: flex;
+  flex-direction: column;
+}
+.fx-line {
+  white-space: nowrap;
+  overflow: hidden;
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+}
+.fx-input {
+  flex: 1;
+  align-items: flex-start;
+  padding-top: 4px;
+}
+.fx-result {
+  justify-content: flex-end;
+  font-size: 21px;
+  font-weight: 800;
+  min-height: 36px;
+}
+.fx-result .fx-math {
+  margin-left: auto;
+}
+.fx-dim {
+  opacity: 0.55;
+}
+.fx-caption {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fx-text {
+  font-size: 13px;
+  padding-top: 6px;
+  line-height: 1.5;
+}
+.fx-center {
+  text-align: center;
+}
+.fx-err {
+  font-weight: 700;
+  font-size: 15px;
+}
+.fx-edit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-top: 1px solid rgba(31, 38, 32, 0.35);
+  background: var(--fx-lcd);
+  font-size: 14px;
+  min-height: 22px;
+}
+
+/* Menu chế độ */
+.fx-menu {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  padding-top: 2px;
+}
+.fx-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 31px;
+  border: 1px solid rgba(31, 38, 32, 0.4);
+  border-radius: 3px;
+  font-size: 7.5px;
+  line-height: 1.1;
+  text-align: center;
+  overflow: hidden;
+}
+.fx-tile b {
+  font-size: 11px;
+}
+.fx-tile.sel {
+  background: var(--fx-lcd-ink);
+  color: var(--fx-lcd);
+}
+
+/* Danh sách */
+.fx-list {
+  font-size: 13.5px;
+  line-height: 1.45;
+  padding-right: 10px;
+}
+.fx-item {
+  padding: 0 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fx-item.sel {
+  background: var(--fx-lcd-ink);
+  color: var(--fx-lcd);
+}
+.fx-arrows {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 8px;
+}
+.fx-form-row {
+  display: grid;
+  grid-template-columns: 3.6em 0.8em 1fr;
+}
+.fx-form-val {
+  text-align: right;
+}
+.fx-small-list {
+  font-size: 10.5px;
+  line-height: 1.38;
+}
+.fx-recur {
+  letter-spacing: 0.02em;
+}
+.fx-res-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fx-rcl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 8px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.fx-rcl-cell {
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Bảng */
+.fx-grid-wrap {
+  height: 100%;
+}
+.fx-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 11.5px;
+}
+.fx-grid th,
+.fx-grid td {
+  border: 1px solid rgba(31, 38, 32, 0.35);
+  padding: 0 2px;
+  height: 18px;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.fx-grid th {
+  font-weight: 600;
+  text-align: center;
+}
+.fx-grid thead th:first-child,
+.fx-grid tbody th {
+  width: 16px;
+  font-size: 9px;
+}
+.fx-grid td.sel {
+  background: var(--fx-lcd-ink);
+  color: var(--fx-lcd);
+}
+
+/* ── Toán kiểu sách ───────────────────────────────────────────────────── */
+
+.fx-math {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.fx-math span,
+.fx-math sup,
+.fx-math sub {
+  display: inline-flex;
+  align-items: center;
+}
+.fx-caret {
+  display: inline-block !important;
+  width: 2px;
+  height: 1.05em;
+  margin: 0 -0.75px;
+  background: currentColor;
+  animation: fx-blink 1s steps(1) infinite;
+}
+@keyframes fx-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.fx-slot {
+  min-width: 0.6em;
+  min-height: 0.9em;
+  outline: 1px dashed rgba(31, 38, 32, 0.6);
+  outline-offset: -1px;
+  justify-content: center;
+}
+.fx-frac {
+  flex-direction: column;
+  vertical-align: middle;
+  margin: 0 1px;
+  font-size: 0.86em;
+}
+.fx-frac > .fx-num {
+  padding: 0 2px 1px;
+  border-bottom: 2px solid currentColor;
+}
+.fx-frac > .fx-den {
+  padding: 1px 2px 0;
+}
+.fx-frac > span {
+  justify-content: center;
+}
+.fx-small {
+  font-size: 0.7em;
+}
+.fx-root {
+  align-items: stretch !important;
+}
+.fx-rad {
+  font-size: 1.05em;
+}
+.fx-under {
+  border-top: 2px solid currentColor;
+  padding: 1px 1px 0;
+}
+.fx-index {
+  font-size: 0.6em;
+  align-self: flex-start;
+  margin-right: -3px;
+}
+.fx-sup {
+  font-size: 0.68em;
+  align-self: flex-start;
+  margin-top: -0.35em;
+}
+.fx-sub {
+  font-size: 0.68em;
+  align-self: flex-end;
+  margin-bottom: -0.3em;
+}
+.fx-abs {
+  border-left: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  padding: 0 2px;
+  margin: 0 1px;
+}
+.fx-big {
+  gap: 1px;
+}
+.fx-limits {
+  flex-direction: column;
+  font-size: 0.62em;
+  line-height: 1;
+}
+.fx-op {
+  font-size: 1.9em;
+  line-height: 1;
+}
+.fx-at {
+  align-self: stretch;
+}
+
+/* ── Bàn phím ─────────────────────────────────────────────────────────── */
+
+.fx-keypad {
+  margin-top: 10px;
+}
+.fx-labels {
+  display: flex;
+  text-shadow: 0 0 0.3px currentColor;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+  padding: 0 1px;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+.fx-labels sup {
+  font-size: 0.75em;
+}
+.fx-l-shift {
+  color: var(--fx-shift);
+}
+.fx-l-alpha {
+  color: var(--fx-alpha);
+}
+.fx-l-alpha.hex {
+  padding: 0 2px;
+  border: 1px solid var(--fx-hex);
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+}
+.fx-l-blue {
+  color: var(--fx-hex);
+}
+.fx-l-purple {
+  color: var(--fx-purple);
+}
+.fx-l-white {
+  color: #f4f4f4;
+}
+
+.fx-key {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  line-height: 1;
+  transition:
+    transform 0.05s,
+    filter 0.05s;
+}
+.fx-key:active {
+  transform: translateY(1px) scale(0.98);
+  filter: brightness(1.25);
+}
+.fx-key.fn {
+  height: 23px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #262928, var(--fx-key));
+  color: var(--fx-key-text);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow:
+    0 2px 0 #0a0b0b,
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.fx-key.num,
+.fx-key.blue {
+  height: 31px;
+  border-radius: 7px;
+  font-size: 19px;
+  font-weight: 500;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+.fx-key.num {
+  background: linear-gradient(180deg, #f7f6f3, var(--fx-num));
+  color: var(--fx-num-text);
+}
+.fx-key.blue {
+  background: linear-gradient(180deg, #5791f5, var(--fx-blue));
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+.fx-key sup {
+  font-size: 0.6em;
+  align-self: flex-start;
+  margin-top: 1px;
+}
+.fx-box {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.62em;
+  background: currentColor;
+  margin: 0 0.5px;
+}
+.fx-labels .fx-box {
+  width: 5px;
+  height: 6px;
+}
+.fx-kfrac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5px;
+  vertical-align: middle;
+}
+.fx-key .fx-kfrac .fx-box {
+  width: 0.45em;
+  height: 0.42em;
+}
+.fx-labels .fx-kfrac {
+  gap: 1px;
+}
+.fx-labels .fx-kfrac .fx-box {
+  width: 3.5px;
+  height: 3px;
+}
+.fx-labels .fx-kfrac .fx-kbar {
+  width: 6px;
+  height: 1px;
+}
+.fx-kbar {
+  display: block;
+  width: 0.75em;
+  height: 1.5px;
+  background: currentColor;
+}
+.fx-kfrac.sm {
+  font-size: 0.75em;
+  line-height: 0.8;
+}
+
+.fx-top {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 6px;
+  row-gap: 4px;
+}
+.fx-round-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.fx-round-cell .fx-labels {
+  justify-content: center;
+  gap: 3px;
+}
+.fx-key.round {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #b9bdbb, #8e9391);
+  box-shadow:
+    0 0 0 3px #222524,
+    0 2px 0 4px #151716;
+  margin: 3px 0 4px;
+}
+.fx-dpad {
+  grid-column: 3 / span 2;
+  grid-row: 1 / span 2;
+  position: relative;
+  margin: 6px 2px 2px;
+  border-radius: 46% / 50%;
+  background: #262928;
+  box-shadow: 0 0 0 3px #1a1c1b;
+  overflow: hidden;
+}
+.fx-dpad-btn {
+  position: absolute;
+  border: 0;
+  background: #8e9391;
+  cursor: pointer;
+}
+.fx-dpad-btn:active {
+  filter: brightness(1.25);
+}
+.fx-dpad-btn.up {
+  left: 26%;
+  right: 26%;
+  top: 0;
+  height: 36%;
+  border-radius: 40% 40% 10% 10%;
+}
+.fx-dpad-btn.down {
+  left: 26%;
+  right: 26%;
+  bottom: 0;
+  height: 36%;
+  border-radius: 10% 10% 40% 40%;
+}
+.fx-dpad-btn.left {
+  left: 0;
+  top: 14%;
+  bottom: 14%;
+  width: 24%;
+  border-radius: 50% 10% 10% 50%;
+}
+.fx-dpad-btn.right {
+  right: 0;
+  top: 14%;
+  bottom: 14%;
+  width: 24%;
+  border-radius: 10% 50% 50% 10%;
+}
+.fx-dpad-hub {
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  top: 40%;
+  bottom: 40%;
+  border-radius: 40%;
+  background: #262928;
+}
+.fx-top-fn.optn {
+  grid-column: 1;
+  grid-row: 2;
+}
+.fx-top-fn.calc {
+  grid-column: 2;
+  grid-row: 2;
+}
+.fx-top-fn.integ {
+  grid-column: 5;
+  grid-row: 2;
+}
+.fx-top-fn.xvar {
+  grid-column: 6;
+  grid-row: 2;
+}
+
+.fx-row6 {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-top: 3px;
+}
+.fx-row5 {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 4px;
+}
+.fx-row5:first-of-type {
+  margin-top: 8px;
+}
+.fx-row6 + .fx-row5 {
+  margin-top: 10px;
+}
+.fx-row5 .fx-labels {
+  font-size: 8px;
+}
+
+/* ── Cửa sổ nổi ──────────────────────────────────────────────────────── */
+
+.fx-float {
+  position: fixed;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  transform-origin: top left;
+  filter: drop-shadow(0 18px 30px rgba(15, 23, 42, 0.35));
+}
+.fx-float-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  margin-bottom: -6px;
+  padding: 0 8px 6px 14px;
+  border-radius: 16px 16px 0 0;
+  background: #2d3130;
+  color: #e7ebe9;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: grab;
+  touch-action: none;
+}
+.fx-float-bar:active {
+  cursor: grabbing;
+}
+.fx-float-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 22px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.fx-float-bar button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}

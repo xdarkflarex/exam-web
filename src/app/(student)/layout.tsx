@@ -1,6 +1,7 @@
 import SessionTimeoutProvider from '@/components/SessionTimeoutProvider'
 import { StudentSidebar } from '@/components/student'
 import ActiveExamBanner from '@/components/student/ActiveExamBanner'
+import FloatingFx580 from '@/components/fx580/FloatingFx580'
 
 export default function StudentLayout({
   children,
@@ -26,6 +27,7 @@ export default function StudentLayout({
           {children}
         </div>
         <ActiveExamBanner />
+        <FloatingFx580 />
       </div>
     </SessionTimeoutProvider>
   )

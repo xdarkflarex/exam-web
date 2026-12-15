@@ -12,7 +12,7 @@
  * Lộ trình và lý do chọn công cụ: docs/STUDENT_TOOLS_ROADMAP.md.
  */
 
-export type ToolIcon = 'region' | 'tree' | 'histogram' | 'curve' | 'integral' | 'space'
+export type ToolIcon = 'region' | 'tree' | 'histogram' | 'curve' | 'integral' | 'space' | 'calculator'
 
 export interface StudentTool {
   slug: string
@@ -109,6 +109,21 @@ export const STUDENT_TOOLS: readonly StudentTool[] = [
     grade: 'Lớp 12',
     grades: [12],
     lessonKeywords: ['xac suat co dieu kien', 'bayes', 'xac suat'],
+  },
+  {
+    // Cuối hàng: dùng cho mọi chương, không gắn một bài học. Từ khoá cố ý hẹp
+    // ("bấm máy", "máy tính cầm tay") để không chen vào gợi ý của bài tích phân,
+    // phương trình… — ở đó công cụ chuyên đề hữu ích hơn.
+    slug: 'calculator',
+    title: 'Bấm máy tính (theo fx-580VN X)',
+    short: 'Bấm máy',
+    icon: 'calculator',
+    summary:
+      'Tính biểu thức và CALC, SOLVE, TABLE, tích phân, đạo hàm tại điểm, phương trình bậc 2–4, hệ 2–4 ẩn — kết quả như màn hình máy, kèm cách bấm từng phím trên fx-580VN X.',
+    lesson: 'Dùng cho mọi chương · kiểm tra thao tác bấm máy khi làm đề',
+    grade: 'Lớp 10 · 11 · 12',
+    grades: [10, 11, 12],
+    lessonKeywords: ['may tinh cam tay', 'bam may tinh', 'casio'],
   },
 ]
 

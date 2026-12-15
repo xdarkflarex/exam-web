@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BarChart3, Box, ChartSpline, GitFork, PencilRuler, Sigma, Wrench } from 'lucide-react'
+import { BarChart3, Box, Calculator, ChartSpline, GitFork, PencilRuler, Sigma, Wrench } from 'lucide-react'
 import { MathProvider } from '@/components/MathContent'
 import { findTool, STUDENT_TOOLS, type ToolIcon } from '@/lib/tools/registry'
 import PageHero from '@/components/student/PageHero'
@@ -24,6 +24,7 @@ const ICONS: Record<ToolIcon, typeof Wrench> = {
   curve: ChartSpline,
   integral: Sigma,
   space: Box,
+  calculator: Calculator,
 }
 
 export default function ToolsShell({ children }: { children: ReactNode }) {

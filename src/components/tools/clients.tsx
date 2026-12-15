@@ -31,3 +31,4 @@ export const ConditionalProbabilityClient = dynamic(() => import('./ConditionalP
   ssr: false,
   loading: Loading,
 })
+export const CalculatorClient = dynamic(() => import('../fx580/CalculatorPage'), { ssr: false, loading: Loading })

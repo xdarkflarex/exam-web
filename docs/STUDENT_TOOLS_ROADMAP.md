@@ -417,3 +417,32 @@ d = 4, H(−5/3; 2/3; 5/3), M′(−13/3; 10/3; 1/3) và |MH| = 4; d(M,(P)) = �
 3. **Tên vectơ đặt ở đầu mũi tên là đè lên tên điểm.** `\overrightarrow{AC}` kết
    thúc đúng chỗ điểm C. Đặt tên ở **giữa** mũi tên là hết chồng chữ. (SVG không
    dựng được LaTeX, nên tên vectơ phải rút về chữ thường: `\vec{n}` → `n`.)
+
+## Máy tính cầm tay ảo (fx-580VN X) — 2026-12-15
+
+Thầy chốt: KHÔNG làm công cụ "bảng nhập" mà làm **cả cái máy**: bố cục phím y hệt
+fx-580VN X (bỏ chữ hãng, ClassWiz, tem), đủ 12 chế độ MENU, rút ra được như cửa sổ
+nổi khi đang làm đề. Không dùng ROM/emulator của hãng (bản quyền) — tự viết lõi.
+
+- Lõi thuần ở `src/lib/fx580/`: `input.ts` (dòng nhập kiểu sách: khuôn phân số, căn,
+  mũ, ∫, d/dx, Σ, Π, tuần hoàn, con trỏ đi vào từng ô), `parse.ts` (thứ tự ưu tiên
+  ClassWiz — nhân ẩn trước ÷), `evaluate.ts` (thực, phức, Base-N 32 bit, ma trận,
+  vectơ), `format.ts` (dạng chính xác bằng nhận dạng lại số thực, Norm/Fix/Sci, ENG,
+  °′″, FACT, 0.(3)), `stats.ts`, `keys.ts` (phím ba lớp n/SHIFT/ALPHA), `machine.ts`
+  (`press(trạng thái, phím)`). Test bấm phím: `fx580.test.ts`.
+- Giao diện `src/components/fx580/`; `FloatingFx580` gắn ở layout `(student)`,
+  `exam`, `practice`, `homework`, `l` (link khách); trang `/student/tools/calculator`
+  hiện máy to, ẩn nút nổi.
+- Đã bấm đối chiếu trên fx-580VN X Emulator: các phép tính ghi "(máy)" trong test;
+  cấu trúc SETUP (trang 4 mục, đánh số lại mỗi trang), OPTN Calculate, danh sách
+  Phân phối và ô nhập (bấm "=" khi không gõ gì mới tính), OPTN Thống kê, kết quả
+  1-Variable Calc hiện thập phân, ALPHA √ là ô số tuần hoàn, 1÷3 S⇔D = 0.(3).
+- Trang làm bài (`ExamSidebar`, `PracticeSidebar` — dùng cho thi thử, thi học kì, ôn tập,
+  bài tập, link khách): nút "Máy tính" nằm cạnh đồng hồ (`CalculatorToggle`); có nút này
+  thì nút nổi ở góc tự ẩn (`fx580/store.ts`). Alt+C bật/tắt. Máy luôn nằm gọn trong màn
+  hình, dưới lg chừa thanh đồng hồ ở đáy; đã thử 320×568, 375×812, 1280×800.
+- SETUP → Language → Tiếng Việt: chữ màn hình lấy từ máy thật (`src/lib/fx580/i18n.ts`,
+  mục ✓ là đã chép từ máy; phần còn lại tự dịch, cần đối chiếu dần).
+- Chưa làm: CONST, CONV, INS, Norm Dist trong Thống kê, Contrast; danh mục
+  OPTN của Ma trận/Vectơ/Phức/Base-N và luồng Bất phương trình/Tỉ lệ chưa đối chiếu
+  với máy. Lệch đã biết: √2 + √3 máy ra dạng chính xác, ở đây ra thập phân.

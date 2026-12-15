@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Clock, Send, X, Menu, AlertTriangle } from 'lucide-react'
+import CalculatorToggle from './fx580/CalculatorToggle'
 import { Question } from '@/types'
 
 interface ExamSidebarProps {
@@ -134,8 +135,9 @@ export default function ExamSidebar({
     <>
       {/* Mobile Fixed Bottom Bar */}
       <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-200 dark:bg-slate-800 border-t border-slate-300 dark:border-slate-700 safe-area-bottom">
-        <div className="flex items-center justify-between px-3 py-2">
-          {/* Timer - Compact */}
+        <div className="flex items-center justify-between gap-2 px-3 py-2">
+          {/* Timer - Compact, máy tính ngay cạnh */}
+          <div className="flex items-center gap-1.5">
           <div
             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-bold tabular-nums ${unlimited ? 'text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20' : getTimeColor()}`}
             role="timer"
@@ -147,6 +149,8 @@ export default function ExamSidebar({
             <Clock className="w-4 h-4" aria-hidden="true" />
             {unlimited ? '∞' : formatTime(timeLeft)}
           </div>
+          <CalculatorToggle compact />
+          </div>
 
           {/* Progress - Compact */}
           <div className="flex items-center gap-2">
@@ -154,7 +158,7 @@ export default function ExamSidebar({
               {answeredCount}/{totalCount}
             </span>
             <div
-              className="w-16 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden"
+              className="hidden min-[360px]:block w-16 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden"
               role="progressbar"
               aria-label="Tiến độ toàn bài"
               aria-valuemin={0}
@@ -241,8 +245,11 @@ export default function ExamSidebar({
         <div className="sticky top-24 space-y-4">
           {/* Timer Card */}
           <div className="bg-slate-200 dark:bg-slate-800 rounded-xl border border-slate-300 dark:border-slate-700 p-4">
-            <div className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-2">
-              {unlimited ? 'Thời gian làm bài' : 'Thời gian còn lại'}
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                {unlimited ? 'Thời gian làm bài' : 'Thời gian còn lại'}
+              </span>
+              <CalculatorToggle />
             </div>
             {unlimited ? (
               <div className="text-base font-bold rounded-lg p-3 text-center text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20">

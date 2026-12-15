@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import SessionActivityHeartbeat from '@/components/SessionActivityHeartbeat'
+import FloatingFx580 from '@/components/fx580/FloatingFx580'
 
 /**
  * Trang chuẩn bị và trang làm bài tập nằm ngoài layout `(student)` nên không có
@@ -11,6 +12,7 @@ export default function HomeworkLayout({ children }: { children: ReactNode }) {
     <>
       <SessionActivityHeartbeat />
       {children}
+      <FloatingFx580 />
     </>
   )
 }
