@@ -24,6 +24,9 @@ interface HomeworkQuestionRpcRow {
   tikz_image_url: string | null
   explanation: string | null
   solution: string | null
+  /** Hình minh hoạ lời giải (20261216), cùng cổng với `solution`. Thiếu ở payload trước `20261216`. */
+  solution_tikz_image_url?: string | null
+  solution_tikz_image_url_2?: string | null
   answers: Array<{
     id: string
     content: string
@@ -118,6 +121,8 @@ export default function HomeworkAttemptPage() {
           explanation: question.explanation,
           solution: question.solution,
           tikz_image_url: question.tikz_image_url,
+          solution_tikz_image_url: question.solution_tikz_image_url ?? null,
+          solution_tikz_image_url_2: question.solution_tikz_image_url_2 ?? null,
           answers: Array.isArray(question.answers) ? question.answers : []
         })),
         { sessionSize }

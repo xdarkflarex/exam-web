@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import MathContent, { MathProvider } from './MathContent'
 import QuestionImage from './QuestionImage'
+import { solutionImageUrls } from '@/lib/attempts/attemptView'
 
 // ============================================================
 // Types
@@ -30,6 +31,9 @@ export interface HomeworkQuestion {
   explanation?: string | null
   solution?: string | null
   tikz_image_url?: string | null
+  /** Hình minh hoạ lời giải (20261216). Cùng cổng với `solution`: chưa được xem lời giải thì null. */
+  solution_tikz_image_url?: string | null
+  solution_tikz_image_url_2?: string | null
   answers: HomeworkAnswerOption[]
 }
 
@@ -56,6 +60,9 @@ interface HomeworkCheckResult {
   answers: HomeworkAnswerOption[]
   explanation: string | null
   solution: string | null
+  /** RPC trước 20261216 không có hai khoá này. */
+  solution_tikz_image_url?: string | null
+  solution_tikz_image_url_2?: string | null
 }
 
 interface HomeworkAnswerPayload {
@@ -131,6 +138,7 @@ export default function HomeworkRunner({
   const currentAns = currentQuestion ? answers[currentQuestion.id] : undefined
   const revealed = !!currentAns?.shownFeedback
   const feedbackReleased = revealed && typeof currentAns?.isCorrect === 'boolean'
+  const currentSolutionImages = currentQuestion ? solutionImageUrls(currentQuestion) : []
 
   // Số câu đã trả lời toàn bài
   const answeredCount = useMemo(
@@ -199,7 +207,9 @@ export default function HomeworkRunner({
             ...question,
             answers: result.answers,
             explanation: result.explanation,
-            solution: result.solution
+            solution: result.solution,
+            solution_tikz_image_url: result.solution_tikz_image_url ?? null,
+            solution_tikz_image_url_2: result.solution_tikz_image_url_2 ?? null
           }
         : question
     )))
@@ -521,12 +531,23 @@ export default function HomeworkRunner({
                       <MathContent content={currentQuestion.explanation} className="text-slate-700 dark:text-slate-300 text-sm" />
                     </div>
                   )}
-                  {currentQuestion.solution && (
+                  {(currentQuestion.solution || currentSolutionImages.length > 0) && (
                     <div className="p-3 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800">
                       <div className="flex items-center gap-1.5 text-indigo-700 dark:text-indigo-400 text-sm font-semibold mb-1">
                         <BookOpen className="w-4 h-4" /> Lời giải
                       </div>
-                      <MathContent content={currentQuestion.solution} className="text-slate-700 dark:text-slate-300 text-sm" />
+                      {/* Hình đứng đầu ô, trước chữ — giống ô "Lời giải" ở trang kết quả. */}
+                      {currentSolutionImages.map((src, i) => (
+                        <QuestionImage
+                          key={src}
+                          src={src}
+                          alt={currentSolutionImages.length > 1 ? `Hình minh hoạ lời giải ${i + 1}` : 'Hình minh hoạ lời giải'}
+                          className="my-2 max-w-full"
+                        />
+                      ))}
+                      {currentQuestion.solution && (
+                        <MathContent content={currentQuestion.solution} className="text-slate-700 dark:text-slate-300 text-sm" />
+                      )}
                     </div>
                   )}
                 </div>
