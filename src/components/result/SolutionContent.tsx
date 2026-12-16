@@ -1,8 +1,9 @@
 'use client'
 
 import { useMemo } from 'react'
-import { CheckCircle2, Lightbulb } from 'lucide-react'
+import { BookOpen, CheckCircle2, Lightbulb } from 'lucide-react'
 import MathContent from '@/components/MathContent'
+import QuestionImage from '@/components/QuestionImage'
 import { hasHtmlMarkup } from '@/lib/markdown/content-kind'
 import { parseSolutionLayout, type SolutionBlock, type SolutionSection } from '@/lib/attempts/solutionLayout'
 
@@ -105,5 +106,37 @@ export default function SolutionContent({ solution }: { solution: string }) {
         <Section key={`${section.kind}-${i}`} section={section} />
       ))}
     </div>
+  )
+}
+
+/**
+ * Ô "Lời giải" hoàn chỉnh: thanh tiêu đề, hình minh hoạ (nếu có), rồi chữ theo
+ * phần. Dùng chung cho trang kết quả và màn làm bài tập về nhà, để học sinh
+ * gặp cùng một cách trình bày ở cả hai nơi.
+ *
+ * Hình đứng ĐẦU ô, trước chữ: lời giải dài năm phần, học sinh nhìn hình rồi
+ * mới đọc, đọc tới đâu liếc lên hình tới đó. Nền trắng có viền thay cho nền
+ * tím đặc: lời giải dài đọc trên nền đặc mỏi mắt, và các khung màu bên trong
+ * (kết luận xanh, nhận xét vàng) cần nền trung tính mới phân biệt được.
+ */
+export function SolutionPanel({ solution, imageUrls = [] }: { solution: string | null; imageUrls?: string[] }) {
+  if (!solution && imageUrls.length === 0) return null
+  return (
+    <section className="overflow-hidden rounded-xl border border-indigo-200 bg-white dark:border-indigo-900/60 dark:bg-slate-900/60">
+      <h3 className="flex items-center gap-2 border-b border-indigo-100 bg-indigo-50/70 px-4 py-2 text-sm font-semibold text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300">
+        <BookOpen className="h-4 w-4" aria-hidden="true" />
+        Lời giải
+      </h3>
+      <div className="space-y-4 px-4 py-3.5">
+        {imageUrls.map((src, i) => (
+          <QuestionImage
+            key={src}
+            src={src}
+            alt={imageUrls.length > 1 ? `Hình minh hoạ lời giải ${i + 1}` : 'Hình minh hoạ lời giải'}
+          />
+        ))}
+        {solution && <SolutionContent solution={solution} />}
+      </div>
+    </section>
   )
 }

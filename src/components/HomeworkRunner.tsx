@@ -4,11 +4,12 @@ import React, { useState, useMemo, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import {
-  CheckCircle2, XCircle, ArrowRight, ArrowLeft, BookOpen, Loader2,
+  CheckCircle2, XCircle, ArrowRight, ArrowLeft, Loader2,
   ClipboardList, Lightbulb, Trophy, LogOut
 } from 'lucide-react'
 import MathContent, { MathProvider } from './MathContent'
 import QuestionImage from './QuestionImage'
+import { SolutionPanel } from './result/SolutionContent'
 
 // ============================================================
 // Types
@@ -521,14 +522,8 @@ export default function HomeworkRunner({
                       <MathContent content={currentQuestion.explanation} className="text-slate-700 dark:text-slate-300 text-sm" />
                     </div>
                   )}
-                  {currentQuestion.solution && (
-                    <div className="p-3 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800">
-                      <div className="flex items-center gap-1.5 text-indigo-700 dark:text-indigo-400 text-sm font-semibold mb-1">
-                        <BookOpen className="w-4 h-4" /> Lời giải
-                      </div>
-                      <MathContent content={currentQuestion.solution} className="text-slate-700 dark:text-slate-300 text-sm" />
-                    </div>
-                  )}
+                  {/* Cùng cách trình bày với trang kết quả: tách theo phần và theo bước. */}
+                  <SolutionPanel solution={currentQuestion.solution ?? null} />
                 </div>
               )}
 
