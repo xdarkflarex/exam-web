@@ -22,30 +22,39 @@ import type { ExamAttemptQuestionBundle } from '@/lib/exam/questions'
 import { addBookmark, getBookmarkIdsByQuestion, removeBookmark } from '@/lib/bookmarks/actions'
 import ProgressRing from '@/components/viz/ProgressRing'
 import ResultQuestionMap from '@/components/result/ResultQuestionMap'
+import SolutionContent from '@/components/result/SolutionContent'
 
 /*
   Ô "Lời giải". Hình minh hoạ (nếu có) đứng ĐẦU ô, trước chữ: lời giải dài năm
   phần, học sinh nhìn hình rồi mới đọc, đọc tới đâu liếc lên hình tới đó. Hình
   chỉ có khi RPC đã công bố lời giải (cùng điều kiện v_reveal với chữ).
+
+  Chữ đi qua `SolutionContent`: tách theo phần (Phân tích đề, Kiến thức cần
+  nhớ, Lời giải chi tiết, Kết luận, Nhận xét) và theo bước/ý. Nền trắng có
+  viền thay cho nền tím đặc: lời giải dài, đọc trên nền đặc mỏi mắt, và các
+  khung màu bên trong (kết luận xanh, nhận xét vàng) cần nền trung tính mới
+  phân biệt được.
 */
 function SolutionBox({ question }: { question: AttemptQuestionView }) {
   const images = question.solutionImageUrls ?? []
   if (!question.solution && images.length === 0) return null
   return (
-    <div className="p-3 rounded-lg bg-indigo-50 dark:bg-indigo-900/20">
-      <div className="text-sm font-medium text-indigo-600 dark:text-indigo-400 mb-1">Lời giải:</div>
-      {images.map((src, i) => (
-        <QuestionImage
-          key={src}
-          src={src}
-          alt={images.length > 1 ? `Hình minh hoạ lời giải ${i + 1}` : 'Hình minh hoạ lời giải'}
-          className="my-2"
-        />
-      ))}
-      {question.solution && (
-        <MathContent content={question.solution} className="text-slate-700 dark:text-slate-300 text-sm" />
-      )}
-    </div>
+    <section className="overflow-hidden rounded-xl border border-indigo-200 bg-white dark:border-indigo-900/60 dark:bg-slate-900/60">
+      <h3 className="flex items-center gap-2 border-b border-indigo-100 bg-indigo-50/70 px-4 py-2 text-sm font-semibold text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300">
+        <BookOpen className="h-4 w-4" aria-hidden="true" />
+        Lời giải
+      </h3>
+      <div className="space-y-4 px-4 py-3.5">
+        {images.map((src, i) => (
+          <QuestionImage
+            key={src}
+            src={src}
+            alt={images.length > 1 ? `Hình minh hoạ lời giải ${i + 1}` : 'Hình minh hoạ lời giải'}
+          />
+        ))}
+        {question.solution && <SolutionContent solution={question.solution} />}
+      </div>
+    </section>
   )
 }
 
