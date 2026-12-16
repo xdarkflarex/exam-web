@@ -10,6 +10,7 @@ import {
 import MathContent, { MathProvider } from './MathContent'
 import QuestionImage from './QuestionImage'
 import { SolutionPanel } from './result/SolutionContent'
+import { solutionImageUrls } from '@/lib/attempts/attemptView'
 
 // ============================================================
 // Types
@@ -31,6 +32,9 @@ export interface HomeworkQuestion {
   explanation?: string | null
   solution?: string | null
   tikz_image_url?: string | null
+  /** Hình minh hoạ lời giải (20261216). Cùng cổng với `solution`: chưa được xem lời giải thì null. */
+  solution_tikz_image_url?: string | null
+  solution_tikz_image_url_2?: string | null
   answers: HomeworkAnswerOption[]
 }
 
@@ -57,6 +61,9 @@ interface HomeworkCheckResult {
   answers: HomeworkAnswerOption[]
   explanation: string | null
   solution: string | null
+  /** RPC trước 20261216 không có hai khoá này. */
+  solution_tikz_image_url?: string | null
+  solution_tikz_image_url_2?: string | null
 }
 
 interface HomeworkAnswerPayload {
@@ -132,6 +139,7 @@ export default function HomeworkRunner({
   const currentAns = currentQuestion ? answers[currentQuestion.id] : undefined
   const revealed = !!currentAns?.shownFeedback
   const feedbackReleased = revealed && typeof currentAns?.isCorrect === 'boolean'
+  const currentSolutionImages = currentQuestion ? solutionImageUrls(currentQuestion) : []
 
   // Số câu đã trả lời toàn bài
   const answeredCount = useMemo(
@@ -200,7 +208,9 @@ export default function HomeworkRunner({
             ...question,
             answers: result.answers,
             explanation: result.explanation,
-            solution: result.solution
+            solution: result.solution,
+            solution_tikz_image_url: result.solution_tikz_image_url ?? null,
+            solution_tikz_image_url_2: result.solution_tikz_image_url_2 ?? null
           }
         : question
     )))
@@ -522,8 +532,8 @@ export default function HomeworkRunner({
                       <MathContent content={currentQuestion.explanation} className="text-slate-700 dark:text-slate-300 text-sm" />
                     </div>
                   )}
-                  {/* Cùng cách trình bày với trang kết quả: tách theo phần và theo bước. */}
-                  <SolutionPanel solution={currentQuestion.solution ?? null} />
+                  {/* Cùng cách trình bày với trang kết quả: hình ở đầu ô, chữ tách theo phần và theo bước. */}
+                  <SolutionPanel solution={currentQuestion.solution ?? null} imageUrls={currentSolutionImages} />
                 </div>
               )}
 
