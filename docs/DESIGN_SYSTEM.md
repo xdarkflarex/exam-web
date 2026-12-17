@@ -34,7 +34,7 @@ CSS còn một nhóm semantic token blue/orange/success/warning/error ở cuối
 
 ## Layout
 
-- Desktop: học sinh dùng thanh ngang trên cùng, admin dùng sidebar 256px. Dưới `lg` cả hai dùng thanh trên 56px và **thanh nổi dạng viên thuốc** ở đáy (`src/components/navigation/FloatingBottomNav.tsx`, 2026-12-17): tối đa 4 mục + nút "Thêm" mở ngăn kéo, mục đang mở bung ra kèm chữ. Thanh cao 64px, cách đáy `0.75rem + safe-area`; layout chừa đáy `6rem + safe-area`, và mọi thứ nổi ở góc dưới (banner bài đang làm, nút máy tính) phải đặt từ `5.5rem + safe-area` trở lên.
+- Desktop: học sinh dùng thanh ngang trên cùng, admin dùng sidebar 256px. Dưới `lg` cả hai dùng thanh trên 56px và **thanh nổi dạng viên thuốc** ở đáy (`src/components/navigation/FloatingBottomNav.tsx`, 2026-12-17): tối đa 4 mục + nút ☰ ở cuối mở **menu bật lên ngay trên thanh** (thay ngăn kéo trượt từ trái; thanh trên mobile không còn nút ☰), mục đang mở bung ra kèm chữ. Menu chỉ được vẽ khi mở; Esc/bấm nền đóng, giữ tiêu điểm trong menu và khoá cuộn trang. Desktop không đổi. Thanh cao 64px, cách đáy `0.75rem + safe-area`; layout chừa đáy `6rem + safe-area`, và mọi thứ nổi ở góc dưới (banner bài đang làm, nút máy tính) phải đặt từ `5.5rem + safe-area` trở lên.
 - `/learn` dùng workspace rộng tối đa 1500px.
 - Card/panel ưu tiên `rounded-xl/2xl`, border dịu và shadow nhẹ.
 - Không thêm `bg-white` gắt như giải pháp mặc định; light mode đã làm mềm `.bg-white` trong CSS.

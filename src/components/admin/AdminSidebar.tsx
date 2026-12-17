@@ -14,8 +14,6 @@ import {
   Settings,
   LogOut,
   GraduationCap,
-  Menu,
-  X,
   Users,
   BarChart3,
   School,
@@ -217,73 +215,57 @@ export default function AdminSidebar() {
     )
   }
 
-  const sidebarContent = (
+  /** Tổng quan + các nhóm. Dùng cho cả sidebar desktop lẫn menu bật lên trên
+      mobile; hai nơi không bao giờ cùng hiện (sidebar `hidden lg:flex`, menu chỉ
+      được vẽ khi mở và chỉ dưới `lg`), nên link không bị trùng với trình đọc màn
+      hình. */
+  const navBody = (
     <>
-      {/* Logo */}
-      <div className="h-14 sm:h-16 flex items-center justify-between gap-3 px-4 sm:px-6 border-b border-slate-300 dark:border-slate-700">
-        <div className="flex items-center gap-3">
-          <MinhMathLogo size={36} />
-          <div>
-            <h1 className="font-bold text-slate-800 dark:text-slate-100 text-base sm:text-lg">Minh Math</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Quản lý nội dung</p>
+      <ul className="space-y-1">{renderLink(overviewItem)}</ul>
+
+      {menuGroups.map((group) => {
+        const hasActive = groupHasActive(group)
+        const open = hasActive || !collapsed[group.id]
+
+        return (
+          <div key={group.id} className="mt-4">
+            <button
+              type="button"
+              onClick={() => toggleGroup(group.id)}
+              aria-expanded={open}
+              className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 transition-colors hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+            >
+              {group.label}
+              <ChevronDown className={`h-4 w-4 transition-transform ${open ? '' : '-rotate-90'}`} />
+            </button>
+            {open && <ul className="mt-1 space-y-1">{group.items.map(renderLink)}</ul>}
           </div>
-        </div>
-        {/* Close button for mobile */}
-        <button
-          onClick={() => setMobileOpen(false)}
-          aria-label="Đóng menu"
-          className="lg:hidden p-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800"
-        >
-          <X className="w-5 h-5 text-slate-600 dark:text-slate-400" />
-        </button>
-      </div>
-
-      {/* Navigation */}
-      <nav aria-label="Điều hướng quản trị" className="flex-1 overflow-y-auto px-3 py-4 sm:px-4">
-        <ul className="space-y-1">{renderLink(overviewItem)}</ul>
-
-        {menuGroups.map((group) => {
-          const hasActive = groupHasActive(group)
-          const open = hasActive || !collapsed[group.id]
-
-          return (
-            <div key={group.id} className="mt-4">
-              <button
-                type="button"
-                onClick={() => toggleGroup(group.id)}
-                aria-expanded={open}
-                className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 transition-colors hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
-              >
-                {group.label}
-                <ChevronDown className={`h-4 w-4 transition-transform ${open ? '' : '-rotate-90'}`} />
-              </button>
-              {open && <ul className="mt-1 space-y-1">{group.items.map(renderLink)}</ul>}
-            </div>
-          )
-        })}
-      </nav>
-
-      {/* Xem như học sinh + Đăng xuất */}
-      <div className="space-y-1 border-t border-slate-300 p-3 dark:border-slate-700 sm:p-4">
-        {/* `/learn` là trang học sinh, không phải màn quản trị — để trong menu
-            chính sẽ gây nhầm là một mục quản lý. */}
-        <Link
-          href="/learn"
-          onClick={() => setMobileOpen(false)}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-slate-600 transition-colors hover:bg-slate-200 hover:text-slate-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100 sm:px-4"
-        >
-          <Network className="h-5 w-5 flex-shrink-0" />
-          <span className="text-sm">Xem như học sinh</span>
-        </Link>
-        <button
-          onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-300 dark:hover:bg-red-900/20 dark:hover:text-red-400 sm:px-4"
-        >
-          <LogOut className="h-5 w-5 flex-shrink-0" />
-          <span className="text-sm">Đăng xuất</span>
-        </button>
-      </div>
+        )
+      })}
     </>
+  )
+
+  /** Xem như học sinh + Đăng xuất. */
+  const footerActions = (
+    <div className="space-y-1 border-t border-slate-300 p-3 dark:border-slate-700 sm:p-4">
+      {/* `/learn` là trang học sinh, không phải màn quản trị — để trong menu
+          chính sẽ gây nhầm là một mục quản lý. */}
+      <Link
+        href="/learn"
+        onClick={() => setMobileOpen(false)}
+        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-slate-600 transition-colors hover:bg-slate-200 hover:text-slate-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100 sm:px-4"
+      >
+        <Network className="h-5 w-5 flex-shrink-0" />
+        <span className="text-sm">Xem như học sinh</span>
+      </Link>
+      <button
+        onClick={handleLogout}
+        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-300 dark:hover:bg-red-900/20 dark:hover:text-red-400 sm:px-4"
+      >
+        <LogOut className="h-5 w-5 flex-shrink-0" />
+        <span className="text-sm">Đăng xuất</span>
+      </button>
+    </div>
   )
 
   return (
@@ -292,18 +274,9 @@ export default function AdminSidebar() {
         Thanh trên cho mobile. Trước đây chỉ có một nút hamburger nổi ở góc,
         nằm lơ lửng trong khoảng `pt-14` mà layout chừa sẵn; mọi `AdminHeader`
         phải thụt `pl-10` để tránh nó. Giờ khoảng đó là một thanh thật mang tên
-        trang quản trị.
+        trang quản trị; menu mở từ nút cuối của thanh nổi dưới đáy.
       */}
-      <div className="ruler-edge fixed inset-x-0 top-0 z-40 flex h-14 items-center gap-2 border-b border-slate-300 bg-slate-100 px-3 lg:hidden dark:border-slate-700 dark:bg-slate-900">
-        <button
-          type="button"
-          onClick={() => setMobileOpen(true)}
-          aria-label="Mở menu quản trị"
-          aria-expanded={mobileOpen}
-          className="rounded-xl p-2 text-slate-700 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800"
-        >
-          <Menu className="h-5 w-5" aria-hidden="true" />
-        </button>
+      <div className="ruler-edge fixed inset-x-0 top-0 z-40 flex h-14 items-center gap-2 border-b border-slate-300 bg-slate-100 px-4 lg:hidden dark:border-slate-700 dark:bg-slate-900">
         <Link href="/admin" className="flex min-w-0 items-center gap-2">
           <MinhMathLogo size={26} />
           <span className="truncate font-baloo text-base font-bold text-slate-800 dark:text-slate-100">
@@ -315,33 +288,23 @@ export default function AdminSidebar() {
         </Link>
       </div>
 
-      {/* Mobile Overlay */}
-      {mobileOpen && (
-        <div
-          className="lg:hidden fixed inset-0 bg-black/50 z-50"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
-
-      {/*
-        Một `aside` duy nhất cho cả mobile và desktop.
-        Trước đây `sidebarContent` được render hai lần (một cho drawer, một cho
-        desktop), nhân đôi toàn bộ link trong DOM và tạo ra id/aria-current trùng.
-        Giờ khác biệt chỉ nằm ở cách trình bày: drawer trượt trên mobile,
-        cố định trên desktop.
-      */}
-      <aside
-        className={`
-          fixed left-0 top-0 z-50 flex h-full w-64 flex-col border-r border-slate-300 bg-slate-100 transition-transform duration-300 ease-in-out dark:border-slate-700 dark:bg-slate-900
-          ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
-          lg:z-40 lg:h-screen lg:translate-x-0
-        `}
-      >
-        {sidebarContent}
+      {/* Sidebar cố định — CHỈ desktop. Mobile dùng menu bật lên từ thanh nổi. */}
+      <aside className="fixed left-0 top-0 z-40 hidden h-screen w-64 flex-col border-r border-slate-300 bg-slate-100 lg:flex dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex h-16 items-center gap-3 border-b border-slate-300 px-6 dark:border-slate-700">
+          <MinhMathLogo size={36} />
+          <div>
+            <h1 className="text-lg font-bold text-slate-800 dark:text-slate-100">Minh Math</h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Quản lý nội dung</p>
+          </div>
+        </div>
+        <nav aria-label="Điều hướng quản trị" className="flex-1 overflow-y-auto px-4 py-4">
+          {navBody}
+        </nav>
+        {footerActions}
       </aside>
 
       {/* Thanh nổi cho mobile: bốn việc hằng ngày của giáo viên, phần còn lại
-          nằm trong ngăn kéo qua nút "Thêm". */}
+          nằm trong menu bật lên từ nút cuối. */}
       <FloatingBottomNav
         ariaLabel="Điều hướng nhanh quản trị"
         items={bottomItems.map((item) => ({
@@ -350,8 +313,17 @@ export default function AdminSidebar() {
           icon: item.icon,
           active: isBottomActive(item.href),
         }))}
-        onMore={() => setMobileOpen(true)}
-        moreExpanded={mobileOpen}
+        menuLabel="Menu quản trị"
+        menuContent={
+          <>
+            <nav aria-label="Toàn bộ điều hướng quản trị" className="px-3 py-3">
+              {navBody}
+            </nav>
+            {footerActions}
+          </>
+        }
+        menuOpen={mobileOpen}
+        onMenuOpenChange={setMobileOpen}
       />
     </>
   )

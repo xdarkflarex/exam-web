@@ -10,8 +10,6 @@ import {
   BarChart3, 
   Settings, 
   LogOut,
-  Menu,
-  X,
   User,
   Moon,
   Sun,
@@ -140,7 +138,7 @@ export default function StudentSidebar() {
   // Bottom nav chỉ lấy các mục chính, tối đa 4. Trước đây nó map qua toàn bộ
   // `visibleItems`: 8 mục × 60px = 480px+, tràn khỏi màn hình 360px và thành dải
   // cuộn ngang không có affordance nào cho biết còn mục bên phải.
-  // Các mục còn lại vẫn truy cập được qua drawer.
+  // Các mục còn lại vẫn truy cập được qua menu bật lên từ nút cuối của thanh nổi.
   const bottomItems = visibleItems.filter(item => item.primary).slice(0, MAX_BOTTOM_ITEMS)
 
   const handleLogout = async () => {
@@ -157,21 +155,101 @@ export default function StudentSidebar() {
     return pathname.startsWith(href)
   }
 
+  const tileClass = (active: boolean) =>
+    `flex min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl px-1.5 py-3 text-center text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 ${
+      active
+        ? 'bg-teal-100 text-teal-800 ring-1 ring-teal-300 dark:bg-teal-900/50 dark:text-teal-200 dark:ring-teal-700'
+        : 'bg-slate-100/80 text-slate-700 hover:bg-slate-200 dark:bg-slate-700/50 dark:text-slate-200 dark:hover:bg-slate-700'
+    }`
+
+  /* Nội dung menu bật lên từ thanh nổi (mobile). Thay cho ngăn kéo trượt từ
+     trái trước 2026-12-17 — xem `FloatingBottomNav`. Cài đặt vẫn đứng cùng đổi
+     giao diện và đăng xuất ở hàng cuối, khớp chỗ của nó trên thanh ngang
+     desktop: đó là thao tác trên tài khoản, không phải nơi học. */
+  const mobileMenu = (
+    <div className="p-3">
+      <div className="flex items-center gap-3 px-1 pb-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-100 font-baloo text-lg font-bold text-teal-800 dark:bg-teal-900/40 dark:text-teal-200">
+          {initial ? (
+            <span aria-hidden="true">{initial}</span>
+          ) : (
+            <User className="h-5 w-5 text-teal-700 dark:text-teal-300" aria-hidden="true" />
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-slate-800 dark:text-white">
+            {userInfo?.name || 'Đang tải...'}
+          </p>
+          <p className="truncate text-xs text-slate-500 dark:text-slate-400">{userInfo?.email || ''}</p>
+        </div>
+      </div>
+
+      <nav aria-label="Toàn bộ điều hướng học sinh">
+        <ul className="grid grid-cols-3 gap-2">
+          {visibleItems.map((item) => {
+            const Icon = item.icon
+            const active = isActive(item.href)
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={() => setIsOpen(false)}
+                  aria-current={active ? 'page' : undefined}
+                  className={tileClass(active)}
+                >
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  <span className="w-full truncate">{item.label}</span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </nav>
+
+      <div className="mt-3 grid grid-cols-3 gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">
+        <Link
+          href="/student/settings"
+          onClick={() => setIsOpen(false)}
+          aria-current={isActive('/student/settings') ? 'page' : undefined}
+          className={tileClass(isActive('/student/settings'))}
+        >
+          <Settings className="h-5 w-5" aria-hidden="true" />
+          Cài đặt
+        </Link>
+        {/* Cả hai nhãn nằm sẵn trong DOM, CSS chọn cái hiện — không đọc `theme`
+            của JS (DESIGN_TODO.md mục 0 bất biến 4). */}
+        <button
+          type="button"
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          className={tileClass(false)}
+        >
+          <Sun className="hidden h-5 w-5 text-amber-500 dark:block" aria-hidden="true" />
+          <Moon className="h-5 w-5 dark:hidden" aria-hidden="true" />
+          <span className="dark:hidden">Chế độ tối</span>
+          <span className="hidden dark:inline">Chế độ sáng</span>
+        </button>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex flex-col items-center justify-center gap-1.5 rounded-2xl bg-red-50 px-1.5 py-3 text-xs font-medium text-red-700 transition-colors hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:bg-red-900/20 dark:text-red-300 dark:hover:bg-red-900/40"
+        >
+          <LogOut className="h-5 w-5" aria-hidden="true" />
+          Đăng xuất
+        </button>
+      </div>
+    </div>
+  )
+
   return (
     <>
       {/* Mobile Header */}
       <div className="ruler-edge lg:hidden fixed top-0 left-0 right-0 h-14 bg-[var(--background-card)] border-b border-slate-200 dark:border-slate-700 z-40 flex items-center justify-between px-4">
-        <button
-          onClick={() => setIsOpen(true)}
-          aria-label="Mở menu"
-          className="p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg"
-        >
-          <Menu className="w-5 h-5 text-slate-600 dark:text-slate-300" />
-        </button>
-        <span className="flex items-center gap-2 font-baloo text-base font-bold text-slate-800 dark:text-white">
+        {/* Không còn nút ☰ ở đây: menu mở từ nút cuối của thanh nổi dưới đáy,
+            một cửa duy nhất, ngay tầm ngón cái. */}
+        <Link href="/student" className="flex items-center gap-2 font-baloo text-base font-bold text-slate-800 dark:text-white">
           <MinhMathLogo size={26} />
           Luyện Thi THPT
-        </span>
+        </Link>
         {/*
           `aria-label` TĨNH, và cả hai icon luôn có trong DOM — CSS quyết định
           cái nào hiện. Bản cũ đọc giá trị `theme` của JS nên phải nuôi state
@@ -189,14 +267,6 @@ export default function StudentSidebar() {
           <Moon className="w-5 h-5 text-slate-600 dark:hidden" aria-hidden="true" />
         </button>
       </div>
-
-      {/* Mobile Overlay */}
-      {isOpen && (
-        <div 
-          className="lg:hidden fixed inset-0 bg-black/50 z-50"
-          onClick={() => setIsOpen(false)}
-        />
-      )}
 
       {/*
         THANH NGANG TRÊN CÙNG — CHỈ DESKTOP
@@ -312,121 +382,6 @@ export default function StudentSidebar() {
         </div>
       </header>
 
-      {/* Ngăn kéo — giờ CHỈ dùng cho mobile. Desktop đã có thanh ngang ở trên. */}
-      <aside className={`
-        fixed top-0 left-0 h-full w-64 bg-[var(--background-card)] border-r border-slate-200 dark:border-slate-700 z-50
-        transform transition-transform duration-300 ease-in-out lg:hidden
-        ${isOpen ? 'translate-x-0' : '-translate-x-full'}
-      `}>
-        {/* Logo */}
-        <div className="h-16 flex items-center justify-between px-4 border-b border-slate-200 dark:border-slate-700">
-          <div className="flex items-center gap-3">
-            <MinhMathLogo size={36} />
-            <div>
-              <h1 className="font-baloo font-bold text-slate-800 dark:text-white text-base leading-tight">Luyện Thi THPT</h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Toán học</p>
-            </div>
-          </div>
-          <button
-            onClick={() => setIsOpen(false)}
-            aria-label="Đóng menu"
-            className="lg:hidden p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg"
-          >
-            <X className="w-5 h-5 text-slate-500" />
-          </button>
-        </div>
-
-        {/* User Info */}
-        <div className="p-4 border-b border-slate-200 dark:border-slate-700">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 shrink-0 bg-teal-100 dark:bg-teal-900/30 rounded-full flex items-center justify-center font-baloo text-lg font-bold text-teal-800 dark:text-teal-200">
-              {initial ? (
-                <span aria-hidden="true">{initial}</span>
-              ) : (
-                <User className="w-5 h-5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-              )}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-medium text-slate-800 dark:text-white text-sm truncate">
-                {userInfo?.name || 'Đang tải...'}
-              </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                {userInfo?.email || ''}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Navigation */}
-        <nav aria-label="Điều hướng học sinh" className="flex-1 p-3 space-y-1">
-          {visibleItems.map((item) => {
-            const Icon = item.icon
-            const active = isActive(item.href)
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setIsOpen(false)}
-                aria-current={active ? 'page' : undefined}
-                className={`
-                  flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all
-                  ${active 
-                    ? 'bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-400' 
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700'
-                  }
-                `}
-              >
-                <Icon className={`w-5 h-5 ${active ? 'text-teal-600 dark:text-teal-400' : ''}`} />
-                {item.label}
-              </Link>
-            )
-          })}
-        </nav>
-
-        {/* Bottom Actions */}
-        <div className="p-3 border-t border-slate-200 dark:border-slate-700 space-y-1">
-          {/* Cài đặt nằm ở CHÂN ngăn kéo cùng đổi giao diện và đăng xuất, khớp
-              với chỗ của nó trên thanh ngang desktop. Nó bị gỡ khỏi danh sách
-              điều hướng chính, nên thiếu dòng này là mobile mất luôn đường vào
-              trang cài đặt — thanh dưới cùng chỉ chở các mục `primary`. */}
-          <Link
-            href="/student/settings"
-            onClick={() => setIsOpen(false)}
-            aria-current={isActive('/student/settings') ? 'page' : undefined}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
-              isActive('/student/settings')
-                ? 'bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700'
-            }`}
-          >
-            <Settings className="w-5 h-5" aria-hidden="true" />
-            Cài đặt
-          </Link>
-
-          {/* Theme Toggle */}
-          {/* Cả hai nhãn nằm sẵn trong DOM, CSS chọn cái hiện — không đọc `theme`
-              của JS. Xem chú thích ở nút cùng loại trên thanh mobile. */}
-          <button
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all"
-          >
-            <Sun className="hidden w-5 h-5 text-amber-500 dark:block" aria-hidden="true" />
-            <Moon className="w-5 h-5 dark:hidden" aria-hidden="true" />
-            <span className="dark:hidden">Chế độ tối</span>
-            <span className="hidden dark:inline">Chế độ sáng</span>
-          </button>
-
-          {/* Logout */}
-          <button
-            onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all"
-          >
-            <LogOut className="w-5 h-5" />
-            Đăng xuất
-          </button>
-        </div>
-      </aside>
-
       {/* Thanh điều hướng nổi cho mobile — xem `FloatingBottomNav`. */}
       <FloatingBottomNav
         ariaLabel="Điều hướng nhanh"
@@ -436,8 +391,10 @@ export default function StudentSidebar() {
           icon: item.icon,
           active: isActive(item.href),
         }))}
-        onMore={() => setIsOpen(true)}
-        moreExpanded={isOpen}
+        menuLabel="Menu học sinh"
+        menuContent={mobileMenu}
+        menuOpen={isOpen}
+        onMenuOpenChange={setIsOpen}
       />
     </>
   )
