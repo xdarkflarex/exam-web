@@ -13,7 +13,7 @@ export default function AdminHeader({ title, subtitle }: AdminHeaderProps) {
   return (
     <header className="h-14 sm:h-16 bg-slate-100 dark:bg-slate-900 border-b border-slate-300 dark:border-slate-700 flex items-center justify-between px-4 sm:px-6 lg:px-8">
       {/* Left: Page Title */}
-      <div className="min-w-0 flex-1 pl-10 lg:pl-0">
+      <div className="min-w-0 flex-1">
         {title && (
           <h1 className="text-base sm:text-lg lg:text-xl font-semibold text-slate-800 dark:text-slate-100 truncate">{title}</h1>
         )}

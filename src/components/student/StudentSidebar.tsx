@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import { useTheme } from '@/contexts/ThemeContext'
 import MinhMathLogo from '@/components/MinhMathLogo'
+import FloatingBottomNav from '@/components/navigation/FloatingBottomNav'
 import { getFeatureFlags, hasFeatureAccess, FeatureFlags, FeatureKey, DEFAULT_FEATURE_FLAGS } from '@/lib/auth/access'
 
 // feature: null => luôn hiển thị
@@ -192,7 +193,7 @@ export default function StudentSidebar() {
       {/* Mobile Overlay */}
       {isOpen && (
         <div 
-          className="lg:hidden fixed inset-0 bg-black/50 z-40"
+          className="lg:hidden fixed inset-0 bg-black/50 z-50"
           onClick={() => setIsOpen(false)}
         />
       )}
@@ -426,64 +427,18 @@ export default function StudentSidebar() {
         </div>
       </aside>
 
-      {/* Bottom Navigation for Mobile */}
-      <nav
-        aria-label="Điều hướng nhanh"
-        /*
-          `min-h-16` chứ không phải `h-16`, và có `env(safe-area-inset-bottom)`:
-          trên iPhone có thanh Home ảo, 34px dưới cùng thuộc về hệ điều hành.
-          Thanh cao đúng 64px sẽ để nhãn "Trang chủ"/"Thêm" nằm dưới vạch đó —
-          bấm vào là iOS nhận cử chỉ vuốt chứ không phải cú chạm của học sinh.
-          Chiều cao tổng thay đổi theo máy, nên padding dưới của layout cũng
-          phải cộng cùng biến này (xem `src/app/(student)/layout.tsx`).
-        */
-        className="fixed bottom-0 left-0 right-0 z-40 flex min-h-16 items-stretch border-t border-slate-200 bg-[var(--background-card)] px-1 pb-[env(safe-area-inset-bottom,0px)] dark:border-slate-700 lg:hidden"
-      >
-        {bottomItems.map((item) => {
-          const Icon = item.icon
-          const active = isActive(item.href)
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? 'page' : undefined}
-              className={`
-                flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 transition-colors
-                ${active
-                  ? 'text-teal-700 dark:text-teal-300'
-                  : 'text-slate-500 dark:text-slate-400'
-                }
-              `}
-            >
-              {/* Mục đang mở: icon nằm trong một "viên thuốc" teal nhạt. Màu chữ
-                  một mình không đủ — trạng thái phải đọc được bằng HÌNH, không
-                  chỉ bằng màu (DESIGN_SYSTEM.md). Viên thuốc luôn có mặt và chỉ
-                  đổi nền, nên chiều cao thanh không nhảy khi đổi mục. */}
-              <span
-                className={`flex h-7 w-14 items-center justify-center rounded-full transition-colors ${
-                  active ? 'bg-teal-100 dark:bg-teal-900/50' : ''
-                }`}
-              >
-                <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-              </span>
-              <span className={`w-full truncate text-center text-[10px] ${active ? 'font-bold' : 'font-medium'}`}>{item.label}</span>
-            </Link>
-          )
-        })}
-        {/* Lối vào phần còn lại của menu. Không có nút này thì các mục ngoài
-            bottom nav sẽ không có cách nào mở trên mobile. */}
-        <button
-          type="button"
-          onClick={() => setIsOpen(true)}
-          aria-label="Mở toàn bộ menu"
-          className="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-slate-500 transition-colors dark:text-slate-400"
-        >
-          <span className="flex h-7 w-14 items-center justify-center">
-            <Menu className="h-5 w-5 shrink-0" aria-hidden="true" />
-          </span>
-          <span className="w-full truncate text-center text-[10px] font-medium">Thêm</span>
-        </button>
-      </nav>
+      {/* Thanh điều hướng nổi cho mobile — xem `FloatingBottomNav`. */}
+      <FloatingBottomNav
+        ariaLabel="Điều hướng nhanh"
+        items={bottomItems.map((item) => ({
+          href: item.href,
+          label: item.label,
+          icon: item.icon,
+          active: isActive(item.href),
+        }))}
+        onMore={() => setIsOpen(true)}
+        moreExpanded={isOpen}
+      />
     </>
   )
 }

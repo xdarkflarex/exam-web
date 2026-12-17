@@ -21,9 +21,10 @@ export default function StudentLayout({
         <StudentSidebar />
         {/*
           Desktop chừa 64px TRÊN ĐẦU cho thanh ngang, không còn chừa 256px bên
-          trái. Mobile giữ nguyên: 56px thanh trên, 80px thanh dưới.
+          trái. Mobile: 56px thanh trên; đáy chừa 96px cho thanh nổi (64px + 12px
+          cách mép + khoảng thở), cộng safe-area của iOS.
         */}
-        <div className="pt-14 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:pt-16 lg:pb-0">
+        <div className="pt-14 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] lg:pt-16 lg:pb-0">
           {children}
         </div>
         <ActiveExamBanner />

@@ -23,7 +23,8 @@ export default function AdminLayout({
         {/* Main Content Area - responsive margin */}
         <div className="lg:ml-64">
           {/* Content */}
-          <main className="min-h-screen pt-14 lg:pt-0">
+          {/* Mobile: 56px thanh trên, đáy chừa 96px + safe-area cho thanh nổi. */}
+          <main className="min-h-screen pt-14 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] lg:pt-0 lg:pb-0">
             {children}
           </main>
         </div>

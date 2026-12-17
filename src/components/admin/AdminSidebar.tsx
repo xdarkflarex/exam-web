@@ -36,6 +36,7 @@ import {
   ChevronDown
 } from 'lucide-react'
 import MinhMathLogo from '@/components/MinhMathLogo'
+import FloatingBottomNav from '@/components/navigation/FloatingBottomNav'
 
 /**
  * Menu quản trị, gom nhóm theo việc thay vì một danh sách phẳng 22 dòng.
@@ -120,6 +121,17 @@ const menuGroups: MenuGroup[] = [
 ]
 
 /**
+ * Bốn mục trên thanh nổi mobile — việc giáo viên mở hằng ngày. Nhãn rút gọn để
+ * vừa viên thuốc đang mở trên màn hình 360px.
+ */
+const bottomItems: MenuItem[] = [
+  overviewItem,
+  { label: 'Đề thi', href: '/admin/exams', icon: FileText },
+  { label: 'Câu hỏi', href: '/admin/questions', icon: HelpCircle },
+  { label: 'Học sinh', href: '/admin/students', icon: Users },
+]
+
+/**
  * Các route con phải được liệt kê ở đây để mục cha không sáng cùng lúc với chúng.
  * Trước đây `isActive` dùng `startsWith` cho mọi mục, nên đứng ở
  * `/admin/questions/sources` thì cả "Câu hỏi" lẫn "Gom nguồn câu hỏi" đều sáng.
@@ -149,6 +161,14 @@ export default function AdminSidebar() {
 
     return pathname === href || pathname.startsWith(`${href}/`)
   }
+
+  /**
+   * Thanh nổi chỉ có bốn mục nên trang con phải sáng mục cha của nó: đứng ở
+   * `/admin/questions/sources` thì "Câu hỏi" sáng. Không dùng `isActive` ở đây —
+   * nó cố ý tắt mục cha cho ngăn kéo, nơi trang con có dòng riêng.
+   */
+  const isBottomActive = (href: string) =>
+    href === '/admin' ? pathname === '/admin' : pathname === href || pathname.startsWith(`${href}/`)
 
   /** Nhóm chứa trang đang mở phải bung ra, dù người dùng đã thu gọn nó. */
   const groupHasActive = (group: MenuGroup) => group.items.some((item) => isActive(item.href))
@@ -268,20 +288,37 @@ export default function AdminSidebar() {
 
   return (
     <>
-      {/* Mobile Menu Button - Fixed at top */}
-      <button
-        onClick={() => setMobileOpen(true)}
-        aria-label="Mở menu quản trị"
-        aria-expanded={mobileOpen}
-        className="lg:hidden fixed top-3 left-3 z-50 p-2 rounded-xl bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 shadow-lg"
-      >
-        <Menu className="w-5 h-5 text-slate-700 dark:text-slate-300" />
-      </button>
+      {/*
+        Thanh trên cho mobile. Trước đây chỉ có một nút hamburger nổi ở góc,
+        nằm lơ lửng trong khoảng `pt-14` mà layout chừa sẵn; mọi `AdminHeader`
+        phải thụt `pl-10` để tránh nó. Giờ khoảng đó là một thanh thật mang tên
+        trang quản trị.
+      */}
+      <div className="ruler-edge fixed inset-x-0 top-0 z-40 flex h-14 items-center gap-2 border-b border-slate-300 bg-slate-100 px-3 lg:hidden dark:border-slate-700 dark:bg-slate-900">
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          aria-label="Mở menu quản trị"
+          aria-expanded={mobileOpen}
+          className="rounded-xl p-2 text-slate-700 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800"
+        >
+          <Menu className="h-5 w-5" aria-hidden="true" />
+        </button>
+        <Link href="/admin" className="flex min-w-0 items-center gap-2">
+          <MinhMathLogo size={26} />
+          <span className="truncate font-baloo text-base font-bold text-slate-800 dark:text-slate-100">
+            Minh Math
+          </span>
+          <span className="shrink-0 rounded-full bg-teal-100 px-2 py-0.5 text-[11px] font-semibold text-teal-800 dark:bg-teal-900/50 dark:text-teal-200">
+            Giáo viên
+          </span>
+        </Link>
+      </div>
 
       {/* Mobile Overlay */}
       {mobileOpen && (
         <div
-          className="lg:hidden fixed inset-0 bg-black/50 z-40"
+          className="lg:hidden fixed inset-0 bg-black/50 z-50"
           onClick={() => setMobileOpen(false)}
         />
       )}
@@ -302,6 +339,20 @@ export default function AdminSidebar() {
       >
         {sidebarContent}
       </aside>
+
+      {/* Thanh nổi cho mobile: bốn việc hằng ngày của giáo viên, phần còn lại
+          nằm trong ngăn kéo qua nút "Thêm". */}
+      <FloatingBottomNav
+        ariaLabel="Điều hướng nhanh quản trị"
+        items={bottomItems.map((item) => ({
+          href: item.href,
+          label: item.label,
+          icon: item.icon,
+          active: isBottomActive(item.href),
+        }))}
+        onMore={() => setMobileOpen(true)}
+        moreExpanded={mobileOpen}
+      />
     </>
   )
 }
