@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Loader2 } from 'lucide-react'
 import { ExamData } from '@/types'
@@ -20,6 +20,7 @@ interface ExamAttempt {
 export default function ExamEntryPage() {
   const params = useParams()
   const attemptId = params.attemptId as string
+  const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
   const { showLoading, hideLoading } = useLoading()
 
@@ -66,8 +67,24 @@ export default function ExamEntryPage() {
         return
       }
 
+      // Lượt đã nộp thì KHÔNG mở lại khung làm bài. Trước đây trang này bỏ qua
+      // `status`, nên học sinh bấm Back từ trang kết quả (hoặc mở lại tab cũ) là
+      // thấy đề như đang làm dở, làm tiếp, rồi mọi lần nộp đều bị server từ chối
+      // `SUBMISSION_PAYLOAD_CONFLICT` — nhìn từ ngoài là "không nộp được bài".
+      if (attemptData.status === 'submitted' || attemptData.status === 'graded') {
+        hideLoading()
+        router.replace(`/result/${attemptId}`)
+        return
+      }
+      if (attemptData.status !== 'in_progress') {
+        setError('Lượt làm bài này đã kết thúc. Em hãy quay lại danh sách đề để bắt đầu lượt mới.')
+        setLoading(false)
+        hideLoading()
+        return
+      }
+
       setAttempt(attemptData)
-      
+
       console.log('✅ examId from exam_attempts:', attemptData.exam_id)
 
       // Step 2: RPC derives the exam from this owned attempt and filters private data.
@@ -118,7 +135,7 @@ export default function ExamEntryPage() {
       setLoading(false)
       hideLoading()
     }
-  }, [attemptId, hideLoading, showLoading, supabase])
+  }, [attemptId, hideLoading, router, showLoading, supabase])
 
   useEffect(() => {
     if (!attemptId) return

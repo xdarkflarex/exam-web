@@ -662,6 +662,23 @@ export default function ExamRunner({ attemptId, examData, startTime, onSubmitted
 
       if (submitError) {
         console.error('Server-side submit error:', submitError.message)
+
+        // Lượt này đã được nộp trước đó (tab khác, bấm Back từ trang kết quả...).
+        // Bài đã nộp là bài được chấm; báo lỗi chung rồi để học sinh bấm nộp mãi
+        // là đúng kiểu "không nộp được bài". Đưa thẳng tới kết quả.
+        if (submitError.message.includes('SUBMISSION_PAYLOAD_CONFLICT')) {
+          clearDraft(attemptId)
+          showLoading('Bài thi này đã được nộp trước đó. Đang mở kết quả...')
+          await new Promise((resolve) => setTimeout(resolve, 2500))
+          hideLoading()
+          if (onSubmitted) {
+            onSubmitted()
+          } else {
+            router.replace(`/result/${attemptId}`)
+          }
+          return
+        }
+
         hideLoading()
         setErrorMessage(
           submitError.message.includes('submit_exam_attempt')
@@ -725,7 +742,9 @@ export default function ExamRunner({ attemptId, examData, startTime, onSubmitted
       if (onSubmitted) {
         onSubmitted()
       } else {
-        router.push(`/result/${attemptId}`)
+        // `replace`, không `push`: bấm Back từ trang kết quả không được quay về
+        // khung làm bài của một lượt đã nộp.
+        router.replace(`/result/${attemptId}`)
       }
     } catch (err) {
       console.error('Submit error:', err)
