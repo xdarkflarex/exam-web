@@ -23,6 +23,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { navigateWithFullReload } from '@/lib/auth/full-reload'
 import { createClient } from '@/lib/supabase/client'
 import { User, CheckCircle, School, Lock, Eye, EyeOff, Info, GraduationCap } from 'lucide-react'
 import { logger } from '@/lib/logger'
@@ -90,7 +91,7 @@ export default function CompleteProfilePage() {
 
       if (profile?.role) {
         // Profile already exists - về `next` (chỉ học sinh) hoặc dashboard
-        router.replace(resolvePostLoginPath(profile.role, nextPathFromSearch(window.location.search)))
+        navigateWithFullReload(resolvePostLoginPath(profile.role, nextPathFromSearch(window.location.search)), { replace: true })
         return
       }
 
@@ -226,8 +227,9 @@ export default function CompleteProfilePage() {
     }
 
     // Success - về trang đã mở trước khi đăng nhập (link phát đề) hoặc dashboard.
-    // Hồ sơ vừa tạo luôn là học sinh.
-    router.replace(resolvePostLoginPath('student', nextPathFromSearch(window.location.search)))
+    // Hồ sơ vừa tạo luôn là học sinh. Tải lại trang: link nào đã prefetch lúc
+    // chưa có hồ sơ đều bị middleware đẩy về đây (src/lib/auth/full-reload.ts).
+    navigateWithFullReload(resolvePostLoginPath('student', nextPathFromSearch(window.location.search)), { replace: true })
   }
   
   const passwordStrength = getPasswordStrength(password)

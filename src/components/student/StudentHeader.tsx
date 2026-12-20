@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { navigateWithFullReload } from '@/lib/auth/full-reload'
 import { createClient } from '@/lib/supabase/client'
 import { User, LogOut, Settings, ChevronDown, Trophy, BookOpen, Home, Award, Bookmark, Target } from 'lucide-react'
 import Link from 'next/link'
@@ -23,7 +24,8 @@ export default function StudentHeader({
 
   const handleLogout = async () => {
     await supabase.auth.signOut()
-    router.push('/login')
+    // Tải lại trang để bỏ cache router của phiên vừa đăng xuất (src/lib/auth/full-reload.ts).
+    navigateWithFullReload('/login')
   }
 
   return (

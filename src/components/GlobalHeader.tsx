@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter, usePathname } from 'next/navigation'
+import { usePathname } from 'next/navigation'
+import { navigateWithFullReload } from '@/lib/auth/full-reload'
 import { createClient } from '@/lib/supabase/client'
 import { LogOut } from 'lucide-react'
 import LogoutConfirmModal from './LogoutConfirmModal'
@@ -15,7 +16,6 @@ interface GlobalHeaderProps {
 }
 
 export default function GlobalHeader({ title, showLogout = true }: GlobalHeaderProps) {
-  const router = useRouter()
   const pathname = usePathname()
   const supabase = createClient()
 
@@ -56,7 +56,8 @@ export default function GlobalHeader({ title, showLogout = true }: GlobalHeaderP
   const handleLogoutConfirm = async () => {
     try {
       await supabase.auth.signOut()
-      router.push('/login')
+      // Tải lại trang để bỏ cache router của phiên vừa đăng xuất (src/lib/auth/full-reload.ts).
+      navigateWithFullReload('/login')
     } catch (error) {
       console.error('Logout error:', error)
     }

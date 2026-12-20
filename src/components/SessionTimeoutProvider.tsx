@@ -20,7 +20,8 @@
  */
 
 import { useEffect, useRef, useCallback, ReactNode } from 'react'
-import { useRouter, usePathname } from 'next/navigation'
+import { usePathname } from 'next/navigation'
+import { navigateWithFullReload } from '@/lib/auth/full-reload'
 import { createClient } from '@/lib/supabase/client'
 import {
   ACTIVITY_EVENTS,
@@ -70,7 +71,6 @@ export default function SessionTimeoutProvider({
   children, 
   role 
 }: SessionTimeoutProviderProps) {
-  const router = useRouter()
   const pathname = usePathname()
   const supabase = createClient()
   
@@ -140,8 +140,9 @@ export default function SessionTimeoutProvider({
       console.error('Session timeout logout error:', error)
     }
 
-    router.push(`/login?expired=true&reason=${reason}`)
-  }, [router, supabase.auth, clearAllSessionData])
+    // Tải lại trang để bỏ cache router của phiên vừa hết (src/lib/auth/full-reload.ts).
+    navigateWithFullReload(`/login?expired=true&reason=${reason}`)
+  }, [supabase.auth, clearAllSessionData])
 
   /**
    * Handle user activity

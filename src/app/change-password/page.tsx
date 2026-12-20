@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { navigateWithFullReload } from '@/lib/auth/full-reload'
 import { KeyRound, Eye, EyeOff, Loader2, CheckCircle, AlertCircle } from 'lucide-react'
 import { nextPathFromSearch, withNextParam } from '@/lib/auth/next-path'
 
@@ -12,8 +12,6 @@ type ChangePasswordResponse = {
 }
 
 export default function ChangePasswordPage() {
-  const router = useRouter()
-
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPwd, setShowPwd] = useState(false)
@@ -53,8 +51,7 @@ export default function ChangePasswordPage() {
       }
 
       if (response.status === 401) {
-        router.replace(withNextParam('/login', next))
-        router.refresh()
+        navigateWithFullReload(withNextParam('/login', next), { replace: true })
         return
       }
 
@@ -65,8 +62,9 @@ export default function ChangePasswordPage() {
 
       setNewPassword('')
       setConfirmPassword('')
-      router.replace(payload.redirectTo)
-      router.refresh()
+      // Tải lại trang: link nào đã prefetch lúc còn phải đổi mật khẩu đều bị
+      // middleware đẩy về đây (src/lib/auth/full-reload.ts).
+      navigateWithFullReload(payload.redirectTo, { replace: true })
     } catch {
       setError('Lỗi kết nối. Vui lòng thử lại.')
     } finally {

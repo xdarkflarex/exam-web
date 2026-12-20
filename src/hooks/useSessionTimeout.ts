@@ -14,7 +14,7 @@
  */
 
 import { useEffect, useRef, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
+import { navigateWithFullReload } from '@/lib/auth/full-reload'
 import { createClient } from '@/lib/supabase/client'
 import {
   ACTIVITY_EVENTS,
@@ -39,7 +39,6 @@ interface UseSessionTimeoutOptions {
 }
 
 export function useSessionTimeout({ role, enabled = true }: UseSessionTimeoutOptions) {
-  const router = useRouter()
   const supabase = createClient()
   
   // Refs for cleanup
@@ -70,8 +69,9 @@ export function useSessionTimeout({ role, enabled = true }: UseSessionTimeoutOpt
       ? 'Phiên đăng nhập đã hết hạn do không hoạt động'
       : 'Phiên đăng nhập đã hết hạn'
     
-    router.push(`/login?expired=true&reason=${reason}`)
-  }, [router, supabase.auth])
+    // Tải lại trang để bỏ cache router của phiên vừa hết (src/lib/auth/full-reload.ts).
+    navigateWithFullReload(`/login?expired=true&reason=${reason}`)
+  }, [supabase.auth])
 
   /**
    * Handle user activity - update last active timestamp
