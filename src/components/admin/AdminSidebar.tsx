@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
+import { navigateWithFullReload } from '@/lib/auth/full-reload'
 import { createClient } from '@/lib/supabase/client'
 import { useState } from 'react'
 import { 
@@ -131,7 +132,6 @@ const childRoutes = menuGroups
 
 export default function AdminSidebar() {
   const pathname = usePathname()
-  const router = useRouter()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(menuGroups.map((group) => [group.id, !group.defaultOpen]))
@@ -161,10 +161,11 @@ export default function AdminSidebar() {
     try {
       const supabase = createClient()
       await supabase.auth.signOut()
-      router.push('/login')
+      // Tải lại trang để bỏ cache router của phiên vừa đăng xuất (src/lib/auth/full-reload.ts).
+      navigateWithFullReload('/login')
     } catch (error) {
       console.error('Logout error:', error)
-      router.push('/login')
+      navigateWithFullReload('/login')
     }
   }
 

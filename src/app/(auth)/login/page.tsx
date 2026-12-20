@@ -20,6 +20,7 @@ import {
   withNextParam,
 } from '@/lib/auth/next-path'
 import { clearSessionData } from '@/lib/session/utils'
+import { navigateWithFullReload } from '@/lib/auth/full-reload'
 
 /**
  * `useSearchParams()` bắt buộc phải nằm trong ranh giới `<Suspense>`.
@@ -79,14 +80,14 @@ function LoginPageContent() {
           if (profile?.role) {
             // Has profile - redirect to appropriate dashboard
             if (profile.role === 'admin') {
-              router.replace('/admin/verify-otp')
+              navigateWithFullReload('/admin/verify-otp', { replace: true })
             } else {
-              router.replace(resolvePostLoginPath(profile.role, next))
+              navigateWithFullReload(resolvePostLoginPath(profile.role, next), { replace: true })
             }
             return
           } else {
             // Has session but no profile - redirect to complete profile
-            router.replace(withNextParam('/complete-profile', next))
+            navigateWithFullReload(withNextParam('/complete-profile', next), { replace: true })
             return
           }
         }
@@ -165,7 +166,7 @@ function LoginPageContent() {
       if (profileError || !profile?.role) {
         // User exists in auth but no profile - redirect to complete profile
         if (profileError?.code === 'PGRST116') {
-          router.replace(withNextParam('/complete-profile', nextPath))
+          navigateWithFullReload(withNextParam('/complete-profile', nextPath), { replace: true })
           return
         }
         setError('Tài khoản chưa được gán quyền. Vui lòng liên hệ admin.')
@@ -177,12 +178,17 @@ function LoginPageContent() {
       // ADMIN 2FA FLOW
       // ============================================
       if (profile.role === 'admin') {
-        router.replace('/admin/verify-otp')
+        navigateWithFullReload('/admin/verify-otp', { replace: true })
         return
       }
 
       // Học sinh: về đúng trang đã mở (link phát đề) nếu có, không thì dashboard.
-      router.replace(resolvePostLoginPath(profile.role, nextPath))
+      //
+      // Mọi lối ra sau khi có phiên ở trang này đều TẢI LẠI TRANG, không dùng
+      // `router`: cache router còn giữ kết quả prefetch lúc chưa đăng nhập (link
+      // `/learn`, thẻ đề ở trang chủ -> trang đăng nhập), và bấm lại các link đó
+      // sẽ ra trang đăng nhập. Xem `src/lib/auth/full-reload.ts`.
+      navigateWithFullReload(resolvePostLoginPath(profile.role, nextPath), { replace: true })
     } catch (err) {
       console.error('Login error:', err)
       setError('Đã xảy ra lỗi. Vui lòng thử lại.')
