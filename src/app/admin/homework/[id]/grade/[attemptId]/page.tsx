@@ -463,7 +463,7 @@ function EssayCard({
                 type="button"
                 onClick={save}
                 disabled={saving || score === null || (graded && !changed)}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal-600 px-5 font-medium text-white hover:bg-teal-700 disabled:bg-slate-300 disabled:text-slate-600 dark:disabled:bg-slate-600 dark:disabled:text-slate-300"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal-600 px-5 font-medium text-white hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Save className="h-4 w-4" aria-hidden="true" />}
                 {graded ? 'Lưu điểm mới' : 'Lưu điểm câu này'}

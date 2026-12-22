@@ -27,6 +27,7 @@ khi cả bốn đã live.
 | `20261027` phân loại đề ở trang chủ | đã nạp 2026-12-10 | postflight 12/12 = 0; `has_column_privilege('anon', 'public.exams', 'grade', 'SELECT')` = true |
 | `20261211` đề Công khai là đề thi thử | đã nạp 2026-12-11 | khối tự kiểm cuối migration đạt; phép thử bằng anon key 10/10: đúng 30 đề trường, cả 30 là thi thử 90 phút; mục 8duovicies |
 | `20261213` link làm bài cho khách | **chưa nạp** (viết 2026-12-13) | mục 8trevicies; sau khi nạp: `to_regprocedure('public.claim_guest_link(text, text)')` khác NULL, postflight mọi `chan_*` = 0 |
+| `20261222` tự luận trong bài tập | **chưa nạp** (viết 2026-12-22) | mục 8quatervicies; sau khi nạp: `to_regprocedure('public.grade_homework_essay(text, text, numeric, text)')` khác NULL, postflight mọi `chan_*` = 0 |
 | `20261210` đề Công khai / Riêng | đã nạp 2026-12-10 | postflight đạt; phép thử bằng anon key 9/9 (2026-12-11); `to_regprocedure('public.student_can_open_exam(boolean)')` khác NULL. Nạp xong mọi đề là Riêng: mở Công khai ở `/admin/exams` |
 
 ### Cách kiểm, và cái bẫy của từng cách
@@ -598,6 +599,8 @@ curl -X POST https://<host>/api/essay-ai/uploads-ttl \
 ```
 
 `dryRun: true` chỉ đếm, không xoá gì — **luôn chạy nó trước lần thật đầu tiên**, vì xoá tệp không hoàn lại. Bỏ `dryRun` để dọn thật; `limit` mặc định 200 mỗi lượt, tối đa 1000.
+
+Từ `20261222` job dọn cả ảnh bài tập về nhà (`homeworkFound` trong `report`). Database chưa nạp `20261222` thì job trả `HOMEWORK_LOOKUP_FAILED` và không dọn gì.
 
 Đọc `report`: `found` là số ảnh quá hạn tìm được, `filesRemoved` số tệp đã xoá, `marked` số dòng đã đánh dấu, `failed` số ảnh sẽ thử lại lượt sau. `filesRemoved` khác `marked` nghĩa là đã xoá tệp nhưng chưa đánh dấu xong — lượt sau tự sửa (tìm lại đúng những dòng đó, `remove()` trên tệp không tồn tại là no-op).
 
@@ -1622,6 +1625,44 @@ hai bảng (không mất dữ liệu). Tắt Anonymous Sign-ins.
 
 Sau khi nạp xong: sửa dòng trạng thái đầu mục này kèm ngày, và dòng `20261213` ở
 mục 0.
+
+## 8quatervicies. Nạp `20261222_homework_essay.sql` — tự luận trong bài tập
+
+**CHƯA NẠP.** Viết 2026-12-22: học sinh nộp bài tự luận ngay trong Bài tập về nhà, giáo
+viên chấm tay. Mô tả tính năng ở `ESSAY_GRADING.md`, mục cuối.
+
+### Đổi ngay lúc chạy — đọc trước
+
+- Thêm bốn cột vào `homework_answers`, bảng `homework_answer_uploads`, một policy đọc ảnh
+  trên `storage.objects`, bảy hàm công khai và bốn hàm nội bộ.
+- Định nghĩa lại `get_homework_attempt_questions`, `submit_homework_attempt`,
+  `can_attach_question_to_homework`. Bài không có tự luận: cách chấm và điểm không đổi.
+- Không sửa dòng dữ liệu nào. Code cũ chạy bình thường trên database mới.
+- **Code nên vào SAU migration.** Code vào trước thì bài cũ vẫn làm được, nhưng thêm câu
+  tự luận vào bài sẽ bị database từ chối và job dọn ảnh báo lỗi.
+
+### Thứ tự
+
+1. **Preflight** — [`../supabase/preflight/20261222_homework_essay_preflight.sql`](../supabase/preflight/20261222_homework_essay_preflight.sql).
+   Mọi `chan_*` **= 0**. Ghi lại `thong_tin_diem_bai_cu_khac_cong_thuc`.
+2. **Migration** — chạy trọn [`../supabase/migrations/20261222_homework_essay.sql`](../supabase/migrations/20261222_homework_essay.sql).
+   Tự dừng không đổi gì nếu một trong ba hàm trên database khác bản repo.
+3. **Postflight** — [`../supabase/preflight/20261222_homework_essay_postflight.sql`](../supabase/preflight/20261222_homework_essay_postflight.sql).
+   Mọi `chan_*` **= 0**; dòng thông tin ở bước 1 không đổi.
+4. **Gộp code**, rồi thử trên site thật bằng một tài khoản học sinh thử: giao một bài có
+   câu tự luận, nộp một ảnh và một đoạn chữ, chấm, xem điểm. Tài khoản thử thứ hai không
+   mở được `/homework/<attemptId>` của tài khoản thứ nhất.
+
+**Rollback:** [`../supabase/rollback/20261222_homework_essay_rollback.sql`](../supabase/rollback/20261222_homework_essay_rollback.sql).
+Revert code trước. File **từ chối chạy** khi đã có bài tự luận hoặc ảnh nộp, để không xoá
+bài của học sinh.
+
+**Đã kiểm ngày 2026-12-22** trên PostgreSQL 16 ở máy thử, với bản chép của các hàm trên
+Primary: 76/76 phép thử quyền và chấm điểm, hoàn tác sạch, và trọn luồng tạo → giao →
+nộp → chấm → xem điểm bằng trình duyệt qua PostgREST thật. **Chưa kiểm:** Storage và
+JWT của Supabase thật (bước 4).
+
+Sau khi nạp xong: sửa dòng trạng thái đầu mục này kèm ngày, và dòng `20261222` ở mục 0.
 
 ## 9. Database troubleshooting
 

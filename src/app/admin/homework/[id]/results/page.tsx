@@ -178,11 +178,11 @@ export default function HomeworkResultsPage() {
                         <thead>
                           <tr className="border-b border-slate-100 text-left text-slate-500 dark:border-slate-700">
                             <th className="px-5 py-3">Học sinh</th>
+                            {essayCount > 0 && <th className="pr-5">Tự luận</th>}
                             <th>Trạng thái</th>
                             <th>Tiến độ</th>
                             <th>Đúng</th>
                             <th className="pr-5">Điểm</th>
-                            {essayCount > 0 && <th className="pr-5">Tự luận</th>}
                           </tr>
                         </thead>
                         <tbody className="animate-list-stagger">
@@ -196,21 +196,6 @@ export default function HomeworkResultsPage() {
                                   <p className="font-medium text-slate-800 dark:text-white">{row.profiles?.full_name || row.profiles?.email}</p>
                                   {row.submitted_at && <p className="mt-1 text-xs text-slate-500">{new Date(row.submitted_at).toLocaleString('vi-VN')}</p>}
                                 </td>
-                                <td>
-                                  <span className={`rounded-full px-2 py-1 text-xs font-medium ${isSubmitted(row) ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300'}`}>
-                                    {isSubmitted(row) ? 'Đã nộp' : 'Đang làm'}
-                                  </span>
-                                </td>
-                                <td className="min-w-36 pr-5">
-                                  <div className="flex items-center gap-2">
-                                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
-                                      <div className="h-full rounded-full bg-teal-500" style={{ width: `${progress}%` }} />
-                                    </div>
-                                    <span className="text-xs text-slate-500">{row.answered_questions}/{row.total_questions}</span>
-                                  </div>
-                                </td>
-                                <td className="pr-5">{judged > 0 ? `${row.correct_answers}/${judged}` : '-'}</td>
-                                <td className="pr-5 font-semibold text-slate-800 dark:text-white">{row.score == null ? '-' : row.score.toFixed(1)}</td>
                                 {essayCount > 0 && (
                                   <td className="whitespace-nowrap py-2 pr-5">
                                     <Link
@@ -229,6 +214,21 @@ export default function HomeworkResultsPage() {
                                     </Link>
                                   </td>
                                 )}
+                                <td>
+                                  <span className={`rounded-full px-2 py-1 text-xs font-medium ${isSubmitted(row) ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300'}`}>
+                                    {isSubmitted(row) ? 'Đã nộp' : 'Đang làm'}
+                                  </span>
+                                </td>
+                                <td className="min-w-36 pr-5">
+                                  <div className="flex items-center gap-2">
+                                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
+                                      <div className="h-full rounded-full bg-teal-500" style={{ width: `${progress}%` }} />
+                                    </div>
+                                    <span className="text-xs text-slate-500">{row.answered_questions}/{row.total_questions}</span>
+                                  </div>
+                                </td>
+                                <td className="pr-5">{judged > 0 ? `${row.correct_answers}/${judged}` : '-'}</td>
+                                <td className="pr-5 font-semibold text-slate-800 dark:text-white">{row.score == null ? '-' : row.score.toFixed(1)}</td>
                               </tr>
                             )
                           })}

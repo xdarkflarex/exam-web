@@ -72,7 +72,8 @@ hỏng — lỗi này đang có thật ở `hybrid-sync.ts` bên question-bank.
 
 ### Pilot tự luận có AI hỗ trợ
 
-- Pilot hiện chỉ áp dụng cho `simulation`; không thêm `essay` vào practice hoặc homework khi chưa có thiết kế/chấm server-side tương ứng.
+- Pilot AI chỉ áp dụng cho `simulation`; không thêm `essay` vào practice khi chưa có thiết kế/chấm server-side tương ứng.
+- **Homework nhận `essay` theo đường riêng, giáo viên chấm tay** (`20261222_homework_essay`): không rubric, không AI, không OCR. Ghi bài làm và điểm chỉ qua RPC `save_homework_essay_answer`, `create_/confirm_/delete_homework_essay_upload`, `grade_homework_essay`; `check_homework_answer` vẫn từ chối `essay`. Bất biến: bài đã nộp mà còn câu tự luận tính điểm chưa chấm thì `homework_attempts.score` là `NULL` (mọi chỗ hiện "chờ chấm" dựa vào đó, không được điền 0); câu chờ chấm có `is_correct = NULL`, không được đếm là sai; lời giải câu tự luận chỉ mở sau khi nộp và khi `allow_review` bật, kể cả lúc `show_feedback_immediately` bật.
 - Luồng đang chạy trên source hiện tại là thủ công: giáo viên copy gói chấm không kèm profile/email/lớp, paste JSON gợi ý về, tự kiểm tra/sửa và gọi `review_essay_answer` để duyệt. Luồng này vẫn phải hoạt động kể cả sau khi có pipeline tự động, vì nó là đường lui khi provider hỏng.
 - Chủ dự án đã quyết định ngày 2026-08-03 rằng AI **được phép** tự chốt điểm và công bố cho học sinh khi giáo viên offline. Quyết định này thay thế bất biến "AI không được tự chốt điểm" trước đó. Các ràng buộc dưới đây là điều kiện đi kèm, không phải khuyến nghị:
   - Điểm AI chỉ được ghi qua trusted RPC server-side sau khi validator đạt; không có đường nào cho client hoặc worker ghi thẳng trường điểm.
@@ -276,7 +277,7 @@ Thay đổi pilot essay:
   113/192 là của audit 2026-07-19).
 - Không có CI.
 - Có các P0 bảo mật/schema trong `docs/SECURITY_AND_AUDIT.md`.
-- Schema/RPC pilot essay 20260721 và backfill legacy đã live với hậu kiểm cấu trúc bằng 0; hardening ba mode 20260722 cũng đã live (xác minh 2026-08-06). Điều còn thiếu là JWT negative test và E2E, không phải migration. `essay` không mở rộng sang practice/homework.
+- Schema/RPC pilot essay 20260721 và backfill legacy đã live với hậu kiểm cấu trúc bằng 0; hardening ba mode 20260722 cũng đã live (xác minh 2026-08-06). Điều còn thiếu là JWT negative test và E2E, không phải migration. Pipeline AI không mở rộng sang practice/homework; tự luận trong homework là đường chấm tay riêng (mục 4).
 - Thang điểm (`20260806_moet_scoring_scale.sql` + `src/lib/exam/scoring.ts`): thang Bộ GD&ĐT chỉ áp cho **đề thi thử** (`exams.scoring_profile = 'moet_standard'`) — trắc nghiệm 0,25, Đúng/Sai 1,0, trả lời ngắn 0,5, tự luận bằng tổng rubric. Đề thi học kì, ôn tập và bài tập về nhà là `custom`: giáo viên tự đặt trọng số. Bậc thang Đúng/Sai 1,0/0,5/0,25/0,1/0 theo số ý đúng áp cho mọi loại đề. `scoring_profile` **độc lập** với `exam_mode` (thi thử và thi học kì cùng `simulation`) — đừng suy cột này từ cột kia. Đừng hardcode trọng số ở chỗ mới; đọc `docs/SCORING.md` trước khi chạm bất cứ đường tính điểm nào.
 - Cổng chặn auto-chốt theo override rate (`src/lib/essay-ai/override-guard.ts`) là cổng **chỉ-siết**: nó chỉ được biến `auto_finalize` thành `pending_review`, không bao giờ ngược lại. `FinalizeInput.overrideGuard` cố ý **không** có mặc định "cho qua" — `undefined` là chặn, để một call-site mới quên truyền không làm mất một cổng an toàn. Worker và `GET /api/admin/essay-ai/stats` phải dùng chung `override-stats.ts`; tính lại riêng ở một bên là để dashboard nói khác cái hệ thống đang làm.
 - Hình TikZ của bài lý thuyết là **SVG dựng sẵn** ở `public/tikz/<khoá>.svg`, khoá

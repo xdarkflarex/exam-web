@@ -73,7 +73,7 @@ docs/                  tài liệu chuẩn
 | Kết quả ôn tập theo đề | `/admin/practice-results`; tính ở `src/lib/analytics/practice-results.ts` (có test), đọc ở `practice-results-data.ts` (phân trang qua giới hạn 1000 dòng) |
 | Pilot tự luận | `docs/ESSAY_GRADING.md`, `src/app/admin/questions/essay/new/page.tsx`, `src/components/admin/EssayGradingPanel.tsx`, `src/lib/essay-grading/prompt.ts` |
 | Practice | `src/app/practice/**`, `src/components/PracticeRunner.tsx`; danh sách `/student/practice` ở `src/components/student/AssessmentListPage.tsx` (nút "Xem lại" → `/result/<lượt nộp gần nhất>`); trang xem lại `src/app/result/[attemptId]/page.tsx`, dựng từ `src/lib/attempts/attemptView.ts` (có test); ô "Lời giải" tách theo phần/bước bằng `src/lib/attempts/solutionLayout.ts` (có test), vẽ ở `src/components/result/SolutionContent.tsx` (`SolutionPanel` dùng chung với `HomeworkRunner`) |
-| Homework | `src/app/homework/**`, `src/components/HomeworkRunner.tsx`, `src/lib/homework/actions.ts` |
+| Homework | `src/app/homework/**`, `src/components/HomeworkRunner.tsx`, `src/lib/homework/actions.ts`; tự luận: `src/components/homework/`, `src/lib/homework/essay.ts`, `src/app/api/homework/essay-upload/route.ts` |
 | Knowledge | `src/app/learn/page.tsx`, `src/components/theories/LearningPath.tsx`, `src/types/skill-tree.ts`, `src/lib/theories/actions.ts` |
 | Analytics | `src/lib/analytics/student-capability.ts`, admin/student analytics pages |
 | Question bank | `src/app/admin/questions/**`, `src/components/admin/QuestionEditor.tsx` |
@@ -161,6 +161,7 @@ Route group `(auth)` và `(student)` không xuất hiện trong URL.
 /admin/homework/[id]
 /admin/homework/[id]/assign
 /admin/homework/[id]/results
+/admin/homework/[id]/grade/[attemptId]   chấm tay câu tự luận của một bài nộp (20261222)
 /admin/knowledge-links
 /admin/knowledge-links/[theoryId]
 /admin/landing
@@ -268,7 +269,7 @@ Schema/RPC essay 20260721, 20260722 và 20260804 đều đã live với postflig
 2. Admin tạo assignment + recipient theo lớp/học sinh.
 3. Prepare tìm recipient/assignment và tạo/resume `homework_attempts`; RLS/hardening chỉ cho đúng học sinh được giao bắt đầu attempt.
 4. Runner lấy bundle qua `get_homework_attempt_questions`, gửi raw answer tới `check_homework_answer` và chốt bằng `submit_homework_attempt`; client không được tự ghi grading fields.
-5. Feedback/lời giải được server trả theo `show_feedback_immediately`/`allow_review`; homework từ chối `essay` trong source hiện tại.
+5. Feedback/lời giải được server trả theo `show_feedback_immediately`/`allow_review`; câu `essay` đi đường riêng (`save_homework_essay_answer` + ảnh qua `/api/homework/essay-upload`), giáo viên chấm bằng `grade_homework_essay` (`20261222`).
 6. Metadata học sinh dùng `get_my_homework_question_metadata` và `get_my_homework_answer_metadata`; admin results/analytics vẫn phải tuân theo role/scope của homework domain.
 
 Các bước server-side ở trên dựa vào hardening 20260722, đã live từ trước 2026-08-06. Bản r4 rebuild closed baseline cho `classes`, `exams`, `homeworks`, assignments, recipients và `site_settings`; vẫn chưa có JWT negative test chứng minh mọi đường ghi trực tiếp đã bị khóa.

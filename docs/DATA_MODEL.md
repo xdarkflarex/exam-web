@@ -72,7 +72,7 @@ Hardening 20260722 đã thêm `questions.created_by`. Backfill chỉ gán owner 
 
 ### Pilot chấm tự luận simulation
 
-`essay` là question type thứ tư, dùng `student_answers.text_answer` cho raw answer và chỉ được bật trong source cho `exam_mode='simulation'`. Practice bị chặn khi source đề có essay; homework chưa tích hợp.
+`essay` là question type thứ tư, dùng `student_answers.text_answer` cho raw answer và chỉ được bật trong source cho `exam_mode='simulation'`. Practice bị chặn khi source đề có essay. Homework nhận `essay` từ `20261222` qua `homework_answers` và RPC riêng, chấm tay.
 
 Migration pilot dự kiến thêm:
 
@@ -120,7 +120,8 @@ Migration này phụ thuộc 20260721 và đã chuyển trust boundary của ba 
 | Question bank | `questions.created_by`, helper `can_*question*`, RLS trên `questions`/`answers` | Student không đọc key trực tiếp; teacher theo owner/scope; câu đã link phải clone/version trước khi sửa |
 | Exam links | RLS `exam_questions`, helper attach/edit | Chỉ staff quản lý parent draft và có quyền trên question mới được gắn; `question_type` snapshot phải khớp question |
 | Simulation/practice | `get_exam_preparation`, `start_exam_attempt`, `get_exam_attempt_questions`, `submit_exam_attempt`, `submit_practice_attempt` | Capability theo attempt, chấm server, không tin score/key/owner từ client; simulation giữ điểm chưa release |
-| Homework | `get_homework_attempt_questions`, `check_homework_answer`, `submit_homework_attempt`, RPC metadata | Đúng recipient/attempt owner, chấm server, feedback theo policy; không nhận `essay` |
+| Homework | `get_homework_attempt_questions`, `check_homework_answer`, `submit_homework_attempt`, RPC metadata | Đúng recipient/attempt owner, chấm server, feedback theo policy; `check_homework_answer` không nhận `essay` |
+| Tự luận homework (`20261222`) | `save_homework_essay_answer`, `create_/confirm_/delete_homework_essay_upload`, `get_my_homework_essay_progress`; `grade_homework_essay` (admin) | Chỉ chủ bài đang làm được ghi; điểm chỉ admin ghi; `score` cả bài `NULL` khi còn câu tính điểm chờ chấm |
 | Kết quả phụ trợ | `get_my_exam_answer_metadata`, `get_simulation_leaderboard`, `get_my_safe_bookmarks` | Scope actor/mode/release; bookmark không mở khóa đáp án |
 
 Migration thêm `homework_assignments.show_feedback_immediately` và `allow_review` để quyết định lúc nào server được trả feedback/lời giải. `student_has_feature` chỉ là gate server-side cho `homework` (và bảng xếp hạng); `simulation`/`practice` gate theo từng đề bằng `student_can_open_exam(exams.is_public)` từ `20261210`; entitlement của `history`/`analytics` chưa được đóng tương đương.
@@ -138,7 +139,8 @@ Policy hardening tin vào ownership của các bảng parent như `classes.teach
 | `homework_assignments` | Một lần giao, deadline/status |
 | `homework_assignment_recipients` | Lớp/học sinh nhận bài |
 | `homework_attempts` | Attempt và session counters |
-| `homework_answers` | Raw answer + grading fields hiện tại |
+| `homework_answers` | Raw answer + grading fields; câu `essay` thêm `grading_status` (`pending`/`graded`), `teacher_feedback`, `graded_by`, `graded_at` (`20261222`) |
+| `homework_answer_uploads` | Ảnh bài tự luận (`20261222`): `status` `pending`/`stored`, `page_index` tăng mãi (chỉ để xếp thứ tự), `deleted_at`, `purged_at`. RLS: học sinh đọc dòng của mình, admin đọc hết; ghi chỉ qua RPC |
 | `homework_knowledge_targets` | Mục tiêu theory/block |
 | `homework_legacy_migration_audit` | Audit dữ liệu chuyển từ legacy |
 
@@ -193,6 +195,7 @@ RPC được source gọi:
 | `20260806_moet_scoring_scale.sql` | Thang điểm Bộ GD&ĐT cho đề thi thử: cột `exams.scoring_profile` (`moet_standard`/`custom`, DEFAULT `custom`), hàm bậc thang `moet_true_false_score()`, `CREATE OR REPLACE` ba hàm chấm, trigger 4 ý **chỉ áp cho `moet_standard`**, backfill `exam_questions.score` + `exams.total_score`; **đã apply 2026-08-05**, postflight 30/30. Mọi sửa hàm chấm sau này rebase trên file này, xem [`SCORING.md`](SCORING.md) |
 | `20260807_essay_ocr_snapshots.sql` | Bảng `essay_ocr_snapshots`: chất lượng nhận dạng mỗi lần học sinh chụp ảnh bài tự luận (confidence, cảnh báo, hash, provider/model). Khoá tra cứu `(attempt_id, question_id)` vì lúc OCR chạy thì `student_answers` chưa có dòng. RLS bật + FORCE, không policy, chỉ `service_role` SELECT/INSERT. Chỉ tạo mới, không đụng migration nào khác; **đã apply 2026-08-07**, postflight báo `service_role_thua_quyen_sua = 2` — quyền UPDATE/DELETE **không** bị chặn như file tuyên bố, sửa bằng `20260808`. Đóng fail-open ở cổng OCR của `auto-finalize.ts` |
 | `20260808_essay_ocr_snapshots_lock_append_only.sql` | Sửa lỗi quyền của `20260807`: `REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER` khỏi `service_role` để `essay_ocr_snapshots` thật sự append-only. Nguyên nhân gốc là `ALTER DEFAULT PRIVILEGES ... GRANT ALL ON TABLES TO ... service_role` của Supabase — **bảng mới trong `public` sinh ra đã có ALL**, nên "không grant UPDATE" ≠ "không có UPDATE", và `REVOKE` của `20260807` không liệt kê `service_role`. Chỉ đổi ACL, tự kiểm trong transaction trước COMMIT, chạy lại vô hại; **chưa apply**. Không chạm default privileges cấp schema — bẫy vẫn còn cho bảng mới, xem `supabase/preflight/20260808_default_privileges_audit.sql` và quy ước ở [`RUNBOOK.md`](RUNBOOK.md) |
+| `20261222_homework_essay.sql` | Tự luận trong bài tập về nhà: cột chấm tay ở `homework_answers`, bảng `homework_answer_uploads`, bảy RPC; định nghĩa lại `submit_homework_attempt`, `get_homework_attempt_questions`, `can_attach_question_to_homework`. **Chưa nạp** — RUNBOOK mục 8quatervicies |
 
 Chuỗi này tham chiếu các bảng nền và function như `update_updated_at_column()` nhưng không tự tạo đầy đủ. Snapshot lại thiếu các bảng homework/essay mới và còn object đã drop.
 

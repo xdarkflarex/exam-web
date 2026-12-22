@@ -223,7 +223,7 @@ function SummaryChip({ value, label, className }: { value: number; label: string
 function EssayStatus({ state }: { state: ReturnType<typeof essayHomeworkState> }) {
   if (state.kind === 'working') {
     return (
-      <p className="shrink-0 text-center text-xs text-slate-500 sm:max-w-32 dark:text-slate-400">
+      <p className="min-w-0 flex-1 text-xs text-slate-500 sm:flex-none sm:text-center dark:text-slate-400">
         Tự luận, giáo viên chấm sau khi nộp
       </p>
     )
@@ -349,7 +349,7 @@ function HomeworkCard({ item, state }: { item: HomeworkItem; state: ItemState })
 
           <Link
             href={`/homework/prepare/${item.assignmentId}`}
-            className="inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:bg-teal-500 dark:hover:bg-teal-400 dark:focus:ring-offset-slate-800 sm:w-full sm:flex-none"
+            className="inline-flex min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:bg-teal-500 dark:hover:bg-teal-400 dark:focus:ring-offset-slate-800 sm:w-full sm:flex-none"
           >
             <Play className="h-4 w-4" aria-hidden="true" />
             {done ? 'Xem lại' : item.answeredCount ? 'Làm tiếp' : 'Làm bài'}
