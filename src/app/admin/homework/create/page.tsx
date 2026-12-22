@@ -14,11 +14,15 @@ import {
   formatScoreInput,
   parseScoreInput,
 } from '@/lib/exam/scoring'
+import { essayScoreFromContent } from '@/lib/homework/essay'
 
 interface QuestionRow {
   id: string
   content: string
   question_type: string
+  /** Tên đề/phiếu mà câu thuộc về, ví dụ "Nguyên hàm (Tự luận) - Đề 01". */
+  source: string | null
+  createdAt: string
   /** Số ý/phương án của câu. Chỉ để hiển thị. Bài tập về nhà **không** ràng buộc
    *  câu Đúng/Sai phải đúng 4 ý — thang Bộ chỉ áp cho đề thi thử, và migration
    *  `20260806` cố ý không tạo trigger 4 ý trên `homework_questions`. Câu 2 hay 3
@@ -36,9 +40,16 @@ interface Category { id: string; name: string; topic_id: string }
 interface Section { id: string; name: string; category_id: string; topic_id: string }
 interface Subsection { id: string; name: string; section_id: string }
 
-/** Ba loại câu bài tập về nhà nhận. `essay` không có ở đây: homework chưa hỗ trợ
- *  tự luận, và lọc theo nó sẽ cho ra danh sách rỗng một cách khó hiểu. */
-const HOMEWORK_QUESTION_TYPES = ['multiple_choice', 'true_false', 'short_answer'] as const
+/** Bốn loại câu bài tập về nhà nhận. Tự luận do giáo viên chấm tay (20261222), nên
+ *  không cần rubric như ở thi thử. */
+const HOMEWORK_QUESTION_TYPES = ['multiple_choice', 'true_false', 'short_answer', 'essay'] as const
+
+/** Điểm mặc định của một câu. Tự luận lấy điểm in sẵn ở đầu đề ("(2 điểm) …"): phiếu
+ *  phát ra ghi 2 điểm mà máy tính 1 điểm thì lời phê và điểm tổng không khớp. */
+function defaultScore(question: QuestionRow): number {
+  if (question.question_type !== 'essay') return CUSTOM_DEFAULT_SCORE
+  return essayScoreFromContent(question.content) ?? CUSTOM_DEFAULT_SCORE
+}
 
 export default function CreateHomeworkPage() {
   const router = useRouter()
@@ -120,7 +131,7 @@ export default function CreateHomeworkPage() {
     let cancelled = false
     const taxonomyActive = Boolean(topicId || categoryId || sectionId || subsectionId)
     const columns = [
-      'id', 'content', 'question_type',
+      'id', 'content', 'question_type', 'source_exam', 'created_at',
       'answers ( id )',
       ...(taxonomyActive ? ['question_taxonomy!inner(question_id)'] : []),
     ].join(', ')
@@ -135,7 +146,10 @@ export default function CreateHomeworkPage() {
       // `%` và `_` là ký tự đại diện của LIKE; người gõ chúng để tìm đúng ký tự
       // đó, không phải để làm mẫu khớp.
       const safe = debouncedQuery.trim().replace(/[%_]/g, (c) => '\\' + c)
-      request = request.ilike('content', '%' + safe + '%')
+      // Tìm cả ở tên đề: phiếu tự luận của một buổi chỉ gọi tên được bằng tên đề.
+      // `or()` đọc chuỗi theo cú pháp riêng nên mẫu phải nằm trong ngoặc kép.
+      const pattern = '"%' + safe.replace(/["\\]/g, (c) => '\\' + c) + '%"'
+      request = request.or(`content.ilike.${pattern},source_exam.ilike.${pattern}`)
     }
     if (topicId) request = request.eq('question_taxonomy.topic_id', topicId)
     if (categoryId) request = request.eq('question_taxonomy.category_id', categoryId)
@@ -155,12 +169,16 @@ export default function CreateHomeworkPage() {
         id: string
         content: string
         question_type: string
+        source_exam: string | null
+        created_at: string
         answers?: { id: string }[]
       }[]
       setQuestions(rows.map(row => ({
         id: row.id,
         content: row.content,
         question_type: row.question_type,
+        source: row.source_exam,
+        createdAt: row.created_at,
         statementCount: row.answers?.length ?? 0,
       })))
       setPoolTotal(count ?? 0)
@@ -189,14 +207,14 @@ export default function CreateHomeworkPage() {
     .filter((question): question is QuestionRow => Boolean(question))
 
   /** Trọng số đã parse của từng câu đã chọn. `null` = ô nhập không phải số dương,
-   *  chặn lưu. Câu chưa có bản nháp thì lấy mặc định 1 điểm.
+   *  chặn lưu. Câu chưa có bản nháp thì lấy `defaultScore`.
    *
    *  Không bọc `useMemo`: `selectedQuestions` là mảng mới mỗi lần render nên memo
    *  sẽ miss mọi lần — chỉ thêm chi phí. Danh sách tối đa 200 câu. */
   const parsedScores = new Map<string, number | null>(
     selectedQuestions.map((question) => {
       const raw = scoreDraft[question.id]
-      return [question.id, raw === undefined ? CUSTOM_DEFAULT_SCORE : parseScoreInput(raw)]
+      return [question.id, raw === undefined ? defaultScore(question) : parseScoreInput(raw)]
     })
   )
 
@@ -252,6 +270,20 @@ export default function CreateHomeworkPage() {
     }
   }
 
+  /** Chọn hết câu đang hiện, theo thứ tự nhập vào ngân hàng (cũ trước), tức đúng thứ
+   *  tự câu 1, 2, 3… của phiếu; danh sách bên dưới thì xếp mới trước. */
+  const pickAllShown = () => {
+    setError(null)
+    const added = questions
+      .filter(question => !selected.includes(question.id))
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
+    setSelected(current => [...current, ...added.map(question => question.id)])
+    setPickedById(current => ({
+      ...current,
+      ...Object.fromEntries(added.map(question => [question.id, question])),
+    }))
+  }
+
   const toggle = (question: QuestionRow) => {
     const { id } = question
     const isPicked = selected.includes(id)
@@ -279,11 +311,11 @@ export default function CreateHomeworkPage() {
     setError(null)
   }
 
-  /** Đưa mọi câu đã chọn về 1 điểm — lối ra nhanh khi giáo viên sửa lung tung rồi
+  /** Đưa mọi câu đã chọn về điểm mặc định — lối ra nhanh khi giáo viên sửa lung tung rồi
    *  muốn bắt đầu lại, thay vì phải xoá từng ô. */
   const resetScores = () => {
     setScoreDraft(Object.fromEntries(
-      selectedQuestions.map(question => [question.id, formatScoreInput(CUSTOM_DEFAULT_SCORE)])
+      selectedQuestions.map(question => [question.id, formatScoreInput(defaultScore(question))])
     ))
     setError(null)
   }
@@ -383,7 +415,7 @@ export default function CreateHomeworkPage() {
             <h2 className="font-semibold">Chọn câu hỏi ({selected.length})</h2>
             <div className="relative">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-              <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Tìm nội dung..." className="rounded-xl border py-2 pl-9 pr-3 text-sm dark:bg-slate-900" />
+              <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Tìm nội dung hoặc tên đề..." className="rounded-xl border py-2 pl-9 pr-3 text-sm dark:bg-slate-900" />
             </div>
           </div>
           <div className="mb-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -470,9 +502,17 @@ export default function CreateHomeworkPage() {
             </button>
             <button
               type="button"
+              onClick={pickAllShown}
+              disabled={poolLoading || questions.every(question => selected.includes(question.id))}
+              className="rounded-lg border px-3 py-1.5 text-sm font-medium hover:bg-white disabled:opacity-50 sm:ml-auto dark:border-slate-600 dark:hover:bg-slate-800"
+            >
+              Chọn cả {questions.length} câu đang hiện
+            </button>
+            <button
+              type="button"
               onClick={() => { setSelected([]); setPickedById({}); setTestIds([]); setError(null) }}
               disabled={selected.length === 0}
-              className="ml-auto rounded-lg border px-3 py-1.5 text-sm font-medium disabled:opacity-50 dark:border-slate-600"
+              className="rounded-lg border px-3 py-1.5 text-sm font-medium disabled:opacity-50 dark:border-slate-600"
             >
               Bỏ chọn tất cả
             </button>
@@ -508,6 +548,9 @@ export default function CreateHomeworkPage() {
                     />
                     <span className="min-w-0 flex-1 text-sm">
                       <MathContent content={question.content} className="line-clamp-3" />
+                      {question.source && (
+                        <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{question.source}</span>
+                      )}
                     </span>
                     {question.question_type === 'true_false' && (
                       <span className="shrink-0 text-xs tabular-nums text-slate-400">{question.statementCount} ý</span>
@@ -527,7 +570,8 @@ export default function CreateHomeworkPage() {
                 <p className="font-semibold">Điểm mỗi câu</p>
                 <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                   Bài tập về nhà không dùng thang Bộ GD&amp;ĐT — thang đó là quy định của kỳ thi tốt
-                  nghiệp THPT. Mặc định {CUSTOM_DEFAULT_SCORE} điểm mỗi câu; sửa được từng câu.
+                  nghiệp THPT. Mặc định {CUSTOM_DEFAULT_SCORE} điểm mỗi câu, riêng câu tự luận lấy
+                  điểm in ở đầu đề, ví dụ “(2 điểm)”; sửa được từng câu.
                 </p>
               </div>
               <button
@@ -535,13 +579,13 @@ export default function CreateHomeworkPage() {
                 onClick={resetScores}
                 className="shrink-0 rounded-lg border px-2.5 py-1.5 text-xs font-medium hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-700"
               >
-                Đặt lại {CUSTOM_DEFAULT_SCORE} điểm mỗi câu
+                Đặt lại điểm mặc định
               </button>
             </div>
 
             <ul className="max-h-[30vh] space-y-1.5 overflow-y-auto">
               {selectedQuestions.map((question) => {
-                const raw = scoreDraft[question.id] ?? formatScoreInput(CUSTOM_DEFAULT_SCORE)
+                const raw = scoreDraft[question.id] ?? formatScoreInput(defaultScore(question))
                 const invalid = parsedScores.get(question.id) == null
                 return (
                   <li key={question.id} className="flex items-center gap-2.5">
@@ -576,6 +620,13 @@ export default function CreateHomeworkPage() {
                 )
               })}
             </ul>
+
+            {selectedQuestions.some(question => question.question_type === 'essay') && (
+              <p className="rounded-lg bg-slate-50 p-2.5 text-slate-600 dark:bg-slate-900 dark:text-slate-300">
+                Có câu tự luận: học sinh nộp ảnh hoặc gõ bài, bạn chấm tay ở trang Kết quả. Điểm cả
+                bài chỉ hiện sau khi chấm xong các câu tự luận.
+              </p>
+            )}
 
             {testIds.length === 0 ? (
               <p className="tabular-nums">

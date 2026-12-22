@@ -10,7 +10,7 @@ Phạm vi hiện tại:
 |---|---|
 | `simulation` (thi thử/kiểm tra) | Schema/RPC essay và backfill legacy đã live; UI/source đã có luồng submit và giáo viên duyệt, nhưng runtime an toàn đầy đủ còn phụ thuộc hardening 20260722 + JWT/E2E |
 | `practice` | Không nhận `essay`; source mới submit/chấm ba loại cũ bằng RPC `submit_practice_attempt` sau hardening |
-| `homework` | Không nhận `essay`; source mới kiểm tra/nộp/chấm ba loại cũ bằng RPC server sau hardening |
+| `homework` | Nhận `essay` từ `20261222`, giáo viên **chấm tay**, không dùng rubric/AI/OCR của tài liệu này — xem mục "Tự luận trong bài tập về nhà" ở cuối |
 | Gọi AI tự động | Chưa có; không có API key, worker hoặc hàng đợi AI |
 | AI hỗ trợ | Giáo viên sao chép gói chấm ẩn danh sang AI, dán JSON về và kiểm tra |
 | Điểm cuối | Giáo viên bắt buộc duyệt/chốt mọi bài tự luận có nội dung; AI không được tự công bố điểm |
@@ -148,7 +148,33 @@ Pilot chưa giải quyết toàn bộ mô hình role/OTP của website. Middlewa
 4. Test negative bằng session/JWT thật: unauthenticated, basic-disabled feature, cross-attempt/cross-class, direct score/key write, hash/rubric version cũ; chỉ test `teacher` sau khi có role matrix/live fixture hợp lệ.
 5. Test chức năng: bốn loại simulation, blank/multiple essay, submit hai lần, duration `0`, hết giờ, reload và cập nhật điểm đã duyệt; test thêm ba loại cũ ở practice/homework.
 6. Kiểm tra prompt không chứa profile/email/lớp; thử prompt injection và JSON sai schema.
-7. Xác nhận practice/homework từ chối `essay`, key/solution chỉ hiện theo policy đã lưu.
+7. Xác nhận practice từ chối `essay`, `check_homework_answer` từ chối `essay`, key/solution chỉ hiện theo policy đã lưu.
 8. Chạy typecheck, targeted lint, build và browser QA student/admin trên desktop/mobile.
 
 Chi tiết lệnh và smoke test nằm trong [`RUNBOOK.md`](RUNBOOK.md). Backlog bảo mật còn lại nằm trong [`SECURITY_AND_AUDIT.md`](SECURITY_AND_AUDIT.md).
+
+## Tự luận trong bài tập về nhà (`20261222_homework_essay`)
+
+Đường riêng cho lớp học thêm: học sinh nộp ảnh hoặc gõ chữ ở `/homework/[attemptId]`,
+giáo viên (exact `admin`) chấm tay ở `/admin/homework/[id]/grade/[attemptId]`. Không
+dùng chung bảng, RPC hay rubric với thi thử, vì phiếu bài tập không có rubric và cần
+một người chấm chứ không cần quy trình duyệt AI.
+
+| Bước | Ở đâu |
+|---|---|
+| Chọn câu, điểm mặc định lấy từ "(2 điểm)" ở đầu đề | `src/app/admin/homework/create/page.tsx`, `essayScoreFromContent` |
+| Gõ chữ (tự lưu), tải nhiều ảnh, xoá ảnh | `HomeworkEssayEditor`, `/api/homework/essay-upload`, RPC `save_…`, `create_/confirm_/delete_homework_essay_upload` |
+| Nộp: đủ mọi câu mới nộp được; nộp rồi là khoá | `submit_homework_attempt` |
+| Chấm: điểm 0..tối đa, nhận xét; chấm lại được | `grade_homework_essay` |
+| Xem điểm và nhận xét (luôn hiện), lời giải (khi `allow_review`) | `HomeworkEssayReview` |
+
+- Bài còn câu tự luận tính điểm chưa chấm: `status = 'submitted'`, `score = NULL`. Chấm
+  hết: `status = 'graded'`, điểm quy về thang 10. Bài có đoạn kiểm tra thì chỉ câu ở
+  đoạn đó tính điểm, như ba loại câu còn lại.
+- `is_correct` của câu tự luận chỉ `true` khi được trọn điểm. Vì vậy "độ chính xác"
+  của bài tự luận thấp hơn điểm; trang học sinh hiện điểm, không hiện tỷ lệ đúng.
+- Ảnh nằm trong bucket private `essay-uploads`, tiền tố `homework/<uuid>`. Đường dẫn
+  không mang mã học sinh. Tối đa 12 ảnh mỗi câu, 3 MB mỗi ảnh; EXIF bị bỏ ở máy học
+  sinh trước khi tải. Job `uploads-ttl` dọn cùng hạn với ảnh bài thi.
+
+**Chưa có:** cho học sinh nộp lại bài đã nộp, AI gợi ý điểm, báo cho học sinh khi có điểm.
