@@ -80,6 +80,7 @@ const { createOcrProvider } = await import('../src/lib/essay-ai/ocr-provider.ts'
 const { readGradingConfig, readOcrConfig, assertAllowedOcrModel } = await import(
   '../src/lib/essay-ai/model-allowlist.ts'
 )
+const { TOTAL_MISMATCH_REASON } = await import('../src/lib/essay-grading/prompt.ts')
 const { assertNoIdentifiers, redactPii } = await import('../src/lib/essay-ai/redaction.ts')
 const { normalizeAnswerText, hashText } = await import('../src/lib/essay-ai/normalize.ts')
 
@@ -582,6 +583,7 @@ function summarize(rows, fixtures) {
       return acc
     }, {}),
     needsHumanReview: graded.filter((row) => row.outcome === 'needs_human_review').length,
+    totalReconciled: graded.filter((row) => row.totalReconciled).length,
     scoreComparable: scored.length,
     avgAbsDiff: mean(scored.map((row) => row.absDiff)),
     /** Lệch có dấu: dương = AI chấm rộng hơn người, âm = AI chấm chặt hơn. */
@@ -652,7 +654,8 @@ function printReport(summary, ocr, options) {
       console.log(`  · ${kind}: ${count}`)
     }
   }
-  console.log(`AI tự xin người xem:  ${summary.needsHumanReview}`)
+  console.log(`Cần người xem:        ${summary.needsHumanReview}`)
+  console.log(`  · do AI cộng sai tổng: ${summary.totalReconciled}`)
 
   console.log(`\n-- Độ chính xác điểm (so ${summary.scoreComparable} fixture có điểm tham chiếu)`)
   if (summary.scoreComparable === 0) {
@@ -784,8 +787,16 @@ async function main() {
     const outcome = await gradeOne(provider, fixture)
 
     if (!outcome.ok) {
-      console.log(`lỗi (${outcome.kind})`)
-      rows.push({ id: fixture.id, ok: false, kind: outcome.kind, latencyMs: outcome.latencyMs })
+      // `message` đã được adapter làm sạch (xem `gradeOne`), in ra được. Thiếu nó
+      // thì mọi kiểu JSON hỏng đều gộp thành `invalid_response`, không biết sửa gì.
+      console.log(`lỗi (${outcome.kind}): ${outcome.message}`)
+      rows.push({
+        id: fixture.id,
+        ok: false,
+        kind: outcome.kind,
+        message: outcome.message,
+        latencyMs: outcome.latencyMs,
+      })
     } else {
       const { suggestion } = outcome.result
       // Khớp theo tiêu chí: tỷ lệ điểm từng tiêu chí AI cho so với thang của
@@ -809,6 +820,10 @@ async function main() {
         aiScore: suggestion.suggested_score,
         confidence: suggestion.confidence,
         outcome: suggestion.outcome,
+        // Model cộng sai tổng, parser phải lấy lại từ tiêu chí (không tự chốt).
+        totalReconciled: suggestion.review_reasons.some((reason) =>
+          reason.startsWith(TOTAL_MISMATCH_REASON)
+        ),
         criterionAgreement,
         costUsd: outcome.result.estimatedCostUsd,
         latencyMs: outcome.result.latencyMs,

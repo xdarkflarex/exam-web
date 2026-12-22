@@ -96,10 +96,10 @@ Schema bắt buộc là `essay-grade-result.v1` gồm:
 - `outcome`: `suggested` hoặc `needs_human_review`;
 - `suggested_score`, `confidence` trong giới hạn;
 - đúng một kết quả cho mỗi `criterion_id`, không thừa/trùng;
-- tổng điểm tiêu chí khớp `suggested_score`;
+- `suggested_score` bằng tổng điểm tiêu chí; `criteria` đứng trước `suggested_score` trong JSON để AI chấm xong mới cộng;
 - feedback tiếng Việt và lý do cần xem lại nếu có.
 
-Parser từ chối JSON sai bài, rubric cũ, tiêu chí lạ, điểm vượt giới hạn hoặc tổng điểm không khớp. Điều này chỉ kiểm tra cấu trúc và phiên bản, không chứng minh nhận xét AI đúng về toán học.
+Parser từ chối JSON sai bài, rubric cũ, tiêu chí lạ hoặc điểm vượt giới hạn. Nếu chỉ tổng điểm không khớp, parser lấy tổng các tiêu chí, ép `outcome` thành `needs_human_review` và ghi lý do vào `review_reasons`; kết quả đó không bao giờ được tự chốt. Điều này chỉ kiểm tra cấu trúc và phiên bản, không chứng minh nhận xét AI đúng về toán học.
 
 ## Cách tính điểm
 
