@@ -17,6 +17,7 @@ import { useParams } from 'next/navigation'
 import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, Clock3, Loader2, Save } from 'lucide-react'
 import { AdminHeader } from '@/components/admin'
 import EssayAnswerImages from '@/components/EssayAnswerImages'
+import PageLoader from '@/components/fragma/PageLoader'
 import MathContent, { MathProvider } from '@/components/MathContent'
 import QuestionImage from '@/components/QuestionImage'
 import { SolutionPanel } from '@/components/result/SolutionContent'
@@ -230,12 +231,7 @@ function GradeAttempt({ homeworkId, attemptId }: { homeworkId: string; attemptId
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Kết quả của lớp
         </Link>
 
-        {state.kind === 'loading' && (
-          <div className="flex min-h-[40vh] items-center justify-center" role="status">
-            <Loader2 className="h-8 w-8 animate-spin text-teal-600" />
-            <span className="sr-only">Đang tải bài làm</span>
-          </div>
-        )}
+        {state.kind === 'loading' && <PageLoader label="Đang tải bài làm..." className="min-h-[40vh]" />}
 
         {state.kind === 'error' && (
           <p role="alert" className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200">
