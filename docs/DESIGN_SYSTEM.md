@@ -106,7 +106,7 @@ CHẤT LIỆU lấy từ chính lớp học, nối tiếp hướng "giấy kẻ 
 |---|---|---|
 | `.paper-grid` | Giấy ô li hai cấp: ô 16px, cứ năm ô một đường đậm pha teal | Đầu trang, ô dẫn dắt, form |
 | `.ruler-edge` | Vạch thước (80px / 16px) dọc cạnh trên | Thanh điều hướng, đầu trang, footer |
-| `.board` (+ `.board-ledge`) | Bảng xanh + phấn, có khay phấn | Hero trang chủ, khối kêu gọi cuối trang, đầu `/learn` |
+| `.board` (+ `.board-ledge`) | Bảng xanh + phấn, có khay phấn | Hero trang chủ, khối kêu gọi cuối trang, đầu `/learn`, cuống phiếu dự thi, trang 404 và trang lỗi |
 | `.chalk-dim`, `.chalk-teal`, `.chalk-yellow`, `.chalk-stroke` | Chữ và nét phấn trên bảng | Chỉ bên trong `.board` |
 | `.kicker` | Nhãn nhỏ trên tiêu đề, mở đầu bằng một khúc trục số | Mọi tiêu đề section / đầu trang |
 | `.glyph-mark` | Ký hiệu toán cỡ lớn, rất nhạt, ở góc ô | Ô truy cập nhanh, đầu trang |
@@ -141,6 +141,27 @@ Quy tắc, mỗi cái đến từ một lỗi thật trong đợt này:
 - **Sửa `globals.css` lúc dev server đang tắt thì khởi động lại có thể nhận CSS
   cũ** (gặp hai lần trong đợt này: class mới không có trong CSS trả về, dù biên
   dịch trực tiếp thì có). Xoá `.next` rồi chạy lại `next dev`.
+
+## Chuyển động lấy từ Fragma UI (2026-12-22)
+
+Nguồn: [Fragma UI](https://github.com/minh-kendo25/Fragma-UI), giấy phép MIT, thông báo bản quyền ở `src/components/fragma/LICENSE.txt` (giữ nguyên file này). Chỉ lấy **cơ chế** chuyển động; màu, chữ, bo góc là token sẵn có của dự án. Không thêm thư viện. Toàn bộ CSS ở `src/components/fragma/fragma.css`, tiền tố `fg-`.
+
+| Component | Là gì | Dùng ở |
+|---|---|---|
+| `fragma/PageLoader` | Trục số có đoạn sáng lướt qua, kèm một câu nói đang chờ gì | Màn chờ toàn trang: vào bài thi, bài tập, ôn tập, `/learn`, bảng xếp hạng, khu quản trị |
+| `fragma/PageSkeleton` | Khung chờ mang đúng hình của trang sắp hiện | Hôm nay, Bài tập, Lịch sử, Phân tích, Thi thử, Ôn tập |
+| `fragma/SlidingTabs` | Nhóm chọn một, nền teal trượt sang mục mới (radio thật, dùng được bằng phím mũi tên) | Tab Lịch sử, Phân tích; bộ lọc Thi thử, Ôn tập; chọn lớp `/learn`; chế độ của Công cụ |
+| `fragma/CopyButton` | Nút sao chép có xác nhận | Link phát đề, link khách |
+| `fragma/BoardMessage` | Thông báo toàn trang viết trên bảng | `not-found.tsx`, `error.tsx` |
+| `.fg-drift` | Viên thuốc đánh dấu mục đang mở, trượt giữa các mục | Thanh dưới của học sinh trên điện thoại |
+| `.fg-perforation` | Đường xé phiếu có hai khuyết tròn | Phiếu dự thi `/exam/prepare/[examId]` |
+| `admin/CommandPalette` | Bảng lệnh Ctrl K, tìm không dấu | Mọi trang quản trị |
+
+- Trang tải lần đầu thì dùng `PageSkeleton` nếu biết trước hình trang, không thì `PageLoader`. Đừng viết thêm vòng xoay toàn trang mới.
+- Cả hai chỉ hiện sau 0,12 giây, để trang tải nhanh không bị nháy.
+- Animation lặp vô hạn phải tự khai trạng thái tĩnh dưới `prefers-reduced-motion` ở cuối `fragma.css`: lưới toàn cục chỉ làm nó dừng ở khung cuối, có thể là khung vô hình.
+- `/de-thi` cố ý **không** có `loading.tsx`: bấm một ô lọc sẽ làm cả trang nháy.
+- Không dùng trong runner đang làm bài: hiệu ứng chuyển số, giữ nút để nộp, và mọi chuyển động lặp.
 
 ## Checklist UI
 

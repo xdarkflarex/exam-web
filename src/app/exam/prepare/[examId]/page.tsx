@@ -7,14 +7,15 @@ import {
   ArrowLeft, 
   Play, 
   Clock, 
-  FileText, 
   AlertTriangle,
   CheckCircle,
   BookOpen,
+  Ticket,
   Timer
 } from 'lucide-react'
 import { useLoading } from '@/contexts/LoadingContext'
 import ConfirmModal from '@/components/ConfirmModal'
+import PageLoader from '@/components/fragma/PageLoader'
 import { withNextParam } from '@/lib/auth/next-path'
 import {
   PREPARATION_BLOCK_COPY,
@@ -287,14 +288,7 @@ export default function ExamPreparePage() {
     maxAttempts > 0
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
-        <div className="text-center">
-          <div className="w-10 h-10 border-4 border-teal-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-slate-500 dark:text-slate-400">Đang tải thông tin đề thi...</p>
-        </div>
-      </div>
-    )
+    return <PageLoader label="Đang tải thông tin đề thi..." />
   }
 
   if (!exam) {
@@ -314,7 +308,7 @@ export default function ExamPreparePage() {
             {blockKind === 'not_student' ? (
               <button
                 onClick={() => router.push('/admin')}
-                className="px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors"
+                className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 dark:bg-teal-500 dark:text-teal-950 dark:hover:bg-teal-400 transition-colors"
               >
                 Về khu quản trị
               </button>
@@ -323,7 +317,7 @@ export default function ExamPreparePage() {
               // tức là đúng những đề tài khoản này làm được.
               <button
                 onClick={() => router.push('/#exams')}
-                className="px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors"
+                className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 dark:bg-teal-500 dark:text-teal-950 dark:hover:bg-teal-400 transition-colors"
               >
                 Xem đề công khai
               </button>
@@ -333,7 +327,7 @@ export default function ExamPreparePage() {
                 className={
                   blockKind === 'load_failed'
                     ? 'px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors'
-                    : 'px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors'
+                    : 'px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 dark:bg-teal-500 dark:text-teal-950 dark:hover:bg-teal-400 transition-colors'
                 }
               >
                 Về danh sách đề
@@ -342,7 +336,7 @@ export default function ExamPreparePage() {
             {blockKind === 'load_failed' && (
               <button
                 onClick={handleRetryLoad}
-                className="px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors"
+                className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 dark:bg-teal-500 dark:text-teal-950 dark:hover:bg-teal-400 transition-colors"
               >
                 Thử lại
               </button>
@@ -354,7 +348,7 @@ export default function ExamPreparePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 py-8 px-4">
+    <div className="min-h-screen bg-[var(--background)] py-8 px-4">
       <div className="max-w-2xl mx-auto">
         {/* Back Button */}
         <button
@@ -367,49 +361,53 @@ export default function ExamPreparePage() {
 
         {/* Main Card */}
         <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden animate-fade-in-up">
-          {/* Header */}
-          <div className="bg-gradient-to-r from-teal-500 to-emerald-600 p-6 text-white">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                <FileText className="w-6 h-6" />
+          {/* Phiếu dự thi: cuống phiếu trên bảng xanh, đường xé, rồi phần thân.
+              Ba con số cần biết trước khi bấm giờ nằm hết trên cuống. */}
+          <div className="board px-5 pb-7 pt-6 shadow-none! sm:px-7">
+            <p className="chalk-dim text-sm font-medium">
+              Phiếu dự thi{exam.subject ? ` · ${exam.subject}` : ''}
+            </p>
+            <h1 className="mt-1 break-words font-baloo text-2xl font-bold leading-snug sm:text-3xl">{exam.title}</h1>
+            <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-4">
+              <div>
+                <dt className="chalk-dim flex items-center gap-1.5 text-sm">
+                  <Clock className="h-4 w-4" aria-hidden="true" />
+                  Thời gian
+                </dt>
+                <dd className="mt-0.5 text-xl font-bold">
+                  {exam.duration > 0 ? `${exam.duration} phút` : 'Không giới hạn'}
+                </dd>
               </div>
               <div>
-                <span className="text-sm opacity-80">{exam.subject}</span>
-                <h1 className="text-xl font-bold">{exam.title}</h1>
+                <dt className="chalk-dim flex items-center gap-1.5 text-sm">
+                  <BookOpen className="h-4 w-4" aria-hidden="true" />
+                  Số câu hỏi
+                </dt>
+                <dd className="mt-0.5 text-xl font-bold">{exam.question_count} câu</dd>
               </div>
-            </div>
+              {attemptsRemaining !== null && maxAttempts !== null && maxAttempts > 0 && (
+                <div>
+                  <dt className="chalk-dim flex items-center gap-1.5 text-sm">
+                    <Ticket className="h-4 w-4" aria-hidden="true" />
+                    Lượt còn lại
+                  </dt>
+                  <dd className="mt-0.5 text-xl font-bold">
+                    {Math.max(attemptsRemaining, 0)}/{maxAttempts}
+                  </dd>
+                </div>
+              )}
+            </dl>
           </div>
+          <div className="fg-perforation" aria-hidden="true" />
 
           {/* Content */}
-          <div className="p-4 sm:p-6">
+          <div className="p-4 pt-6 sm:p-6 sm:pt-7">
             {/* Description */}
             {exam.description && (
               <p className="text-slate-600 dark:text-slate-400 mb-6">
                 {exam.description}
               </p>
             )}
-
-            {/* Exam Info Grid */}
-            <div className="grid grid-cols-2 gap-4 mb-6 animate-list-stagger">
-              <div className="bg-slate-50 dark:bg-slate-700/50 rounded-xl p-4">
-                <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 mb-1">
-                  <Clock className="w-4 h-4" />
-                  <span className="text-sm">Thời gian</span>
-                </div>
-                <p className="text-xl font-bold text-slate-800 dark:text-white">
-                  {exam.duration > 0 ? `${exam.duration} phút` : 'Không giới hạn'}
-                </p>
-              </div>
-              <div className="bg-slate-50 dark:bg-slate-700/50 rounded-xl p-4">
-                <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 mb-1">
-                  <BookOpen className="w-4 h-4" />
-                  <span className="text-sm">Số câu hỏi</span>
-                </div>
-                <p className="text-xl font-bold text-slate-800 dark:text-white">
-                  {exam.question_count} câu
-                </p>
-              </div>
-            </div>
 
             {/* Attempt History */}
             {attemptCount > 0 && (
@@ -472,7 +470,7 @@ export default function ExamPreparePage() {
                     ? 'Bạn có thể tiếp tục làm bất cứ lúc nào.'
                     : <>Thời gian còn lại: <span className="font-bold">{formatTime(existingAttempt.remaining_seconds)}</span></>}
                 </p>
-                <div className="flex gap-3">
+                <div className="flex flex-col gap-3 sm:flex-row">
                   <button
                     onClick={handleContinueExam}
                     className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-medium btn-action"
@@ -493,9 +491,9 @@ export default function ExamPreparePage() {
 
             {/* Rules */}
             <div className="bg-slate-50 dark:bg-slate-700/50 rounded-xl p-4 mb-6">
-              <h3 className="font-semibold text-slate-800 dark:text-white mb-3">
-                📋 Lưu ý trước khi thi
-              </h3>
+              <h2 className="font-semibold text-slate-800 dark:text-white mb-3">
+                Lưu ý trước khi thi
+              </h2>
               <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-400 animate-list-stagger">
                 <li className="flex items-start gap-2">
                   <span className="text-teal-500 mt-0.5">•</span>
@@ -537,7 +535,7 @@ export default function ExamPreparePage() {
                 <button
                   onClick={handleStartExam}
                   disabled={starting || outOfAttempts}
-                  className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-teal-500 hover:bg-teal-600 disabled:bg-slate-300 dark:disabled:bg-slate-600 disabled:cursor-not-allowed disabled:text-slate-500 dark:disabled:text-slate-400 text-white rounded-xl font-semibold btn-action"
+                  className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-teal-600 hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-400 dark:text-teal-950 disabled:bg-slate-300 dark:disabled:bg-slate-600 disabled:cursor-not-allowed disabled:text-slate-500 dark:disabled:text-slate-400 text-white rounded-xl font-semibold btn-action"
                 >
                   {starting ? (
                     <>

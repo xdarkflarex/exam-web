@@ -1,6 +1,7 @@
 'use client'
 
 import { AdminSidebar } from '@/components/admin'
+import CommandPalette from '@/components/admin/CommandPalette'
 import SessionTimeoutProvider from '@/components/SessionTimeoutProvider'
 import { usePathname } from 'next/navigation'
 
@@ -20,6 +21,9 @@ export default function AdminLayout({
           <AdminSidebar />
         </div>
         
+        {/* Chưa qua OTP thì chưa mở được trang nào khác, nên không có gì để tìm. */}
+        {!isVerifyOtpPage && <CommandPalette />}
+
         {/* Main Content Area - responsive margin */}
         <div className="lg:ml-64">
           {/* Content */}

@@ -29,7 +29,6 @@ import {
   CalendarClock,
   ChevronRight,
   ClipboardList,
-  Loader2,
   LockKeyhole,
   Target,
   TrendingUp,
@@ -38,6 +37,8 @@ import { createClient } from '@/lib/supabase/client'
 import ProgressRing, { type RingTone } from '@/components/viz/ProgressRing'
 import RadarChart, { type RadarAxis } from '@/components/viz/RadarChart'
 import PageHero from '@/components/student/PageHero'
+import PageSkeleton from '@/components/fragma/PageSkeleton'
+import SlidingTabs from '@/components/fragma/SlidingTabs'
 import { MIN_EVIDENCE } from '@/lib/analytics/knowledge-mastery'
 import { MASTERY_BAR_TONE, MASTERY_CHIP_TONE } from '@/lib/analytics/mastery-tone'
 import {
@@ -50,11 +51,11 @@ import {
 
 type TabKey = 'overview' | 'knowledge' | 'levels' | 'homework'
 
-const tabs: Array<{ id: TabKey; label: string; icon: typeof BarChart3 }> = [
-  { id: 'overview', label: 'Tổng quan', icon: BarChart3 },
-  { id: 'knowledge', label: 'Theo kiến thức', icon: BookOpen },
-  { id: 'levels', label: 'Theo mức độ', icon: Target },
-  { id: 'homework', label: 'Bài được giao', icon: ClipboardList },
+const tabs: Array<{ value: TabKey; label: string; icon: typeof BarChart3 }> = [
+  { value: 'overview', label: 'Tổng quan', icon: BarChart3 },
+  { value: 'knowledge', label: 'Theo kiến thức', icon: BookOpen },
+  { value: 'levels', label: 'Theo mức độ', icon: Target },
+  { value: 'homework', label: 'Bài được giao', icon: ClipboardList },
 ]
 
 /** Tông vòng tiến độ theo chính con số nó đang vẽ, không theo tông của CTA. */
@@ -91,14 +92,7 @@ export default function StudentAnalyticsPage() {
   }, [supabase])
 
   if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-center" role="status" aria-live="polite">
-          <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-teal-600" />
-          <p className="text-slate-500 dark:text-slate-400">Đang dựng hồ sơ năng lực...</p>
-        </div>
-      </div>
-    )
+    return <PageSkeleton label="Đang dựng hồ sơ năng lực..." aside="ring" width="max-w-6xl" />
   }
 
   if (error || !summary) {
@@ -247,31 +241,13 @@ export default function StudentAnalyticsPage() {
 
       {advanced && (
         <>
-          <nav
-            aria-label="Nhóm thống kê"
-            className="flex gap-2 overflow-x-auto rounded-2xl border border-slate-200 bg-[var(--background-card)] p-1 dark:border-slate-700"
-          >
-            {tabs.map((tab) => {
-              const Icon = tab.icon
-              const active = activeTab === tab.id
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  aria-pressed={active}
-                  className={`inline-flex min-w-fit items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-all ${
-                    active
-                      ? 'bg-teal-600 text-white shadow-sm dark:bg-teal-500'
-                      : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                  {tab.label}
-                </button>
-              )
-            })}
-          </nav>
+          <SlidingTabs
+            label="Nhóm thống kê"
+            options={tabs}
+            value={activeTab}
+            onChange={setActiveTab}
+            hideIconsOnMobile
+          />
 
           {activeTab === 'overview' && <OverviewTab summary={summary} />}
           {activeTab === 'knowledge' && (

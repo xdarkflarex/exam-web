@@ -38,6 +38,8 @@ import {
 import ProgressRing, { type RingTone } from '@/components/viz/ProgressRing'
 import Sparkline from '@/components/viz/Sparkline'
 import PageHero from '@/components/student/PageHero'
+import PageSkeleton from '@/components/fragma/PageSkeleton'
+import SlidingTabs from '@/components/fragma/SlidingTabs'
 
 interface HistoryEntry {
   id: string
@@ -162,6 +164,14 @@ function scoreTone(score: number): { text: string; chip: string } {
   }
 }
 
+type HistoryTab = 'overview' | 'taxonomy' | 'history'
+
+const HISTORY_TABS = [
+  { value: 'overview', label: 'Tổng quan', icon: TrendingUp },
+  { value: 'taxonomy', label: 'Theo chủ đề', icon: BarChart3 },
+  { value: 'history', label: 'Lịch sử', icon: Calendar },
+] as const
+
 export default function HistoryPage() {
   const supabase = useMemo(() => createClient(), [])
 
@@ -169,7 +179,7 @@ export default function HistoryPage() {
   const [taxonomyStats, setTaxonomyStats] = useState<TaxonomyStats[]>([])
   const [difficultyStats, setDifficultyStats] = useState<DifficultyStats[]>([])
   const [loading, setLoading] = useState(true)
-  const [activeTab, setActiveTab] = useState<'overview' | 'taxonomy' | 'history'>('overview')
+  const [activeTab, setActiveTab] = useState<HistoryTab>('overview')
   const [expandedTopics, setExpandedTopics] = useState<string[]>([])
   const [expandedCategories, setExpandedCategories] = useState<string[]>([])
 
@@ -361,14 +371,7 @@ export default function HistoryPage() {
     .slice(0, 5)
 
   if (loading) {
-    return (
-      <main className="flex min-h-screen items-center justify-center">
-        <div className="text-center" role="status" aria-live="polite">
-          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-4 border-teal-500 border-t-transparent" />
-          <p className="text-slate-500 dark:text-slate-400">Đang tải lịch sử làm bài...</p>
-        </div>
-      </main>
-    )
+    return <PageSkeleton label="Đang tải lịch sử làm bài..." aside="ring" width="max-w-5xl" />
   }
 
   return (
@@ -420,33 +423,16 @@ export default function HistoryPage() {
           </div>
         </PageHero>
 
-        <div className="animate-dash-in-1 mb-6 flex w-fit gap-1 rounded-2xl border border-slate-200 bg-[var(--background-card)] p-1 dark:border-slate-700">
-          {([
-            { key: 'overview', label: 'Tổng quan', icon: TrendingUp },
-            { key: 'taxonomy', label: 'Theo chủ đề', icon: BarChart3 },
-            { key: 'history', label: 'Lịch sử', icon: Calendar },
-          ] as const).map(tab => {
-            const active = activeTab === tab.key
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => setActiveTab(tab.key)}
-                aria-pressed={active}
-                className={`flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-medium transition-all ${
-                  active
-                    ? 'bg-teal-600 text-white shadow-sm dark:bg-teal-500'
-                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700'
-                }`}
-              >
-                {/* Icon ẩn dưới `sm`: ba tab có icon rộng ~390px, quá khung
-                    điện thoại nên "Tổng quan" từng gãy làm hai dòng. */}
-                <tab.icon className="hidden h-4 w-4 sm:block" aria-hidden="true" />
-                {tab.label}
-              </button>
-            )
-          })}
-        </div>
+        {/* Icon ẩn dưới `sm`: ba thẻ có icon rộng ~390px, quá khung điện thoại
+            nên "Tổng quan" từng gãy làm hai dòng. */}
+        <SlidingTabs
+          label="Phần thống kê"
+          options={HISTORY_TABS}
+          value={activeTab}
+          onChange={setActiveTab}
+          hideIconsOnMobile
+          className="animate-dash-in-1 mb-6 sm:w-fit"
+        />
 
         {activeTab === 'overview' && (
           <div className="space-y-5">

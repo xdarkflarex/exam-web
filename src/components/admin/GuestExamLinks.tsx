@@ -15,7 +15,8 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Ban, Check, Copy, ExternalLink, Link2, Loader2, Plus, RefreshCw } from 'lucide-react'
+import { Ban, ExternalLink, Link2, Loader2, Plus, RefreshCw } from 'lucide-react'
+import CopyButton from '@/components/fragma/CopyButton'
 import { createClient } from '@/lib/supabase/client'
 import {
   ADMIN_LINK_STATUS_LABEL,
@@ -78,7 +79,6 @@ export default function GuestExamLinks({ examId, isPublished }: GuestExamLinksPr
   const [validDays, setValidDays] = useState(7)
   const [creating, setCreating] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
-  const [copiedId, setCopiedId] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
 
   const load = useCallback(async () => {
@@ -110,16 +110,6 @@ export default function GuestExamLinks({ examId, isPublished }: GuestExamLinksPr
     }, 0)
     return () => window.clearTimeout(timeoutId)
   }, [load])
-
-  const copy = async (row: LinkRow) => {
-    try {
-      await navigator.clipboard.writeText(linkUrl(row.token))
-      setCopiedId(row.id)
-      window.setTimeout(() => setCopiedId((current) => (current === row.id ? null : current)), 2000)
-    } catch {
-      setActionError('Trình duyệt không cho sao chép tự động. Mở link rồi sao chép từ thanh địa chỉ.')
-    }
-  }
 
   const handleCreate = async () => {
     setCreating(true)
@@ -288,14 +278,13 @@ export default function GuestExamLinks({ examId, isPublished }: GuestExamLinksPr
                 </div>
                 <div className="flex shrink-0 items-center gap-3 text-sm">
                   {status !== 'revoked' && (
-                    <button
-                      type="button"
-                      onClick={() => void copy(row)}
+                    <CopyButton
+                      text={() => linkUrl(row.token)}
+                      onError={() =>
+                        setActionError('Trình duyệt không cho sao chép tự động. Mở link rồi sao chép từ thanh địa chỉ.')
+                      }
                       className="flex items-center gap-1 text-teal-700 hover:underline dark:text-teal-300"
-                    >
-                      {copiedId === row.id ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-                      {copiedId === row.id ? 'Đã sao chép' : 'Sao chép'}
-                    </button>
+                    />
                   )}
                   {status === 'submitted' && (
                     <a

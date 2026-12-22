@@ -64,7 +64,9 @@ docs/                  tài liệu chuẩn
 | Auth/redirect/role | `src/middleware.ts`, `src/lib/auth/roles.ts`, `src/lib/auth/access.ts`, `src/lib/auth/next-path.ts` |
 | Root providers/theme/math | `src/app/layout.tsx`, `src/app/providers.tsx`, `src/app/globals.css` |
 | Student shell | `src/app/(student)/layout.tsx`, `src/components/student/StudentSidebar.tsx`; đầu trang các thẻ: `src/components/student/PageHero.tsx` |
-| Admin shell | `src/app/admin/layout.tsx`, `src/components/admin/AdminSidebar.tsx` |
+| Admin shell | `src/app/admin/layout.tsx`, `src/components/admin/AdminSidebar.tsx`; danh mục trang ở `src/components/admin/adminMenu.ts` (thêm trang quản trị thì thêm ở đây, thanh bên và bảng lệnh cùng có) |
+| Bảng lệnh Ctrl K | `src/components/admin/CommandPalette.tsx`, tìm ở `src/lib/admin/command-search.ts` (có test); chỉ điều hướng, không đặt lệnh ghi dữ liệu |
+| Khung chờ, thẻ trượt, 404, trang lỗi | `src/components/fragma/**`, `src/app/not-found.tsx`, `src/app/error.tsx`; quy tắc ở `docs/DESIGN_SYSTEM.md` |
 | Exam | `src/app/exam/**`, `src/components/ExamRunner.tsx`, `src/lib/exam/questions.ts`, `src/lib/exam/draft.ts` |
 | Trang chủ (khối đề) | `src/app/page.tsx`, `src/lib/landing/exam-catalog.ts`, `src/components/landing/ExamFilterChips.tsx` |
 | Trang chủ (khung section, chất liệu) | `src/components/landing/SectionHeading.tsx`; lớp `.board`, `.paper-grid`, `.ruler-edge`, `.kicker` ở khối "LỚP HỌC TOÁN" của `src/app/globals.css` — quy tắc dùng ở `docs/DESIGN_SYSTEM.md` |

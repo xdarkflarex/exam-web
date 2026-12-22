@@ -11,7 +11,6 @@ import {
   ChevronRight,
   ClipboardList,
   Clock,
-  Loader2,
   MessageSquareText,
   PenTool,
   Play,
@@ -26,6 +25,7 @@ import {
   type StudentCapabilitySummary,
 } from '@/lib/analytics/student-capability'
 import TodayHero from '@/components/student/TodayHero'
+import PageSkeleton from '@/components/fragma/PageSkeleton'
 import WeakAreas from '@/components/student/WeakAreas'
 
 interface Exam {
@@ -576,12 +576,7 @@ export default function StudentPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center p-4">
-        <div className="text-center" role="status" aria-live="polite">
-          <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-teal-600" />
-          <p className="text-slate-500 dark:text-slate-400">Đang chuẩn bị công việc hôm nay...</p>
-        </div>
-      </main>
+      <PageSkeleton label="Đang chuẩn bị công việc hôm nay..." aside="ring" width="max-w-5xl" />
     )
   }
 

@@ -1,6 +1,7 @@
 'use client'
 
 import { useLoading } from '@/contexts/LoadingContext'
+import { AxisLoader } from '@/components/fragma/PageLoader'
 
 export default function LoadingOverlay() {
   const { isLoading, loadingMessage } = useLoading()
@@ -15,11 +16,7 @@ export default function LoadingOverlay() {
       {/* Loading Card */}
       <div className="relative bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-700 p-8 max-w-sm mx-4">
         <div className="flex flex-col items-center text-center">
-          {/* Spinner */}
-          <div className="relative mb-6">
-            <div className="w-12 h-12 border-4 border-slate-200 dark:border-slate-600 border-t-teal-500 rounded-full animate-spin"></div>
-            <div className="absolute inset-0 w-12 h-12 border-4 border-transparent border-r-teal-300 rounded-full animate-spin animation-delay-150"></div>
-          </div>
+          <AxisLoader className="mb-6" />
           
           {/* Text */}
           <div className="space-y-2">

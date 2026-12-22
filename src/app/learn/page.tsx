@@ -8,7 +8,6 @@ import {
   ArrowRight,
   BookOpen,
   ClipboardList,
-  Loader2,
   LockKeyhole,
   Search,
   X,
@@ -19,6 +18,8 @@ import { getMasteryStatusLabel, isMasteryAchieved, type MasteryStat } from '@/li
 import { loadTheoryMastery, type TheoryAssignmentInfo, type TheoryProgress } from '@/lib/analytics/theory-mastery-data'
 import LearningPath from '@/components/theories/LearningPath'
 import TheoryStages from '@/components/theories/TheoryStages'
+import PageLoader from '@/components/fragma/PageLoader'
+import SlidingTabs from '@/components/fragma/SlidingTabs'
 import type { KnowledgeBlock } from '@/types/theories'
 import type {
   SkillTreeItem,
@@ -101,9 +102,7 @@ export default function LearnPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-teal-600" />
-        </div>
+        <PageLoader label="Đang mở phần kiến thức..." />
       }
     >
       <LearnPageContent />
@@ -304,6 +303,10 @@ function LearnPageContent() {
     return grades.find(name => name.includes(String(myGradeNumber))) ?? null
   }, [grades, myGradeNumber])
 
+  const gradeOptions = useMemo(
+    () => [{ value: '', label: 'Tất cả lớp' }, ...grades.map(name => ({ value: name, label: name }))],
+    [grades]
+  )
   const gradeParam = searchParams.get('grade')
   const grade = gradeParam === null ? (myGrade ?? '') : (gradeParam === 'all' ? '' : gradeParam)
 
@@ -506,34 +509,8 @@ function LearnPageContent() {
           thường xuyên; ô xổ bắt hai thao tác cho một việc mỗi lần.
         */}
         {grades.length > 1 && (
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Chọn lớp">
-            <button
-              type="button"
-              onClick={() => chooseGrade('')}
-              aria-pressed={grade === ''}
-              className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
-                grade === ''
-                  ? 'bg-teal-600 text-white'
-                  : 'bg-[var(--background-raised)] text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-              }`}
-            >
-              Tất cả lớp
-            </button>
-            {grades.map(name => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => chooseGrade(name)}
-                aria-pressed={grade === name}
-                className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
-                  grade === name
-                    ? 'bg-teal-600 text-white'
-                    : 'bg-[var(--background-raised)] text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-                }`}
-              >
-                {name}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            <SlidingTabs label="Chọn lớp" options={gradeOptions} value={grade} onChange={chooseGrade} />
             {/* Nói ra khi lớp được chọn sẵn. Không có dòng này thì học sinh thấy
                 danh sách ngắn hơn mong đợi mà không hiểu vì sao — giấu bớt nội dung
                 thì phải nói là đang giấu, và chỉ chỗ xem đầy đủ. */}
@@ -595,9 +572,7 @@ function LearnPageContent() {
         <div className={`grid gap-5 ${selectedTheory ? 'lg:grid-cols-[minmax(0,1.25fr)_minmax(360px,0.85fr)]' : ''}`}>
           <div className="min-w-0">
             {loading ? (
-              <div className="flex min-h-[50vh] items-center justify-center">
-                <Loader2 className="h-8 w-8 animate-spin text-teal-600" />
-              </div>
+              <PageLoader label="Đang tải danh sách bài..." className="min-h-[50vh]" />
             ) : (
               <LearningPath
                 items={items}
@@ -660,7 +635,7 @@ function LearnPageContent() {
                     ))}
                   </div>
                 )}
-                {!content ? <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-teal-600" /></div> : (
+                {!content ? <PageLoader label="Đang tải nội dung bài..." className="py-10" /> : (
                   <div key={selectedId} className="space-y-4">
                     {content.content_md && !blocks.length && (
                       <div className="min-w-0 overflow-x-auto rounded-2xl border border-slate-200 bg-[var(--background)] p-4 dark:border-white/10 dark:bg-white/[0.03]">
