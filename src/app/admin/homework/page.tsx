@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { BarChart3, ClipboardList, Loader2, Plus, Send } from 'lucide-react'
+import { BarChart3, ClipboardList, Loader2, PenLine, Plus, Send } from 'lucide-react'
 import { AdminHeader } from '@/components/admin'
 import { createClient } from '@/lib/supabase/client'
 
@@ -20,20 +20,37 @@ interface HomeworkRow {
 export default function AdminHomeworkPage() {
   const supabase = useMemo(() => createClient(), [])
   const [rows, setRows] = useState<HomeworkRow[]>([])
+  /** Số BÀI (lượt nộp) còn câu tự luận chờ chấm, theo homework. */
+  const [waiting, setWaiting] = useState<Map<string, number>>(new Map())
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const load = async () => {
-      const { data, error } = await supabase
-        .from('homeworks')
-        .select(`
-          id, title, description, grade, is_published, created_at,
-          homework_questions(count),
-          homework_assignments(count)
-        `)
-        .order('created_at', { ascending: false })
-      if (error) console.error('Load homeworks:', error)
-      setRows((data || []) as unknown as HomeworkRow[])
+      const [homeworkRes, waitingRes] = await Promise.all([
+        supabase
+          .from('homeworks')
+          .select(`
+            id, title, description, grade, is_published, created_at,
+            homework_questions(count),
+            homework_assignments(count)
+          `)
+          .order('created_at', { ascending: false }),
+        // Đã nộp mà chưa có điểm = còn câu tự luận chờ chấm (20261222).
+        supabase
+          .from('homework_attempts')
+          .select('id, homework_assignments!inner(homework_id)')
+          .eq('status', 'submitted')
+          .is('score', null),
+      ])
+      if (homeworkRes.error) console.error('Load homeworks:', homeworkRes.error)
+      if (waitingRes.error) console.error('Load pending essays:', waitingRes.error)
+      setRows((homeworkRes.data || []) as unknown as HomeworkRow[])
+      const counts = new Map<string, number>()
+      for (const row of waitingRes.data || []) {
+        const { homework_id: id } = row.homework_assignments as unknown as { homework_id: string }
+        counts.set(id, (counts.get(id) || 0) + 1)
+      }
+      setWaiting(counts)
       setLoading(false)
     }
     void load()
@@ -89,6 +106,14 @@ export default function AdminHomeworkPage() {
                   <span>{row.homework_assignments?.[0]?.count || 0} lần giao</span>
                   {row.grade && <span>Lớp {row.grade}</span>}
                 </div>
+                {(waiting.get(row.id) || 0) > 0 && (
+                  <Link
+                    href={`/admin/homework/${row.id}/results`}
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200 dark:hover:bg-amber-950/60"
+                  >
+                    <PenLine className="h-4 w-4" aria-hidden="true" /> {waiting.get(row.id)} bài tự luận chờ chấm
+                  </Link>
+                )}
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Link href={`/admin/homework/${row.id}`} className="rounded-lg border px-3 py-2 text-sm hover:border-teal-500 hover:text-teal-600">
                     Chỉnh sửa

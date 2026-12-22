@@ -22,12 +22,14 @@ import {
   AlertTriangle,
   CalendarClock,
   CheckCircle2,
+  Clock3,
   ClipboardList,
   Loader2,
   Play,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { getStudentHomeworkAssignments } from '@/lib/homework/actions'
+import { essayHomeworkState, formatPoints } from '@/lib/homework/essay'
 import ProgressRing from '@/components/viz/ProgressRing'
 import PageHero from '@/components/student/PageHero'
 
@@ -40,6 +42,11 @@ interface HomeworkItem {
   answeredCount: number
   correctCount: number
   status: string | null
+  score: number | null
+  /** Số câu tự luận trong bài. 0 = bài tự chấm, hiện vòng "đúng" như trước. */
+  essayTotal: number
+  /** Câu tự luận đã làm, chưa được chấm. */
+  essayPending: number
 }
 
 type ItemState = 'done' | 'overdue' | 'doing' | 'todo'
@@ -67,17 +74,26 @@ export default function StudentHomeworkPage() {
         const assignments = await getStudentHomeworkAssignments(user.id, profile?.class_id)
         const assignmentIds = assignments.map(row => row.id)
         const homeworkIds = assignments.map(row => row.homework_id)
-        const [questionsRes, attemptsRes] = await Promise.all([
+        const [questionsRes, attemptsRes, essaysRes] = await Promise.all([
           homeworkIds.length
             ? supabase.rpc('get_my_homework_question_metadata')
             : Promise.resolve({ data: [], error: null }),
           assignmentIds.length
             ? supabase.from('homework_attempts')
-                .select('assignment_id, status, answered_questions, correct_answers')
+                .select('assignment_id, status, answered_questions, correct_answers, score')
                 .eq('student_id', user.id)
                 .in('assignment_id', assignmentIds)
             : Promise.resolve({ data: [], error: null }),
+          assignmentIds.length
+            ? supabase.rpc('get_my_homework_essay_progress')
+            : Promise.resolve({ data: [], error: null }),
         ])
+        // Lỗi ở đây chỉ làm mất nhãn "chờ chấm", không được làm trắng danh sách bài.
+        if (essaysRes.error) console.error('Đọc tiến độ tự luận:', essaysRes.error.message)
+        const essays = new Map(
+          ((essaysRes.data || []) as Array<{ assignment_id: string; essay_total: number; essay_pending: number }>)
+            .map(row => [row.assignment_id, row])
+        )
         const totals = new Map<string, number>()
         for (const row of questionsRes.data || []) totals.set(row.homework_id, (totals.get(row.homework_id) || 0) + 1)
         const attempts = new Map((attemptsRes.data || []).map(row => [row.assignment_id, row]))
@@ -93,6 +109,9 @@ export default function StudentHomeworkPage() {
             answeredCount: attempt?.answered_questions || 0,
             correctCount: attempt?.correct_answers || 0,
             status: attempt?.status || null,
+            score: attempt?.score == null ? null : Number(attempt.score),
+            essayTotal: essays.get(row.id)?.essay_total || 0,
+            essayPending: essays.get(row.id)?.essay_pending || 0,
           }
         }))
       } catch (error) {
@@ -200,6 +219,33 @@ function SummaryChip({ value, label, className }: { value: number; label: string
   )
 }
 
+/** Bài có tự luận: hiện việc của giáo viên (chờ chấm, điểm) thay cho tỷ lệ đúng. */
+function EssayStatus({ state }: { state: ReturnType<typeof essayHomeworkState> }) {
+  if (state.kind === 'working') {
+    return (
+      <p className="shrink-0 text-center text-xs text-slate-500 sm:max-w-32 dark:text-slate-400">
+        Tự luận, giáo viên chấm sau khi nộp
+      </p>
+    )
+  }
+  if (state.kind === 'waiting' || state.score === null) {
+    return (
+      <p className="flex shrink-0 flex-col items-center gap-1 text-center text-sm font-semibold text-amber-700 dark:text-amber-300">
+        <Clock3 className="h-6 w-6" aria-hidden="true" />
+        Chờ chấm
+      </p>
+    )
+  }
+  return (
+    <p className="shrink-0 text-center">
+      <span className="block font-baloo text-3xl font-bold leading-none tabular-nums text-emerald-700 dark:text-emerald-300">
+        {formatPoints(state.score)}
+      </span>
+      <span className="mt-1 block text-xs font-medium text-slate-600 dark:text-slate-300">điểm / 10</span>
+    </p>
+  )
+}
+
 function HomeworkCard({ item, state }: { item: HomeworkItem; state: ItemState }) {
   const done = state === 'done'
   const knownTotal = item.totalQuestions > 0
@@ -209,6 +255,7 @@ function HomeworkCard({ item, state }: { item: HomeworkItem; state: ItemState })
   const accuracy = item.answeredCount > 0
     ? Math.round((item.correctCount / item.answeredCount) * 100)
     : null
+  const essay = item.essayTotal > 0 ? essayHomeworkState(item) : null
 
   return (
     <article className="bento-tile bento-rail p-4 sm:p-5" style={{ '--rail': RAIL[state] } as React.CSSProperties}>
@@ -280,7 +327,7 @@ function HomeworkCard({ item, state }: { item: HomeworkItem; state: ItemState })
         </div>
 
         <div className="flex items-center gap-4 border-t border-slate-200 pt-4 dark:border-slate-700 sm:w-40 sm:shrink-0 sm:flex-col sm:justify-center sm:gap-3 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-          <div className="flex shrink-0 flex-col items-center gap-1.5 text-center">
+          {essay ? <EssayStatus state={essay} /> : <div className="flex shrink-0 flex-col items-center gap-1.5 text-center">
             <ProgressRing
               value={accuracy}
               size={64}
@@ -298,7 +345,7 @@ function HomeworkCard({ item, state }: { item: HomeworkItem; state: ItemState })
                 Đúng {item.correctCount}/{item.answeredCount}
               </p>
             )}
-          </div>
+          </div>}
 
           <Link
             href={`/homework/prepare/${item.assignmentId}`}

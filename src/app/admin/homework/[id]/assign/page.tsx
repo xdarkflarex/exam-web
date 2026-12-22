@@ -79,11 +79,11 @@ export default function AssignHomeworkPage() {
           <label><span className="mb-1 block text-sm">Hạn nộp</span><input type="datetime-local" value={deadline} onChange={e => setDeadline(e.target.value)} className="w-full rounded-xl border px-3 py-2.5 dark:bg-slate-900" /></label>
           <label className="flex items-start gap-3 rounded-xl border p-3 text-sm dark:border-slate-700">
             <input type="checkbox" checked={showFeedbackImmediately} onChange={event => setShowFeedbackImmediately(event.target.checked)} className="mt-1" />
-            <span><strong>Báo đúng/sai ngay</strong><span className="mt-1 block text-slate-500">Không hiện đáp án chuẩn hoặc lời giải khi học sinh đang làm.</span></span>
+            <span><strong>Báo đúng/sai ngay</strong><span className="mt-1 block text-slate-500">Không hiện đáp án chuẩn hoặc lời giải khi học sinh đang làm. Không áp dụng cho câu tự luận.</span></span>
           </label>
           <label className="flex items-start gap-3 rounded-xl border p-3 text-sm dark:border-slate-700">
             <input type="checkbox" checked={allowReview} onChange={event => setAllowReview(event.target.checked)} className="mt-1" />
-            <span><strong>Cho xem đáp án sau khi nộp</strong><span className="mt-1 block text-slate-500">Mặc định tắt để bảo vệ ngân hàng câu hỏi.</span></span>
+            <span><strong>Cho xem đáp án sau khi nộp</strong><span className="mt-1 block text-slate-500">Mặc định tắt để bảo vệ ngân hàng câu hỏi. Điểm và nhận xét câu tự luận thì học sinh luôn thấy.</span></span>
           </label>
         </section>
         <div className="grid gap-5 lg:grid-cols-2">

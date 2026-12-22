@@ -21,6 +21,8 @@ interface HomeworkQuestionRpcRow {
   cognitive_level?: string | null
   /** 1..4, đường lui khi `cognitive_level` trống. Thiếu ở payload trước `20260904`. */
   difficulty?: number | null
+  /** Điểm tối đa của câu trong bài. Thiếu ở payload trước `20261222`. */
+  max_score?: number | null
   tikz_image_url: string | null
   explanation: string | null
   solution: string | null
@@ -39,6 +41,10 @@ interface HomeworkQuestionRpcRow {
     text_answer: string | null
     is_correct: boolean | null
     shown_feedback: boolean
+    /** Chấm tay câu tự luận. Thiếu ở payload trước `20261222`. */
+    grading_status?: 'pending' | 'graded' | null
+    score?: number | null
+    teacher_feedback?: string | null
   } | null
 }
 
@@ -47,6 +53,8 @@ interface HomeworkAttemptRpcPayload {
     id: string
     status: string
     current_session_index: number | null
+    /** NULL khi còn câu tự luận chờ chấm. Thiếu ở payload trước `20261222`. */
+    score?: number | null
   }
   homework: {
     title: string | null
@@ -68,6 +76,8 @@ export default function HomeworkAttemptPage() {
     sessionIndex: number
     questions: HomeworkQuestion[]
     initialAnswers: Record<string, SavedHomeworkAnswer>
+    attemptStatus: string
+    attemptScore: number | null
   } | null>(null)
 
   async function load() {
@@ -118,6 +128,7 @@ export default function HomeworkAttemptPage() {
              trả 'NB' khi thiếu cả hai, nên bài cũ vẫn mở được — chỉ là cả bài
              cùng một mức và thứ tự rơi về đúng `order_index` giáo viên đặt. */
           level: resolveCognitiveLevel(question.cognitive_level, question.difficulty),
+          max_score: question.max_score ?? null,
           explanation: question.explanation,
           solution: question.solution,
           tikz_image_url: question.tikz_image_url,
@@ -137,7 +148,10 @@ export default function HomeworkAttemptPage() {
           selectedAnswers: savedAnswer.selected_answers,
           textAnswer: savedAnswer.text_answer,
           isCorrect: savedAnswer.is_correct,
-          shownFeedback: savedAnswer.shown_feedback
+          shownFeedback: savedAnswer.shown_feedback,
+          gradingStatus: savedAnswer.grading_status ?? null,
+          score: savedAnswer.score ?? null,
+          teacherFeedback: savedAnswer.teacher_feedback ?? null
         }
       }
 
@@ -146,7 +160,9 @@ export default function HomeworkAttemptPage() {
         sessionSize,
         sessionIndex: payload.attempt.current_session_index || 0,
         questions,
-        initialAnswers
+        initialAnswers,
+        attemptStatus: payload.attempt.status,
+        attemptScore: payload.attempt.score ?? null
       })
       setLoading(false)
     } catch (err) {
@@ -194,6 +210,8 @@ export default function HomeworkAttemptPage() {
       sessionSize={data.sessionSize}
       initialAnswers={data.initialAnswers}
       initialSessionIndex={data.sessionIndex}
+      attemptStatus={data.attemptStatus}
+      attemptScore={data.attemptScore}
     />
   )
 }

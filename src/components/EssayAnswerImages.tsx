@@ -18,6 +18,11 @@ import { createClient } from '@/lib/supabase/client'
  * chưa đến được người cần. Với `ESSAY_AI_AUTO_FINALIZE=true`, người cần nó nhất
  * là giáo viên xem lại một điểm mà AI đã công bố.
  *
+ * HAI NGUỒN. `source="exam"` (mặc định) đọc `essay_answer_uploads`;
+ * `source="homework"` đọc `homework_answer_uploads` (20261222). Cùng bucket, hai
+ * bảng riêng vì bài thi và bài tập là hai miền. Bài tập không có OCR nên không hiện
+ * câu về "bản máy đọc".
+ *
  * QUYỀN. Bucket `essay-uploads` là private và bảng có RLS thật, nên component
  * không tự kiểm quyền: học sinh chỉ đọc được dòng của mình
  * (`essay_answer_uploads_student_select`), admin đọc được tất cả
@@ -43,12 +48,17 @@ interface EssayAnswerImagesProps {
   questionId: string
   /** Nhãn cho khối. Giáo viên và học sinh cần câu khác nhau. */
   label?: string
+  source?: 'exam' | 'homework'
+  /** `large`: mỗi trang một ảnh rộng hết khung, để đọc và chấm ngay tại chỗ. */
+  size?: 'thumb' | 'large'
 }
 
 export default function EssayAnswerImages({
   attemptId,
   questionId,
   label = 'Ảnh bài làm đã nộp',
+  source = 'exam',
+  size = 'thumb',
 }: EssayAnswerImagesProps) {
   const supabase = useMemo(() => createClient(), [])
 
@@ -66,7 +76,7 @@ export default function EssayAnswerImages({
     failed: boolean
   } | null>(null)
 
-  const key = `${attemptId}::${questionId}`
+  const key = `${source}::${attemptId}::${questionId}`
 
   useEffect(() => {
     let cancelled = false
@@ -74,13 +84,15 @@ export default function EssayAnswerImages({
     const run = async () => {
       // `deleted_at IS NULL`: ảnh học sinh đã bỏ trong giờ thi không phải bài làm
       // của họ. Chúng vẫn ở trong bảng làm dấu vết, nhưng không hiện ở đây.
-      const { data, error } = await supabase
-        .from('essay_answer_uploads')
+      let query = supabase
+        .from(source === 'homework' ? 'homework_answer_uploads' : 'essay_answer_uploads')
         .select('id, page_index, storage_path, purged_at')
         .eq('attempt_id', attemptId)
         .eq('question_id', questionId)
         .is('deleted_at', null)
-        .order('page_index', { ascending: true })
+      // Ở bài tập, `pending` là lần tải bỏ dở: chưa từng có tệp.
+      if (source === 'homework') query = query.eq('status', 'stored')
+      const { data, error } = await query.order('page_index', { ascending: true })
 
       if (cancelled) return
 
@@ -131,7 +143,15 @@ export default function EssayAnswerImages({
     return () => {
       cancelled = true
     }
-  }, [attemptId, questionId, key, supabase])
+  }, [attemptId, questionId, key, source, supabase])
+
+  /**
+   * Ở bài tập, `page_index` tăng mãi kể cả khi học sinh đã xoá ảnh trước đó, nên nó
+   * chỉ dùng để xếp thứ tự; số hiện ra đếm theo vị trí, không thì bài một ảnh lại
+   * ghi "Trang 4".
+   */
+  const pageNumber = (image: EssayImage, position: number) =>
+    source === 'homework' ? position + 1 : image.pageIndex + 1
 
   const loading = result?.key !== key
   const failed = result?.failed ?? false
@@ -149,8 +169,9 @@ export default function EssayAnswerImages({
   if (failed) {
     return (
       <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
-        Không tải được ảnh bài làm. Text bên trên vẫn là bài đã nộp; hãy thử lại
-        hoặc chấm theo text.
+        {source === 'homework'
+          ? 'Không tải được ảnh bài làm. Hãy tải lại trang.'
+          : 'Không tải được ảnh bài làm. Text bên trên vẫn là bài đã nộp; hãy thử lại hoặc chấm theo text.'}
       </div>
     )
   }
@@ -164,18 +185,20 @@ export default function EssayAnswerImages({
       <span className="text-sm font-medium text-slate-600 dark:text-slate-300">
         {label} ({images.length} trang)
       </span>
-      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-        Ảnh là bản gốc; text bên trên là bản máy đọc mà học sinh đã xác nhận. Lệch
-        nhau thì tin ảnh.
-      </p>
-      <ul className="mt-2 flex flex-wrap gap-3">
-        {images.map((image) => (
+      {source === 'exam' && (
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          Ảnh là bản gốc; text bên trên là bản máy đọc mà học sinh đã xác nhận. Lệch
+          nhau thì tin ảnh.
+        </p>
+      )}
+      <ul className={size === 'large' ? 'mt-2 space-y-3' : 'mt-2 flex flex-wrap gap-3'}>
+        {images.map((image, position) => (
           <li key={image.uploadId}>
             {image.purged || !image.url ? (
               <div className="flex h-32 w-24 flex-col items-center justify-center gap-1 rounded-md border border-dashed border-slate-300 p-2 text-center text-[10px] text-slate-500 dark:border-slate-600 dark:text-slate-400">
                 <ImageOff className="h-5 w-5" />
                 {image.purged ? 'Đã hết hạn lưu' : 'Không mở được'}
-                <span>Trang {image.pageIndex + 1}</span>
+                <span>Trang {pageNumber(image, position)}</span>
               </div>
             ) : (
               <a
@@ -183,20 +206,24 @@ export default function EssayAnswerImages({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block"
-                title={`Mở ảnh trang ${image.pageIndex + 1} ở cỡ đầy đủ`}
+                title={`Mở ảnh trang ${pageNumber(image, position)} ở cỡ đầy đủ`}
               >
-                <span className="relative block h-32 w-24 overflow-hidden rounded-md border border-slate-300 transition-colors hover:border-teal-500 dark:border-slate-600">
+                <span
+                  className={`relative block overflow-hidden rounded-md border border-slate-300 transition-colors hover:border-teal-500 dark:border-slate-600 ${
+                    size === 'large' ? 'w-full bg-white' : 'h-32 w-24'
+                  }`}
+                >
                   {/* Ảnh nằm sau signed URL ngắn hạn nên tối ưu hoá của
                       next/image không dùng được: URL đổi mỗi lần tải và host
                       Storage không nằm trong allowlist remotePatterns. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={image.url}
-                    alt={`Ảnh bài làm trang ${image.pageIndex + 1}`}
-                    className="h-full w-full object-cover"
+                    alt={`Ảnh bài làm trang ${pageNumber(image, position)}`}
+                    className={size === 'large' ? 'h-auto w-full' : 'h-full w-full object-cover'}
                   />
                   <span className="absolute bottom-0 left-0 right-0 bg-slate-900/70 py-0.5 text-center text-[10px] text-white">
-                    Trang {image.pageIndex + 1}
+                    Trang {pageNumber(image, position)}
                   </span>
                 </span>
               </a>

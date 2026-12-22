@@ -89,9 +89,9 @@ export default function TodayHero({ userName, now, summary, chips }: Props) {
     year: 'numeric',
   }).format(new Date(now))
 
-  // `answered === 0` là "chưa có bằng chứng", khác hẳn "đúng 0%". Truyền `null`
+  // `judged === 0` là "chưa có bằng chứng", khác hẳn "đúng 0%". Truyền `null`
   // để ProgressRing hiện dấu gạch thay vì con số 0 gây hiểu nhầm.
-  const hasEvidence = Boolean(summary && summary.totals.answered > 0)
+  const hasEvidence = Boolean(summary && summary.totals.judged > 0)
   const accuracy = hasEvidence ? summary!.totals.accuracy : null
 
   const counts = countByDay(summary?.activityTimestamps ?? [])
@@ -168,8 +168,8 @@ export default function TodayHero({ userName, now, summary, chips }: Props) {
                   animate
                   ariaLabel={
                     hasEvidence
-                      ? `Độ chính xác ${accuracy}%, tính trên ${summary.totals.answered} câu đã làm`
-                      : 'Chưa làm câu nào nên chưa tính được độ chính xác'
+                      ? `Độ chính xác ${accuracy}%, tính trên ${summary.totals.judged} câu đã làm`
+                      : 'Chưa có câu nào được chấm nên chưa tính được độ chính xác'
                   }
                 />
                 {/* "đã làm", KHÔNG phải "đã chấm": `totals.answered` đếm câu đã
