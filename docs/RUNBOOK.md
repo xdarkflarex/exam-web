@@ -27,7 +27,7 @@ khi cả bốn đã live.
 | `20261027` phân loại đề ở trang chủ | đã nạp 2026-12-10 | postflight 12/12 = 0; `has_column_privilege('anon', 'public.exams', 'grade', 'SELECT')` = true |
 | `20261211` đề Công khai là đề thi thử | đã nạp 2026-12-11 | khối tự kiểm cuối migration đạt; phép thử bằng anon key 10/10: đúng 30 đề trường, cả 30 là thi thử 90 phút; mục 8duovicies |
 | `20261213` link làm bài cho khách | **chưa nạp** (viết 2026-12-13) | mục 8trevicies; sau khi nạp: `to_regprocedure('public.claim_guest_link(text, text)')` khác NULL, postflight mọi `chan_*` = 0 |
-| `20261222` tự luận trong bài tập | **chưa nạp** (viết 2026-12-22) | mục 8quatervicies; sau khi nạp: `to_regprocedure('public.grade_homework_essay(text, text, numeric, text)')` khác NULL, postflight mọi `chan_*` = 0 |
+| `20261222` tự luận trong bài tập | đã nạp 2026-12-22 | postflight 7/7 = 0; 14 hàm khớp md5 với bản repo; `to_regprocedure('public.grade_homework_essay(text, text, numeric, text)')` khác NULL; chưa thử bằng tài khoản học sinh thử trên site; mục 8quatervicies |
 | `20261210` đề Công khai / Riêng | đã nạp 2026-12-10 | postflight đạt; phép thử bằng anon key 9/9 (2026-12-11); `to_regprocedure('public.student_can_open_exam(boolean)')` khác NULL. Nạp xong mọi đề là Riêng: mở Công khai ở `/admin/exams` |
 
 ### Cách kiểm, và cái bẫy của từng cách
@@ -1628,8 +1628,13 @@ mục 0.
 
 ## 8quatervicies. Nạp `20261222_homework_essay.sql` — tự luận trong bài tập
 
-**CHƯA NẠP.** Viết 2026-12-22: học sinh nộp bài tự luận ngay trong Bài tập về nhà, giáo
-viên chấm tay. Mô tả tính năng ở `ESSAY_GRADING.md`, mục cuối.
+**ĐÃ NẠP 2026-12-22** (qua công cụ migration của Supabase, có dòng
+`20261222_homework_essay` trong `supabase_migrations.schema_migrations`). Preflight và
+postflight mọi `chan_*` = 0; `thong_tin_diem_bai_cu_khac_cong_thuc` = 1 cả trước lẫn sau;
+12 bài làm và 184 câu trả lời còn nguyên. **Còn lại: bước 4** (gộp code, thử trên site).
+
+Học sinh nộp bài tự luận ngay trong Bài tập về nhà, giáo viên chấm tay. Mô tả tính năng ở
+`ESSAY_GRADING.md`, mục cuối.
 
 ### Đổi ngay lúc chạy — đọc trước
 
@@ -1662,7 +1667,7 @@ Primary: 76/76 phép thử quyền và chấm điểm, hoàn tác sạch, và tr
 nộp → chấm → xem điểm bằng trình duyệt qua PostgREST thật. **Chưa kiểm:** Storage và
 JWT của Supabase thật (bước 4).
 
-Sau khi nạp xong: sửa dòng trạng thái đầu mục này kèm ngày, và dòng `20261222` ở mục 0.
+Xong bước 4: sửa dòng trạng thái đầu mục này kèm ngày, và dòng `20261222` ở mục 0.
 
 ## 9. Database troubleshooting
 
