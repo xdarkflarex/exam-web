@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Loader2 } from 'lucide-react'
+import PageLoader from '@/components/fragma/PageLoader'
 import { getOrCreateHomeworkAttempt } from '@/lib/homework/actions'
 
 export default function HomeworkPreparePage() {
@@ -81,11 +81,6 @@ export default function HomeworkPreparePage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-900">
-      <div className="flex flex-col items-center gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-teal-600" />
-        <p className="text-slate-500 dark:text-slate-400">Đang mở bài tập...</p>
-      </div>
-    </div>
+    <PageLoader label="Đang mở bài tập..." className="min-h-screen bg-slate-100 dark:bg-slate-900" />
   )
 }

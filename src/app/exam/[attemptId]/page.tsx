@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Loader2 } from 'lucide-react'
+import PageLoader from '@/components/fragma/PageLoader'
 import { ExamData } from '@/types'
 import ExamRunner from '@/components/ExamRunner'
 import { getExamQuestionsForStudent } from '@/lib/exam/questions'
@@ -149,12 +149,7 @@ export default function ExamEntryPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-sky-50 dark:bg-slate-950">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
-          <p className="text-slate-500 dark:text-slate-400">Đang tải...</p>
-        </div>
-      </div>
+      <PageLoader label="Đang mở đề thi..." className="min-h-screen bg-sky-50 dark:bg-slate-950" />
     )
   }
 

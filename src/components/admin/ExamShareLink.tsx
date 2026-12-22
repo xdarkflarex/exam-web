@@ -24,7 +24,8 @@
  */
 
 import { useState, useSyncExternalStore, type ReactNode } from 'react'
-import { AlertTriangle, Check, Copy, Info, Link2 } from 'lucide-react'
+import { AlertTriangle, Info, Link2 } from 'lucide-react'
+import CopyButton from '@/components/fragma/CopyButton'
 
 // `window.location.origin` không đổi trong vòng đời trang: không cần đăng ký gì.
 const subscribeNothing = () => () => {}
@@ -71,21 +72,7 @@ export default function ExamShareLink({
   const origin = useSyncExternalStore(subscribeNothing, getOrigin, getServerOrigin)
   const url = `${origin}/exam/prepare/${examId}`
 
-  const [copied, setCopied] = useState(false)
   const [copyFailed, setCopyFailed] = useState(false)
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(url)
-      setCopyFailed(false)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 2000)
-    } catch {
-      // Clipboard API cần HTTPS hoặc localhost; mở qua IP trong mạng LAN thì
-      // không có. Ô link tự bôi đen khi bấm vào, nên vẫn Ctrl+C được.
-      setCopyFailed(true)
-    }
-  }
 
   const notes: ShareNote[] = []
   if (!isPublished) {
@@ -171,18 +158,15 @@ export default function ExamShareLink({
           onFocus={event => event.currentTarget.select()}
           className="min-w-0 flex-1 px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-900 font-mono text-sm text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
         />
-        <button
-          type="button"
-          onClick={handleCopy}
+        {/* Clipboard API cần HTTPS hoặc localhost; mở qua IP trong mạng LAN thì
+            không có. Ô link tự bôi đen khi bấm vào, nên vẫn Ctrl+C được. */}
+        <CopyButton
+          text={url}
+          label="Sao chép link"
+          onCopied={() => setCopyFailed(false)}
+          onError={() => setCopyFailed(true)}
           className="flex items-center justify-center gap-2 px-5 py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-colors"
-        >
-          {copied ? (
-            <Check className="w-5 h-5" aria-hidden="true" />
-          ) : (
-            <Copy className="w-5 h-5" aria-hidden="true" />
-          )}
-          {copied ? 'Đã sao chép' : 'Sao chép link'}
-        </button>
+        />
       </div>
       <p className="mt-1 min-h-[1.25rem] text-xs text-slate-500 dark:text-slate-400" aria-live="polite">
         {copyFailed ? 'Trình duyệt không cho sao chép tự động — bấm vào ô link rồi nhấn Ctrl+C.' : ''}

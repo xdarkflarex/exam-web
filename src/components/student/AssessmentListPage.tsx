@@ -43,6 +43,8 @@ import { createClient } from '@/lib/supabase/client'
 import { describeAttemptError } from '@/lib/exam/attempt-errors'
 import ProgressRing from '@/components/viz/ProgressRing'
 import PageHero from '@/components/student/PageHero'
+import PageSkeleton from '@/components/fragma/PageSkeleton'
+import SlidingTabs from '@/components/fragma/SlidingTabs'
 
 export type AssessmentMode = 'practice' | 'simulation'
 
@@ -102,7 +104,7 @@ interface ModeConfig {
   loadingText: string
   emptyAll: string
   emptyFiltered: string
-  filters: Array<{ key: FilterKey; label: string }>
+  filters: Array<{ value: FilterKey; label: string }>
   startLabel: string
   againLabel: string
   countLabel: (count: number) => string
@@ -122,10 +124,10 @@ const MODES: Record<AssessmentMode, ModeConfig> = {
     emptyAll: 'Chưa có đề ôn tập nào dành cho bạn.',
     emptyFiltered: 'Không có đề ôn tập nào khớp bộ lọc.',
     filters: [
-      { key: 'all', label: 'Tất cả' },
-      { key: 'in_progress', label: 'Đang làm' },
-      { key: 'not_started', label: 'Chưa làm' },
-      { key: 'completed', label: 'Đã xong' },
+      { value: 'all', label: 'Tất cả' },
+      { value: 'in_progress', label: 'Đang làm' },
+      { value: 'not_started', label: 'Chưa làm' },
+      { value: 'completed', label: 'Đã xong' },
     ],
     startLabel: 'Bắt đầu',
     againLabel: 'Làm lại',
@@ -143,9 +145,9 @@ const MODES: Record<AssessmentMode, ModeConfig> = {
     emptyAll: 'Chưa có đề thi thử nào dành cho bạn.',
     emptyFiltered: 'Không có đề thi nào khớp bộ lọc.',
     filters: [
-      { key: 'all', label: 'Tất cả' },
-      { key: 'not_started', label: 'Chưa thi' },
-      { key: 'completed', label: 'Đã thi' },
+      { value: 'all', label: 'Tất cả' },
+      { value: 'not_started', label: 'Chưa thi' },
+      { value: 'completed', label: 'Đã thi' },
     ],
     startLabel: 'Bắt đầu',
     againLabel: 'Thi lại',
@@ -380,14 +382,7 @@ export default function AssessmentListPage({ mode }: { mode: AssessmentMode }) {
   const topScore = scored.length ? Math.max(...scored) : null
 
   if (loading) {
-    return (
-      <main className="flex min-h-screen items-center justify-center p-4">
-        <div className="text-center" role="status" aria-live="polite">
-          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-4 border-teal-500 border-t-transparent" />
-          <p className="text-slate-500 dark:text-slate-400">{config.loadingText}</p>
-        </div>
-      </main>
-    )
+    return <PageSkeleton label={config.loadingText} toolbar />
   }
 
   return (
@@ -448,26 +443,12 @@ export default function AssessmentListPage({ mode }: { mode: AssessmentMode }) {
               className="w-full rounded-xl border border-slate-200 bg-[var(--background-raised)] py-2.5 pl-10 pr-4 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             />
           </div>
-          <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0" role="group" aria-label="Lọc theo trạng thái">
-            {config.filters.map((filter) => {
-              const active = filterStatus === filter.key
-              return (
-                <button
-                  key={filter.key}
-                  type="button"
-                  onClick={() => setFilterStatus(filter.key)}
-                  aria-pressed={active}
-                  className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-medium transition-all ${
-                    active
-                      ? 'bg-teal-600 text-white shadow-sm dark:bg-teal-500'
-                      : 'border border-slate-200 bg-[var(--background-card)] text-slate-600 hover:border-teal-400 dark:border-slate-700 dark:text-slate-300'
-                  }`}
-                >
-                  {filter.label}
-                </button>
-              )
-            })}
-          </div>
+          <SlidingTabs
+            label="Lọc theo trạng thái"
+            options={config.filters}
+            value={filterStatus}
+            onChange={setFilterStatus}
+          />
         </div>
 
         <div className="animate-list-stagger space-y-3">

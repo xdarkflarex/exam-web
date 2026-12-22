@@ -23,13 +23,13 @@ import {
   CalendarClock,
   CheckCircle2,
   ClipboardList,
-  Loader2,
   Play,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { getStudentHomeworkAssignments } from '@/lib/homework/actions'
 import ProgressRing from '@/components/viz/ProgressRing'
 import PageHero from '@/components/student/PageHero'
+import PageSkeleton from '@/components/fragma/PageSkeleton'
 
 interface HomeworkItem {
   assignmentId: string
@@ -111,14 +111,7 @@ export default function StudentHomeworkPage() {
   }
 
   if (loading) {
-    return (
-      <main className="flex min-h-screen items-center justify-center">
-        <div className="text-center" role="status" aria-live="polite">
-          <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-teal-600" />
-          <p className="text-slate-500 dark:text-slate-400">Đang tải bài được giao...</p>
-        </div>
-      </main>
-    )
+    return <PageSkeleton label="Đang tải bài được giao..." />
   }
 
   const states = items.map(stateOf)

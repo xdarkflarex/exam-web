@@ -1,0 +1,224 @@
+/* =============================================
+   FRAGMA — cơ chế chuyển động lấy từ Fragma UI (MIT, xem LICENSE.txt), khoác
+   chất liệu lớp học Toán của dự án (`globals.css`, khối "LỚP HỌC TOÁN").
+
+   Chỉ lấy CƠ CHẾ, không lấy màu: mọi màu ở đây là token sẵn có, nên hai chế độ
+   sáng/tối tự đúng và không sinh ra hệ màu thứ ba.
+
+   Lưới `prefers-reduced-motion` toàn cục đặt thời lượng 0,01ms và chạy một
+   vòng. Với animation lặp vô hạn điều đó nghĩa là DỪNG Ở KHUNG CUỐI, có thể là
+   khung vô hình. Vì vậy phần nào lặp thì phải tự nói trạng thái tĩnh của nó ở
+   cuối file này.
+   ============================================= */
+
+/* ── Trục số chờ tải (Line Pass) ──
+   Một đoạn sáng lướt dọc trục số, co lại ở hai đầu và giãn ra ở giữa. */
+.fg-axis {
+  position: relative;
+  width: 11rem;
+  height: 14px;
+  overflow: hidden;
+  background-image:
+    linear-gradient(var(--mm-tick), var(--mm-tick)),
+    linear-gradient(to right, var(--mm-tick) 1px, transparent 1px);
+  background-size: 100% 2px, 16px 8px;
+  background-position: 0 50%, 7px 50%;
+  background-repeat: no-repeat, repeat-x;
+}
+
+.fg-axis > i {
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 46%;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: var(--accent);
+  animation: fg-axis-pass 1.36s ease-in-out infinite;
+}
+
+@keyframes fg-axis-pass {
+  from { transform: translateX(-110%) scaleX(0.45); }
+  50% { transform: translateX(60%) scaleX(1.36); }
+  to { transform: translateX(225%) scaleX(0.38); }
+}
+
+/* Tải xong trong 1/8 giây thì không hiện gì: nháy một khung chờ rồi mất còn
+   gây cảm giác chậm hơn là không hiện. */
+.fg-wait {
+  animation: fade-in 0.2s ease-out 0.12s both;
+}
+
+/* ── Khung chờ (Story Skeleton) ──
+   Vệt sáng chạy trên TỪNG thẻ cùng một nhịp, nên các thẻ xếp dọc nhìn như một
+   vệt duy nhất quét qua cả trang. Đặt trên từng thẻ chứ không phủ cả danh sách
+   để khoảng trống giữa các thẻ không bị sáng lên. */
+.fg-skeleton {
+  position: relative;
+  overflow: hidden;
+}
+
+.fg-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(112deg, transparent 30%, rgb(255 255 255 / 0.7) 48%, transparent 66%);
+  animation: fg-sheen 1.55s linear infinite;
+}
+
+html.dark .fg-skeleton::after {
+  background-image: linear-gradient(112deg, transparent 30%, rgb(226 232 240 / 0.07) 48%, transparent 66%);
+}
+
+@keyframes fg-sheen {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+.fg-bone {
+  display: block;
+  border-radius: 0.5rem;
+  background-color: color-mix(in srgb, var(--foreground-secondary) 16%, transparent);
+}
+
+/* ── Thẻ trượt (Sliding Tabs) ──
+   `--fg-x`, `--fg-w` do `SlidingTabs` đo và ghi thẳng vào style. Trước khi đo
+   xong (HTML từ server, hoặc JS chưa chạy) chính nhãn đang chọn tự mang nền,
+   nên trạng thái luôn đọc được. */
+.fg-tabs > .fg-tabs-thumb {
+  position: absolute;
+  left: 0;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  width: var(--fg-w, 0);
+  transform: translateX(var(--fg-x, 0));
+  border-radius: 0.75rem;
+  background-color: var(--fg-thumb);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fg-tabs {
+  --fg-thumb: #0f766e;
+}
+
+html.dark .fg-tabs {
+  --fg-thumb: #14b8a6;
+}
+
+.fg-tabs[data-measured] > .fg-tabs-thumb {
+  opacity: 1;
+}
+
+.fg-tabs[data-animate] > .fg-tabs-thumb {
+  transition:
+    transform 0.26s var(--mm-ease-out),
+    width 0.26s var(--mm-ease-out);
+}
+
+.fg-tab:has(input:checked) {
+  color: #ffffff;
+}
+
+html.dark .fg-tab:has(input:checked) {
+  color: #042f2e;
+}
+
+.fg-tabs:not([data-measured]) > .fg-tab:has(input:checked) {
+  background-color: var(--fg-thumb);
+}
+
+.fg-tab:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Viên thuốc của thanh dưới trên điện thoại (Drift Tabs) ──
+   Trượt sang mục mới, quá đà một chút rồi về chỗ. */
+.fg-drift {
+  width: calc(100% / var(--fg-slots));
+  transform: translateX(calc(var(--fg-slot) * 100%));
+  transition:
+    transform 0.44s cubic-bezier(0.3, 1.42, 0.35, 1),
+    opacity 0.2s ease-out;
+}
+
+/* ── Bảng lệnh (Command Deck) ── */
+.fg-deck[open] {
+  animation: fg-deck-in 0.24s cubic-bezier(0.25, 0.85, 0.3, 1.15);
+}
+
+.fg-deck::backdrop {
+  background-color: rgb(15 23 42 / 0.5);
+}
+
+@keyframes fg-deck-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(12px);
+  }
+}
+
+/* ── Dấu tích sau khi sao chép (Copy Link) ── */
+.fg-pop {
+  animation: fg-pop 0.28s var(--mm-ease-back);
+}
+
+@keyframes fg-pop {
+  from { transform: scale(0.4); }
+}
+
+/* ── Vòng loang quanh điểm bị khuyết (Deep Cut) ── */
+.fg-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fg-ping 2.4s ease-out infinite;
+}
+
+@keyframes fg-ping {
+  from { transform: scale(0.45); opacity: 1; }
+  to { transform: scale(1.85); opacity: 0; }
+}
+
+/* ── Phiếu dự thi (Boarding Pass) ──
+   Đường xé có hai khuyết tròn ở mép. Khuyết là hai hình tròn MÀU NỀN TRANG đè
+   lên mép phiếu, nên phiếu phải có `overflow-hidden` và nằm trực tiếp trên nền
+   `--background`. */
+.fg-perforation {
+  position: relative;
+  border-top: 2px dashed var(--border-strong);
+}
+
+.fg-perforation::before,
+.fg-perforation::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background-color: var(--background);
+}
+
+.fg-perforation::before { left: -12px; }
+.fg-perforation::after { right: -12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Chỉ báo đang tải: giữ chuyển động nhưng chậm lại, cùng quy ước với
+     `.animate-spin` trong `globals.css`. */
+  .fg-axis > i {
+    animation-duration: 3s !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  .fg-skeleton::after,
+  .fg-ping {
+    animation: none !important;
+  }
+
+  .fg-skeleton::after {
+    display: none;
+  }
+}

@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import { useTheme } from '@/contexts/ThemeContext'
 import MinhMathLogo from '@/components/MinhMathLogo'
+import '@/components/fragma/fragma.css'
 import { getFeatureFlags, hasFeatureAccess, FeatureFlags, FeatureKey, DEFAULT_FEATURE_FLAGS } from '@/lib/auth/access'
 
 // feature: null => luôn hiển thị
@@ -155,6 +156,9 @@ export default function StudentSidebar() {
     }
     return pathname.startsWith(href)
   }
+
+  // -1 khi đang ở trang không có trên thanh dưới (Thi thử, Lịch sử, Cài đặt…).
+  const bottomIndex = bottomItems.findIndex(item => isActive(item.href))
 
   return (
     <>
@@ -439,6 +443,24 @@ export default function StudentSidebar() {
         */
         className="fixed bottom-0 left-0 right-0 z-40 flex min-h-16 items-stretch border-t border-slate-200 bg-[var(--background-card)] px-1 pb-[env(safe-area-inset-bottom,0px)] dark:border-slate-700 lg:hidden"
       >
+        {/* "Viên thuốc" teal đánh dấu mục đang mở, TRƯỢT sang mục mới thay vì
+            tắt chỗ này bật chỗ kia. Màu chữ một mình không đủ: trạng thái phải
+            đọc được bằng HÌNH (DESIGN_SYSTEM.md). Khung này lặp lại đúng bố cục
+            của một mục, kể cả dòng nhãn để trống, nên viên thuốc rơi đúng sau
+            icon ở mọi cỡ chữ. */}
+        <span className="pointer-events-none absolute inset-x-1 bottom-[env(safe-area-inset-bottom,0px)] top-0" aria-hidden="true">
+          <span
+            className="fg-drift flex h-full flex-col items-center justify-center gap-0.5 px-1 py-1.5"
+            style={{
+              '--fg-slots': bottomItems.length + 1,
+              '--fg-slot': Math.max(bottomIndex, 0),
+              opacity: bottomIndex < 0 ? 0 : 1,
+            } as React.CSSProperties}
+          >
+            <span className="h-7 w-14 rounded-full bg-teal-100 dark:bg-teal-900/50" />
+            <span className="text-[10px]">&nbsp;</span>
+          </span>
+        </span>
         {bottomItems.map((item) => {
           const Icon = item.icon
           const active = isActive(item.href)
@@ -448,22 +470,14 @@ export default function StudentSidebar() {
               href={item.href}
               aria-current={active ? 'page' : undefined}
               className={`
-                flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 transition-colors
+                relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 transition-colors
                 ${active
                   ? 'text-teal-700 dark:text-teal-300'
                   : 'text-slate-500 dark:text-slate-400'
                 }
               `}
             >
-              {/* Mục đang mở: icon nằm trong một "viên thuốc" teal nhạt. Màu chữ
-                  một mình không đủ — trạng thái phải đọc được bằng HÌNH, không
-                  chỉ bằng màu (DESIGN_SYSTEM.md). Viên thuốc luôn có mặt và chỉ
-                  đổi nền, nên chiều cao thanh không nhảy khi đổi mục. */}
-              <span
-                className={`flex h-7 w-14 items-center justify-center rounded-full transition-colors ${
-                  active ? 'bg-teal-100 dark:bg-teal-900/50' : ''
-                }`}
-              >
+              <span className="flex h-7 w-14 items-center justify-center">
                 <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
               </span>
               <span className={`w-full truncate text-center text-[10px] ${active ? 'font-bold' : 'font-medium'}`}>{item.label}</span>
@@ -476,7 +490,7 @@ export default function StudentSidebar() {
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label="Mở toàn bộ menu"
-          className="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-slate-500 transition-colors dark:text-slate-400"
+          className="relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-slate-500 transition-colors dark:text-slate-400"
         >
           <span className="flex h-7 w-14 items-center justify-center">
             <Menu className="h-5 w-5 shrink-0" aria-hidden="true" />

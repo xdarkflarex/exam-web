@@ -1,6 +1,6 @@
 'use client'
 
-import { Bell, Search, User, ChevronLeft } from 'lucide-react'
+import { Bell, User } from 'lucide-react'
 import ThemeToggle from '@/components/ThemeToggle'
 import Link from 'next/link'
 
@@ -24,21 +24,17 @@ export default function AdminHeader({ title, subtitle }: AdminHeaderProps) {
 
       {/* Right: Actions */}
       <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-        {/* Search - hidden on small screens */}
-        <div className="relative hidden lg:block">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Tìm kiếm..."
-            className="w-48 xl:w-64 pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all"
-          />
-        </div>
-
-        {/* Notifications */}
-        <button className="relative p-2 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors">
-          <Bell className="w-5 h-5 text-slate-600 dark:text-slate-400" />
-          <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-        </button>
+        {/* Tới danh sách "Cần bạn xử lý" ở trang Tổng quan. Không có chấm đỏ: ở
+            đây không đếm việc, mà chấm đỏ luôn sáng là báo sai. Ô tìm kiếm đã
+            chuyển sang bảng lệnh Ctrl K ở thanh bên (`CommandPalette`). */}
+        <Link
+          href="/admin#inbox-heading"
+          aria-label="Việc cần xử lý"
+          title="Việc cần xử lý"
+          className="rounded-xl p-2 transition-colors hover:bg-slate-200 dark:hover:bg-slate-800"
+        >
+          <Bell className="w-5 h-5 text-slate-600 dark:text-slate-400" aria-hidden="true" />
+        </Link>
 
         {/* Theme Toggle */}
         <ThemeToggle />
