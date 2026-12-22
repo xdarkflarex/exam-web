@@ -93,7 +93,7 @@ export default function EssayGradingPanel({
       setFinalScore(parsed.suggested_score)
       setFinalFeedback(parsed.overall_feedback_vi)
       setMessage(parsed.outcome === 'needs_human_review'
-        ? 'AI yêu cầu xem kỹ. Giáo viên cần tự đối chiếu rubric trước khi chốt.'
+        ? ['Kết quả này cần xem kỹ. Giáo viên cần tự đối chiếu rubric trước khi chốt.', ...parsed.review_reasons].join(' ')
         : 'Đã đọc gợi ý AI. Hãy kiểm tra từng tiêu chí và chỉnh điểm nếu cần.')
     } catch (error) {
       setSuggestion(null)
