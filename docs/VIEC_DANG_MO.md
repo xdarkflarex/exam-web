@@ -55,6 +55,21 @@ vào một dòng nào, đếm lại theo `RUNBOOK.md` mục 0.
 
 # Phần A — việc đang mở
 
+## A00. Cây SGK gắn câu hỏi — chờ nạp `20261224`, rồi mới gộp code
+
+Code và migration đã viết, đã thử ở máy thử. Nạp theo `RUNBOOK.md` mục 8sexvicies.
+**Migration trước, code sau**: `/learn` mới gọi `get_sgk_tree()`. Sau đó cần giáo viên:
+đối chiếu tên bài với sách in, xem 85 câu "cần xem lại" và 3 câu chưa có bài.
+
+## A01. Gộp Thi thử và Ôn tập, chọn chế độ trước khi vào đề — chưa làm
+
+Chủ dự án chốt hướng 2026-12-23: chỉ 30 đề trường Công khai miễn phí; Bài tập về nhà dành
+cho học sinh các lớp đang dạy. Quy tắc đã đề xuất: hai chế độ dùng chung số lượt của đề;
+bảng xếp hạng chỉ tính lượt Thi thử đầu tiên khi em đó chưa từng nộp đề; câu tự luận trong
+Ôn tập tự đối chiếu lời giải, không chấm; khách chỉ được Thi thử; 16 đề ôn tập tự soạn giữ
+cho gói `full`. Chế độ phải chuyển từ `exams.exam_mode` sang từng lượt làm, và thay ràng
+buộc `exams_practice_never_public` (`20261211`).
+
 ## A0. Mười một học sinh chưa được xếp lớp
 
 Chặn hai tính năng vừa làm xong, và chặn **im lặng**: `get_my_grade()` trả NULL nên
@@ -904,9 +919,8 @@ nên không có gì ép điều đó — chỉ có chú thích ở đầu mỗi 
 
 ### Còn nợ
 
-Hai cây taxonomy vẫn song song: ngân hàng câu hỏi ở cây cũ (1324 câu), lý thuyết
-và `/learn` ở cây `sgk-*` (0 câu). Chúng không gặp nhau. Đó là lý do chọn chương
-nào ở màn bốc câu theo cây SGK cũng thấy trống.
+Hai cây taxonomy vẫn song song. Migration `20261224` nối chúng: câu vẫn phân loại theo
+cây cũ, và được gắn thêm vào bài SGK qua `question_knowledge_links` (`SGK_TREE.md`).
 
 ## 18. XONG 2026-09-06 — xuất bản nốt 14 bài lý thuyết, và chấm sao độ khó
 

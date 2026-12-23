@@ -103,9 +103,11 @@ const DO_KHO = {
   'sgk-l12-pl--phu-luc-c-conic-lop10': 3,
 }
 
-const drafts = await rest(
+/* Bỏ khung bài SGK chưa soạn (id `outline-*`, migration 20261224): chúng cũng là
+   `is_published = false`, và xuất bản chúng là phát hành hàng chục trang trống. */
+const drafts = (await rest(
   'theories?is_published=eq.false&select=id,title,section_id,difficulty_level,content_md&order=section_id',
-)
+)).filter((t) => t.content_md || !t.id.startsWith('outline-'))
 if (drafts.length === 0) {
   console.log('Không còn bài nháp nào.')
   process.exit(0)

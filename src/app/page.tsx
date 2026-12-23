@@ -208,7 +208,8 @@ async function getLandingStats(): Promise<LandingStats> {
 }
 
 /**
- * Danh sách chuyên mục kiến thức công khai (bảng `topics`).
+ * Danh sách chuyên mục kiến thức công khai (nhánh SGK của bảng `topics`; cây cũ chỉ
+ * dành cho quản trị).
  * Rỗng khi anon không có quyền đọc — section sẽ tự ẩn.
  */
 async function getKnowledgeTopics(count: number = 12) {
@@ -217,6 +218,7 @@ async function getKnowledgeTopics(count: number = 12) {
     const { data } = await supabase
       .from('topics')
       .select('id, name')
+      .like('id', 'sgk-%')
       .order('order_index')
       .limit(count)
     return data || []

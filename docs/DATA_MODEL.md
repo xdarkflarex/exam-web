@@ -155,13 +155,15 @@ Sau hardening 20260722, homework vẫn còn một P1 semantics: UI/admin helper 
 | `theories`, `theory_edges` | Node/cạnh lý thuyết |
 | `knowledge_blocks`, `knowledge_block_edges` | Nội dung con và quan hệ |
 | `question_theories` | Mapping legacy question-theory |
-| `question_knowledge_links` | Mapping chuẩn question -> theory/block/cognitive level |
+| `question_knowledge_links` | Mapping chuẩn question -> theory/block/cognitive level. Từ `20261224` mỗi câu có một `primary` tới bài SGK do quy tắc gắn (`source='taxonomy_rule'`); `manual` không bị ghi đè |
+| `sgk_taxonomy_map`, `sgk_content_rules` | Quy tắc xếp câu vào bài SGK (`20261224`); chỉ staff đọc ghi |
 | `assignment_knowledge_targets` | Target cho assignment legacy |
 | `v_theory_question_coverage` | View coverage theo theory |
 | `v_block_question_coverage` | View coverage theo block |
 
 RPC được source gọi:
 
+- `get_sgk_tree` (mọi người đăng nhập; số câu chỉ trả cho staff), `sync_sgk_question_links` (staff, chạy từng lô)
 - `map_question_knowledge_link`
 - `bulk_map_questions_to_knowledge`
 - `process_mastery_for_answer`
@@ -196,6 +198,7 @@ RPC được source gọi:
 | `20260807_essay_ocr_snapshots.sql` | Bảng `essay_ocr_snapshots`: chất lượng nhận dạng mỗi lần học sinh chụp ảnh bài tự luận (confidence, cảnh báo, hash, provider/model). Khoá tra cứu `(attempt_id, question_id)` vì lúc OCR chạy thì `student_answers` chưa có dòng. RLS bật + FORCE, không policy, chỉ `service_role` SELECT/INSERT. Chỉ tạo mới, không đụng migration nào khác; **đã apply 2026-08-07**, postflight báo `service_role_thua_quyen_sua = 2` — quyền UPDATE/DELETE **không** bị chặn như file tuyên bố, sửa bằng `20260808`. Đóng fail-open ở cổng OCR của `auto-finalize.ts` |
 | `20260808_essay_ocr_snapshots_lock_append_only.sql` | Sửa lỗi quyền của `20260807`: `REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER` khỏi `service_role` để `essay_ocr_snapshots` thật sự append-only. Nguyên nhân gốc là `ALTER DEFAULT PRIVILEGES ... GRANT ALL ON TABLES TO ... service_role` của Supabase — **bảng mới trong `public` sinh ra đã có ALL**, nên "không grant UPDATE" ≠ "không có UPDATE", và `REVOKE` của `20260807` không liệt kê `service_role`. Chỉ đổi ACL, tự kiểm trong transaction trước COMMIT, chạy lại vô hại; **chưa apply**. Không chạm default privileges cấp schema — bẫy vẫn còn cho bảng mới, xem `supabase/preflight/20260808_default_privileges_audit.sql` và quy ước ở [`RUNBOOK.md`](RUNBOOK.md) |
 | `20261222_homework_essay.sql` | Tự luận trong bài tập về nhà: cột chấm tay ở `homework_answers`, bảng `homework_answer_uploads`, bảy RPC; định nghĩa lại `submit_homework_attempt`, `get_homework_attempt_questions`, `can_attach_question_to_homework`. Đã nạp 2026-12-22 — RUNBOOK mục 8quatervicies |
+| `20261224_sgk_knowledge_tree.sql` | Khung SGK đủ 3 lớp, gắn câu ngân hàng vào từng bài, trigger tự xếp, ẩn cây cũ khỏi học sinh, khoá quyền ghi bài giảng và liên kết. **Chưa nạp** — RUNBOOK mục 8sexvicies |
 
 Chuỗi này tham chiếu các bảng nền và function như `update_updated_at_column()` nhưng không tự tạo đầy đủ. Snapshot lại thiếu các bảng homework/essay mới và còn object đã drop.
 

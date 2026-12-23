@@ -9,6 +9,7 @@ import {
   ChevronLeft, ChevronRight, Plus
 } from 'lucide-react'
 import { AdminHeader } from '@/components/admin'
+import { SGK_ID_PATTERN } from '@/lib/theories/sgk-tree'
 
 interface ExamAttempt {
   id: string
@@ -106,8 +107,8 @@ export default function AdminExamDetailPage() {
   const fetchTopicsAndCategories = async () => {
     try {
       const [topicsRes, categoriesRes] = await Promise.all([
-        supabase.from('topics').select('id, name').order('name'),
-        supabase.from('categories').select('id, name').order('name')
+        supabase.from('topics').select('id, name').not('id', 'like', SGK_ID_PATTERN).order('name'),
+        supabase.from('categories').select('id, name').not('id', 'like', SGK_ID_PATTERN).order('name')
       ])
 
       if (topicsRes.data) setTopics(topicsRes.data)

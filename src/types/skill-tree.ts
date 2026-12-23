@@ -49,6 +49,8 @@ export interface SkillTreePrerequisite {
 export interface SkillTreeItem {
   id: string
   title: string
+  /** Đã có bài giảng. `false` = khung bài trong sách, chưa mở đọc được. */
+  published: boolean
   /** Chương, ví dụ "Chương 1. Ứng dụng đạo hàm". */
   group: string
   /**

@@ -39,6 +39,7 @@ const TEX_ROOT = process.env.TEX_ROOT || 'D:/ToanTHPT/LATEX/HethongtrithucToanTH
 const WRITE = process.argv.includes('--ghi')
 
 const { parseTexFile } = await import(`file:///${APP}/src/lib/theories/latex-parser.ts`)
+const { findTheoryForLesson } = await import(`file:///${APP}/src/lib/theories/sgk-tree.ts`)
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL
 const key = process.env.SUPABASE_SERVICE_KEY
@@ -126,7 +127,9 @@ const categories = await rest('categories?select=id,topic_id')
 const topicByCategory = new Map(categories.map(c => [c.id, c.topic_id]))
 const sections = await rest('sections?select=id,category_id,name,order_index')
 const theories = await rest('theories?select=id,section_id,title,is_published')
-const categoryBySection = new Map(sections.map(s => [s.id, s.category_id]))
+const positionBySection = new Map(
+  sections.map(s => [s.id, { category_id: s.category_id, topic_id: topicByCategory.get(s.category_id) ?? null }]),
+)
 
 /*
   Đối chiếu theo BÀI LÝ THUYẾT, không theo tên section.
@@ -136,14 +139,11 @@ const categoryBySection = new Map(sections.map(s => [s.id, s.category_id]))
   section thì ba trong bốn bài đó bị coi là mới, script đẻ bản trùng, còn bản cũ
   (đang lỗi `Misplaced \hline`) vẫn nằm nguyên cho học sinh đọc.
 
-  Tiêu đề theory thì lấy thẳng từ `\LessonBox` nên luôn khớp với file .tex.
+  Tiêu đề theory thì lấy thẳng từ `\LessonBox` nên luôn khớp với file .tex. Riêng khung
+  bài SGK (id `outline-*`, migration 20261224) viết chữ thường, nên so bằng khoá chuẩn
+  hoá: xem `findTheoryForLesson`. Khớp vào khung thì nội dung đổ thẳng vào khung đó,
+  giữ nguyên các câu hỏi đã gắn.
 */
-function findTheory(categoryId, title) {
-  return theories.find(t =>
-    categoryBySection.get(t.section_id) === categoryId &&
-    (t.title || '').trim() === title.trim()
-  )
-}
 
 /** Id ổn định cho section mới: chương + tên file, nên chạy lại luôn ra cùng id. */
 function newSectionId(l) {
@@ -160,7 +160,11 @@ for (const l of lessons) {
   const n = orderByCategory.get(l.categoryId) ?? 0
   orderByCategory.set(l.categoryId, n + 1)
 
-  const theory = findTheory(l.categoryId, l.title)
+  const theory = findTheoryForLesson(theories, positionBySection, {
+    categoryId: l.categoryId,
+    topicId: topicByCategory.get(l.categoryId) ?? null,
+    title: l.title,
+  })
   plan.push({
     ...l,
     orderIndex: n,

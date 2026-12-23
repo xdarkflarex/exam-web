@@ -15,6 +15,7 @@ import {
   parseScoreInput,
 } from '@/lib/exam/scoring'
 import { essayScoreFromContent } from '@/lib/homework/essay'
+import { SGK_ID_PATTERN } from '@/lib/theories/sgk-tree'
 
 interface QuestionRow {
   id: string
@@ -94,10 +95,11 @@ export default function CreateHomeworkPage() {
 
   useEffect(() => {
     const load = async () => {
+      // Ngân hàng câu hỏi chỉ xếp theo cây cũ; nhánh SGK là của `/learn`.
       const [topicRes, categoryRes, sectionRes, subsectionRes] = await Promise.all([
-        supabase.from('topics').select('id, name').order('order_index'),
-        supabase.from('categories').select('id, name, topic_id').order('order_index'),
-        supabase.from('sections').select('id, name, category_id, topic_id').order('order_index'),
+        supabase.from('topics').select('id, name').not('id', 'like', SGK_ID_PATTERN).order('order_index'),
+        supabase.from('categories').select('id, name, topic_id').not('id', 'like', SGK_ID_PATTERN).order('order_index'),
+        supabase.from('sections').select('id, name, category_id, topic_id').not('id', 'like', SGK_ID_PATTERN).order('order_index'),
         supabase.from('subsections').select('id, name, section_id').order('order_index'),
       ])
       setTopics(topicRes.data || [])

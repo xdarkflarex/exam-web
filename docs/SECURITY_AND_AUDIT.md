@@ -144,7 +144,8 @@ Bằng chứng:
 - ĐÃ SỬA 2026-12-23: cookie bước hai từng là chữ `true` không gắn user/session, OTP dùng `Math.random`, lưu trần, thử sai không giới hạn. Nay cookie là chữ ký buộc vào user + `session_id`, mã sinh bằng CSPRNG, lưu HMAC, 5 lượt mỗi mã, 60 giây mỗi lần gửi, 10 mã mỗi giờ (`src/lib/auth/admin-2fa.ts`).
 - ĐÃ KHOÁ 2026-12-23 (`20261223_admin_otp_lockdown.sql`, đã nạp production): `admin_otp_codes` bật RLS, `anon`/`authenticated` không còn quyền nào; chỉ server đọc ghi.
 - Bước hai chỉ chặn ở giao diện web. Người có mật khẩu admin vẫn gọi thẳng được Supabase và phần lớn `/api/*`. Chặn thật cần MFA của Supabase (AAL2) trong policy.
-- `question_knowledge_links`, `assignment_knowledge_targets` và mastery migration có policy `FOR ALL USING (true)` cho authenticated/public role tùy file.
+- `assignment_knowledge_targets` và mastery migration có policy `FOR ALL USING (true)` cho authenticated/public role tùy file.
+- **CHỜ NẠP `20261224`:** `theories`, `knowledge_blocks`, hai bảng cạnh, `question_theories` và `question_knowledge_links` đang có policy "Allow all": theo catalog, ai có anon key cũng sửa, xoá được bài giảng (đọc từ catalog 2026-12-23, không thử ghi). Migration đổi thành staff ghi, học sinh chỉ đọc bài đã xuất bản.
 
 Tác động:
 

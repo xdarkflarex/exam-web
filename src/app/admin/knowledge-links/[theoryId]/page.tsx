@@ -27,10 +27,14 @@ import {
   bulkMapQuestionsToKnowledge,
   getBlockCoverage,
   getKnowledgeLinksForTheory,
+  getSgkTree,
   mapQuestionToKnowledge,
   unmapKnowledgeLink,
 } from '@/lib/theories/actions'
 import { getBlockStyle } from '@/lib/theories/block-style'
+import { mapLimit } from '@/lib/analytics/fetch-all'
+import { isLowConfidence, sgkLessonLabels, type SgkTreeRow } from '@/lib/theories/sgk-tree'
+import LessonSelect from '@/components/admin/LessonSelect'
 import type {
   BlockQuestionCoverage,
   KnowledgeBlock,
@@ -57,7 +61,9 @@ interface QuestionRow {
   subsection_name: string | null
 }
 
-type MappingFilter = 'all' | 'mapped' | 'unmapped'
+type MappingFilter = 'all' | 'mapped' | 'unmapped' | 'review'
+
+const QUESTION_COLUMNS = 'id, content, question_type, difficulty, cognitive_level, source_exam'
 
 const LINK_LABELS: Record<KnowledgeLinkType, string> = {
   primary: 'Chính',
@@ -69,6 +75,12 @@ const QUESTION_TYPE_LABELS: Record<string, string> = {
   multiple_choice: 'Nhiều lựa chọn',
   true_false: 'Đúng / sai',
   short_answer: 'Trả lời ngắn',
+}
+
+function inChunks(ids: string[], size = 100): string[][] {
+  const chunks: string[][] = []
+  for (let i = 0; i < ids.length; i += size) chunks.push(ids.slice(i, i + size))
+  return chunks
 }
 
 function plainText(value: string) {
@@ -89,6 +101,8 @@ export default function TheoryKnowledgeLinksPage() {
   const [coverage, setCoverage] = useState<BlockQuestionCoverage[]>([])
   const [questions, setQuestions] = useState<QuestionRow[]>([])
   const [links, setLinks] = useState<QuestionKnowledgeLink[]>([])
+  const [tree, setTree] = useState<SgkTreeRow[]>([])
+  const [moveTargetId, setMoveTargetId] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -100,7 +114,7 @@ export default function TheoryKnowledgeLinksPage() {
   const [questionType, setQuestionType] = useState('')
   const [cognitiveLevel, setCognitiveLevel] = useState('')
   const [mappingFilter, setMappingFilter] = useState<MappingFilter>('all')
-  const [recommendedOnly, setRecommendedOnly] = useState(true)
+  const [linkedOnly, setLinkedOnly] = useState(true)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [previewQuestion, setPreviewQuestion] = useState<QuestionRow | null>(null)
 
@@ -111,13 +125,16 @@ export default function TheoryKnowledgeLinksPage() {
     ])
     setLinks(linkRows)
     setCoverage(coverageRows)
+    return linkRows
   }, [theoryId])
 
   const load = useCallback(async () => {
     setLoading(true)
     setError(null)
     try {
-      const [theoryRes, blocksRes, questionsRes] = await Promise.all([
+      const [linkRows, treeRows, theoryRes, blocksRes, questionsRes] = await Promise.all([
+        loadLinksAndCoverage(),
+        getSgkTree(),
         supabase
           .from('theories')
           .select('id, title, section_id, description')
@@ -130,7 +147,7 @@ export default function TheoryKnowledgeLinksPage() {
           .order('order_index'),
         supabase
           .from('questions')
-          .select('id, content, question_type, difficulty, cognitive_level, source_exam')
+          .select(QUESTION_COLUMNS)
           .order('created_at', { ascending: false })
           .limit(500),
       ])
@@ -139,26 +156,36 @@ export default function TheoryKnowledgeLinksPage() {
       if (blocksRes.error) throw blocksRes.error
       if (questionsRes.error) throw questionsRes.error
 
-      const baseQuestions = questionsRes.data || []
-      const questionIds = baseQuestions.map((question) => question.id)
-      const taxonomyRes = questionIds.length
-        ? await supabase
-            .from('question_taxonomy')
-            .select(`
-              question_id,
-              section_id,
-              sections:section_id(name),
-              subsections:subsection_id(name)
-            `)
-            .in('question_id', questionIds)
-        : { data: [], error: null }
-
-      if (taxonomyRes.error) throw taxonomyRes.error
+      /* Câu đã gắn vào bài phải có mặt đủ, dù không nằm trong 500 câu mới nhất. Chia lô
+         vì danh sách id dài làm địa chỉ truy vấn vượt giới hạn. */
+      const recent = questionsRes.data || []
+      const recentIds = new Set(recent.map((question) => question.id))
+      const missingIds = [...new Set(linkRows.map((link) => link.question_id))].filter((id) => !recentIds.has(id))
+      const linkedPages = await mapLimit(inChunks(missingIds), 4, async (ids) => {
+        const { data, error: linkedError } = await supabase.from('questions').select(QUESTION_COLUMNS).in('id', ids)
+        if (linkedError) throw linkedError
+        return data || []
+      })
+      const baseQuestions = [...linkedPages.flat(), ...recent]
+      const taxonomyPages = await mapLimit(inChunks(baseQuestions.map((question) => question.id)), 4, async (ids) => {
+        const { data, error: taxonomyError } = await supabase
+          .from('question_taxonomy')
+          .select(`
+            question_id,
+            section_id,
+            sections:section_id(name),
+            subsections:subsection_id(name)
+          `)
+          .in('question_id', ids)
+        if (taxonomyError) throw taxonomyError
+        return data || []
+      })
 
       const taxonomyByQuestion = new Map(
-        (taxonomyRes.data || []).map((row) => [row.question_id, row])
+        taxonomyPages.flat().map((row) => [row.question_id, row])
       )
 
+      setTree(treeRows)
       setTheory(theoryRes.data as TheoryRow)
       setBlocks((blocksRes.data || []) as KnowledgeBlock[])
       setQuestions(
@@ -173,7 +200,6 @@ export default function TheoryKnowledgeLinksPage() {
           }
         })
       )
-      await loadLinksAndCoverage()
     } catch (err) {
       console.error('Load knowledge links workspace error:', err)
       setError(err instanceof Error ? err.message : 'Không thể tải dữ liệu liên kết.')
@@ -217,9 +243,10 @@ export default function TheoryKnowledgeLinksPage() {
     const query = search.trim().toLowerCase()
     return questions
       .filter((question) => {
-        const isRecommended = question.section_id === theory?.section_id
+        const questionLinks = allLinksByQuestion.get(question.id) || []
         const isMapped = targetLinksByQuestion.has(question.id)
-        if (recommendedOnly && !isRecommended) return false
+        if (linkedOnly && questionLinks.length === 0) return false
+        if (mappingFilter === 'review' && !questionLinks.some(isLowConfidence)) return false
         if (questionType && question.question_type !== questionType) return false
         if (cognitiveLevel && question.cognitive_level !== cognitiveLevel) return false
         if (mappingFilter === 'mapped' && !isMapped) return false
@@ -234,20 +261,15 @@ export default function TheoryKnowledgeLinksPage() {
         }
         return true
       })
-      .sort((a, b) => {
-        const aRecommended = a.section_id === theory?.section_id ? 1 : 0
-        const bRecommended = b.section_id === theory?.section_id ? 1 : 0
-        return bRecommended - aRecommended
-      })
   }, [
     cognitiveLevel,
     mappingFilter,
     questionType,
     questions,
-    recommendedOnly,
+    allLinksByQuestion,
+    linkedOnly,
     search,
     targetLinksByQuestion,
-    theory?.section_id,
   ])
 
   const selectedTarget = targetBlockId
@@ -331,6 +353,35 @@ export default function TheoryKnowledgeLinksPage() {
     }
   }
 
+  /** Đặt bài khác làm liên kết chính; liên kết máy gắn vào bài này tự mất. */
+  const handleMove = async (questionId: string, targetTheoryId: string) => {
+    setSaving(true)
+    setError(null)
+    setMessage(null)
+    try {
+      const { data: authData } = await supabase.auth.getUser()
+      await mapQuestionToKnowledge({
+        questionId,
+        theoryId: targetTheoryId,
+        linkType: 'primary',
+        createdBy: authData.user?.id || null,
+      })
+      await loadLinksAndCoverage()
+      setPreviewQuestion(null)
+      setMoveTargetId('')
+      setMessage(
+        targetTheoryId === theoryId
+          ? 'Đã xác nhận câu thuộc bài này.'
+          : `Đã chuyển câu sang "${sgkLessonLabels(tree).get(targetTheoryId) || 'bài khác'}".`,
+      )
+    } catch (err) {
+      console.error('Move question error:', err)
+      setError(err instanceof Error ? err.message : 'Không thể chuyển câu hỏi.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
   const handleRemove = async (linkId: string) => {
     setSaving(true)
     setError(null)
@@ -345,6 +396,11 @@ export default function TheoryKnowledgeLinksPage() {
     } finally {
       setSaving(false)
     }
+  }
+
+  const closePreview = () => {
+    setPreviewQuestion(null)
+    setMoveTargetId('')
   }
 
   const allFilteredSelected =
@@ -566,17 +622,18 @@ export default function TheoryKnowledgeLinksPage() {
                     <option value="all">Tất cả trạng thái</option>
                     <option value="unmapped">Chưa map vào đích này</option>
                     <option value="mapped">Đã map vào đích này</option>
+                    <option value="review">Máy gắn, cần xem lại</option>
                   </select>
                 </div>
 
                 <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
                   <input
                     type="checkbox"
-                    checked={recommendedOnly}
-                    onChange={(event) => setRecommendedOnly(event.target.checked)}
+                    checked={linkedOnly}
+                    onChange={(event) => setLinkedOnly(event.target.checked)}
                     className="accent-teal-600"
                   />
-                  Chỉ hiện câu cùng section với bài lý thuyết
+                  Chỉ hiện câu đang gắn vào bài này
                 </label>
               </div>
 
@@ -603,7 +660,7 @@ export default function TheoryKnowledgeLinksPage() {
                   {filteredQuestions.map((question) => {
                     const exactLinks = targetLinksByQuestion.get(question.id) || []
                     const allQuestionLinks = allLinksByQuestion.get(question.id) || []
-                    const recommended = question.section_id === theory.section_id
+                    const needsReview = allQuestionLinks.some(isLowConfidence)
                     const selected = selectedIds.has(question.id)
                     return (
                       <div
@@ -637,9 +694,9 @@ export default function TheoryKnowledgeLinksPage() {
                                   {question.cognitive_level}
                                 </span>
                               )}
-                              {recommended && (
-                                <span className="rounded bg-green-50 px-1.5 py-0.5 text-[10px] text-green-700 dark:bg-green-900/30 dark:text-green-300">
-                                  Cùng section
+                              {needsReview && (
+                                <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+                                  Cần xem lại
                                 </span>
                               )}
                             </div>
@@ -724,7 +781,7 @@ export default function TheoryKnowledgeLinksPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             className="absolute inset-0 bg-black/50"
-            onClick={() => setPreviewQuestion(null)}
+            onClick={closePreview}
           />
           <div className="relative max-h-[85vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-800">
             <div className="mb-4 flex items-center justify-between gap-3">
@@ -735,7 +792,7 @@ export default function TheoryKnowledgeLinksPage() {
                 </h3>
               </div>
               <button
-                onClick={() => setPreviewQuestion(null)}
+                onClick={closePreview}
                 className="rounded-lg p-2 hover:bg-slate-100 dark:hover:bg-slate-700"
               >
                 <X className="h-5 w-5" />
@@ -743,6 +800,19 @@ export default function TheoryKnowledgeLinksPage() {
             </div>
             <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
               <MathContent content={previewQuestion.content} />
+            </div>
+            <div className="mt-4 flex flex-col gap-2 rounded-xl border border-slate-200 p-4 dark:border-slate-700 sm:flex-row sm:items-end">
+              <label className="min-w-0 flex-1 text-xs text-slate-500">
+                Bài chính của câu này
+                <LessonSelect tree={tree} value={moveTargetId || theoryId} onChange={setMoveTargetId} />
+              </label>
+              <button
+                onClick={() => handleMove(previewQuestion.id, moveTargetId || theoryId)}
+                disabled={saving}
+                className="rounded-lg border border-teal-600 px-3 py-2 text-sm font-medium text-teal-700 hover:bg-teal-50 disabled:opacity-50 dark:text-teal-300 dark:hover:bg-teal-900/20"
+              >
+                {moveTargetId && moveTargetId !== theoryId ? 'Chuyển sang bài đã chọn' : 'Xác nhận đúng bài này'}
+              </button>
             </div>
             <div className="mt-4 flex justify-end gap-2">
               {targetLinksByQuestion.get(previewQuestion.id)?.map((link) => (

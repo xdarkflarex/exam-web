@@ -29,6 +29,7 @@ khi cả bốn đã live.
 | `20261213` link làm bài cho khách | **chưa nạp** (viết 2026-12-13) | mục 8trevicies; sau khi nạp: `to_regprocedure('public.claim_guest_link(text, text)')` khác NULL, postflight mọi `chan_*` = 0 |
 | `20261222` tự luận trong bài tập | đã nạp 2026-12-22 | postflight 7/7 = 0; 14 hàm khớp md5 với bản repo; `to_regprocedure('public.grade_homework_essay(text, text, numeric, text)')` khác NULL; chưa thử bằng tài khoản học sinh thử trên site; mục 8quatervicies |
 | `20261223` khoá bảng mã OTP admin | đã nạp 2026-12-23 | RLS bật, `anon`/`authenticated` không còn quyền nào, `anon` đọc bảng bị từ chối 42501, `service_role` vẫn đọc được; chưa gửi thử mã thật qua email; mục 8quinvicies |
+| `20261224` cây SGK gắn câu hỏi | **chưa nạp** (viết 2026-12-23) | mục 8sexvicies; sau khi nạp: `to_regprocedure('public.get_sgk_tree()')` khác NULL, postflight mọi `chan_*` = 0 |
 | `20261210` đề Công khai / Riêng | đã nạp 2026-12-10 | postflight đạt; phép thử bằng anon key 9/9 (2026-12-11); `to_regprocedure('public.student_can_open_exam(boolean)')` khác NULL. Nạp xong mọi đề là Riêng: mở Công khai ở `/admin/exams` |
 
 ### Cách kiểm, và cái bẫy của từng cách
@@ -1702,6 +1703,48 @@ Lỡ khoá cửa: sửa `site_settings`, dòng `admin.settings`, `requireAdminOT
 Đổi `SUPABASE_SERVICE_KEY` làm mọi cookie bước hai hết hiệu lực: admin nhập mã lại
 một lần, không cần làm gì thêm.
 
+## 8sexvicies. Nạp `20261224_sgk_knowledge_tree.sql` — cây SGK gắn câu hỏi
+
+**CHƯA NẠP** (viết 2026-12-23). Mô tả ở [`SGK_TREE.md`](SGK_TREE.md).
+
+### Đổi ngay lúc chạy — đọc trước
+
+- Thêm chương, bài cho đủ sách Toán 10, 11, 12 và 82 khung bài chưa có bài giảng. Chuyển
+  bài "Cực trị" về Bài 1 lớp 12, "Ôn tập đạo hàm" về Phụ lục, xoá một mục rỗng.
+- Thêm khoảng 5000 dòng vào `question_knowledge_links`. 160 liên kết gắn tay giữ nguyên.
+- Ba bảng có trigger mới: `questions`, `answers`, `question_taxonomy`. Repo
+  `question-bank` ghi vào cùng các bảng đó; trigger hỏng chỉ sinh WARNING.
+- Học sinh không còn đọc được cây cũ. Anon không còn sửa được bài giảng và liên kết.
+- Không sửa câu hỏi, đề, bài làm hay điểm.
+- **Migration TRƯỚC, code SAU.** `/learn` mới gọi `get_sgk_tree()`, thiếu hàm thì trang
+  báo lỗi. Trong lúc chờ code mới, bộ lọc chương ở `/bookmarks` của học sinh chỉ còn
+  chương SGK; các màn khác chạy như cũ.
+
+### Thứ tự
+
+1. **Preflight** — [`../supabase/preflight/20261224_sgk_knowledge_tree_preflight.sql`](../supabase/preflight/20261224_sgk_knowledge_tree_preflight.sql).
+   Mọi `chan_*` **= 0**.
+2. **Migration** — chạy trọn [`../supabase/migrations/20261224_sgk_knowledge_tree.sql`](../supabase/migrations/20261224_sgk_knowledge_tree.sql)
+   lúc ít người dùng. Tự dừng và không đổi gì nếu hàm trên database khác bản repo, hoặc
+   gắn được dưới 98% số câu.
+3. **Postflight** — [`../supabase/preflight/20261224_sgk_knowledge_tree_postflight.sql`](../supabase/preflight/20261224_sgk_knowledge_tree_postflight.sql).
+   Mọi `chan_*` **= 0**.
+4. **Gộp code**, rồi thử trên site bằng một tài khoản học sinh thử (`/learn`, lịch sử,
+   bookmark) và một tài khoản admin (`/admin/knowledge-links`, thêm một câu, sửa một bài
+   giảng, chạy đồng bộ một câu từ `question-bank`).
+
+**Rollback:** [`../supabase/rollback/20261224_sgk_knowledge_tree_rollback.sql`](../supabase/rollback/20261224_sgk_knowledge_tree_rollback.sql).
+Revert code trước. File **từ chối chạy** khi đã có người soạn bài vào khung hoặc gắn tay
+câu vào khung. Không trả lại quyền ghi cho anon.
+
+**Đã kiểm ngày 2026-12-23** trên PostgreSQL 16 với bản chép ngân hàng và bản chép các hàm
+trên Primary: nạp dưới 5 giây, hoàn tác về như cũ, quyền của anon/học sinh/admin, trigger,
+và `/learn` cùng `/admin/knowledge-links` bằng trình duyệt qua PostgREST thật.
+**Chưa kiểm:** Primary chạy PostgreSQL 17, JWT thật, đồng bộ từ `question-bank` (bước 4).
+
+Nạp xong: sửa dòng trạng thái đầu mục này kèm ngày, dòng `20261224` ở mục 0 và
+`DATA_MODEL.md`.
+
 ## 9. Database troubleshooting
 
 Không chạy các setup guide cũ. Trước khi debug UI, xác nhận:
@@ -1927,10 +1970,10 @@ cũ của đúng những bài bị đổi; PATCH ngược lại là về nguyên
 ### Hai cây taxonomy chạy song song
 
 Ngân hàng câu hỏi phân loại theo **cây cũ** (`topics`/`categories` không có tiền
-tố), còn lý thuyết và `/learn` dùng cây **`sgk-*`**. Hai cây **không gặp nhau**: cây
-`sgk-*` có 0 câu hỏi. Đó là lý do chọn chương nào ở màn bốc câu theo cây SGK cũng
-thấy trống. Chủ dự án đã chốt 2026-09-04 giữ cây cũ cho câu hỏi. Khi viết script
-đụng taxonomy, **lọc bỏ `sgk-*`** nếu đang làm việc với câu hỏi.
+tố), còn lý thuyết và `/learn` dùng cây **`sgk-*`**. Câu nối sang bài SGK qua
+`question_knowledge_links` (`20261224`, xem `SGK_TREE.md`), không qua
+`question_taxonomy`. Khi viết script đụng taxonomy, **lọc bỏ `sgk-*`** nếu đang làm
+việc với câu hỏi.
 
 ## 14. Đặt lại mật khẩu học sinh
 

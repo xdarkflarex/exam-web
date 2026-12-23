@@ -165,11 +165,17 @@ hành và cách chẩn đoán ở `RUNBOOK.md` mục 9.
 
 ### Hai cây taxonomy chạy song song
 
-Ngân hàng câu hỏi phân loại theo **cây cũ**; lý thuyết và `/learn` dùng cây
-**`sgk-*`**. Hai cây không gặp nhau — cây `sgk-*` có **0 câu hỏi**. Chủ dự án chốt
-2026-09-04 giữ nguyên cả hai. Script nào đụng taxonomy của **câu hỏi** phải lọc bỏ
-`sgk-*`, nếu không câu sẽ rơi vào nhánh không màn nào bốc tới. Đây là nợ kỹ thuật
-đã biết, không phải lỗi cần "sửa" tiện tay.
+Ngân hàng câu hỏi phân loại theo **cây cũ** (`question_taxonomy`), chỉ giáo viên và
+admin thấy. Học sinh chỉ thấy cây **`sgk-*`**: lý thuyết, `/learn`, bookmark, lịch sử.
+Chủ dự án chốt giữ cả hai (2026-09-04, 2026-12-23).
+
+- `question_taxonomy` **không bao giờ** trỏ vào `sgk-*`. Script phân loại câu hỏi vẫn
+  phải lọc bỏ `sgk-*`, nếu không câu rơi vào nhánh không màn nào bốc tới.
+- Câu gắn với bài SGK qua `question_knowledge_links`, do database tự xếp theo quy tắc
+  (migration `20261224`). Đừng ghi đè liên kết `source = 'manual'`.
+- Màn học sinh đọc cây bằng RPC `get_sgk_tree()`, không truy vấn thẳng cây cũ: sau
+  `20261224` học sinh không có quyền đọc nó và sẽ nhận về rỗng.
+- Cách xếp, độ chính xác và toàn bộ cây: `docs/SGK_TREE.md`.
 
 ### Quyền truy cập
 

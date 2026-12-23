@@ -105,15 +105,6 @@ export interface QuestionKnowledgeLink {
   updated_at: string
 }
 
-/** Báo cáo coverage số câu hỏi đã map cho theory */
-export interface TheoryQuestionCoverage {
-  theory_id: string
-  theory_title: string
-  section_id: string
-  mapped_questions: number
-  block_mapped_questions: number
-}
-
 /** Báo cáo coverage số câu hỏi đã map cho knowledge block */
 export interface BlockQuestionCoverage {
   knowledge_block_id: string

@@ -78,7 +78,7 @@ export const menuGroups: AdminMenuGroup[] = [
       { label: 'Rà soát bằng AI', href: '/admin/questions/audit', icon: ScanSearch, child: true },
       { label: 'Bài tập về nhà', href: '/admin/homework', icon: ClipboardList, badge: 'homeworkEssays', keywords: 'btvn giao bài' },
       { label: 'Lý thuyết', href: '/admin/theories', icon: BookOpen, keywords: 'kiến thức bài học' },
-      { label: 'Liên kết tri thức', href: '/admin/knowledge-links', icon: Link2 },
+      { label: 'Cây SGK và câu hỏi', href: '/admin/knowledge-links', icon: Link2 },
     ],
   },
   {

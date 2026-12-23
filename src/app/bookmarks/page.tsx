@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { logger } from '@/lib/logger'
 import { StudentHeader } from '@/components/student'
+import { SGK_ID_PATTERN } from '@/lib/theories/sgk-tree'
 import { 
   Bookmark, Trash2, Filter, Search, BookOpen,
   ChevronDown, CheckCircle, XCircle, Lightbulb
@@ -58,6 +59,7 @@ export default function BookmarksPage() {
     const { data } = await supabase
       .from('topics')
       .select('id, name')
+      .like('id', SGK_ID_PATTERN)
       .order('order_index')
     
     setTopics(data || [])

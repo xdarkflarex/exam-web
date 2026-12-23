@@ -391,8 +391,10 @@ thuộc mạch cấp số cộng; việc nó là câu Đúng/Sai không đổi �
 
 ### C6 — Cây `sgk-*` nằm ngoài phân loại câu hỏi
 
-Ngân hàng phân loại theo cây cũ; cây `sgk-*` là của lý thuyết và `/learn`, và
-đang có **0 câu hỏi**. Quyết định của chủ dự án 2026-09-04: giữ nguyên cả hai.
+Ngân hàng phân loại theo cây cũ; cây `sgk-*` là của lý thuyết và `/learn`. Quyết định
+của chủ dự án 2026-09-04: giữ nguyên cả hai. Từ migration `20261224`, câu được nối sang
+bài SGK bằng `question_knowledge_links`, suy ra từ phân loại này (`SGK_TREE.md`); đổi
+phân loại là câu tự chuyển bài. `question_taxonomy` vẫn không trỏ vào `sgk-*`.
 Mọi script và mọi lượt gợi ý phải lọc bỏ `sgk-*`, nếu không câu rơi vào nhánh
 không màn nào bốc tới.
 

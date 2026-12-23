@@ -76,7 +76,7 @@ docs/                  tài liệu chuẩn
 | Pilot tự luận | `docs/ESSAY_GRADING.md`, `src/app/admin/questions/essay/new/page.tsx`, `src/components/admin/EssayGradingPanel.tsx`, `src/lib/essay-grading/prompt.ts` |
 | Practice | `src/app/practice/**`, `src/components/PracticeRunner.tsx`; danh sách `/student/practice` ở `src/components/student/AssessmentListPage.tsx` (nút "Xem lại" → `/result/<lượt nộp gần nhất>`); trang xem lại `src/app/result/[attemptId]/page.tsx`, dựng từ `src/lib/attempts/attemptView.ts` (có test); ô "Lời giải" tách theo phần/bước bằng `src/lib/attempts/solutionLayout.ts` (có test), vẽ ở `src/components/result/SolutionContent.tsx` (`SolutionPanel` dùng chung với `HomeworkRunner`) |
 | Homework | `src/app/homework/**`, `src/components/HomeworkRunner.tsx`, `src/lib/homework/actions.ts`; tự luận: `src/components/homework/`, `src/lib/homework/essay.ts`, `src/app/api/homework/essay-upload/route.ts` |
-| Knowledge | `src/app/learn/page.tsx`, `src/components/theories/LearningPath.tsx`, `src/types/skill-tree.ts`, `src/lib/theories/actions.ts` |
+| Knowledge | `src/app/learn/page.tsx`, `src/lib/theories/sgk-tree.ts`, `src/components/admin/LessonSelect.tsx`, `src/components/theories/LearningPath.tsx`, `src/types/skill-tree.ts`, `src/lib/theories/actions.ts` |
 | Analytics học sinh | `src/lib/analytics/student-capability.ts`, trang `/student/analytics` |
 | Thống kê lớp | `/admin/analytics` (`src/components/admin/stats/**`); định nghĩa chỉ số và toàn bộ phép tính ở `src/lib/analytics/class-stats.ts` (thuần, có test), đọc dữ liệu ở `class-stats-data.ts`, cột xuất file ở `class-stats-export.ts`. Trang Tổng quan (`WeekPulse`) và `/admin/reports` dùng lại đúng các hàm này: sửa định nghĩa ở một chỗ |
 | Đọc quá 1000 dòng | `src/lib/analytics/fetch-all.ts` (`fetchAll` phân trang, `mapLimit`, `chunk`). Truy vấn thống kê mới phải đi qua đây |
@@ -170,7 +170,7 @@ Route group `(auth)` và `(student)` không xuất hiện trong URL.
 /admin/homework/[id]/assign
 /admin/homework/[id]/results
 /admin/homework/[id]/grade/[attemptId]   chấm tay câu tự luận của một bài nộp (20261222)
-/admin/knowledge-links
+/admin/knowledge-links            cây SGK, số câu mỗi bài, gắn lại câu hỏi (20261224)
 /admin/knowledge-links/[theoryId]
 /admin/landing
 /admin/latex-templates
@@ -297,7 +297,7 @@ Các bước server-side ở trên dựa vào hardening 20260722, đã live từ
 
 ### Knowledge
 
-1. `theories` tạo cây qua `theory_edges`.
+1. Cây SGK: `topics` → `categories` → `sections` (id `sgk-*`) → `theories`, đọc bằng RPC `get_sgk_tree()`. `theory_edges` là quan hệ tiên quyết giữa các bài.
 2. Mỗi theory có `knowledge_blocks` và `knowledge_block_edges`.
 3. `question_knowledge_links` nối question với theory/block/cognitive level.
 4. `/learn` ghép content, khâu học trong bài (`learning-stage.ts` + `TheoryStages`), homework target và activity. Chế độ Sơ đồ ReactFlow đã gỡ 2026-08-11; `/learn/map` và `/learn/graph` cũ redirect về `/learn`.

@@ -1,168 +1,238 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
-import { useRouter } from 'next/navigation'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
+import { AlertTriangle, ChevronRight, RefreshCw, Search } from 'lucide-react'
 import { AdminHeader } from '@/components/admin'
-import { getTheoryCoverage } from '@/lib/theories/actions'
-import type { TheoryQuestionCoverage } from '@/types/theories'
+import LessonSelect from '@/components/admin/LessonSelect'
+import MathContent, { MathProvider } from '@/components/MathContent'
 import {
-  Link2,
-  Search,
-  AlertTriangle,
-  ChevronRight,
-  BookOpen,
-  RefreshCw,
-} from 'lucide-react'
+  getSgkTree,
+  getUnplacedQuestions,
+  mapQuestionToKnowledge,
+  syncSgkQuestionLinks,
+  type UnplacedQuestion,
+} from '@/lib/theories/actions'
+import { sgkLessonLabels, type SgkTreeRow } from '@/lib/theories/sgk-tree'
 
+/**
+ * Cây SGK và số câu ngân hàng gắn vào từng bài.
+ *
+ * Câu được xếp tự động theo quy tắc (migration 20261224); trang này để giáo viên thấy
+ * bài nào thiếu câu, câu nào máy đoán chưa chắc, và câu nào chưa có bài.
+ */
 export default function KnowledgeLinksPage() {
-  const router = useRouter()
   const [loading, setLoading] = useState(true)
-  const [coverage, setCoverage] = useState<TheoryQuestionCoverage[]>([])
+  const [tree, setTree] = useState<SgkTreeRow[]>([])
+  const [unplaced, setUnplaced] = useState<{ total: number; questions: UnplacedQuestion[] }>({ total: 0, questions: [] })
+  const [choice, setChoice] = useState<Record<string, string>>({})
   const [search, setSearch] = useState('')
+  const [reviewOnly, setReviewOnly] = useState(false)
+  const [busy, setBusy] = useState<string | null>(null)
+  const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const loadCoverage = async () => {
-    setLoading(true)
-    setError(null)
+  const refresh = useCallback(async () => {
     try {
-      const data = await getTheoryCoverage()
-      setCoverage(data)
+      const [treeRows, unplacedRows] = await Promise.all([getSgkTree(), getUnplacedQuestions()])
+      setTree(treeRows)
+      setUnplaced(unplacedRows)
+      setError(null)
     } catch (err) {
-      console.error('Lỗi tải coverage:', err)
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Không thể tải coverage. Hãy kiểm tra migration question_knowledge_links.'
-      )
+      console.error('Lỗi tải cây SGK:', err)
+      setError('Không tải được cây SGK. Kiểm tra migration 20261224_sgk_knowledge_tree đã chạy chưa.')
     } finally {
       setLoading(false)
     }
-  }
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      void loadCoverage()
-    }, 0)
-    return () => window.clearTimeout(timer)
   }, [])
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    const list = q
-      ? coverage.filter(c => c.theory_title?.toLowerCase().includes(q))
-      : coverage
-    return [...list].sort((a, b) => a.mapped_questions - b.mapped_questions)
-  }, [coverage, search])
+  useEffect(() => {
+    const timer = window.setTimeout(() => void refresh(), 0)
+    return () => window.clearTimeout(timer)
+  }, [refresh])
 
-  const totals = useMemo(() => {
-    const totalTheories = coverage.length
-    const noQuestion = coverage.filter(c => c.mapped_questions === 0).length
-    const mappedTotal = coverage.reduce((s, c) => s + (c.mapped_questions || 0), 0)
-    return { totalTheories, noQuestion, mappedTotal }
-  }, [coverage])
+  const labels = useMemo(() => sgkLessonLabels(tree), [tree])
+  const totals = useMemo(() => ({
+    placed: tree.reduce((sum, row) => sum + (row.question_count || 0), 0),
+    review: tree.reduce((sum, row) => sum + (row.low_confidence_count || 0), 0),
+  }), [tree])
+
+  const chapters = useMemo(() => {
+    const needle = search.trim().toLowerCase()
+    const groups = new Map<string, { grade: string; name: string; rows: SgkTreeRow[] }>()
+    for (const row of tree) {
+      if (reviewOnly && !row.low_confidence_count) continue
+      const label = labels.get(row.theory_id) || row.title
+      if (needle && !`${label} ${row.category_name}`.toLowerCase().includes(needle)) continue
+      const group = groups.get(row.category_id) || { grade: row.topic_name, name: row.category_name, rows: [] }
+      group.rows.push(row)
+      groups.set(row.category_id, group)
+    }
+    return [...groups.entries()]
+  }, [labels, reviewOnly, search, tree])
+
+  const handleSync = async () => {
+    setMessage(null)
+    setError(null)
+    setBusy('Đang xếp lại...')
+    try {
+      const result = await syncSgkQuestionLinks((processed) => setBusy(`Đã xét ${processed} câu...`))
+      setMessage(`Đã xét ${result.processed} câu, thay đổi ${result.changed} câu.`)
+      await refresh()
+    } catch (err) {
+      console.error('Lỗi xếp lại câu hỏi:', err)
+      setError(err instanceof Error ? err.message : 'Không xếp lại được câu hỏi.')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const handlePlace = async (questionId: string) => {
+    const theoryId = choice[questionId]
+    if (!theoryId) return
+    setBusy('Đang lưu...')
+    setError(null)
+    try {
+      await mapQuestionToKnowledge({ questionId, theoryId, linkType: 'primary' })
+      setMessage(`Đã gắn câu vào "${labels.get(theoryId)}".`)
+      await refresh()
+    } catch (err) {
+      console.error('Lỗi gắn câu hỏi:', err)
+      setError(err instanceof Error ? err.message : 'Không gắn được câu hỏi.')
+    } finally {
+      setBusy(null)
+    }
+  }
 
   return (
-    <>
-      <AdminHeader title="Liên kết kiến thức - câu hỏi" />
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-4 sm:p-6">
-        <div className="max-w-5xl mx-auto">
-          <div className="flex items-center gap-2 mb-1">
-            <Link2 className="w-5 h-5 text-teal-600 dark:text-teal-400" />
-            <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">
-              Quản lý liên kết kiến thức
-            </h2>
-          </div>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
-            Liên kết câu hỏi tới bài lý thuyết và khối tri thức. Không ảnh hưởng tới các editor hiện tại.
-          </p>
-
-          {/* Summary */}
-          <div className="grid grid-cols-1 gap-3 mb-5 sm:grid-cols-3">
-            <div className="bg-white dark:bg-slate-800/50 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
-              <p className="text-xs text-slate-500 dark:text-slate-400">Tổng số bài</p>
-              <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{totals.totalTheories}</p>
-            </div>
-            <div className="bg-white dark:bg-slate-800/50 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
-              <p className="text-xs text-slate-500 dark:text-slate-400">Tổng coverage theo bài</p>
-              <p className="text-2xl font-bold text-teal-600 dark:text-teal-400">{totals.mappedTotal}</p>
-            </div>
-            <div className="bg-white dark:bg-slate-800/50 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
-              <p className="text-xs text-slate-500 dark:text-slate-400">Bài chưa có câu hỏi</p>
-              <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">{totals.noQuestion}</p>
-            </div>
-          </div>
-
-          {/* Search */}
-          <div className="relative mb-4">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm bài lý thuyết..."
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:border-teal-500 outline-none"
-            />
-          </div>
-
-          {error ? (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-red-700 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-300">
-              <div className="flex items-start gap-2">
-                <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0" />
-                <div className="flex-1">
-                  <p className="font-medium">Không tải được dữ liệu liên kết</p>
-                  <p className="mt-1 text-sm">{error}</p>
-                  <button
-                    onClick={() => void loadCoverage()}
-                    className="mt-3 inline-flex items-center gap-2 rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700"
-                  >
-                    <RefreshCw className="h-4 w-4" />
-                    Thử lại
-                  </button>
-                </div>
-              </div>
-            </div>
-          ) : loading ? (
-            <div className="flex justify-center py-12">
-              <div className="w-8 h-8 border-3 border-teal-600 border-t-transparent rounded-full animate-spin" />
-            </div>
-          ) : (
-            <div className="bg-white dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 divide-y divide-slate-200 dark:divide-slate-700">
-              {filtered.length === 0 ? (
-                <div className="text-center py-12 text-slate-500 dark:text-slate-400 text-sm">
-                  Không có bài lý thuyết phù hợp
-                </div>
-              ) : (
-                filtered.map(c => (
-                  <button
-                    key={c.theory_id}
-                    onClick={() => router.push(`/admin/knowledge-links/${c.theory_id}`)}
-                    className="w-full px-5 py-4 flex items-center justify-between gap-4 hover:bg-slate-50 dark:hover:bg-slate-700/40 transition-colors text-left"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <BookOpen className="w-4 h-4 text-slate-400 flex-shrink-0" />
-                      <span className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
-                        {c.theory_title}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3 flex-shrink-0">
-                      {c.mapped_questions === 0 ? (
-                        <span className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">
-                          <AlertTriangle className="w-3 h-3" /> Chưa có câu hỏi
-                        </span>
-                      ) : (
-                        <span className="text-xs px-2 py-1 rounded-full bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300">
-                          {c.mapped_questions} câu ({c.block_mapped_questions} theo block)
-                        </span>
-                      )}
-                      <ChevronRight className="w-4 h-4 text-slate-400" />
-                    </div>
-                  </button>
-                ))
+    <MathProvider>
+      <AdminHeader title="Cây SGK và câu hỏi" />
+      <div className="min-h-screen bg-slate-50 p-4 dark:bg-slate-950 sm:p-6">
+        <div className="mx-auto max-w-5xl space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-slate-600 dark:text-slate-300">
+              {loading ? 'Đang tải...' : (
+                <>
+                  <strong className="text-slate-800 dark:text-slate-100">{totals.placed}</strong> câu đã có bài
+                  {' · '}<strong className="text-amber-700 dark:text-amber-300">{totals.review}</strong> cần xem lại
+                  {' · '}<strong className="text-amber-700 dark:text-amber-300">{unplaced.total}</strong> chưa có bài
+                </>
               )}
-            </div>
+            </p>
+            <button
+              onClick={() => void handleSync()}
+              disabled={busy !== null || loading}
+              className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
+              title="Chạy lại quy tắc cho cả ngân hàng. Câu bạn đã tự gắn được giữ nguyên."
+            >
+              <RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} aria-hidden="true" />
+              {busy || 'Gắn lại câu hỏi'}
+            </button>
+          </div>
+
+          {error && (
+            <p role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-300">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              {error}
+            </p>
           )}
+          {message && (
+            <p role="status" className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800 dark:border-green-900/50 dark:bg-green-900/20 dark:text-green-300">
+              {message}
+            </p>
+          )}
+
+          {unplaced.questions.length > 0 && (
+            <section className="rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/50">
+              <h2 className="border-b border-slate-200 px-4 py-3 font-semibold text-slate-800 dark:border-slate-700 dark:text-slate-100">
+                Câu chưa có bài
+                {unplaced.total > unplaced.questions.length && ` (hiện ${unplaced.questions.length}/${unplaced.total})`}
+              </h2>
+              <ul className="divide-y divide-slate-100 dark:divide-slate-700/60">
+                {unplaced.questions.map((question) => (
+                  <li key={question.id} className="space-y-2 p-4">
+                    <div className="max-h-40 overflow-auto text-sm text-slate-800 dark:text-slate-100">
+                      <MathContent content={question.content} />
+                    </div>
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                      <label className="min-w-0 flex-1 text-xs text-slate-500">
+                        Bài
+                        <LessonSelect
+                          tree={tree}
+                          value={choice[question.id] || ''}
+                          onChange={(theoryId) => setChoice((current) => ({ ...current, [question.id]: theoryId }))}
+                        />
+                      </label>
+                      <button
+                        onClick={() => void handlePlace(question.id)}
+                        disabled={busy !== null || !choice[question.id]}
+                        className="rounded-lg border border-teal-600 px-3 py-2 text-sm font-medium text-teal-700 hover:bg-teal-50 disabled:opacity-50 dark:text-teal-300 dark:hover:bg-teal-900/20"
+                      >
+                        Gắn vào bài
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <label className="relative flex-1">
+              <span className="sr-only">Tìm bài</span>
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Tìm bài hoặc chương..."
+                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-4 text-sm text-slate-800 outline-none focus:border-teal-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+              />
+            </label>
+            <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+              <input
+                type="checkbox"
+                checked={reviewOnly}
+                onChange={(event) => setReviewOnly(event.target.checked)}
+                className="accent-teal-600"
+              />
+              Chỉ bài có câu cần xem lại
+            </label>
+          </div>
+
+          {!loading && !error && chapters.length === 0 && (
+            <p className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">Không có bài phù hợp.</p>
+          )}
+
+          {chapters.map(([id, chapter]) => (
+            <section key={id} className="rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/50">
+              <h2 className="border-b border-slate-200 px-4 py-3 text-sm font-semibold text-slate-800 dark:border-slate-700 dark:text-slate-100">
+                <span className="mr-2 text-teal-700 dark:text-teal-300">{chapter.grade}</span>
+                {chapter.name}
+              </h2>
+              <ul className="divide-y divide-slate-100 dark:divide-slate-700/60">
+                {chapter.rows.map((row) => (
+                  <li key={row.theory_id}>
+                    <Link
+                      href={`/admin/knowledge-links/${row.theory_id}`}
+                      className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-slate-50 dark:hover:bg-slate-700/40"
+                    >
+                      <span className="min-w-0 flex-1 text-slate-800 dark:text-slate-100">{labels.get(row.theory_id)}</span>
+                      {!row.is_published && <span className="text-xs text-slate-500 dark:text-slate-400">chưa có bài giảng</span>}
+                      {Boolean(row.low_confidence_count) && (
+                        <span className="text-xs text-amber-700 dark:text-amber-300">{row.low_confidence_count} cần xem lại</span>
+                      )}
+                      <span className={`w-16 text-right tabular-nums ${row.question_count ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400'}`}>
+                        {row.question_count || 0} câu
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
         </div>
       </div>
-    </>
+    </MathProvider>
   )
 }

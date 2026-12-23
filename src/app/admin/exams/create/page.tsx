@@ -17,6 +17,7 @@ import {
 } from '@/lib/exam/scoring'
 import type { ScoringProfile } from '@/lib/exam/scoring'
 import { partNumberForType } from '@/lib/exam/parts'
+import { SGK_ID_PATTERN } from '@/lib/theories/sgk-tree'
 import type { ExamMode } from '@/types'
 
 /**
@@ -242,11 +243,12 @@ export default function CreateExamPage() {
 
   useEffect(() => {
     const load = async () => {
+      // Ngân hàng câu hỏi chỉ xếp theo cây cũ; nhánh SGK là của `/learn`.
       const [sourceRes, topicRes, categoryRes, sectionRes, subsectionRes] = await Promise.all([
         supabase.from('questions').select('source_exam').not('source_exam', 'is', null).order('source_exam'),
-        supabase.from('topics').select('id, name').order('order_index'),
-        supabase.from('categories').select('id, name, topic_id').order('order_index'),
-        supabase.from('sections').select('id, name, category_id, topic_id').order('order_index'),
+        supabase.from('topics').select('id, name').not('id', 'like', SGK_ID_PATTERN).order('order_index'),
+        supabase.from('categories').select('id, name, topic_id').not('id', 'like', SGK_ID_PATTERN).order('order_index'),
+        supabase.from('sections').select('id, name, category_id, topic_id').not('id', 'like', SGK_ID_PATTERN).order('order_index'),
         supabase.from('subsections').select('id, name, section_id').order('order_index'),
       ])
       setSources([...new Set((sourceRes.data || []).map(row => row.source_exam).filter(Boolean))] as string[])

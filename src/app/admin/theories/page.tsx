@@ -6,7 +6,7 @@ import { AdminHeader } from '@/components/admin'
 import Link from 'next/link'
 import {
   BookOpen, Plus, Search, Star, CheckCircle, Clock,
-  Filter, ChevronDown, BookMarked
+  Filter, ChevronDown, BookMarked, FileQuestion
 } from 'lucide-react'
 import type { Theory } from '@/types/theories'
 
@@ -30,12 +30,21 @@ interface TaxonomyItem {
   name: string
 }
 
+type StatusFilter = 'all' | 'published' | 'draft' | 'empty'
+
+/** Khung bài sinh từ cây SGK (migration 20261224) mà chưa ai soạn. Đếm chung với bản
+    nháp thì 82 bài trống che mất vài bản nháp thật đang chờ duyệt. */
+function lessonStatus(theory: { id: string; is_published: boolean; content_md?: string | null }) {
+  if (theory.is_published) return 'published'
+  return theory.id.startsWith('outline-') && !theory.content_md?.trim() ? 'empty' : 'draft'
+}
+
 export default function TheoriesListPage() {
   const supabase = createClient()
   const [theories, setTheories] = useState<TheoryWithSection[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
-  const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft'>('all')
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
   const [topicFilter, setTopicFilter] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
   const [sectionFilter, setSectionFilter] = useState('')
@@ -77,8 +86,9 @@ export default function TheoriesListPage() {
   }
 
   const totalCount = theories.length
-  const publishedCount = theories.filter(t => t.is_published).length
-  const draftCount = theories.filter(t => !t.is_published).length
+  const publishedCount = theories.filter(t => lessonStatus(t) === 'published').length
+  const draftCount = theories.filter(t => lessonStatus(t) === 'draft').length
+  const emptyCount = theories.filter(t => lessonStatus(t) === 'empty').length
 
   const filteredCategories = topicFilter
     ? categories.filter(c => c.topic_id === topicFilter)
@@ -91,11 +101,7 @@ export default function TheoriesListPage() {
       : sections
 
   const filteredTheories = theories
-    .filter(t => {
-      if (statusFilter === 'published') return t.is_published
-      if (statusFilter === 'draft') return !t.is_published
-      return true
-    })
+    .filter(t => statusFilter === 'all' || lessonStatus(t) === statusFilter)
     .filter(t => {
       if (sectionFilter) return t.section_id === sectionFilter
       if (categoryFilter) return t.sections?.categories?.id === categoryFilter
@@ -123,7 +129,7 @@ export default function TheoriesListPage() {
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-4 sm:p-6">
         <div className="max-w-6xl mx-auto">
           {/* Stats */}
-          <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
             <button
               onClick={() => setStatusFilter('all')}
               className={`p-4 rounded-xl border transition-all text-left ${
@@ -159,6 +165,18 @@ export default function TheoriesListPage() {
               <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400 mb-1" />
               <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{draftCount}</p>
               <p className="text-xs text-slate-500 dark:text-slate-400">Bản nháp</p>
+            </button>
+            <button
+              onClick={() => setStatusFilter('empty')}
+              className={`p-4 rounded-xl border transition-all text-left ${
+                statusFilter === 'empty'
+                  ? 'bg-slate-100 dark:bg-slate-800 border-slate-400 dark:border-slate-500 ring-2 ring-slate-500/30'
+                  : 'bg-white dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500'
+              }`}
+            >
+              <FileQuestion className="w-5 h-5 text-slate-500 dark:text-slate-400 mb-1" />
+              <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{emptyCount}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Chưa có nội dung</p>
             </button>
           </div>
 
@@ -246,7 +264,9 @@ export default function TheoriesListPage() {
           ) : (
             /* Theory Cards */
             <div className="space-y-3">
-              {filteredTheories.map(theory => (
+              {filteredTheories.map(theory => {
+                const empty = lessonStatus(theory) === 'empty'
+                return (
                 <Link
                   key={theory.id}
                   href={`/admin/theories/${theory.id}/edit`}
@@ -267,12 +287,14 @@ export default function TheoriesListPage() {
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
                           theory.is_published
                             ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
-                            : 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300'
+                            : empty
+                              ? 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                              : 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300'
                         }`}>
                           {theory.is_published ? (
                             <><CheckCircle className="w-3 h-3" /> Đã xuất bản</>
                           ) : (
-                            <><Clock className="w-3 h-3" /> Bản nháp</>
+                            <><Clock className="w-3 h-3" /> {empty ? 'Chưa có nội dung' : 'Bản nháp'}</>
                           )}
                         </span>
                         {/* Section name */}
@@ -292,7 +314,8 @@ export default function TheoriesListPage() {
                     <ChevronDown className="w-5 h-5 text-slate-400 -rotate-90 flex-shrink-0 mt-1" />
                   </div>
                 </Link>
-              ))}
+                )
+              })}
             </div>
           )}
         </div>

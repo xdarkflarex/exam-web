@@ -84,7 +84,7 @@ Access tier của học sinh:
 
 ### Kiến thức và động lực học
 
-- `/learn`: workspace lý thuyết + knowledge block + skill tree + homework liên quan.
+- `/learn`: toàn bộ khung sách giáo khoa (lớp → chương → bài), kể cả bài chưa có bài giảng; lý thuyết, knowledge block, mức nắm vững và homework liên quan. Xem `SGK_TREE.md`.
 - `/learn/map` và `/learn/theories/[id]`: route tương thích, redirect về `/learn` với query phù hợp.
 - `/bookmarks`, `/badges`, `/goals`, `/leaderboard`: bookmark câu hỏi, huy hiệu, mục tiêu và xếp hạng.
 
@@ -96,7 +96,7 @@ Access tier của học sinh:
 | Ngân hàng câu hỏi | `/admin/questions`, `/admin/questions/sources`, `/admin/questions/essay/new`, editor, media, taxonomy/tag/filter, rubric tự luận |
 | Đề thi | `/admin/exams`, create, detail, questions, publish (kèm bảng "Link làm bài cho khách": tạo, sao chép, thu hồi), results (bài của khách có nhãn "Khách") |
 | Homework | `/admin/homework`, create, detail, assign, results, knowledge targets |
-| Kiến thức | `/admin/theories`, new/edit/import/export/edges, `/admin/knowledge-links` |
+| Kiến thức | `/admin/theories`, new/edit/import/export/edges; `/admin/knowledge-links`: cây SGK với số câu mỗi bài, câu cần xem lại, câu chưa có bài, chuyển câu sang bài khác, gắn lại toàn bộ |
 | Người học | `/admin/students`, detail, `/admin/users`, `/admin/classes` |
 | Analytics | `/admin/analytics`: bốn tab Tổng quan, Học sinh, Đề thi, Bài tập; lọc theo lớp, loại đề, thời gian (nằm trên URL), so với kỳ trước, xuất Excel/CSV. Bài tập về nhà có tab riêng, không gộp điểm với `simulation/practice`. Lượt trả lời không quá 10% số câu tính là "bỏ trắng": vẫn đếm là đã nộp, không tính vào trung vị. `/admin/reports`: bốn loại báo cáo có xem trước |
 | Nội dung | posts, calendar, announcements, landing sections, media |

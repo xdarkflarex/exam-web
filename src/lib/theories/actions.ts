@@ -16,10 +16,10 @@ import type {
   QuestionKnowledgeLink,
   KnowledgeLinkType,
   KnowledgeLinkSource,
-  TheoryQuestionCoverage,
   BlockQuestionCoverage,
 } from '@/types/theories'
 import { resolveCognitiveLevel, CognitiveLevel } from './cognitive'
+import type { SgkTreeRow } from './sgk-tree'
 
 // ==============================================
 // THEORIES CRUD
@@ -457,14 +457,49 @@ export async function bulkMapQuestionsToKnowledge(params: {
   return Number(data || 0)
 }
 
-/** Báo cáo coverage toàn bộ theory (số câu đã map) */
-export async function getTheoryCoverage() {
+/** Cây SGK kèm số câu mỗi bài. Số câu chỉ có khi người gọi là quản trị. */
+export async function getSgkTree() {
   const supabase = createClient()
-  const { data, error } = await supabase
-    .from('v_theory_question_coverage')
-    .select('*')
+  const { data, error } = await supabase.rpc('get_sgk_tree')
   if (error) throw error
-  return (data || []) as TheoryQuestionCoverage[]
+  return (data || []) as SgkTreeRow[]
+}
+
+/**
+ * Xếp lại toàn bộ câu vào bài SGK theo quy tắc, giữ nguyên liên kết chính gắn tay.
+ * Server chạy từng lô (giới hạn 8 giây mỗi lệnh), nên gọi lặp tới khi hết.
+ */
+export async function syncSgkQuestionLinks(onProgress?: (processed: number) => void) {
+  const supabase = createClient()
+  let afterId: string | null = null
+  let processed = 0
+  let changed = 0
+  for (;;) {
+    const { data, error } = await supabase.rpc('sync_sgk_question_links', { p_after_id: afterId })
+    if (error) throw error
+    const batch = data as { processed: number; changed: number; last_id: string | null; done: boolean }
+    processed += batch.processed
+    changed += batch.changed
+    onProgress?.(processed)
+    if (batch.done || !batch.last_id) return { processed, changed }
+    afterId = batch.last_id
+  }
+}
+
+export interface UnplacedQuestion { id: string; content: string }
+
+/** Câu chưa có bài SGK nào: quy tắc không đủ căn cứ nên để trống cho giáo viên chọn. */
+export async function getUnplacedQuestions(limit = 20) {
+  const supabase = createClient()
+  const { data, error, count } = await supabase
+    .from('questions')
+    .select('id, content, question_knowledge_links!left(id)', { count: 'exact' })
+    .eq('question_knowledge_links.link_type', 'primary')
+    .is('question_knowledge_links', null)
+    .order('id')
+    .limit(limit)
+  if (error) throw error
+  return { total: count ?? 0, questions: (data || []) as unknown as UnplacedQuestion[] }
 }
 
 /** Báo cáo coverage theo block cho một theory */

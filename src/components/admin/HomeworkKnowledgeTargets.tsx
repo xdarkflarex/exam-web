@@ -4,9 +4,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { BrainCircuit, Loader2, Plus, Trash2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { getBlockStyle } from '@/lib/theories/block-style'
+import { sgkLessonLabels, type SgkTreeRow } from '@/lib/theories/sgk-tree'
+import LessonSelect from '@/components/admin/LessonSelect'
 import type { BlockType } from '@/types/theories'
 
-interface TheoryOption { id: string; title: string }
 interface BlockOption { id: string; theory_id: string; title: string | null; block_type: BlockType }
 interface TargetRow {
   id: string
@@ -18,7 +19,7 @@ interface TargetRow {
 
 export default function HomeworkKnowledgeTargets({ homeworkId }: { homeworkId: string }) {
   const supabase = useMemo(() => createClient(), [])
-  const [theories, setTheories] = useState<TheoryOption[]>([])
+  const [tree, setTree] = useState<SgkTreeRow[]>([])
   const [blocks, setBlocks] = useState<BlockOption[]>([])
   const [targets, setTargets] = useState<TargetRow[]>([])
   const [theoryId, setTheoryId] = useState('')
@@ -30,13 +31,15 @@ export default function HomeworkKnowledgeTargets({ homeworkId }: { homeworkId: s
   const load = async () => {
     setLoading(true)
     const [theoryRes, blockRes, targetRes] = await Promise.all([
-      supabase.from('theories').select('id, title').eq('is_published', true).order('title'),
+      /* Cả cây sách, không chỉ bài đã xuất bản: giao bài tập cho một bài không cần chờ
+         soạn xong bài giảng. */
+      supabase.rpc('get_sgk_tree'),
       supabase.from('knowledge_blocks').select('id, theory_id, title, block_type').order('order_index'),
       supabase.from('homework_knowledge_targets').select('*').eq('homework_id', homeworkId).order('created_at'),
     ])
     const firstError = theoryRes.error || blockRes.error || targetRes.error
     setError(firstError?.message || null)
-    setTheories((theoryRes.data || []) as TheoryOption[])
+    setTree((theoryRes.data || []) as SgkTreeRow[])
     setBlocks((blockRes.data || []) as BlockOption[])
     setTargets((targetRes.data || []) as TargetRow[])
     setLoading(false)
@@ -74,7 +77,8 @@ export default function HomeworkKnowledgeTargets({ homeworkId }: { homeworkId: s
   }
 
   const filteredBlocks = blocks.filter(block => block.theory_id === theoryId)
-  const theoryName = (id: string) => theories.find(theory => theory.id === id)?.title || id
+  const labels = useMemo(() => sgkLessonLabels(tree), [tree])
+  const theoryName = (id: string) => labels.get(id) || id
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800">
@@ -88,11 +92,8 @@ export default function HomeworkKnowledgeTargets({ homeworkId }: { homeworkId: s
       {error && <p className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {loading ? <Loader2 className="mx-auto my-8 h-6 w-6 animate-spin" /> : (
         <>
-          <div className="grid gap-2 lg:grid-cols-[1fr_1fr_auto]">
-            <select value={theoryId} onChange={event => { setTheoryId(event.target.value); setBlockId('') }} className="rounded-lg border px-3 py-2 text-sm dark:bg-slate-900">
-              <option value="">Chọn bài lý thuyết</option>
-              {theories.map(theory => <option key={theory.id} value={theory.id}>{theory.title}</option>)}
-            </select>
+          <div className="grid gap-2 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
+            <LessonSelect tree={tree} value={theoryId} onChange={id => { setTheoryId(id); setBlockId('') }} />
             <select value={blockId} onChange={event => setBlockId(event.target.value)} disabled={!theoryId} className="rounded-lg border px-3 py-2 text-sm disabled:opacity-50 dark:bg-slate-900">
               <option value="">Toàn bài lý thuyết</option>
               {filteredBlocks.map(block => <option key={block.id} value={block.id}>{block.title || '(Không tiêu đề)'}</option>)}
