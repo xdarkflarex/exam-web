@@ -31,7 +31,7 @@ Không có generated TypeScript Database types, nên `supabase.from('...')` và 
 | `classes` | Lớp học và `teacher_id` |
 | `site_settings` | Landing config, admin settings, feature flags |
 | `enrollment_registrations` | Đơn đăng ký học và trạng thái tạo account |
-| `admin_otp_codes` | OTP admin; hiện lưu code và trạng thái sử dụng |
+| `admin_otp_codes` | Bước hai của admin; `otp_code` = `v1:<số lượt còn>:<hmac>`, không giữ mã trần. Chỉ server (service role) đọc ghi; `20261223` thu quyền của `anon`/`authenticated` |
 
 Role model trong code là `student | teacher | admin`, nhưng snapshot/policy/API chưa đồng nhất. Không thêm policy dựa trên giả định role trước khi chốt model.
 

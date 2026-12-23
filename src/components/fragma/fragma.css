@@ -357,6 +357,71 @@ html.dark .fg-tab:has(input:checked) {
   from { transform: scaleX(0); }
 }
 
+/* ── Ô nhập mã (Cipher OTP) ── */
+.fg-code-cell {
+  display: grid;
+  place-items: center;
+  height: 3.5rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 0.875rem;
+  background-color: var(--background-raised);
+  color: var(--foreground);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color var(--mm-motion-fast) ease,
+    box-shadow var(--mm-motion-fast) ease;
+}
+
+.fg-code-cell[data-filled] { border-color: var(--accent); }
+
+/* Hỏi tiêu điểm bằng CSS, không qua state: `autoFocus` chạy trước khi React gắn
+   vào nên sự kiện focus đầu tiên bị lỡ. */
+.fg-code:has(.fg-code-input:focus) .fg-code-cell[data-active] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.fg-code-cell > b {
+  font-weight: 700;
+  animation: fg-code-digit 0.28s var(--mm-ease-out);
+}
+
+.fg-code-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: text;
+  /* Dưới 16px thì Safari trên iPhone tự phóng to trang khi chạm vào ô nhập. */
+  font-size: 16px;
+}
+
+.fg-code[data-phase='busy'] .fg-code-cell { opacity: 0.6; }
+
+.fg-code[data-phase='error'] .fg-code-cell { border-color: #e11d48; }
+.fg-code[data-phase='error'] .fg-code-row { animation: fg-code-shake 0.36s ease; }
+
+.fg-code[data-phase='success'] .fg-code-cell {
+  border-color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 16%, var(--background-raised));
+  animation: fg-code-sweep 0.42s var(--mm-ease-out) calc(var(--fg-i) * 50ms) both;
+}
+
+@keyframes fg-code-digit {
+  from { opacity: 0.2; transform: translateY(0.35em); }
+}
+
+@keyframes fg-code-shake {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+@keyframes fg-code-sweep {
+  40% { transform: translateY(-6px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Chỉ báo đang tải: giữ chuyển động nhưng chậm lại, cùng quy ước với
      `.animate-spin` trong `globals.css`. */

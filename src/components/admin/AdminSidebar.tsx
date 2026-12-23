@@ -145,7 +145,7 @@ export default function AdminSidebar() {
           onClick={() => setMobileOpen(false)}
           aria-current={active ? 'page' : undefined}
           className={`
-            fg-rail-item relative flex items-center gap-3 rounded-xl py-2.5 pr-3 transition-colors duration-200
+            fg-rail-item relative flex scroll-my-12 items-center gap-3 rounded-xl py-2.5 pr-3 transition-colors duration-200
             ${item.child ? 'pl-8' : 'pl-3 sm:pl-4'}
             ${active
               ? 'text-teal-800 dark:text-teal-300 font-medium'
@@ -207,7 +207,7 @@ export default function AdminSidebar() {
                   type="button"
                   onClick={() => toggleGroup(group.id)}
                   aria-expanded={open}
-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-[11px] font-bold uppercase tracking-[0.14em] text-slate-600 transition-colors hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 whitespace-nowrap text-left text-[11px] font-bold uppercase tracking-[0.1em] text-slate-600 transition-colors hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
                 >
                   {group.label}
                   {hidden > 0 && <CountBadge count={hidden} text="việc chờ trong nhóm này" />}

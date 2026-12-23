@@ -10,8 +10,13 @@ import {
 } from '@/lib/auth/next-path'
 // Cũng thuần: chỉ import `src/lib/session/constants.ts`.
 import { isAssessmentEntryPath } from '@/lib/session/activity-heartbeat'
-// Thuần, không import gì.
+// Hai module dưới đây thuần, không import gì.
 import { supabaseAuthCookieNames } from '@/lib/auth/supabase-auth-cookies'
+import {
+  ADMIN_2FA_COOKIE,
+  isTwoFactorValid,
+  sessionIdFromAccessToken,
+} from '@/lib/auth/admin-2fa'
 
 // ============================================
 // Session Timeout Constants (duplicated for middleware - cannot import from lib)
@@ -29,9 +34,6 @@ const SESSION_COOKIE_KEYS = {
   LAST_ACTIVE_AT: 'session_last_active_at',
   SESSION_START_AT: 'session_start_at',
 } as const
-
-// Admin 2FA cookie name
-const ADMIN_2FA_COOKIE = 'admin_2fa_verified'
 
 // Dòng site_settings chứa cấu hình khu quản trị.
 const ADMIN_SETTINGS_KEY = 'admin.settings'
@@ -219,9 +221,16 @@ export async function middleware(request: NextRequest) {
    * Mọi lần đăng nhập mới (mật khẩu, Google, đăng ký, link xác nhận email) đều đi
    * qua `/login`, `/signup` hoặc `/auth/callback` lúc chưa có phiên, nên dọn ở
    * ba chỗ đó là đủ. Phiên còn sống thì không đụng: phiên treo thật vẫn phải hết.
+   *
+   * Cookie bước hai của admin dọn cùng lúc. Nó buộc vào phiên cũ nên đằng nào
+   * cũng hết tác dụng; nút đăng xuất không xoá được vì cookie này `httpOnly`.
    */
   const withoutStaleSessionTimestamps = (res: NextResponse) => {
-    for (const name of [SESSION_COOKIE_KEYS.LAST_ACTIVE_AT, SESSION_COOKIE_KEYS.SESSION_START_AT]) {
+    for (const name of [
+      SESSION_COOKIE_KEYS.LAST_ACTIVE_AT,
+      SESSION_COOKIE_KEYS.SESSION_START_AT,
+      ADMIN_2FA_COOKIE,
+    ]) {
       if (request.cookies.has(name)) res.cookies.delete(name)
     }
     return res
@@ -453,6 +462,7 @@ export async function middleware(request: NextRequest) {
     const redirectResponse = NextResponse.redirect(new URL(target, request.url))
     redirectResponse.cookies.delete(SESSION_COOKIE_KEYS.LAST_ACTIVE_AT)
     redirectResponse.cookies.delete(SESSION_COOKIE_KEYS.SESSION_START_AT)
+    redirectResponse.cookies.delete(ADMIN_2FA_COOKIE)
     const cookieNames = request.cookies.getAll().map(cookie => cookie.name)
     for (const name of supabaseAuthCookieNames(cookieNames)) {
       redirectResponse.cookies.delete(name)
@@ -515,8 +525,6 @@ export async function middleware(request: NextRequest) {
   }
 
   if (isAdminRoute && userRole === 'admin') {
-    const is2FAVerified = request.cookies.get(ADMIN_2FA_COOKIE)?.value === 'true'
-
     // Check if OTP requirement is disabled in site settings.
     // Dùng lại `adminSettingsValue` đã đọc phía trên — cùng một dòng, cùng một
     // request. Đọc lỗi ở trên để lại `null`, và `null` giữ OTP BẬT (fail-safe),
@@ -537,6 +545,16 @@ export async function middleware(request: NextRequest) {
       }
       return response
     }
+
+    // Cookie bước hai là chữ ký buộc vào đúng người và đúng phiên Supabase này.
+    // `getUser()` ở đầu hàm đã kiểm token, nên ở đây chỉ còn đọc claim.
+    const { data: { session } } = await supabase.auth.getSession()
+    const is2FAVerified = await isTwoFactorValid(
+      process.env.SUPABASE_SERVICE_KEY,
+      request.cookies.get(ADMIN_2FA_COOKIE)?.value,
+      { userId: accountUser.id, sessionId: sessionIdFromAccessToken(session?.access_token) },
+      Date.now()
+    )
 
     if (isVerifyOtpPage) {
       // Already verified - redirect to admin dashboard

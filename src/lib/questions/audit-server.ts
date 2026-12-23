@@ -15,6 +15,7 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
+import { sessionIdFromAccessToken } from '../auth/admin-2fa.ts'
 import { readQuestionAuditFlags, type QuestionAuditFlags } from './audit-config.ts'
 
 export function json(body: Record<string, unknown>, status = 200) {
@@ -23,6 +24,9 @@ export function json(body: Record<string, unknown>, status = 200) {
 
 export interface AdminContext {
   userId: string
+  email: string | null
+  /** Phiên Supabase đang gọi; bước OTP buộc cookie vào đúng phiên này. */
+  sessionId: string | null
   /** Client bypass RLS. Chỉ tồn tại sau khi đã kiểm role admin. */
   admin: SupabaseClient
   flags: QuestionAuditFlags
@@ -115,9 +119,23 @@ async function guard({
     }
   }
 
+  // `getUser()` ở trên đã hỏi Supabase và token được nhận, nên đọc claim là đủ.
+  const {
+    data: { session },
+  } = await supabase.auth.getSession()
+
   const admin = createClient(url, serviceKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   })
 
-  return { ok: true, ctx: { userId: user.id, admin, flags } }
+  return {
+    ok: true,
+    ctx: {
+      userId: user.id,
+      email: user.email ?? null,
+      sessionId: sessionIdFromAccessToken(session?.access_token),
+      admin,
+      flags,
+    },
+  }
 }

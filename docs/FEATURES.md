@@ -90,7 +90,7 @@ Access tier của học sinh:
 | Homework | `/admin/homework`, create, detail, assign, results, knowledge targets |
 | Kiến thức | `/admin/theories`, new/edit/import/export/edges, `/admin/knowledge-links` |
 | Người học | `/admin/students`, detail, `/admin/users`, `/admin/classes` |
-| Analytics | `/admin/analytics` là workspace kết quả lớp cho `simulation/practice` (không gộp homework), có điểm trung vị, hàng chờ tự luận và drill-down; `/admin/reports`, attempt detail |
+| Analytics | `/admin/analytics`: bốn tab Tổng quan, Học sinh, Đề thi, Bài tập; lọc theo lớp, loại đề, thời gian (nằm trên URL), so với kỳ trước, xuất Excel/CSV. Bài tập về nhà có tab riêng, không gộp điểm với `simulation/practice`. Lượt trả lời không quá 10% số câu tính là "bỏ trắng": vẫn đếm là đã nộp, không tính vào trung vị. `/admin/reports`: bốn loại báo cáo có xem trước |
 | Nội dung | posts, calendar, announcements, landing sections, media |
 | Tuyển sinh | `/admin/enrollments`, duyệt và tạo tài khoản tạm |
 | Hệ thống | settings, feature access, OTP admin, LaTeX templates, feedback |

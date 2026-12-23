@@ -1623,6 +1623,34 @@ hai bảng (không mất dữ liệu). Tắt Anonymous Sign-ins.
 Sau khi nạp xong: sửa dòng trạng thái đầu mục này kèm ngày, và dòng `20261213` ở
 mục 0.
 
+## 8quattuorvicies. Nạp `20261223_admin_otp_lockdown.sql` — khoá bảng mã OTP của admin
+
+`admin_otp_codes` đang để RLS tắt và cho `anon` đọc, ghi, sửa, xoá. Migration bật
+RLS và thu quyền, chỉ còn server chạm được. Không đổi cấu trúc, không xoá dòng nào.
+
+### Thứ tự
+
+1. **Deploy code trước.** Code cũ đọc bảng bằng phiên người dùng; áp migration sớm
+   mà OTP đang bật là không admin nào nhận được mã.
+2. Chạy `supabase/preflight/20261223_admin_otp_lockdown_preflight.sql`. Cần
+   `service_role_du_quyen = true` và `policy_dang_co = 0`.
+3. Áp `supabase/migrations/20261223_admin_otp_lockdown.sql`.
+4. Chạy postflight, phải thấy `DAT`. Rồi gọi REST bằng anon key như ghi ở cuối file
+   đó: phải ra 401.
+
+Đã thử trên Postgres và PostgREST cục bộ ngày 2026-12-23: trước và sau migration,
+luồng gửi và nhập mã chạy như nhau; `anon` bị từ chối 42501.
+
+### Bật OTP lần đầu
+
+Đặt `RESEND_API_KEY`, `EMAIL_FROM` rồi vào `/admin/settings` gạt công tắc. Trang gửi
+thử một mã ngay và không cho bật nếu gửi hỏng. Thấy mã trong hộp thư rồi mới bấm Lưu.
+Lỡ khoá cửa: sửa `site_settings`, dòng `admin.settings`, `requireAdminOTP` thành
+`false` trong Supabase Studio.
+
+Đổi `SUPABASE_SERVICE_KEY` làm mọi cookie bước hai hết hiệu lực: admin nhập mã lại
+một lần, không cần làm gì thêm.
+
 ## 9. Database troubleshooting
 
 Không chạy các setup guide cũ. Trước khi debug UI, xác nhận:
