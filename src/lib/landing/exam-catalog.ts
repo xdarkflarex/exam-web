@@ -113,7 +113,9 @@ export interface ExamBadges {
  * suy đoán; chỉ nói "không bấm giờ", điều mà cột `duration` chứng minh được.
  */
 export function examBadges(exam: CatalogExam): ExamBadges {
-  const mode = (exam.exam_mode || 'simulation') === 'practice' ? 'Ôn tập' : 'Thi thử'
+  // Từ 20261225 một đề thi làm được cả Thi thử lẫn Ôn tập, tuỳ cấu hình mà `anon` không đọc
+  // được. Nhãn nói loại đề, không hứa chế độ nào.
+  const mode = (exam.exam_mode || 'simulation') === 'practice' ? 'Ôn tập' : 'Đề thi'
   const grade =
     exam.grade === undefined ? null : exam.grade === null ? 'Mọi lớp' : `Lớp ${exam.grade}`
   const note = mode === 'Ôn tập' && exam.duration === 0 ? 'Không bấm giờ' : null

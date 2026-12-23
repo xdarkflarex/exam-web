@@ -125,8 +125,9 @@ export default function GoalsPage() {
       if (attemptsError) {
         setStatsError(logger.supabaseError('fetch goal stats', attemptsError))
       } else if (attemptsData && attemptsData.length > 0) {
-        const scores = attemptsData.map(a => a.score || 0)
-        const avgScore = scores.reduce((a, b) => a + b, 0) / scores.length
+        // Bài chưa có điểm (chờ chấm, hoặc Ôn tập đề toàn tự luận) không phải 0 điểm.
+        const scores = attemptsData.filter(a => a.score !== null).map(a => Number(a.score))
+        const avgScore = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0
 
         // Exams this week
         const weekAgo = new Date()

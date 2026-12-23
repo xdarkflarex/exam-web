@@ -14,6 +14,7 @@ import {
   fromDateInput,
   fromDateTimeInput,
 } from '@/lib/exam/exam-schedule'
+import { practiceBlocker } from '@/lib/exam/attempt-mode'
 
 interface ExamConfig {
   id: string
@@ -361,6 +362,11 @@ export default function ExamPublishPage() {
   }
 
   const practiceExam = isPracticeExam(exam?.exam_mode)
+  const practiceBlockedBy = practiceBlocker({
+    showResults: showResultsImmediately,
+    allowReview,
+    hasSchedule: Boolean(startTime || endTime),
+  })
 
   /* So bằng chuỗi 'YYYY-MM-DD' được vì định dạng đó sắp theo thứ tự từ điển
      trùng với thứ tự thời gian. Chỉ cảnh báo, không chặn lưu: giáo viên có thể
@@ -621,7 +627,7 @@ export default function ExamPublishPage() {
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   {practiceExam
                     ? 'Học sinh luyện lại bao nhiêu lần tuỳ ý.'
-                    : 'Hết số lượt này là học sinh không vào làm được nữa.'}
+                    : 'Tính chung lượt Thi thử và lượt Ôn tập. Hết số lượt này là học sinh không vào làm được nữa.'}
                 </p>
               </div>
               <div className="flex flex-col justify-center">
@@ -654,6 +660,24 @@ export default function ExamPublishPage() {
               </div>
             </div>
           </div>
+
+          {/* 20261225: đề thi làm được hai chế độ, nhưng chỉ khi không còn gì phải giữ kín.
+              Nói ngay ở đây vì ba ô bên trên quyết định điều đó mà nhìn không ra. */}
+          {!practiceExam && (
+            <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600 dark:bg-slate-900 dark:text-slate-300">
+              {practiceBlockedBy === null ? (
+                <>
+                  <strong>Chế độ làm bài:</strong> học sinh chọn Thi thử (có đồng hồ) hoặc Ôn tập (không đồng hồ,
+                  tự đối chiếu tự luận) trước khi vào đề.
+                </>
+              ) : (
+                <>
+                  <strong>Chế độ làm bài:</strong> chỉ Thi thử, vì đề {practiceBlockedBy}. Nộp bài Ôn tập là thấy đáp
+                  án, nên Ôn tập chỉ mở khi đề hiện kết quả, cho xem lại và không đặt khung giờ.
+                </>
+              )}
+            </p>
+          )}
 
           {/* Ai được làm đề — xem AUDIENCE_OPTIONS ở đầu file. */}
           <div className="pt-6 border-t border-slate-200 dark:border-slate-700">

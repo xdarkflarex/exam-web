@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/client'
 import { describeAttemptLoadError } from '@/lib/exam/attempt-errors'
+import { readAttemptMode, type AttemptMode } from '@/lib/exam/attempt-mode'
 import { displayPartNumber } from '@/lib/exam/parts'
 import type { Answer, ExamData, ExamMeta, Question } from '@/types'
 
@@ -8,11 +9,14 @@ interface ExamAttemptQuestionBundleExam {
   title: string
   duration: number
   subject: string
+  /** LOẠI ĐỀ. Muốn biết lượt này đang làm kiểu gì thì dùng `bundleAttemptMode`. */
   exam_mode: string
 }
 
 interface ExamAttemptQuestionBundleAttempt {
   id: string
+  /** Cách làm của lượt này (20261225). RPC cũ không có khoá này. */
+  attempt_mode?: string | null
   status: string
   grading_status: string
   total_questions: number | null
@@ -65,6 +69,14 @@ export interface ExamAttemptQuestionBundle {
   attempt: ExamAttemptQuestionBundleAttempt
   questions: ExamAttemptQuestionRow[]
   student_answers: ExamAttemptStudentAnswerRow[]
+}
+
+/**
+ * Chế độ của lượt làm. Database chưa nạp 20261225 thì mỗi đề chỉ có một chế độ, nên
+ * loại đề chính là chế độ của lượt.
+ */
+export function bundleAttemptMode(bundle: ExamAttemptQuestionBundle): AttemptMode | null {
+  return readAttemptMode(bundle.attempt.attempt_mode) ?? readAttemptMode(bundle.exam.exam_mode)
 }
 
 export async function getExamAttemptQuestionBundle(attemptId: string): Promise<{
@@ -149,20 +161,20 @@ export async function getGuestLinkResultBundle(token: string): Promise<{
  */
 export async function getExamQuestionsForStudent(attemptId: string): Promise<{
   examData: ExamData | null
-  examMode: string | null
+  attemptMode: AttemptMode | null
   error: string | null
 }> {
   const { bundle, error } = await getExamAttemptQuestionBundle(attemptId)
   if (error || !bundle) {
     return {
       examData: null,
-      examMode: null,
+      attemptMode: null,
       error: error ? describeAttemptLoadError(error) : 'Không thể tải câu hỏi',
     }
   }
 
   if (bundle.questions.length === 0) {
-    return { examData: null, examMode: bundle.exam.exam_mode, error: 'Đề thi chưa có câu hỏi' }
+    return { examData: null, attemptMode: bundleAttemptMode(bundle), error: 'Đề thi chưa có câu hỏi' }
   }
 
   const examMeta: ExamMeta = {
@@ -211,7 +223,7 @@ export async function getExamQuestionsForStudent(attemptId: string): Promise<{
 
   return {
     examData: { part1, part2, part3, part4, examMeta },
-    examMode: bundle.exam.exam_mode,
+    attemptMode: bundleAttemptMode(bundle),
     error: null,
   }
 }

@@ -1,55 +1,72 @@
 /**
- * Khung dùng chung cho hai danh sách đề: Ôn tập và Thi thử.
+ * Danh sách đề của học sinh: MỘT danh sách cho cả Thi thử và Ôn tập (20261225).
  *
- * Thi công Phase 10 (docs/STUDENT_SKILL_TREE_REDESIGN.md mục 7.5). Trước đây
- * `/student/practice` và `/student/exams` là hai bản chép tay của cùng một trang
- * nên đã trôi khỏi nhau: một bên tách `PRACTICE_FILTERS` thành hằng, một bên viết
- * inline kèm `filterStatus as any`; một bên có icon cạnh `h1`, bên kia không; bên
- * `exams` còn import `Filter` và `AlertCircle` mà không dùng (mục 6.5 và mục 9).
- * Gộp về một component xoá cả bốn khoản nợ đó trong một lần sửa.
+ * Trước bản này có hai trang, `/student/practice` và `/student/exams`, vì chế độ gắn cứng
+ * vào đề. Nay chế độ nằm ở từng lượt làm (`exam_attempts.attempt_mode`): học sinh bấm vào
+ * đề rồi mới chọn, ở `/exam/prepare/:id`. Trang này KHÔNG bắt đầu lượt nào, chỉ dẫn tới
+ * trang đó hoặc mở lại lượt đang dở.
  *
- * KHÔNG gộp phần truy vấn của hai chế độ. `practice` cần biết attempt đang dở để
- * cho "Tiếp tục"; `simulation` đi qua trang chuẩn bị `/exam/prepare/:id` và cố ý
- * không đọc attempt. Gộp query lại nghĩa là chế độ thi thử bắt đầu tải dữ liệu nó
- * không dùng, và bề mặt của một mode rò sang mode kia — điều `AGENTS.md` mục 4
- * cấm. Cái được dùng chung là KHUNG, không phải nguồn dữ liệu.
+ * `exams.exam_mode` ở đây chỉ còn nghĩa là LOẠI ĐỀ: `simulation` có giới hạn lượt và
+ * thường chọn được cả hai chế độ; `practice` chỉ để ôn, không giới hạn lượt. Chế độ thật
+ * sự chọn được do database trả lời ở trang chuẩn bị, trang này không đoán.
  *
- * Ràng buộc ngữ nghĩa của cột thành tích (mục 7.1):
+ * RLS quyết định học sinh thấy đề nào: đề Công khai cho mọi học sinh, đề Riêng cho gói
+ * `full`. Không lọc thêm theo gói ở client.
  *
- *   Đề chưa làm KHÔNG hiện `0%`. "Chưa có kết quả" và "được 0 điểm" là hai
- *   chuyện khác nhau; vẽ vòng 0% cho cả hai là đúng loại nhầm lẫn đã sinh ra lỗi
- *   node emerald "Đã đạt 80%" khi học sinh sai toàn bộ. Đề chưa làm nhận một ô
- *   rỗng có chủ đích, đề được 0 điểm thật thì vẫn vẽ vòng 0%.
+ * Ràng buộc ngữ nghĩa của cột thành tích (docs/STUDENT_SKILL_TREE_REDESIGN.md mục 7.1):
+ *
+ *   Đề chưa làm KHÔNG hiện `0%`. "Chưa có kết quả" và "được 0 điểm" là hai chuyện khác
+ *   nhau; vẽ vòng 0% cho cả hai là đúng loại nhầm lẫn đã sinh ra lỗi node emerald "Đã đạt
+ *   80%" khi học sinh sai toàn bộ. Điểm Thi thử và điểm Ôn tập cũng không trộn vào nhau.
  */
 
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import {
-  BookOpen,
+  AlertTriangle,
   CheckCircle2,
   Clock,
   Eye,
   FileText,
+  Hourglass,
+  Lock,
   Play,
   RotateCcw,
   Search,
-  Timer,
+  Ticket,
   Trophy,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import { describeAttemptError } from '@/lib/exam/attempt-errors'
+import {
+  ATTEMPT_MODE_LABEL,
+  attemptPath,
+  attemptsLeft,
+  readAttemptMode,
+  summarizeAttempts,
+  type AttemptMode,
+  type AttemptSummary,
+} from '@/lib/exam/attempt-mode'
 import ProgressRing from '@/components/viz/ProgressRing'
 import PageHero from '@/components/student/PageHero'
 import PageSkeleton from '@/components/fragma/PageSkeleton'
 import SlidingTabs from '@/components/fragma/SlidingTabs'
 
-export type AssessmentMode = 'practice' | 'simulation'
-
-/** Bốn trạng thái một đề có thể ở, theo góc nhìn của học sinh. */
+/** Lọc theo việc học sinh đã làm gì với đề. */
 type FilterKey = 'all' | 'in_progress' | 'not_started' | 'completed'
+
+/** Lọc theo loại đề. */
+export type ExamKindFilter = 'all' | 'thi' | 'on-tap'
+
+interface OpenAttempt {
+  id: string
+  mode: AttemptMode
+  /** Số câu đã lưu. Chỉ lượt Ôn tập lưu lên server; lượt Thi thử lưu nháp trên máy. */
+  answered: number | null
+  /** Lượt Thi thử đã quá giờ mà chưa nộp. */
+  expired: boolean
+}
 
 interface AssessmentItem {
   id: string
@@ -57,33 +74,45 @@ interface AssessmentItem {
   description: string | null
   subject: string
   duration: number
-  grade: number | null
-  /** Số lần đã nộp. */
-  attemptCount: number
-  /** `null` = chưa có lần nộp nào. KHÁC HẲN `0` = đã nộp và được 0 điểm. */
-  bestScore: number | null
-  /** Chỉ chế độ ôn tập mới theo dõi bài đang làm dở. */
-  inProgressAttemptId: string | null
-  inProgressAnswered: number
-  /**
-   * Lượt NỘP GẦN NHẤT để xem lại — chỉ chế độ ôn tập. Ôn tập trả đáp án và lời
-   * giải ngay sau khi nộp (`get_exam_attempt_questions`), nên trang kết quả của
-   * lượt đó chính là trang "xem lại bài". `null` khi chưa nộp lần nào.
-   */
+  /** Đề chỉ để ôn tập: không đồng hồ, không giới hạn lượt. */
+  practiceOnly: boolean
+  /** Đề Riêng của lớp thầy dạy. */
+  isPrivate: boolean
+  summary: AttemptSummary
+  /** `null` = không giới hạn. */
+  attemptsLeft: number | null
+  maxAttempts: number | null
+  open: OpenAttempt | null
+  /** Lượt nộp gần nhất, để xem lại. Trang kết quả tự áp luật công bố đáp án của đề. */
   reviewAttemptId: string | null
 }
 
-/**
- * `id` và `submit_time` chỉ được đọc ở chế độ ôn tập: `id` để mở lại bài đang
- * làm dở hoặc xem lại bài đã nộp, `submit_time` để biết lượt nào là gần nhất.
- */
 interface AttemptRow {
-  id?: string
+  id: string
   exam_id: string
   score: number | null
   status: string | null
-  submit_time?: string | null
+  grading_status: string | null
+  attempt_mode: string | null
+  start_time: string | null
+  submit_time: string | null
 }
+
+const STATUS_FILTERS: Array<{ value: FilterKey; label: string }> = [
+  { value: 'all', label: 'Tất cả' },
+  { value: 'in_progress', label: 'Đang làm' },
+  { value: 'not_started', label: 'Chưa làm' },
+  { value: 'completed', label: 'Đã làm' },
+]
+
+const KIND_FILTERS: Array<{ value: ExamKindFilter; label: string }> = [
+  { value: 'all', label: 'Mọi đề' },
+  { value: 'thi', label: 'Đề thi' },
+  { value: 'on-tap', label: 'Đề chỉ ôn tập' },
+]
+
+/** Thang điểm của cả hệ thống là 0-10 (docs/SCORING.md). */
+const MAX_SCORE = 10
 
 /** Mốc thời gian để so; thiếu hay hỏng thì xếp cuối, không làm `sort` rối vì NaN. */
 function stamp(value: string | null | undefined): number {
@@ -91,93 +120,16 @@ function stamp(value: string | null | undefined): number {
   return Number.isFinite(parsed) ? parsed : 0
 }
 
-interface ModeConfig {
-  /** Giá trị lọc `exams.exam_mode`. Đây là ranh giới giữa hai miền. */
-  examMode: AssessmentMode
-  /** Nhãn nhỏ phía trên tiêu đề của đầu trang. */
-  kicker: string
-  heading: string
-  tagline: string
-  /** Ký hiệu toán làm hình nền đầu trang — thuần trang trí. */
-  glyph: string
-  searchPlaceholder: string
-  loadingText: string
-  emptyAll: string
-  emptyFiltered: string
-  filters: Array<{ value: FilterKey; label: string }>
-  startLabel: string
-  againLabel: string
-  countLabel: (count: number) => string
-  /** Chế độ có theo dõi bài đang làm dở hay không. */
-  resumable: boolean
-}
-
-const MODES: Record<AssessmentMode, ModeConfig> = {
-  practice: {
-    examMode: 'practice',
-    kicker: 'Luyện tập',
-    heading: 'Ôn tập',
-    tagline: 'Làm bài không giới hạn thời gian, tiến độ được lưu tự động.',
-    glyph: '∫',
-    searchPlaceholder: 'Tìm đề ôn tập...',
-    loadingText: 'Đang tải đề ôn tập...',
-    emptyAll: 'Chưa có đề ôn tập nào dành cho bạn.',
-    emptyFiltered: 'Không có đề ôn tập nào khớp bộ lọc.',
-    filters: [
-      { value: 'all', label: 'Tất cả' },
-      { value: 'in_progress', label: 'Đang làm' },
-      { value: 'not_started', label: 'Chưa làm' },
-      { value: 'completed', label: 'Đã xong' },
-    ],
-    startLabel: 'Bắt đầu',
-    againLabel: 'Làm lại',
-    countLabel: (count) => `Đã làm ${count} lần`,
-    resumable: true,
-  },
-  simulation: {
-    examMode: 'simulation',
-    kicker: 'Đề thi',
-    heading: 'Thi thử',
-    tagline: 'Làm bài có giới hạn thời gian, giống điều kiện thi thật.',
-    glyph: 'f(x)',
-    searchPlaceholder: 'Tìm đề thi thử...',
-    loadingText: 'Đang tải đề thi...',
-    emptyAll: 'Chưa có đề thi thử nào dành cho bạn.',
-    emptyFiltered: 'Không có đề thi nào khớp bộ lọc.',
-    filters: [
-      { value: 'all', label: 'Tất cả' },
-      { value: 'not_started', label: 'Chưa thi' },
-      { value: 'completed', label: 'Đã thi' },
-    ],
-    startLabel: 'Bắt đầu',
-    againLabel: 'Thi lại',
-    countLabel: (count) => `Đã thi ${count} lần`,
-    resumable: false,
-  },
-}
-
-/** Thang điểm của cả hệ thống là 0-10 (docs/SCORING.md). */
-const MAX_SCORE = 10
-
-function readAttemptId(value: unknown): string | null {
-  if (typeof value !== 'object' || value === null || !('attempt_id' in value)) {
-    return null
-  }
-  const attemptId = (value as { attempt_id?: unknown }).attempt_id
-  return typeof attemptId === 'string' && attemptId.length > 0 ? attemptId : null
-}
-
 /** Điểm 0-10 quy sang phần trăm của điểm tối đa. Kẹp lại để dữ liệu xấu không vẽ tràn vòng. */
 function scorePercent(score: number): number {
   return Math.max(0, Math.min(100, Math.round((score / MAX_SCORE) * 100)))
 }
 
-/** Ba trạng thái hiển thị. Dùng cho cả dải màu cạnh ô lẫn huy hiệu trong tiêu đề. */
 type ItemState = 'in_progress' | 'completed' | 'not_started'
 
 function stateOf(item: AssessmentItem): ItemState {
-  if (item.inProgressAttemptId) return 'in_progress'
-  if (item.attemptCount > 0) return 'completed'
+  if (item.open) return 'in_progress'
+  if (item.summary.submitted > 0) return 'completed'
   return 'not_started'
 }
 
@@ -188,41 +140,28 @@ const RAIL: Record<ItemState, string> = {
   not_started: 'var(--border)',
 }
 
-export default function AssessmentListPage({ mode }: { mode: AssessmentMode }) {
-  const config = MODES[mode]
-  const router = useRouter()
+export default function AssessmentListPage({ initialKind = 'all' }: { initialKind?: ExamKindFilter }) {
   const supabase = useMemo(() => createClient(), [])
 
   const [items, setItems] = useState<AssessmentItem[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [filterStatus, setFilterStatus] = useState<FilterKey>('all')
+  const [filterKind, setFilterKind] = useState<ExamKindFilter>(initialKind)
   const [studentGrade, setStudentGrade] = useState<number | null>(null)
-  const [starting, setStarting] = useState<string | null>(null)
-  /* Lỗi lúc mở bài, hiện NGAY TRÊN Ô ĐỀ vừa bấm.
-     Bản cũ chỉ `console.error` rồi thôi — nút quay về trạng thái thường và học
-     sinh không biết chuyện gì vừa xảy ra. */
-  const [startError, setStartError] = useState<{ examId: string; message: string } | null>(null)
 
   const fetchItems = useCallback(async () => {
     setLoading(true)
+    setLoadError(false)
     try {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
 
       /*
-        KHỐI CỦA HỌC SINH LẤY QUA RPC, KHÔNG ĐỌC `profiles.grade`.
-
-        Bản cũ đọc thẳng `profiles.grade`, mà cột đó NULL ở 23/24 hồ sơ (đo
-        2026-09-04) — nên bộ lọc theo lớp ở dưới **chưa bao giờ chạy**, và học
-        sinh lớp 10 vẫn thấy đề thi thử THPT của lớp 12.
-
-        `get_my_grade()` suy khối từ `classes.grade` qua `profiles.class_id` —
-        thứ đã đúng sau `20260907`. Phải là RPC vì RLS trên `classes` không cho
-        phiên học sinh đọc bảng đó (xem `20260908_get_my_grade.sql`).
-
-        Chưa nạp `20260908` thì RPC lỗi, `grade` về `null`, và trang chạy y như
-        trước — không lọc gì. Không nhánh nào hỏng vì thiếu nó.
+        KHỐI CỦA HỌC SINH LẤY QUA RPC, KHÔNG ĐỌC `profiles.grade`: cột đó NULL ở hầu hết
+        hồ sơ. `get_my_grade()` suy khối từ lớp (xem `20260908_get_my_grade.sql`).
+        RPC lỗi thì `grade` về `null` và trang không lọc gì.
       */
       const { data: gradeValue } = await supabase.rpc('get_my_grade')
       const grade = typeof gradeValue === 'number' ? gradeValue : null
@@ -230,81 +169,59 @@ export default function AssessmentListPage({ mode }: { mode: AssessmentMode }) {
 
       let query = supabase
         .from('exams')
-        .select('id, title, description, subject, duration, is_published, created_at, grade')
+        .select('id, title, description, subject, duration, grade, exam_mode, is_public, max_attempts, show_results_immediately, created_at')
         .eq('is_published', true)
-        .eq('exam_mode', config.examMode)
+        .in('exam_mode', ['simulation', 'practice'])
         .order('created_at', { ascending: false })
 
       /*
-        `exams.grade = NULL` nghĩa là ĐỀ CHO MỌI LỚP, không phải "đề bị lỗi".
-
-        Bản cũ dùng `.eq('grade', grade)`, tức loại luôn mọi đề chưa gán lớp.
-        Hiện có 2 đề đã xuất bản mang `grade = NULL` ("Test", "Đề thi thử TN THPT
-        Bãi Cháy lần 1"); bật bộ lọc kiểu cũ là hai đề đó biến mất khỏi TẤT CẢ
-        học sinh cùng lúc — im lặng, và rất khó đoán ra nguyên nhân.
-
-        Khối chưa biết (`grade === null`, 9 học sinh chưa được xếp lớp) thì KHÔNG
-        lọc gì. Giấu nội dung của người mà mình không phân loại nổi là phạt học
-        sinh vì một ô dữ liệu giáo viên chưa kịp điền.
+        `exams.grade = NULL` nghĩa là ĐỀ CHO MỌI LỚP, không phải "đề bị lỗi", nên đề chưa
+        gán lớp vẫn hiện. Khối chưa biết (học sinh chưa được xếp lớp) thì KHÔNG lọc gì:
+        giấu nội dung của người mà mình không phân loại nổi là phạt học sinh vì một ô dữ
+        liệu giáo viên chưa kịp điền.
       */
       if (grade) query = query.or(`grade.is.null,grade.eq.${grade}`)
 
-      const { data: examsData, error } = await query
-      if (error) {
-        console.error('Fetch exams error:', error)
-        return
+      const { data: exams, error } = await query
+      if (error) throw error
+
+      const examIds = (exams || []).map((exam) => exam.id)
+      let attempts: AttemptRow[] = []
+      if (examIds.length > 0) {
+        const { data, error: attemptsError } = await supabase
+          .from('exam_attempts')
+          .select('id, exam_id, score, status, grading_status, attempt_mode, start_time, submit_time')
+          .eq('student_id', user.id)
+          .in('exam_id', examIds)
+        // Thiếu dữ liệu lượt làm thì MỌI đề trông như chưa làm, còn đủ lượt. Báo lỗi
+        // thay vì hiện một danh sách sai.
+        if (attemptsError) throw attemptsError
+        attempts = (data || []) as AttemptRow[]
       }
 
-      const examIds = (examsData || []).map((exam) => exam.id)
-
-      // Chế độ không resume chỉ đọc `exam_id, score, status` — giữ đúng tập cột
-      // mà trang cũ đã đọc, không mở rộng theo kiểu "gộp cho tiện".
-      //
-      // Hai nhánh viết tách ra chứ không truyền chuỗi động vào `.select()`: chuỗi
-      // cột của supabase-js được suy kiểu ở mức type, nên một biểu thức điều kiện
-      // biến kết quả thành `ParserError` và mất luôn kiểu trả về.
-      let attemptRows: AttemptRow[] = []
-      if (examIds.length) {
-        const { data } = config.resumable
-          ? await supabase
-              .from('exam_attempts')
-              .select('id, exam_id, score, status, submit_time')
-              .eq('student_id', user.id)
-              .in('exam_id', examIds)
-          : await supabase
-              .from('exam_attempts')
-              .select('exam_id, score, status')
-              .eq('student_id', user.id)
-              .in('exam_id', examIds)
-        attemptRows = (data || []) as AttemptRow[]
-      }
-
-      const answeredCounts: Record<string, number> = {}
-      if (config.resumable) {
-        const openAttemptIds = attemptRows
-          .filter((row) => row.status === 'in_progress')
-          .map((row) => row.id)
-          .filter((id): id is string => Boolean(id))
-
-        if (openAttemptIds.length > 0) {
-          const { data: answerRows } = await supabase
-            .from('student_answers')
-            .select('attempt_id')
-            .in('attempt_id', openAttemptIds)
-
-          for (const row of answerRows || []) {
-            answeredCounts[row.attempt_id] = (answeredCounts[row.attempt_id] || 0) + 1
-          }
+      const openPracticeIds = attempts
+        .filter((row) => row.status === 'in_progress' && row.attempt_mode === 'practice')
+        .map((row) => row.id)
+      const answeredCounts = new Map<string, number>()
+      if (openPracticeIds.length > 0) {
+        const { data: answerRows } = await supabase
+          .from('student_answers')
+          .select('attempt_id')
+          .in('attempt_id', openPracticeIds)
+        for (const row of answerRows || []) {
+          answeredCounts.set(row.attempt_id, (answeredCounts.get(row.attempt_id) || 0) + 1)
         }
       }
 
-      setItems((examsData || []).map((exam) => {
-        const forExam = attemptRows.filter((row) => row.exam_id === exam.id)
-        const submitted = forExam.filter((row) => row.status === 'submitted')
-        const open = config.resumable ? forExam.find((row) => row.status === 'in_progress') : undefined
-        const latestSubmitted = config.resumable
-          ? [...submitted].sort((a, b) => stamp(b.submit_time) - stamp(a.submit_time))[0]
-          : undefined
+      const now = Date.now()
+      setItems((exams || []).map((exam): AssessmentItem => {
+        const rows = attempts.filter((row) => row.exam_id === exam.id)
+        const summary = summarizeAttempts(rows, { resultsReleased: exam.show_results_immediately === true })
+        const openRow = rows.find((row) => row.status === 'in_progress')
+        const openMode = readAttemptMode(openRow?.attempt_mode)
+        const latestSubmitted = rows
+          .filter((row) => row.status === 'submitted' || row.status === 'graded')
+          .sort((a, b) => stamp(b.submit_time) - stamp(a.submit_time))[0]
 
         return {
           id: exam.id,
@@ -312,57 +229,44 @@ export default function AssessmentListPage({ mode }: { mode: AssessmentMode }) {
           description: exam.description,
           subject: exam.subject,
           duration: exam.duration,
-          grade: exam.grade,
-          attemptCount: submitted.length,
-          // `null` khi chưa nộp lần nào — cột thành tích dựa vào đúng chỗ này để
-          // phân biệt "chưa có kết quả" với "được 0 điểm".
-          bestScore: submitted.length > 0 ? Math.max(...submitted.map((row) => row.score || 0)) : null,
-          inProgressAttemptId: open?.id || null,
-          inProgressAnswered: open?.id ? answeredCounts[open.id] || 0 : 0,
+          practiceOnly: exam.exam_mode === 'practice',
+          isPrivate: exam.is_public !== true,
+          summary,
+          attemptsLeft: attemptsLeft(exam, summary.submitted),
+          maxAttempts: exam.max_attempts ?? 1,
+          open: openRow && openMode
+            ? {
+                id: openRow.id,
+                mode: openMode,
+                answered: openMode === 'practice' ? answeredCounts.get(openRow.id) || 0 : null,
+                expired:
+                  openMode === 'simulation'
+                  && exam.duration > 0
+                  && stamp(openRow.start_time) + exam.duration * 60_000 < now,
+              }
+            : null,
           reviewAttemptId: latestSubmitted?.id || null,
         }
       }))
     } catch (error) {
       console.error('Error fetching exams:', error)
+      setLoadError(true)
     } finally {
       setLoading(false)
     }
-  }, [config.examMode, config.resumable, supabase])
+  }, [supabase])
 
   useEffect(() => {
-    void fetchItems()
+    const timeoutId = window.setTimeout(() => {
+      void fetchItems()
+    }, 0)
+    return () => window.clearTimeout(timeoutId)
   }, [fetchItems])
 
-  const handleStartPractice = async (examId: string) => {
-    setStarting(examId)
-    setStartError(null)
-    try {
-      const { data: attemptResult, error } = await supabase.rpc('start_exam_attempt', {
-        p_exam_id: examId,
-      })
-      const startedAttemptId = readAttemptId(attemptResult)
-
-      if (error || !startedAttemptId) {
-        console.error('Create attempt error:', error)
-        /* `start_exam_attempt` có tám cổng chặn, mỗi cổng một tình huống khác
-           hẳn: chưa tới ngày mở, quá hạn, đề của lớp khác, gói quyền chưa mở...
-           Server đã nói rõ là cái nào; việc còn lại chỉ là đừng nuốt câu đó.
-
-           `error` null mà vẫn không có `attempt_id` nghĩa là RPC trả về hình
-           dạng lạ — vẫn phải nói ra, vì im lặng ở nhánh này thì nút lại "hỏng"
-           đúng như cũ. */
-        setStartError({ examId, message: describeAttemptError(error) })
-        setStarting(null)
-        return
-      }
-
-      router.push(`/practice/${startedAttemptId}`)
-    } catch (error) {
-      console.error('Error starting practice:', error)
-      setStartError({ examId, message: describeAttemptError(error) })
-      setStarting(null)
-    }
-  }
+  // Chỉ học sinh gói `full` thấy cả hai loại. Một loại thôi thì hàng lọc này là nhiễu,
+  // và bộ lọc đến từ đường dẫn cũ không được làm trống danh sách.
+  const hasBothKinds = items.some((item) => item.practiceOnly) && items.some((item) => !item.practiceOnly)
+  const kind = hasBothKinds ? filterKind : 'all'
 
   const filtered = items.filter((item) => {
     const needle = searchQuery.trim().toLowerCase()
@@ -371,31 +275,53 @@ export default function AssessmentListPage({ mode }: { mode: AssessmentMode }) {
       item.title.toLowerCase().includes(needle) ||
       item.subject.toLowerCase().includes(needle)
 
-    return matchesSearch && (filterStatus === 'all' || stateOf(item) === filterStatus)
+    return (
+      matchesSearch
+      && (filterStatus === 'all' || stateOf(item) === filterStatus)
+      && (kind === 'all' || (kind === 'on-tap') === item.practiceOnly)
+    )
   })
 
   // Tóm tắt ở đầu trang tính từ chính mảng đã tải, nên không thêm truy vấn nào và
   // không thể lệch với danh sách bên dưới.
-  const doneCount = items.filter((item) => item.attemptCount > 0).length
-  const openCount = items.filter((item) => item.inProgressAttemptId).length
-  const scored = items.map((item) => item.bestScore).filter((value): value is number => value !== null)
-  const topScore = scored.length ? Math.max(...scored) : null
+  const doneCount = items.filter((item) => item.summary.submitted > 0).length
+  const openCount = items.filter((item) => item.open).length
+  const examScores = items
+    .map((item) => item.summary.bestSimulation)
+    .filter((value): value is number => value !== null)
+  const topScore = examScores.length ? Math.max(...examScores) : null
 
   if (loading) {
-    return <PageSkeleton label={config.loadingText} toolbar />
+    return <PageSkeleton label="Đang tải danh sách đề..." toolbar />
+  }
+
+  if (loadError) {
+    return (
+      <main className="min-h-screen p-4 lg:p-6">
+        <div className="bento-tile mx-auto max-w-md p-8 text-center" role="alert">
+          <AlertTriangle className="mx-auto mb-3 h-10 w-10 text-amber-600" aria-hidden="true" />
+          <h1 className="font-baloo text-xl font-bold text-slate-800 dark:text-white">Chưa tải được danh sách đề</h1>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Bạn kiểm tra kết nối mạng rồi thử lại.</p>
+          <button
+            type="button"
+            onClick={() => void fetchItems()}
+            className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
+          >
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            Thử lại
+          </button>
+        </div>
+      </main>
+    )
   }
 
   return (
     <main className="min-h-screen p-4 lg:p-6">
       <div className="mx-auto max-w-4xl">
-        {/* Đầu trang: giấy kẻ ô + ba con số thật. Không gradient — trang này không
-            có một hành động nào quan trọng hơn hẳn phần còn lại, nên suất gradient
-            duy nhất của trang (mục 7.2) để dành, không tiêu bừa. Khung nằm ở
-            `PageHero`, dùng chung với các thẻ khác của khu học sinh. */}
         <PageHero
-          icon={mode === 'practice' ? BookOpen : Timer}
-          kicker={config.kicker}
-          title={config.heading}
+          icon={FileText}
+          kicker="Thi thử và ôn tập"
+          title="Đề thi"
           badge={
             studentGrade ? (
               <span className="rounded-full bg-teal-100 px-2.5 py-0.5 font-sans text-xs font-medium text-teal-700 dark:bg-teal-900/40 dark:text-teal-300">
@@ -403,12 +329,12 @@ export default function AssessmentListPage({ mode }: { mode: AssessmentMode }) {
               </span>
             ) : undefined
           }
-          description={config.tagline}
-          glyph={config.glyph}
+          description="Bấm vào một đề rồi chọn Thi thử (có đồng hồ) hoặc Ôn tập (không đồng hồ)."
+          glyph="f(x)"
           aside={
             <dl className="flex flex-wrap gap-2">
               <SummaryChip label="đề" value={String(items.length)} />
-              {config.resumable && openCount > 0 && (
+              {openCount > 0 && (
                 <SummaryChip
                   label="đang làm dở"
                   value={String(openCount)}
@@ -416,14 +342,13 @@ export default function AssessmentListPage({ mode }: { mode: AssessmentMode }) {
                 />
               )}
               <SummaryChip
-                label="đã hoàn thành"
+                label="đã làm"
                 value={String(doneCount)}
                 className="border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200"
               />
-              {/* Chưa nộp bài nào thì hiện dấu gạch, không hiện "0,0" — 0 điểm là
-                  một kết quả, còn đây là chưa có kết quả. */}
+              {/* Chưa có điểm Thi thử thì hiện dấu gạch, không hiện "0,0". */}
               <SummaryChip
-                label="điểm cao nhất"
+                label="Thi thử cao nhất"
                 value={topScore === null ? '—' : topScore.toFixed(1)}
                 className="border-teal-200 bg-teal-50 text-teal-800 dark:border-teal-900 dark:bg-teal-950/30 dark:text-teal-200"
               />
@@ -431,24 +356,29 @@ export default function AssessmentListPage({ mode }: { mode: AssessmentMode }) {
           }
         />
 
-        <div className="animate-dash-in-1 mb-6 flex flex-col gap-3 sm:flex-row">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-            <input
-              type="search"
-              aria-label={config.searchPlaceholder}
-              placeholder={config.searchPlaceholder}
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-[var(--background-raised)] py-2.5 pl-10 pr-4 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+        <div className="animate-dash-in-1 mb-6 space-y-3">
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+              <input
+                type="search"
+                aria-label="Tìm đề"
+                placeholder="Tìm đề..."
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-[var(--background-raised)] py-2.5 pl-10 pr-4 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+            </div>
+            <SlidingTabs
+              label="Lọc theo trạng thái"
+              options={STATUS_FILTERS}
+              value={filterStatus}
+              onChange={setFilterStatus}
             />
           </div>
-          <SlidingTabs
-            label="Lọc theo trạng thái"
-            options={config.filters}
-            value={filterStatus}
-            onChange={setFilterStatus}
-          />
+          {hasBothKinds && (
+            <SlidingTabs label="Lọc theo loại đề" options={KIND_FILTERS} value={kind} onChange={setFilterKind} />
+          )}
         </div>
 
         <div className="animate-list-stagger space-y-3">
@@ -456,20 +386,11 @@ export default function AssessmentListPage({ mode }: { mode: AssessmentMode }) {
             <div className="bento-tile p-8 sm:p-12 text-center">
               <FileText className="mx-auto mb-3 h-12 w-12 text-slate-300 dark:text-slate-600" aria-hidden="true" />
               <p className="text-slate-600 dark:text-slate-300">
-                {searchQuery || filterStatus !== 'all' ? config.emptyFiltered : config.emptyAll}
+                {items.length > 0 ? 'Không có đề nào khớp bộ lọc.' : 'Chưa có đề nào dành cho bạn.'}
               </p>
             </div>
           ) : (
-            filtered.map((item) => (
-              <AssessmentCard
-                key={item.id}
-                item={item}
-                config={config}
-                starting={starting === item.id}
-                startError={startError?.examId === item.id ? startError.message : null}
-                onStartPractice={handleStartPractice}
-              />
-            ))
+            filtered.map((item) => <AssessmentCard key={item.id} item={item} />)
           )}
         </div>
       </div>
@@ -495,20 +416,9 @@ function SummaryChip({ label, value, className }: { label: string; value: string
   )
 }
 
-function AssessmentCard({
-  item,
-  config,
-  starting,
-  startError,
-  onStartPractice,
-}: {
-  item: AssessmentItem
-  config: ModeConfig
-  starting: boolean
-  /** Câu báo lỗi lúc mở bài, hoặc `null`. Chỉ ô đề vừa bấm mới nhận. */
-  startError: string | null
-  onStartPractice: (examId: string) => void
-}) {
+const TAG = 'inline-flex items-center gap-1 rounded-md px-2 py-1'
+
+function AssessmentCard({ item }: { item: AssessmentItem }) {
   const state = stateOf(item)
 
   return (
@@ -521,16 +431,18 @@ function AssessmentCard({
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="font-semibold text-slate-800 dark:text-white">{item.title}</h2>
             {/* Trạng thái = màu + icon + chữ (DESIGN_SYSTEM.md). */}
-            {state === 'in_progress' && (
+            {item.open && (
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
-                <Clock className="h-3 w-3" aria-hidden="true" />
-                Đang làm dở
+                {item.open.expired
+                  ? <Hourglass className="h-3 w-3" aria-hidden="true" />
+                  : <Clock className="h-3 w-3" aria-hidden="true" />}
+                {item.open.expired ? 'Hết giờ, chưa nộp' : `Đang làm dở ${ATTEMPT_MODE_LABEL[item.open.mode]}`}
               </span>
             )}
             {state === 'completed' && (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">
                 <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                Đã hoàn thành
+                Đã làm {item.summary.submitted} lượt
               </span>
             )}
           </div>
@@ -540,29 +452,36 @@ function AssessmentCard({
           )}
 
           <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1 rounded-md bg-teal-50 px-2 py-1 font-medium text-teal-700 dark:bg-teal-950/40 dark:text-teal-300">
+            <span className={`${TAG} bg-teal-50 font-medium text-teal-700 dark:bg-teal-950/40 dark:text-teal-300`}>
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-              {config.resumable ? 'Không giới hạn thời gian' : `${item.duration} phút`}
+              {item.practiceOnly || item.duration <= 0 ? 'Không giới hạn thời gian' : `Thi thử ${item.duration} phút`}
             </span>
-            <span className="rounded-md bg-slate-100 px-2 py-1 text-slate-600 dark:bg-slate-700 dark:text-slate-300">
+            <span className={`${TAG} bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300`}>
               {item.subject}
             </span>
-            {state === 'in_progress' && (
+            <span className={`${TAG} bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300`}>
+              <Ticket className="h-3.5 w-3.5" aria-hidden="true" />
+              {item.attemptsLeft === null
+                ? 'Không giới hạn lượt'
+                : item.attemptsLeft === 0
+                  ? `Hết lượt (${item.maxAttempts}/${item.maxAttempts})`
+                  : `Còn ${item.attemptsLeft}/${item.maxAttempts} lượt`}
+            </span>
+            {item.isPrivate && (
+              <span className={`${TAG} bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300`}>
+                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                Dành cho lớp
+              </span>
+            )}
+            {item.open?.answered !== null && item.open?.answered !== undefined && (
               <span className="font-medium text-amber-700 dark:text-amber-300">
-                Đã trả lời {item.inProgressAnswered} câu
+                Đã trả lời {item.open.answered} câu
               </span>
             )}
           </div>
         </div>
 
-        <AchievementColumn
-          item={item}
-          config={config}
-          state={state}
-          starting={starting}
-          startError={startError}
-          onStartPractice={onStartPractice}
-        />
+        <AchievementColumn item={item} state={state} />
       </div>
     </article>
   )
@@ -571,66 +490,51 @@ function AssessmentCard({
 /**
  * Cột thành tích + hành động.
  *
- * Ba nhánh, và ba nhánh này KHÔNG được gộp:
- *
- *   - đã nộp ít nhất một lần → vòng tiến độ theo điểm cao nhất (kể cả 0 điểm);
- *   - đang làm dở            → không có điểm nào để vẽ, hiện số câu đã trả lời;
- *   - chưa làm               → ô rỗng có chủ đích, chỉ còn lời mời bắt đầu.
- *
- * Nhánh thứ ba là lý do component này tồn tại. Trước Phase 10 hai trang hiển thị
- * "Điểm cao nhất" bằng một dòng chữ teal, và đề chưa làm thì đơn giản là mất dòng
- * đó — mắt đọc thành "chưa có gì ở đây" chứ không thành "chưa có kết quả".
+ *   - có điểm Thi thử  → vòng theo điểm Thi thử cao nhất (kể cả 0 điểm);
+ *   - chỉ có điểm Ôn tập → vòng theo điểm Ôn tập, NÓI RÕ là Ôn tập;
+ *   - đã nộp mà chưa có điểm → chờ chấm hoặc chưa công bố, không vẽ vòng 0%;
+ *   - chưa nộp lần nào → ô rỗng có chủ đích.
  */
-function AchievementColumn({
-  item,
-  config,
-  state,
-  starting,
-  startError,
-  onStartPractice,
-}: {
-  item: AssessmentItem
-  config: ModeConfig
-  state: ItemState
-  starting: boolean
-  startError: string | null
-  onStartPractice: (examId: string) => void
-}) {
+function AchievementColumn({ item, state }: { item: AssessmentItem; state: ItemState }) {
+  const { bestSimulation, bestPractice, waiting } = item.summary
+  const ringScore = bestSimulation ?? bestPractice
+  const ringMode: AttemptMode = bestSimulation !== null ? 'simulation' : 'practice'
   const buttonClass =
-    'inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-slate-800 disabled:opacity-60'
+    'inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-slate-800'
 
   return (
     <div className="flex items-center gap-4 border-t border-slate-200 pt-4 dark:border-slate-700 sm:w-40 sm:shrink-0 sm:flex-col sm:justify-center sm:gap-3 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
       <div className="flex shrink-0 flex-col items-center gap-1.5 text-center">
-        {item.bestScore !== null ? (
+        {ringScore !== null ? (
           <>
             <ProgressRing
-              value={scorePercent(item.bestScore)}
+              value={scorePercent(ringScore)}
               size={64}
               thickness={6}
-              tone={item.bestScore >= 8 ? 'emerald' : item.bestScore >= 5 ? 'amber' : 'rose'}
-              ariaLabel={`Điểm cao nhất ${item.bestScore.toFixed(1)} trên ${MAX_SCORE}`}
+              tone={ringScore >= 8 ? 'emerald' : ringScore >= 5 ? 'amber' : 'rose'}
+              ariaLabel={`${ATTEMPT_MODE_LABEL[ringMode]} cao nhất ${ringScore.toFixed(1)} trên ${MAX_SCORE}`}
             />
-            <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-              Cao nhất {item.bestScore.toFixed(1)}/{MAX_SCORE}
-            </p>
-            <p className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 dark:text-slate-200">
               <Trophy className="h-3 w-3" aria-hidden="true" />
-              {config.countLabel(item.attemptCount)}
+              {ATTEMPT_MODE_LABEL[ringMode]} {ringScore.toFixed(1)}/{MAX_SCORE}
             </p>
+            {ringMode === 'simulation' && bestPractice !== null && (
+              <p className="text-xs text-slate-500 dark:text-slate-400">Ôn tập {bestPractice.toFixed(1)}/{MAX_SCORE}</p>
+            )}
           </>
         ) : (
           <>
-            {/* Vòng gạch đứt, KHÔNG phải vòng 0%. Hình cũng phải nói "chưa đo",
-                không chỉ có chữ nói vậy. */}
+            {/* Vòng gạch đứt, KHÔNG phải vòng 0%. Hình cũng phải nói "chưa đo". */}
             <div
               className="flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-dashed border-slate-300 text-slate-400 dark:border-slate-600 dark:text-slate-500"
               aria-hidden="true"
             >
-              {state === 'in_progress' ? <Clock className="h-6 w-6" /> : <Play className="h-5 w-5" />}
+              {waiting
+                ? <Hourglass className="h-6 w-6" />
+                : state === 'in_progress' ? <Clock className="h-6 w-6" /> : <Play className="h-5 w-5" />}
             </div>
             <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
-              {state === 'in_progress' ? 'Chưa nộp lần nào' : 'Chưa có kết quả'}
+              {waiting ? 'Chưa có điểm' : state === 'in_progress' ? 'Chưa nộp lần nào' : 'Chưa có kết quả'}
             </p>
           </>
         )}
@@ -638,70 +542,44 @@ function AchievementColumn({
 
       <div className="min-w-0 flex-1 space-y-2 sm:w-full sm:flex-none">
         {/*
-          XEM LẠI đứng TRƯỚC làm lại: vòng ôn tập đúng là "nộp → xem câu sai và
-          lời giải → làm lại", không phải bấm làm lại liên tục cho tới khi trúng.
+          Ẩn khi đang có lượt làm dở: xem lại là lộ đáp án của chính đề đang làm — tra đáp
+          án rồi quay về nộp nốt thì điểm lượt đó không còn nói gì về em nữa.
 
-          Ẩn khi đang có lượt làm dở: xem lại là lộ đáp án của chính đề đang làm
-          — tra đáp án rồi quay về nộp nốt thì điểm lượt đó (và điểm cao nhất,
-          và trang Kết quả ôn tập của giáo viên) không còn nói gì về em nữa.
-
-          Nhãn thấy được chỉ "Xem lại" — đo trong cột 160px: "Xem lại bài làm"
-          (101px) và "Xem lại lần gần nhất" (136px) đều vỡ hai dòng, chỗ cho
-          chữ chỉ 81px. Lượt nào được mở và mở ra thấy gì nằm ở nhãn cho trình
-          đọc màn hình (có tên đề — cả trang toàn nút "Xem lại") và tooltip.
-          `py-[9px]` thay `py-2.5`: bù viền 1px để cao đúng bằng nút đặc bên dưới.
+          Nhãn thấy được chỉ "Xem lại" vì cột chỉ rộng 160px; lượt nào được mở và mở ra
+          thấy gì nằm ở nhãn cho trình đọc màn hình và tooltip.
         */}
-        {config.resumable && state !== 'in_progress' && item.reviewAttemptId && (
+        {!item.open && item.reviewAttemptId && (
           <Link
             href={`/result/${item.reviewAttemptId}`}
-            aria-label={`Xem lại ${item.attemptCount > 1 ? 'lần làm gần nhất' : 'bài làm'}: ${item.title}`}
-            title={`Xem đáp án đúng và lời giải của ${item.attemptCount > 1 ? 'lần làm gần nhất' : 'bài đã làm'}`}
+            aria-label={`Xem lại ${item.summary.submitted > 1 ? 'lần làm gần nhất' : 'bài làm'}: ${item.title}`}
+            title={`Xem kết quả ${item.summary.submitted > 1 ? 'lần làm gần nhất' : 'bài đã làm'}`}
             className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-[9px] text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700 dark:focus:ring-offset-slate-800"
           >
             <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="whitespace-nowrap">Xem lại</span>
           </Link>
         )}
-        {state === 'in_progress' && item.inProgressAttemptId ? (
+        {item.open ? (
+          // Lượt Thi thử đi qua trang chuẩn bị: ở đó thấy giờ còn lại và nộp được bài dở.
           <Link
-            href={`/practice/${item.inProgressAttemptId}`}
+            href={item.open.mode === 'practice' ? attemptPath(item.open.id, 'practice') : `/exam/prepare/${item.id}`}
+            aria-label={`${item.open.expired ? 'Mở để nộp' : 'Tiếp tục'}: ${item.title}`}
             className={`${buttonClass} bg-amber-700 hover:bg-amber-800 focus:ring-amber-500`}
           >
             <Play className="h-4 w-4" aria-hidden="true" />
-            Tiếp tục
+            {item.open.expired ? 'Mở để nộp' : 'Tiếp tục'}
           </Link>
-        ) : config.resumable ? (
-          <button
-            type="button"
-            onClick={() => onStartPractice(item.id)}
-            disabled={starting}
-            className={`${buttonClass} bg-teal-600 hover:bg-teal-700 focus:ring-teal-500 dark:bg-teal-500 dark:hover:bg-teal-400`}
-          >
-            {item.attemptCount > 0
-              ? <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              : <Play className="h-4 w-4" aria-hidden="true" />}
-            {starting ? 'Đang mở...' : item.attemptCount > 0 ? config.againLabel : config.startLabel}
-          </button>
-        ) : (
+        ) : item.attemptsLeft === 0 ? null : (
           <Link
             href={`/exam/prepare/${item.id}`}
+            aria-label={`${item.summary.submitted > 0 ? 'Làm lại' : 'Làm bài'}: ${item.title}`}
             className={`${buttonClass} bg-teal-600 hover:bg-teal-700 focus:ring-teal-500 dark:bg-teal-500 dark:hover:bg-teal-400`}
           >
-            <Play className="h-4 w-4" aria-hidden="true" />
-            {item.attemptCount > 0 ? config.againLabel : config.startLabel}
+            {item.summary.submitted > 0
+              ? <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              : <Play className="h-4 w-4" aria-hidden="true" />}
+            {item.summary.submitted > 0 ? 'Làm lại' : 'Làm bài'}
           </Link>
-        )}
-
-        {/* Báo lỗi ngay tại ô đề vừa bấm, không phải một thông báo trôi ở góc
-            màn hình: học sinh đang nhìn vào cái nút, và câu trả lời phải ở đó.
-            `role="alert"` để trình đọc màn hình đọc ngay khi nó xuất hiện. */}
-        {startError && (
-          <p
-            role="alert"
-            className="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700 dark:bg-red-950/40 dark:text-red-300"
-          >
-            {startError}
-          </p>
         )}
       </div>
     </div>

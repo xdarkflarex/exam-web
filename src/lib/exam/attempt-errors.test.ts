@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 
 import { describeAttemptError, describeAttemptLoadError, readAttemptErrorCode } from './attempt-errors.ts'
 
-/** Các cổng chặn trong `start_exam_attempt` (20260722, 20261210). */
+/** Các cổng chặn trong `start_exam_attempt` (20260722, 20261210, 20261225). */
 const CODES = [
   'UNAUTHENTICATED',
   'EXAM_NOT_AVAILABLE',
@@ -14,6 +14,7 @@ const CODES = [
   'EXAM_NOT_STARTED',
   'EXAM_ENDED',
   'MAX_ATTEMPTS_REACHED',
+  'MODE_NOT_AVAILABLE',
   'UNSUPPORTED_EXAM_MODE',
 ]
 

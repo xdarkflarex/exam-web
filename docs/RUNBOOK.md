@@ -30,6 +30,8 @@ khi cả bốn đã live.
 | `20261222` tự luận trong bài tập | đã nạp 2026-12-22 | postflight 7/7 = 0; 14 hàm khớp md5 với bản repo; `to_regprocedure('public.grade_homework_essay(text, text, numeric, text)')` khác NULL; chưa thử bằng tài khoản học sinh thử trên site; mục 8quatervicies |
 | `20261223` khoá bảng mã OTP admin | đã nạp 2026-12-23 | RLS bật, `anon`/`authenticated` không còn quyền nào, `anon` đọc bảng bị từ chối 42501, `service_role` vẫn đọc được; chưa gửi thử mã thật qua email; mục 8quinvicies |
 | `20261224` cây SGK gắn câu hỏi | đã nạp 2026-12-23 | postflight 7/7 = 0; 4991/4994 câu có bài, 160 liên kết gắn tay còn nguyên; khung, bản đồ, quy tắc, liên kết khớp md5 với máy thử; quyền theo vai trò đã thử trên Primary; code lên site cùng ngày; chưa thử màn hình bằng tài khoản thật; mục 8sexvicies |
+| `20261225` chế độ theo từng lượt làm | **chưa nạp** (viết 2026-12-23) | mục 8septvicies; sau khi nạp: `to_regprocedure('public.start_exam_attempt(text, text)')` khác NULL, postflight mọi `chan_*` = 0. Nạp TRƯỚC khi gộp code |
+| `20261226` khoá 5 bảng lưu trữ cũ | **chưa nạp** (viết 2026-12-23) | mục 8octovicies; sau khi nạp: 5 bảng có `pg_class.relrowsecurity` = true |
 | `20261210` đề Công khai / Riêng | đã nạp 2026-12-10 | postflight đạt; phép thử bằng anon key 9/9 (2026-12-11); `to_regprocedure('public.student_can_open_exam(boolean)')` khác NULL. Nạp xong mọi đề là Riêng: mở Công khai ở `/admin/exams` |
 
 ### Cách kiểm, và cái bẫy của từng cách
@@ -282,7 +284,7 @@ Middleware gọi Supabase auth trước khi xử lý hầu hết route; nếu m�
 2. Create/resume/reload/autosave/submit hai lần/hết giờ.
 3. Không lộ answer key/lời giải trước policy.
 4. Không giả mạo score/user/status từ client.
-5. Mode filter đúng ở list, prepare, active banner, result, leaderboard.
+5. Chế độ của lượt (`attempt_mode`) đúng ở list, prepare, active banner, result, lịch sử, thống kê, leaderboard.
 
 ### Database/RLS/API
 
@@ -1757,6 +1759,52 @@ câu vào khung. Không trả lại quyền ghi cho anon.
 trên Primary: nạp dưới 5 giây, hoàn tác về như cũ, quyền của anon/học sinh/admin, trigger,
 và `/learn` cùng `/admin/knowledge-links` bằng trình duyệt qua PostgREST thật.
 **Chưa kiểm:** đăng nhập thật trên site, đồng bộ từ `question-bank` (bước 4).
+
+## 8septvicies. Nạp `20261225_attempt_mode.sql` — chọn Thi thử hay Ôn tập khi vào đề
+
+**CHƯA NẠP** (viết 2026-12-23). Luật ở `AGENTS.md`, mục "Mode đánh giá".
+
+### Đổi ngay lúc chạy — đọc trước
+
+- Thêm cột `exam_attempts.attempt_mode`, điền theo loại đề của từng lượt đã có. Không sửa
+  điểm, trạng thái, câu trả lời, đề hay câu hỏi.
+- Bảng xếp hạng đổi ngay: chỉ tính lượt Thi thử nộp đầu tiên của mỗi đề.
+- **Migration TRƯỚC, code SAU.** Code cũ gọi `start_exam_attempt` một tham số vẫn chạy như
+  cũ. Code mới đọc cột `attempt_mode`, thiếu cột là hỏng danh sách đề và trang làm bài.
+- Nạp lúc không ai làm bài: file cần khoá bảng `exam_attempts` trong chốc lát, chờ quá 5
+  giây thì tự dừng.
+
+### Thứ tự
+
+1. **Preflight** — [`../supabase/preflight/20261225_attempt_mode_preflight.sql`](../supabase/preflight/20261225_attempt_mode_preflight.sql).
+   Mọi `chan_*` **= 0**; ghi lại các dòng `ghi_lai_*`.
+2. **Migration** — chạy trọn [`../supabase/migrations/20261225_attempt_mode.sql`](../supabase/migrations/20261225_attempt_mode.sql).
+   Tự dừng nếu một hàm trên database khác bản đã đọc.
+3. **Postflight** — [`../supabase/preflight/20261225_attempt_mode_postflight.sql`](../supabase/preflight/20261225_attempt_mode_postflight.sql).
+   Mọi `chan_*` **= 0**; các dòng `so_*` khớp preflight.
+4. **Gộp code**, rồi thử trên site bằng một tài khoản gói Cơ bản: Ôn tập một đề có tự luận,
+   nộp, xem lời giải; Thi thử đề đó, nộp; đề báo hết lượt.
+
+**Rollback:** [`../supabase/rollback/20261225_attempt_mode_rollback.sql`](../supabase/rollback/20261225_attempt_mode_rollback.sql).
+Đưa code cũ lên trước. File từ chối chạy khi còn lượt Ôn tập của đề thi đang làm dở; nếu đã
+có lượt như thế nộp rồi thì giữ lại cột để còn dấu vết.
+
+**Đã kiểm ngày 2026-12-23** trên PostgreSQL 16 với bản chép cấu trúc và hàm của Primary:
+nạp, postflight, hoàn tác, nạp lại; 62 tình huống theo vai trò (chọn chế độ, lượt chung,
+khách, tự luận, nộp hai lần, xếp hạng). Giao diện chạy bằng trình duyệt trên bản dựng
+production, gọi các RPC thật qua một cầu nối PostgREST tự viết.
+**Chưa kiểm:** PostgREST và đăng nhập thật của Supabase (bước 4).
+
+## 8octovicies. Nạp `20261226_lock_archive_tables.sql` — khoá 5 bảng lưu trữ cũ
+
+**CHƯA NẠP** (viết 2026-12-23). Bật RLS, thu quyền của `anon` và `authenticated`; không xoá
+bảng hay dòng nào, `service_role` giữ nguyên quyền. Độc lập với `20261225` và với code.
+
+1. **Preflight** — [`../supabase/preflight/20261226_lock_archive_tables_preflight.sql`](../supabase/preflight/20261226_lock_archive_tables_preflight.sql).
+2. **Migration** — [`../supabase/migrations/20261226_lock_archive_tables.sql`](../supabase/migrations/20261226_lock_archive_tables.sql).
+3. **Postflight** — [`../supabase/preflight/20261226_lock_archive_tables_postflight.sql`](../supabase/preflight/20261226_lock_archive_tables_postflight.sql). Mọi `chan_*` **= 0**.
+
+**Rollback:** [`../supabase/rollback/20261226_lock_archive_tables_rollback.sql`](../supabase/rollback/20261226_lock_archive_tables_rollback.sql) (mở lại quyền cho mọi người, chỉ dùng khi có thứ thật sự cần).
 
 ## 9. Database troubleshooting
 

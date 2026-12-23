@@ -2,12 +2,12 @@
  * Đổi lỗi của `start_exam_attempt` thành câu tiếng Việt cho học sinh.
  *
  * VÌ SAO CẦN FILE NÀY
- * `handleStartPractice` bắt lỗi rồi `console.error` và dừng — không hiện gì cả.
+ * Nút bắt đầu từng bắt lỗi rồi `console.error` và dừng — không hiện gì cả.
  * Học sinh bấm "Bắt đầu", nút đổi thành "Đang mở...", rồi trở lại như cũ. Nhìn
  * từ ngoài: nút hỏng, bấm không ăn. Thực ra server đã trả lời rất rõ ràng, chỉ
  * là câu trả lời đó rơi vào console mà không ai mở console ra xem.
  *
- * `start_exam_attempt` (`20260722`, sửa ở `20261210`) có TÁM cổng chặn, mỗi cổng
+ * `start_exam_attempt` (`20260722`, sửa ở `20261210`, `20261225`) có CHÍN cổng chặn, mỗi cổng
  * một tình huống khác hẳn nhau: chưa tới ngày mở, đã quá hạn, đề của lớp khác,
  * đề Riêng mà tài khoản không thuộc nhóm của thầy... Gộp hết thành "Có lỗi xảy
  * ra" là vứt đi toàn bộ thông tin mà
@@ -43,6 +43,10 @@ const MESSAGES: Record<string, string> = {
     'Đã quá hạn làm đề này rồi.',
   MAX_ATTEMPTS_REACHED:
     'Em đã dùng hết số lượt làm của đề này.',
+  // 20261225: đề này không mở chế độ vừa chọn (đề có lịch thi, hoặc chưa cho xem
+  // kết quả ngay, thì không có Ôn tập vì nộp Ôn tập là thấy đáp án).
+  MODE_NOT_AVAILABLE:
+    'Đề này không mở chế độ em vừa chọn. Em tải lại trang rồi chọn chế độ khác nhé.',
   UNSUPPORTED_EXAM_MODE:
     'Đề này đang có cấu hình không hợp lệ. Em báo thầy cô giúp nhé.',
 }

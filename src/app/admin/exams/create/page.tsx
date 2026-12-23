@@ -24,8 +24,9 @@ import type { ExamMode } from '@/types'
  * Ba loại đề giáo viên tạo được. Đây là **một lựa chọn cho người dùng** nhưng ghi
  * xuống **hai cột độc lập** — và đó là chỗ dễ hiểu sai nhất của trang này:
  *
- * - `exam_mode` trả lời "làm bài kiểu gì": `simulation` là bài thi có giờ,
- *   `practice` là ôn tập không giới hạn thời gian.
+ * - `exam_mode` là LOẠI ĐỀ: `simulation` là đề thi có giờ, `practice` là đề chỉ để ôn.
+ *   Từ `20261225` nó KHÔNG còn quyết định cách làm: học sinh chọn Thi thử hay Ôn tập cho
+ *   từng lượt (`exam_attempts.attempt_mode`), và đề `simulation` làm được cả hai.
  * - `scoring_profile` trả lời "chấm theo thang nào": `moet_standard` bắt buộc
  *   trọng số của Bộ, `custom` để giáo viên tự đặt.
  *
@@ -49,10 +50,12 @@ const EXAM_KIND = {
       + 'trang cấu hình điểm của đề. Không bắt buộc tổng 10 và không bắt buộc 4 ý.',
   },
   on_tap: {
-    label: 'Ôn tập',
+    label: 'Chỉ ôn tập',
     mode: 'practice',
     profile: 'custom',
-    hint: 'Không giới hạn thời gian, tự đặt trọng số. Bản pilot chưa hỗ trợ câu tự luận.',
+    hint: 'Không đồng hồ, không giới hạn lượt, luôn là đề Riêng. Không nhận câu tự luận. '
+      + 'Hai loại đề thi ở trên cũng cho học sinh chọn làm Ôn tập, nên chỉ tạo loại này khi '
+      + 'đề không dùng để thi.',
   },
 } as const satisfies Record<string, {
   label: string
@@ -372,7 +375,7 @@ export default function CreateExamPage() {
   const create = async () => {
     if (!title.trim() || pickedQuestions.length === 0) return
     if (unsupportedEssayPractice) {
-      setError('Bản thử tự luận mới hỗ trợ đề thi thử/kiểm tra, chưa áp dụng cho chế độ ôn tập.')
+      setError('Đề chỉ ôn tập không nhận câu tự luận. Hãy chọn “Thi thử” hoặc “Thi học kì”: học sinh vẫn làm Ôn tập được với hai loại đó.')
       return
     }
     if (!scorePlan) {
@@ -720,7 +723,7 @@ export default function CreateExamPage() {
               )}
               {unsupportedEssayPractice && (
                 <p className="mt-2 text-sm font-medium text-red-600">
-                  Hãy chọn “Thi thử” hoặc “Thi học kì” để dùng câu tự luận trong bản pilot này.
+                  Đề chỉ ôn tập không nhận câu tự luận. Hãy chọn “Thi thử” hoặc “Thi học kì”.
                 </p>
               )}
             </div>

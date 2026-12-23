@@ -8,6 +8,7 @@ import {
   ArrowLeft, Users, Award, Search, RefreshCw, FileText, Sparkles, AlertTriangle
 } from 'lucide-react'
 import { AdminHeader } from '@/components/admin'
+import { ATTEMPT_MODE_LABEL, readAttemptMode, type AttemptMode } from '@/lib/exam/attempt-mode'
 
 type AttemptFilter = 'all' | 'pending' | 'ai_graded' | 'completed'
 type AttemptStatus = 'in_progress' | 'submitted' | 'graded' | 'abandoned'
@@ -15,6 +16,8 @@ type AttemptStatus = 'in_progress' | 'submitted' | 'graded' | 'abandoned'
 interface ExamAttempt {
   id: string
   student_id: string
+  /** Cách làm của lượt này (20261225): cùng một đề có cả lượt Thi thử lẫn lượt Ôn tập. */
+  mode: AttemptMode | null
   status: AttemptStatus
   score: number | null
   grading_status: string
@@ -164,6 +167,7 @@ export default function ExamResultsPage() {
         .select(`
           id,
           student_id,
+          attempt_mode,
           status,
           score,
           grading_status,
@@ -193,6 +197,7 @@ export default function ExamResultsPage() {
         return {
           id: attempt.id,
           student_id: attempt.student_id,
+          mode: readAttemptMode(attempt.attempt_mode),
           status: attempt.status,
           score: attempt.score,
           grading_status: attempt.grading_status || 'not_required',
@@ -349,7 +354,12 @@ export default function ExamResultsPage() {
       && a.grading_status !== 'failed'
       && a.ai_graded_count === 0
   )
-  const gradedAttempts = completedAttempts.filter(a => a.score !== null)
+  // Điểm trung bình lấy MỘT chế độ: có bài Thi thử thì chỉ tính Thi thử. Điểm Ôn tập không
+  // giới hạn giờ và không gồm tự luận, trộn vào là làm đẹp điểm của cả đề.
+  const simulationCount = attempts.filter(a => a.mode === 'simulation').length
+  const practiceCount = attempts.length - simulationCount
+  const averageMode: AttemptMode = simulationCount > 0 ? 'simulation' : 'practice'
+  const gradedAttempts = completedAttempts.filter(a => a.score !== null && a.mode === averageMode)
   const avgScore = gradedAttempts.length > 0
     ? gradedAttempts.reduce((sum, a) => sum + (a.score || 0), 0) / gradedAttempts.length
     : 0
@@ -492,7 +502,10 @@ export default function ExamResultsPage() {
               </div>
               <div>
                 <p className="text-2xl font-bold text-slate-900 dark:text-white">{attempts.length}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Tổng lượt làm bài</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Tổng lượt làm bài
+                  {simulationCount > 0 && practiceCount > 0 && ` (${simulationCount} Thi thử, ${practiceCount} Ôn tập)`}
+                </p>
               </div>
             </div>
           </div>
@@ -542,7 +555,9 @@ export default function ExamResultsPage() {
                 <p className="text-2xl font-bold text-slate-900 dark:text-white">
                   {gradedAttempts.length > 0 ? avgScore.toFixed(1) : '—'}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Điểm trung bình đã chấm</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Điểm trung bình {ATTEMPT_MODE_LABEL[averageMode]} đã chấm
+                </p>
               </div>
             </div>
           </div>
@@ -679,6 +694,7 @@ export default function ExamResultsPage() {
                             {attempt.is_guest && <span className="ml-2 inline-flex items-center rounded-full bg-violet-100 px-2 py-0.5 align-middle text-xs font-medium text-violet-800 dark:bg-violet-900/30 dark:text-violet-200" title="Làm qua link khách, không có tài khoản">Khách</span>}
                           </h4>
                           <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {attempt.mode && `${ATTEMPT_MODE_LABEL[attempt.mode]} · `}
                             {attempt.submit_time ? `Nộp ${formatDate(attempt.submit_time)}` : 'Chưa nộp bài'}
                           </p>
                         </div>
@@ -728,6 +744,7 @@ export default function ExamResultsPage() {
                   <thead className="bg-slate-100 dark:bg-slate-900">
                   <tr>
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Học sinh</th>
+                    <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Chế độ</th>
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Trạng thái</th>
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Câu chờ</th>
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Điểm</th>
@@ -748,6 +765,9 @@ export default function ExamResultsPage() {
                             {attempt.is_guest && <span className="ml-2 inline-flex items-center rounded-full bg-violet-100 px-2 py-0.5 align-middle text-xs font-medium text-violet-800 dark:bg-violet-900/30 dark:text-violet-200" title="Làm qua link khách, không có tài khoản">Khách</span>}
                           </p>
                         </div>
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-700 dark:text-slate-200">
+                        {attempt.mode ? ATTEMPT_MODE_LABEL[attempt.mode] : '—'}
                       </td>
                       <td className="px-5 py-4">
                         {getStatusBadge(attempt)}

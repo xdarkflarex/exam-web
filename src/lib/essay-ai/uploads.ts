@@ -185,7 +185,7 @@ export async function gateAttempt(params: {
 
   const { data: attempt, error: attemptError } = await admin
     .from('exam_attempts')
-    .select('id, student_id, status')
+    .select('id, student_id, status, attempt_mode')
     .eq('id', params.attemptId)
     .maybeSingle()
 
@@ -204,6 +204,17 @@ export async function gateAttempt(params: {
       status: 404,
       code: 'ATTEMPT_NOT_FOUND',
       error: 'Không tìm thấy bài thi.',
+    }
+  }
+
+  // 20261225: tự luận trong Ôn tập là học sinh tự đối chiếu, không chấm. Nhận ảnh ở đây là
+  // tốn kho lưu trữ cho thứ không ai đọc, và học sinh tưởng bài sẽ được chấm.
+  if (params.requireActive && attempt.attempt_mode === 'practice') {
+    return {
+      ok: false,
+      status: 409,
+      code: 'ESSAY_NOT_GRADED_IN_PRACTICE',
+      error: 'Câu tự luận trong Ôn tập không nộp ảnh: xem lời giải sau khi nộp bài để tự đối chiếu.',
     }
   }
 

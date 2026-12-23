@@ -75,8 +75,8 @@ test('đếm theo lớp và theo loại khớp đúng số đề sẽ hiện', (
 })
 
 test('nhãn trên card', () => {
-  assert.deepEqual(examBadges(CATALOG[0]), { grade: 'Lớp 12', mode: 'Thi thử', note: null })
-  assert.deepEqual(examBadges(CATALOG[3]), { grade: 'Mọi lớp', mode: 'Thi thử', note: null })
+  assert.deepEqual(examBadges(CATALOG[0]), { grade: 'Lớp 12', mode: 'Đề thi', note: null })
+  assert.deepEqual(examBadges(CATALOG[3]), { grade: 'Mọi lớp', mode: 'Đề thi', note: null })
   assert.deepEqual(examBadges(CATALOG[4]), { grade: 'Lớp 12', mode: 'Ôn tập', note: 'Không bấm giờ' })
 })
 

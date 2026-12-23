@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import PageLoader from '@/components/fragma/PageLoader'
 import { ExamData } from '@/types'
 import PracticeRunner from '@/components/PracticeRunner'
+import { attemptPath } from '@/lib/exam/attempt-mode'
 import { getExamQuestionsForStudent } from '@/lib/exam/questions'
 import { useLoading } from '@/contexts/LoadingContext'
 
@@ -63,10 +64,16 @@ export default function PracticeAttemptPage() {
         return
       }
 
-      // If already submitted, redirect to result
-      if (attemptData.status === 'submitted') {
+      // Đã nộp thì về trang kết quả. `replace` để nút Back không quay lại đây.
+      if (attemptData.status === 'submitted' || attemptData.status === 'graded') {
         hideLoading()
-        router.push(`/result/${attemptId}`)
+        router.replace(`/result/${attemptId}`)
+        return
+      }
+      if (attemptData.status !== 'in_progress') {
+        setError('Lượt làm bài này đã kết thúc. Bạn hãy quay lại danh sách đề để bắt đầu lượt mới.')
+        setLoading(false)
+        hideLoading()
         return
       }
 
@@ -75,7 +82,7 @@ export default function PracticeAttemptPage() {
       // Step 2: RPC derives the practice exam and authorized feedback from this attempt.
       const {
         examData,
-        examMode,
+        attemptMode,
         error: questionsError,
       } = await getExamQuestionsForStudent(attemptId)
 
@@ -86,14 +93,21 @@ export default function PracticeAttemptPage() {
         return
       }
 
-      if (examMode !== 'practice') {
-        setError('Bài làm này không thuộc chế độ ôn tập')
+      if (attemptMode === 'simulation') {
+        hideLoading()
+        router.replace(attemptPath(attemptId, 'simulation'))
+        return
+      }
+      if (attemptMode !== 'practice') {
+        setError('Không xác định được chế độ của bài làm này')
         setLoading(false)
         hideLoading()
         return
       }
 
-      const totalQuestions = examData.part1.length + examData.part2.length + examData.part3.length
+      // Tự luận (part4) có tính: đề chỉ có tự luận vẫn đọc và tự đối chiếu được.
+      const totalQuestions =
+        examData.part1.length + examData.part2.length + examData.part3.length + examData.part4.length
       if (totalQuestions === 0) {
         setError('Đề thi chưa có câu hỏi')
         setLoading(false)
@@ -169,7 +183,7 @@ export default function PracticeAttemptPage() {
           <h1 className="text-xl font-bold text-slate-800 dark:text-white mb-2">Lỗi</h1>
           <p className="text-slate-500 dark:text-slate-400">{error}</p>
           <button
-            onClick={() => router.push('/student/practice')}
+            onClick={() => router.push('/student/exams')}
             className="mt-4 px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors"
           >
             Quay lại

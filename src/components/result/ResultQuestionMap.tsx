@@ -24,7 +24,7 @@ import {
  *
  * TRẠNG THÁI KHÔNG BAO GIỜ CHỈ BẰNG MÀU (`DESIGN_SYSTEM.md`). Mỗi ô khác nhau
  * cả về HÌNH: đúng là ô đặc, sai là ô đặc có gạch dưới đậm, chưa làm là ô viền
- * nét đứt không nền, chờ chấm là ô viền liền. Kèm `aria-label` đọc ra chữ.
+ * nét đứt không nền, chờ chấm là ô viền liền, tự đối chiếu là ô viền chấm. Kèm `aria-label` đọc ra chữ.
  */
 
 /** Nhãn phần theo dạng câu — đúng thứ tự đề Bộ GD&ĐT. */
@@ -50,17 +50,20 @@ const STATE_CLASS: Record<CellState, string> = {
     'border-dashed border-slate-400 text-slate-500 dark:border-slate-500 dark:text-slate-400',
   pending: 'border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-300',
   hidden: 'border-slate-400 text-slate-600 dark:border-slate-500 dark:text-slate-300',
+  self_check: 'border-dotted border-2 border-indigo-500 text-indigo-700 dark:border-indigo-400 dark:text-indigo-300',
 }
 
 interface Props {
   questions: AttemptQuestionView[]
   /** `exam_attempts.answer_key_revealed` — chưa công bố thì không hé đúng/sai. */
   revealed: boolean
+  /** Lượt Ôn tập: câu tự luận là "tự đối chiếu", không phải "chưa làm". */
+  practice?: boolean
   /** Nhảy tới câu. Nhận số thứ tự 1-based đúng như nhãn hiển thị. */
   onJump: (questionNumber: number) => void
 }
 
-export default function ResultQuestionMap({ questions, revealed, onJump }: Props) {
+export default function ResultQuestionMap({ questions, revealed, practice = false, onJump }: Props) {
   if (questions.length === 0) return null
 
   // Số thứ tự phải tính TRƯỚC khi nhóm: nhãn "Câu 13" của học sinh là vị trí
@@ -68,7 +71,7 @@ export default function ResultQuestionMap({ questions, revealed, onJump }: Props
   const numbered = questions.map((question, index) => ({
     question,
     number: index + 1,
-    state: cellState(question, revealed),
+    state: cellState(question, revealed, practice),
   }))
 
   const groups = PART_ORDER.map((type) => ({
@@ -82,6 +85,7 @@ export default function ResultQuestionMap({ questions, revealed, onJump }: Props
     : ['hidden', 'unanswered']
   const hasPending = numbered.some((item) => item.state === 'pending')
   if (hasPending) legend.push('pending')
+  if (numbered.some((item) => item.state === 'self_check')) legend.push('self_check')
 
   return (
     <section aria-label="Bản đồ câu hỏi" className="space-y-4">

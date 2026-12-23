@@ -5,7 +5,6 @@ import { createClient } from '@/lib/supabase/client'
  * HS 'full' (access_tier='full') luôn có toàn quyền.
  */
 export type FeatureKey =
-  | 'practice'
   | 'simulation'
   | 'theories'
   | 'graph'
@@ -16,7 +15,6 @@ export type FeatureKey =
 export type FeatureFlags = Record<FeatureKey, boolean>
 
 export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
-  practice: true,
   simulation: false,
   theories: true,
   graph: false,
@@ -26,8 +24,9 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
 }
 
 export const FEATURE_LABELS: Record<FeatureKey, string> = {
-  practice: 'Ôn tập',
-  simulation: 'Thi thử',
+  // Khoá vẫn là `simulation` vì RPC `get_simulation_leaderboard` đọc đúng khoá này. Từ
+  // 20261225 nó chỉ còn mở bảng xếp hạng; mục Đề thi luôn hiện cho mọi học sinh.
+  simulation: 'Bảng xếp hạng',
   theories: 'Lý thuyết',
   graph: 'Đồ thị tri thức',
   homework: 'Bài tập về nhà',

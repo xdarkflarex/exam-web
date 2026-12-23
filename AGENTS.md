@@ -56,10 +56,19 @@ hỏng — lỗi này đang có thật ở `hybrid-sync.ts` bên question-bank.
 
 ### Mode đánh giá
 
-- `simulation`: thi thử; dùng domain `exams`, `exam_questions`, `exam_attempts`, `student_answers`.
-- `practice`: ôn tập; dùng chung cấu trúc exam nhưng phải lọc đúng `exam_mode='practice'`.
+- **Chế độ nằm ở từng lượt làm: `exam_attempts.attempt_mode`** (`simulation` = Thi thử, có giờ;
+  `practice` = Ôn tập, không giờ), từ `20261225`. Học sinh chọn trước khi vào đề. Lọc, thống
+  kê, định tuyến một LƯỢT thì đọc cột này, không suy từ đề.
+- `exams.exam_mode` chỉ còn nghĩa LOẠI ĐỀ: `simulation` = đề thi, làm được cả hai chế độ;
+  `practice` = đề Chỉ ôn tập (tự soạn, Riêng, không giới hạn lượt).
+- Đề thi chỉ mở Ôn tập khi bật hiện kết quả ngay, cho xem lại và không đặt khung giờ, vì nộp
+  bài Ôn tập là thấy đáp án. Server quyết ở `available_attempt_modes()`; UI đọc `modes` của
+  `get_exam_preparation`. Khách không tài khoản chỉ được Thi thử.
+- `max_attempts` tính CHUNG hai chế độ; mỗi đề một lượt đang mở.
+- Bảng xếp hạng chỉ tính lượt Thi thử nộp đầu tiên của mỗi đề, khi em đó chưa nộp đề này ở
+  chế độ nào. Không trộn điểm Ôn tập vào điểm trung bình Thi thử.
 - `homework`: domain riêng `homeworks`, `homework_*`; không tạo logic mới dựa vào `exams.exam_mode='homework'`.
-- Public/leaderboard thi thử chỉ được lấy `simulation`.
+- Danh mục đề công khai chỉ lấy đề loại `simulation`.
 - Không trộn attempt/answer của exam và homework khi chưa có lớp tổng hợp với định nghĩa metric rõ ràng.
 
 ### Câu hỏi và chấm điểm
@@ -72,7 +81,10 @@ hỏng — lỗi này đang có thật ở `hybrid-sync.ts` bên question-bank.
 
 ### Pilot tự luận có AI hỗ trợ
 
-- Pilot AI chỉ áp dụng cho `simulation`; không thêm `essay` vào practice khi chưa có thiết kế/chấm server-side tương ứng.
+- Pilot AI chỉ áp dụng cho lượt Thi thử. **Câu tự luận trong lượt Ôn tập là tự đối chiếu**
+  (`20261225`): không lưu bài, không nhận ảnh, không chấm, không gọi AI; nộp xong hiện lời
+  giải, điểm chỉ tính phần khách quan (đề toàn tự luận thì `score` là `NULL`). Đề loại
+  `practice` vẫn không nhận `essay`.
 - **Homework nhận `essay` theo đường riêng, giáo viên chấm tay** (`20261222_homework_essay`): không rubric, không AI, không OCR. Ghi bài làm và điểm chỉ qua RPC `save_homework_essay_answer`, `create_/confirm_/delete_homework_essay_upload`, `grade_homework_essay`; `check_homework_answer` vẫn từ chối `essay`. Bất biến: bài đã nộp mà còn câu tự luận tính điểm chưa chấm thì `homework_attempts.score` là `NULL` (mọi chỗ hiện "chờ chấm" dựa vào đó, không được điền 0); câu chờ chấm có `is_correct = NULL`, không được đếm là sai; lời giải câu tự luận chỉ mở sau khi nộp và khi `allow_review` bật, kể cả lúc `show_feedback_immediately` bật.
 - Luồng đang chạy trên source hiện tại là thủ công: giáo viên copy gói chấm không kèm profile/email/lớp, paste JSON gợi ý về, tự kiểm tra/sửa và gọi `review_essay_answer` để duyệt. Luồng này vẫn phải hoạt động kể cả sau khi có pipeline tự động, vì nó là đường lui khi provider hỏng.
 - Chủ dự án đã quyết định ngày 2026-08-03 rằng AI **được phép** tự chốt điểm và công bố cho học sinh khi giáo viên offline. Quyết định này thay thế bất biến "AI không được tự chốt điểm" trước đó. Các ràng buộc dưới đây là điều kiện đi kèm, không phải khuyến nghị:
@@ -142,13 +154,13 @@ Quy tắc này rút ra từ **ba lỗi thật trong cùng ngày 2026-08-07**, ba
   khách chỉ thấy đề Công khai trong danh mục. Cổng là
   `student_can_open_exam(is_public)`, gọi trong `can_read_exam_metadata`,
   `get_exam_preparation`, `start_exam_attempt`, `get_exam_attempt_questions`,
-  `can_write_practice_draft` và trigger nộp bài. Công tắc Ôn tập / Thi thử ở
-  `/admin/access` chỉ còn ẩn/hiện menu: **đừng khuyên bật nó để "mở đề"**, và đừng
+  `can_write_practice_draft` và trigger nộp bài. Từ `20261225` mục Đề thi luôn hiện;
+  công tắc `simulation` ở `/admin/access` chỉ còn mở **bảng xếp hạng**. Đừng
   nâng học sinh mới lên gói `full` chỉ để làm một đề — làm vậy là mở mọi đề Riêng.
 - Ba cột, ba việc: `exams.grade` lọc danh sách, `exams.class_id` chặn theo lớp,
   `exams.is_public` chặn theo nhóm học sinh của thầy. Đừng dùng cột này thay cột kia.
-- **Đề Công khai là đề thi thử; đề ôn tập luôn Riêng** (`20261211`, thầy chốt
-  2026-12-11): ôn tập không đồng hồ, không giới hạn lượt, mở cho đông người thì số
+- **Đề Chỉ ôn tập luôn Riêng** (`20261211`, thầy chốt 2026-12-11; giữ nguyên sau
+  `20261225`): loại đề này không đồng hồ, không giới hạn lượt, mở cho đông người thì số
   bài làm không có trần. Ràng buộc `exams_practice_never_public` chặn ở database;
   trang xuất bản và nút "Mở công khai" hàng loạt chỉ chặn sớm. Muốn mở một đề cho
   mọi người thì đề đó phải là `simulation`. `exam_mode` không sửa được từ giao
@@ -263,7 +275,7 @@ Thay đổi exam/practice/homework:
 
 - Kiểm tra đủ ba question type cũ; thay đổi simulation essay phải kiểm tra thêm `essay`, blank essay, nhiều essay và trạng thái chờ duyệt.
 - Resume, autosave, submit hai lần, hết giờ và reload.
-- Xác nhận mode không xuất hiện ở bề mặt của mode khác.
+- Xác nhận lượt Ôn tập không lẫn vào số liệu Thi thử (xếp hạng, điểm trung bình, hàng chờ chấm) và ngược lại.
 - Xác nhận đáp án/lời giải không lộ trước chính sách.
 
 Thay đổi pilot essay:

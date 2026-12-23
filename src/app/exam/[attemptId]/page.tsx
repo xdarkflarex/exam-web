@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import PageLoader from '@/components/fragma/PageLoader'
 import { ExamData } from '@/types'
 import ExamRunner from '@/components/ExamRunner'
+import { attemptPath } from '@/lib/exam/attempt-mode'
 import { getExamQuestionsForStudent } from '@/lib/exam/questions'
 import { useLoading } from '@/contexts/LoadingContext'
 
@@ -90,7 +91,7 @@ export default function ExamEntryPage() {
       // Step 2: RPC derives the exam from this owned attempt and filters private data.
       const {
         examData,
-        examMode,
+        attemptMode,
         error: questionsError,
       } = await getExamQuestionsForStudent(attemptId)
 
@@ -102,8 +103,15 @@ export default function ExamEntryPage() {
         return
       }
 
-      if (examMode !== 'simulation') {
-        setError('Bài làm này không thuộc đề thi thử')
+      // Chế độ nằm ở LƯỢT LÀM: cùng một đề có thể đang mở theo kiểu Ôn tập. Mở nhầm
+      // đường dẫn thì đưa sang đúng trang, không bắt học sinh tự tìm.
+      if (attemptMode === 'practice') {
+        hideLoading()
+        router.replace(attemptPath(attemptId, 'practice'))
+        return
+      }
+      if (attemptMode !== 'simulation') {
+        setError('Không xác định được chế độ của bài làm này')
         setLoading(false)
         hideLoading()
         return

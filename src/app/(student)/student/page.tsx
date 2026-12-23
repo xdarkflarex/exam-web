@@ -18,6 +18,7 @@ import {
   Timer,
 } from 'lucide-react'
 import { getFeatureFlags, hasFeatureAccess } from '@/lib/auth/access'
+import { attemptPath, readAttemptMode, type AttemptMode } from '@/lib/exam/attempt-mode'
 import { createClient } from '@/lib/supabase/client'
 import { getStudentHomeworkAssignments } from '@/lib/homework/actions'
 import {
@@ -40,7 +41,8 @@ interface Exam {
 interface RecentAttempt {
   id: string
   examTitle: string
-  examMode: 'simulation' | 'practice'
+  /** Chế độ của LƯỢT làm (20261225), không phải loại đề. */
+  attemptMode: AttemptMode
   submitTime: string | null
   pendingReview: boolean
 }
@@ -51,7 +53,8 @@ interface InProgressAttempt {
   examTitle: string
   startTime: string
   endTime: string | null
-  examMode: 'simulation' | 'practice'
+  /** Chế độ của LƯỢT làm (20261225), không phải loại đề. */
+  attemptMode: AttemptMode
 }
 
 interface HomeworkTask {
@@ -71,8 +74,6 @@ interface HomeworkAttemptRow {
 }
 
 interface TodayFeatureAccess {
-  simulation: boolean
-  practice: boolean
   homework: boolean
   history: boolean
 }
@@ -166,11 +167,12 @@ export default function StudentPage() {
   const [inProgressAttempts, setInProgressAttempts] = useState<InProgressAttempt[]>([])
   const [homeworkTasks, setHomeworkTasks] = useState<HomeworkTask[]>([])
   const [featureAccess, setFeatureAccess] = useState<TodayFeatureAccess>({
-    simulation: false,
-    practice: false,
     homework: false,
     history: false,
   })
+  /** Bài tập về nhà là của các lớp học thêm: em không có lớp và chưa được giao bài nào
+      thì không thấy lối vào (cùng luật với thanh menu, `src/lib/homework/visibility.ts`). */
+  const [hasClass, setHasClass] = useState(false)
   const [now, setNow] = useState(() => Date.now())
 
   const fetchDashboardData = useCallback(async () => {
@@ -193,7 +195,7 @@ export default function StudentPage() {
       const [profileResult, flags] = await Promise.all([
         supabase
           .from('profiles')
-          .select('full_name, grade, class_id, access_tier')
+          .select('full_name, class_id, access_tier')
           .eq('id', user.id)
           .single(),
         getFeatureFlags(),
@@ -204,27 +206,34 @@ export default function StudentPage() {
 
       setUserName(profile?.full_name || 'Học sinh')
       setUserId(user.id)
-      const studentGrade = profile?.grade || null
       const snapshotNow = Date.now()
       const access: TodayFeatureAccess = {
-        simulation: hasFeatureAccess(
-          profile?.access_tier,
-          'simulation',
-          flags
-        ),
-        practice: hasFeatureAccess(profile?.access_tier, 'practice', flags),
         homework: hasFeatureAccess(profile?.access_tier, 'homework', flags),
         history: hasFeatureAccess(profile?.access_tier, 'history', flags),
       }
       setFeatureAccess(access)
+      setHasClass(Boolean(profile?.class_id))
       setNow(snapshotNow)
 
+      /*
+        Gợi ý tối đa ba đề CHƯA TỪNG LÀM. Không còn cổng theo gói (20261225): RLS đã quyết
+        định học sinh thấy đề nào, và đề Công khai thì ai cũng làm được. Đề đã nộp hoặc
+        đang làm dở không vào đây: đề đang dở có khối riêng ở trên, đề đã nộp nằm ở trang
+        Đề thi.
+      */
       const loadAvailableExams = async () => {
-        if (!access.simulation) {
-          setAvailableExams([])
-          return
-        }
         const snapshotIso = new Date(snapshotNow).toISOString()
+        const [{ data: gradeValue }, attemptedResult] = await Promise.all([
+          supabase.rpc('get_my_grade'),
+          supabase
+            .from('exam_attempts')
+            .select('exam_id')
+            .eq('student_id', user.id)
+            .in('status', ['in_progress', 'submitted', 'graded']),
+        ])
+        if (attemptedResult.error) throw attemptedResult.error
+        const attempted = new Set((attemptedResult.data || []).map((row) => row.exam_id))
+
         let query = supabase
           .from('exams')
           .select('id, title, subject, duration, start_time, end_time')
@@ -233,39 +242,35 @@ export default function StudentPage() {
           .or(`start_time.is.null,start_time.lte.${snapshotIso}`)
           .or(`end_time.is.null,end_time.gte.${snapshotIso}`)
           .order('end_time', { ascending: true, nullsFirst: false })
-          .limit(12)
+          .order('created_at', { ascending: false })
+          .limit(100)
 
-        if (studentGrade) {
-          query = query.eq('grade', studentGrade)
+        // Đề chưa gán lớp là đề cho MỌI lớp; học sinh chưa xếp lớp thì không lọc.
+        // Cùng luật với trang Đề thi.
+        if (typeof gradeValue === 'number') {
+          query = query.or(`grade.is.null,grade.eq.${gradeValue}`)
         }
 
         const { data, error: examsError } = await query
         if (examsError) throw examsError
 
-        const visible = (data || [])
-          .filter((exam) => {
-            const startsAt = exam.start_time ? new Date(exam.start_time).getTime() : null
-            const endsAt = exam.end_time ? new Date(exam.end_time).getTime() : null
-            return (!startsAt || startsAt <= snapshotNow) && (!endsAt || endsAt >= snapshotNow)
-          })
-          .slice(0, 3)
-          .map((exam) => ({
-            id: exam.id,
-            title: exam.title,
-            subject: exam.subject,
-            duration: exam.duration,
-            startTime: exam.start_time,
-            endTime: exam.end_time,
-          }))
-
-        setAvailableExams(visible)
+        setAvailableExams(
+          (data || [])
+            .filter((exam) => !attempted.has(exam.id))
+            .slice(0, 3)
+            .map((exam) => ({
+              id: exam.id,
+              title: exam.title,
+              subject: exam.subject,
+              duration: exam.duration,
+              startTime: exam.start_time,
+              endTime: exam.end_time,
+            }))
+        )
       }
 
       const loadRecentAttempts = async () => {
-        const accessibleModes = (['simulation', 'practice'] as const).filter(
-          (mode) => access[mode]
-        )
-        if (!access.history || accessibleModes.length === 0) {
+        if (!access.history) {
           setRecentAttempts([])
           return
         }
@@ -275,11 +280,11 @@ export default function StudentPage() {
             id,
             submit_time,
             grading_status,
-            exams!inner (title, exam_mode, show_results_immediately)
+            attempt_mode,
+            exams!inner (title, show_results_immediately)
           `)
           .eq('student_id', user.id)
           .in('status', ['submitted', 'graded'])
-          .in('exams.exam_mode', accessibleModes)
           .order('submit_time', { ascending: false })
           .limit(8)
 
@@ -287,29 +292,23 @@ export default function StudentPage() {
 
         const updates = (data || [])
           .map((attempt): RecentAttempt | null => {
-            const examMode = relationString(attempt.exams, 'exam_mode')
-            if (examMode !== 'simulation' && examMode !== 'practice') return null
-            if (
-              (examMode === 'simulation' && !access.simulation) ||
-              (examMode === 'practice' && !access.practice)
-            ) {
-              return null
-            }
+            const attemptMode = readAttemptMode(attempt.attempt_mode)
+            if (!attemptMode) return null
 
             const gradingStatus = attempt.grading_status || ''
-            const resultReleased = examMode === 'practice'
+            const resultReleased = attemptMode === 'practice'
               || (
                 gradingStatus === 'completed'
                 && relationBoolean(attempt.exams, 'show_results_immediately')
               )
-            const pendingReview = examMode === 'simulation' && gradingStatus === 'pending_review'
+            const pendingReview = attemptMode === 'simulation' && gradingStatus === 'pending_review'
 
             if (!resultReleased && !pendingReview) return null
 
             return {
               id: attempt.id,
               examTitle: relationString(attempt.exams, 'title', 'Bài làm'),
-              examMode,
+              attemptMode,
               submitTime: attempt.submit_time,
               pendingReview,
             }
@@ -321,38 +320,25 @@ export default function StudentPage() {
       }
 
       const loadInProgressAttempts = async () => {
-        const accessibleModes = (['simulation', 'practice'] as const).filter(
-          (mode) => access[mode]
-        )
-        if (accessibleModes.length === 0) {
-          setInProgressAttempts([])
-          return
-        }
         const { data, error: attemptsError } = await supabase
           .from('exam_attempts')
           .select(`
             id,
             exam_id,
             start_time,
-            exams!inner (title, exam_mode, end_time, duration)
+            attempt_mode,
+            exams!inner (title, end_time, duration)
           `)
           .eq('student_id', user.id)
           .eq('status', 'in_progress')
-          .in('exams.exam_mode', accessibleModes)
           .order('start_time', { ascending: false })
 
         if (attemptsError) throw attemptsError
 
         const attempts = (data || [])
           .map((attempt): InProgressAttempt | null => {
-            const examMode = relationString(attempt.exams, 'exam_mode')
-            if (examMode !== 'simulation' && examMode !== 'practice') return null
-            if (
-              (examMode === 'simulation' && !access.simulation) ||
-              (examMode === 'practice' && !access.practice)
-            ) {
-              return null
-            }
+            const attemptMode = readAttemptMode(attempt.attempt_mode)
+            if (!attemptMode) return null
 
             return {
               id: attempt.id,
@@ -362,9 +348,10 @@ export default function StudentPage() {
               endTime: getAttemptDeadline(
                 attempt.start_time,
                 relationString(attempt.exams, 'end_time') || null,
-                relationNumber(attempt.exams, 'duration')
+                // Lượt Ôn tập không có đồng hồ, kể cả trên đề thi thử 90 phút.
+                attemptMode === 'practice' ? 0 : relationNumber(attempt.exams, 'duration')
               ),
-              examMode,
+              attemptMode,
             }
           })
           .filter((attempt): attempt is InProgressAttempt => attempt !== null)
@@ -372,10 +359,10 @@ export default function StudentPage() {
             (attempt) => !isPastDeadline(attempt.endTime, snapshotNow)
           )
           .sort((left, right) => {
-            if (left.examMode === right.examMode) {
+            if (left.attemptMode === right.attemptMode) {
               return right.startTime.localeCompare(left.startTime)
             }
-            return left.examMode === 'simulation' ? -1 : 1
+            return left.attemptMode === 'simulation' ? -1 : 1
           })
 
         setInProgressAttempts(attempts)
@@ -522,23 +509,13 @@ export default function StudentPage() {
     [inProgressAttempts, now]
   )
 
-  const activeExamIds = useMemo(
-    () => new Set(
-      activeInProgressAttempts
-        .filter((attempt) => attempt.examMode === 'simulation')
-        .map((attempt) => attempt.examId)
-    ),
-    [activeInProgressAttempts]
-  )
-
   const examsToStart = useMemo(
     () => availableExams.filter(
       (exam) =>
-        !activeExamIds.has(exam.id)
-        && !isPastDeadline(exam.endTime, now)
+        !isPastDeadline(exam.endTime, now)
         && (!exam.startTime || new Date(exam.startTime).getTime() <= now)
     ),
-    [activeExamIds, availableExams, now]
+    [availableExams, now]
   )
 
   const hasActiveWork = activeInProgressAttempts.length > 0 || activeHomeworks.length > 0
@@ -653,7 +630,7 @@ export default function StudentPage() {
                 tử) và đã nằm trong lưới `prefers-reduced-motion`. */}
             <div className="animate-list-stagger grid gap-3 md:grid-cols-2 [&>*]:min-w-0">
               {activeInProgressAttempts.map((attempt) => {
-                const isSimulation = attempt.examMode === 'simulation'
+                const isSimulation = attempt.attemptMode === 'simulation'
                 return (
                   /*
                     Việc đang làm là ưu tiên số một của trang, nhưng trước đây
@@ -702,7 +679,7 @@ export default function StudentPage() {
                       onClick={() => router.push(
                         isSimulation
                           ? `/exam/prepare/${attempt.examId}`
-                          : `/practice/${attempt.id}`
+                          : attemptPath(attempt.id, 'practice')
                       )}
                       className={`btn-action mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-slate-900 ${
                         isSimulation
@@ -744,7 +721,7 @@ export default function StudentPage() {
                   Còn hạn và có thể bắt đầu
                 </h2>
               </div>
-              {featureAccess.homework && (
+              {featureAccess.homework && (hasClass || homeworkTasks.length > 0) && (
                 <Link
                   href="/student/homework"
                   className="text-sm font-medium text-teal-600 hover:underline dark:text-teal-400"
@@ -776,12 +753,12 @@ export default function StudentPage() {
                       <BookOpen className="h-5 w-5" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-teal-600 dark:text-teal-400">Thi thử đang mở</p>
+                      <p className="text-xs font-semibold text-teal-600 dark:text-teal-400">Đề chưa làm</p>
                       <h3 className="mt-0.5 font-semibold text-slate-800 dark:text-white">{exam.title}</h3>
                       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
                         <span className="inline-flex items-center gap-1">
                           <Clock className="h-3.5 w-3.5" />
-                          {exam.duration > 0 ? `${exam.duration} phút` : 'Không giới hạn thời gian'}
+                          {exam.duration > 0 ? `Thi thử ${exam.duration} phút` : 'Không giới hạn thời gian'}
                         </span>
                         <span>{exam.subject}</span>
                         {exam.endTime && (
@@ -809,27 +786,15 @@ export default function StudentPage() {
                   <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-teal-500" />
                   <h3 className="font-semibold text-slate-800 dark:text-white">Không có việc mới đang chờ</h3>
                   <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                    {featureAccess.practice || featureAccess.simulation
-                      ? 'Bạn có thể chọn một hoạt động học tập khác.'
-                      : 'Hiện chưa có hoạt động nào được mở cho tài khoản của bạn.'}
+                    Bạn có thể chọn một đề để thi thử hoặc ôn tập.
                   </p>
-                  {featureAccess.practice ? (
-                    <Link
-                      href="/student/practice"
-                      className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-teal-200 px-4 py-2 text-sm font-semibold text-teal-700 hover:bg-teal-50 focus:outline-none focus:ring-2 focus:ring-teal-500/30 dark:border-teal-800 dark:text-teal-300 dark:hover:bg-teal-950/40"
-                    >
-                      <PenTool className="h-4 w-4" />
-                      Mở ôn tập
-                    </Link>
-                  ) : featureAccess.simulation ? (
-                    <Link
-                      href="/student/exams"
-                      className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-teal-200 px-4 py-2 text-sm font-semibold text-teal-700 hover:bg-teal-50 focus:outline-none focus:ring-2 focus:ring-teal-500/30 dark:border-teal-800 dark:text-teal-300 dark:hover:bg-teal-950/40"
-                    >
-                      <BookOpen className="h-4 w-4" />
-                      Xem đề thi thử
-                    </Link>
-                  ) : null}
+                  <Link
+                    href="/student/exams"
+                    className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-teal-200 px-4 py-2 text-sm font-semibold text-teal-700 hover:bg-teal-50 focus:outline-none focus:ring-2 focus:ring-teal-500/30 dark:border-teal-800 dark:text-teal-300 dark:hover:bg-teal-950/40"
+                  >
+                    <BookOpen className="h-4 w-4" aria-hidden="true" />
+                    Xem đề thi
+                  </Link>
                 </div>
               )}
             </div>

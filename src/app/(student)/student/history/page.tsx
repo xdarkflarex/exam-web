@@ -40,15 +40,16 @@ import Sparkline from '@/components/viz/Sparkline'
 import PageHero from '@/components/student/PageHero'
 import PageSkeleton from '@/components/fragma/PageSkeleton'
 import SlidingTabs from '@/components/fragma/SlidingTabs'
+import { ATTEMPT_MODE_LABEL, readAttemptMode, type AttemptMode } from '@/lib/exam/attempt-mode'
 
 interface HistoryEntry {
   id: string
   exam_id: string
   exam_title: string
-  score: number
+  /** `null` = chưa có điểm (chờ chấm, hoặc đề chưa công bố kết quả). Khác hẳn 0 điểm. */
+  score: number | null
+  mode: AttemptMode | null
   submit_time: string
-  total_questions: number
-  correct_answers: number
 }
 
 interface TaxonomyStats {
@@ -192,12 +193,15 @@ export default function HistoryPage() {
           exam_id,
           score,
           submit_time,
+          attempt_mode,
+          grading_status,
           exams!exam_id (
-            title
+            title,
+            show_results_immediately
           )
         `)
         .eq('student_id', userId)
-        .eq('status', 'submitted')
+        .in('status', ['submitted', 'graded'])
         .not('submit_time', 'is', null)
         .order('submit_time', { ascending: false })
 
@@ -208,14 +212,19 @@ export default function HistoryPage() {
 
       setHistory((data || []).map(item => {
         const exam = Array.isArray(item.exams) ? item.exams[0] : item.exams
+        const mode = readAttemptMode(item.attempt_mode)
+        // Cùng luật với trang kết quả: điểm Thi thử chỉ hiện khi đã chấm xong và đề cho
+        // xem kết quả. Bản cũ ghi `score || 0`, nên bài đang chờ chấm hiện thành 0 điểm.
+        const released =
+          mode === 'practice'
+          || (item.grading_status === 'completed' && exam?.show_results_immediately === true)
         return {
           id: item.id,
           exam_id: item.exam_id,
           exam_title: exam?.title || 'Không rõ',
-          score: item.score || 0,
+          score: released && item.score !== null ? Number(item.score) : null,
+          mode,
           submit_time: item.submit_time!,
-          total_questions: 0,
-          correct_answers: 0,
         }
       }))
     }
@@ -349,18 +358,29 @@ export default function HistoryPage() {
     )
   }
 
-  // `null` ở cả bốn chỉ số dưới đây nghĩa là CHƯA CÓ LẦN NỘP NÀO, không phải 0.
+  /*
+    Điểm tính trên MỘT chế độ, không trộn: điểm Ôn tập không giới hạn giờ và không tính tự
+    luận. Có bài Thi thử đã có điểm thì lấy Thi thử, chưa có thì lấy Ôn tập; nhãn luôn nói
+    rõ đang lấy chế độ nào.
+  */
   const totalAttempts = history.length
-  const hasHistory = totalAttempts > 0
-  const avgScore = hasHistory ? history.reduce((sum, h) => sum + h.score, 0) / totalAttempts : null
-  const bestScore = hasHistory ? Math.max(...history.map(h => h.score)) : null
-  const passRate = hasHistory
-    ? Math.round((history.filter(h => h.score >= 5).length / totalAttempts) * 100)
+  const scored = history.filter((h): h is HistoryEntry & { score: number } => h.score !== null)
+  const basis: AttemptMode = scored.some(h => h.mode === 'simulation') ? 'simulation' : 'practice'
+  const basisScores = scored.filter(h => h.mode === basis).map(h => h.score)
+  const basisLabel = ATTEMPT_MODE_LABEL[basis]
+  // `null` ở các chỉ số dưới đây nghĩa là CHƯA CÓ ĐIỂM NÀO, không phải 0.
+  const hasScores = basisScores.length > 0
+  const avgScore = hasScores ? basisScores.reduce((sum, value) => sum + value, 0) / basisScores.length : null
+  const bestScore = hasScores ? Math.max(...basisScores) : null
+  const passRate = hasScores
+    ? Math.round((basisScores.filter(value => value >= 5).length / basisScores.length) * 100)
     : null
+  const simulationCount = history.filter(h => h.mode === 'simulation').length
+  const practiceCount = history.filter(h => h.mode === 'practice').length
 
   // Xu hướng điểm: cũ → mới, tối đa 12 lần gần nhất. `history` xếp giảm dần theo
   // thời gian nộp nên phải đảo lại; Sparkline tự từ chối vẽ khi dưới 3 điểm.
-  const scoreTrend = history.slice(0, 12).map(h => h.score).reverse()
+  const scoreTrend = basisScores.slice(0, 12).reverse()
 
   const weakAreas = taxonomyStats
     .flatMap(t => t.categories.flatMap(c =>
@@ -391,12 +411,12 @@ export default function HistoryPage() {
                 caption="đạt"
                 ariaLabel={
                   passRate === null
-                    ? 'Chưa nộp bài nào nên chưa có tỷ lệ đạt'
-                    : `Tỷ lệ đạt ${passRate}%, tính trên ${totalAttempts} lần nộp`
+                    ? 'Chưa có điểm nào nên chưa có tỷ lệ đạt'
+                    : `Tỷ lệ đạt ${passRate}%, tính trên ${basisScores.length} bài ${basisLabel}`
                 }
               />
               <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                {hasHistory ? `${totalAttempts} lần nộp • đạt từ 5,0` : 'Chưa nộp bài nào'}
+                {hasScores ? `${basisScores.length} bài ${basisLabel} • đạt từ 5,0` : 'Chưa có điểm nào'}
               </p>
             </div>
           }
@@ -406,7 +426,7 @@ export default function HistoryPage() {
               dựng từ hai điểm. */}
           <div className="mt-4">
             <p className="mb-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-              Điểm {scoreTrend.length > 1 ? `${scoreTrend.length} lần gần nhất` : 'theo thời gian'}
+              Điểm {basisLabel} {scoreTrend.length > 1 ? `${scoreTrend.length} lần gần nhất` : 'theo thời gian'}
             </p>
             <Sparkline
               values={scoreTrend}
@@ -418,7 +438,7 @@ export default function HistoryPage() {
                   ? `Xu hướng điểm ${scoreTrend.length} lần nộp gần nhất, mới nhất là ${scoreTrend[scoreTrend.length - 1].toFixed(1)} điểm`
                   : 'Chưa có lần nộp nào để vẽ xu hướng điểm'
               }
-              emptyText={hasHistory ? 'Cần ít nhất 3 lần nộp để vẽ xu hướng' : 'Chưa có lần nộp nào'}
+              emptyText={hasScores ? 'Cần ít nhất 3 bài có điểm để vẽ xu hướng' : 'Chưa có điểm nào'}
             />
           </div>
         </PageHero>
@@ -439,29 +459,30 @@ export default function HistoryPage() {
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <StatTile
                 icon={FileText}
-                label="Số lần thi"
+                label="Số bài đã nộp"
                 value={totalAttempts.toString()}
+                note={totalAttempts > 0 ? `${simulationCount} Thi thử, ${practiceCount} Ôn tập` : undefined}
                 rail="var(--accent)"
               />
               <StatTile
                 icon={Target}
                 label="Điểm cao nhất"
                 value={bestScore === null ? '—' : bestScore.toFixed(1)}
-                note={bestScore === null ? 'Chưa có lần nộp nào' : undefined}
+                note={bestScore === null ? 'Chưa có điểm nào' : basisLabel}
                 rail="#10b981"
               />
               <StatTile
                 icon={TrendingUp}
                 label="Điểm trung bình"
                 value={avgScore === null ? '—' : avgScore.toFixed(1)}
-                note={avgScore === null ? 'Chưa có lần nộp nào' : undefined}
+                note={avgScore === null ? 'Chưa có điểm nào' : basisLabel}
                 rail="#3b82f6"
               />
               <StatTile
                 icon={Award}
                 label="Tỷ lệ đạt"
                 value={passRate === null ? '—' : `${passRate}%`}
-                note={passRate === null ? 'Chưa có lần nộp nào' : 'Từ 5,0 điểm trở lên'}
+                note={passRate === null ? 'Chưa có điểm nào' : `${basisLabel}, từ 5,0 điểm trở lên`}
                 rail="#f59e0b"
               />
             </div>
@@ -664,7 +685,9 @@ export default function HistoryPage() {
               </div>
             ) : (
               history.map(item => {
-                const tone = scoreTone(item.score)
+                const chip = item.score === null
+                  ? 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
+                  : scoreTone(item.score).chip
                 return (
                   <Link
                     key={item.id}
@@ -672,14 +695,14 @@ export default function HistoryPage() {
                     className="bento-tile group flex items-center justify-between gap-4 p-4"
                   >
                     <span className="flex min-w-0 items-center gap-4">
-                      <span className={`font-baloo flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-lg font-bold tabular-nums ${tone.chip}`}>
-                        {item.score.toFixed(1)}
+                      <span className={`font-baloo flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-lg font-bold tabular-nums ${chip}`}>
+                        {item.score === null ? '—' : item.score.toFixed(1)}
                       </span>
                       <span className="min-w-0">
                         <span className="block truncate font-medium text-slate-800 transition-colors group-hover:text-teal-700 dark:text-white dark:group-hover:text-teal-300">
                           {item.exam_title}
                         </span>
-                        <span className="mt-0.5 flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
+                        <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm text-slate-500 dark:text-slate-400">
                           <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                           {new Date(item.submit_time).toLocaleString('vi-VN', {
                             day: '2-digit',
@@ -688,6 +711,8 @@ export default function HistoryPage() {
                             hour: '2-digit',
                             minute: '2-digit',
                           })}
+                          {item.mode && <span>· {ATTEMPT_MODE_LABEL[item.mode]}</span>}
+                          {item.score === null && <span>· chưa có điểm</span>}
                         </span>
                       </span>
                     </span>

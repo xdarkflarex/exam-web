@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { logger } from '@/lib/logger'
 import { StudentHeader } from '@/components/student'
 import PageLoader from '@/components/fragma/PageLoader'
-import { Trophy, Medal, Crown } from 'lucide-react'
+import { Trophy, Medal, Crown, Lock } from 'lucide-react'
 
 interface LeaderboardEntry {
   rank: number
@@ -48,6 +48,8 @@ export default function LeaderboardPage() {
   const supabase = useMemo(() => createClient(), [])
   
   const [loading, setLoading] = useState(true)
+  /** Gói của học sinh chưa mở bảng xếp hạng: khác hẳn "chưa ai có điểm". */
+  const [locked, setLocked] = useState(false)
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([])
   const [currentUserRank, setCurrentUserRank] = useState<LeaderboardEntry | null>(null)
   const [timeRange, setTimeRange] = useState<TimeRange>('month')
@@ -76,12 +78,15 @@ export default function LeaderboardPage() {
       })
 
       if (error) {
-        logger.supabaseError('fetch leaderboard', error)
+        const isLocked = error.message.includes('FEATURE_NOT_AVAILABLE')
+        setLocked(isLocked)
+        if (!isLocked) logger.supabaseError('fetch leaderboard', error)
         setLeaderboard([])
         setCurrentUserRank(null)
         return
       }
 
+      setLocked(false)
       const rows = (data || []) as unknown as LeaderboardRpcRow[]
       const entries: LeaderboardEntry[] = rows
         .filter((row) => typeof row.student_key === 'string' && row.student_key.length > 0)
@@ -161,6 +166,13 @@ export default function LeaderboardPage() {
       <StudentHeader title="Bảng xếp hạng" />
 
       <main className="max-w-3xl mx-auto px-4 py-6">
+        {/* 20261225: luật của RPC `get_simulation_leaderboard`. Nói ra để không ai thắc
+            mắc vì sao lượt làm lại điểm cao hơn mà hạng không đổi. */}
+        <p className="mb-4 text-sm text-slate-600 dark:text-slate-300">
+          Mỗi đề chỉ tính lượt Thi thử đầu tiên, khi bạn chưa từng nộp đề đó. Điểm Ôn tập và các lượt làm lại
+          không xếp hạng.
+        </p>
+
         {/* Current User Rank Card */}
         {currentUserRank && (
           <div className="bg-gradient-to-r from-teal-500 to-blue-600 rounded-2xl p-5 mb-6 text-white">
@@ -181,7 +193,7 @@ export default function LeaderboardPage() {
                     <p className="text-xl font-bold">{currentUserRank.avgScore.toFixed(2)}</p>
                   </div>
                   <div>
-                    <p className="text-white/80 text-xs">Lượt thi</p>
+                    <p className="text-white/80 text-xs">Đề đã thi</p>
                     <p className="text-xl font-bold">{currentUserRank.totalAttempts}</p>
                   </div>
                 </div>
@@ -218,7 +230,7 @@ export default function LeaderboardPage() {
             >
               <option value="avgScore">Điểm trung bình</option>
               <option value="bestScore">Điểm cao nhất</option>
-              <option value="totalAttempts">Số lượt thi</option>
+              <option value="totalAttempts">Số đề đã thi</option>
             </select>
 
             {/* Exam Filter */}
@@ -238,11 +250,21 @@ export default function LeaderboardPage() {
         {/* Leaderboard */}
         {loading ? (
           <PageLoader label="Đang tải bảng xếp hạng..." className="py-20" />
+        ) : locked ? (
+          <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-8 sm:p-12 text-center">
+            <Lock className="w-12 h-12 mx-auto mb-4 text-slate-400 dark:text-slate-500" aria-hidden="true" />
+            <h3 className="text-lg font-semibold text-slate-800 dark:text-white mb-2">
+              Tài khoản của bạn chưa mở bảng xếp hạng
+            </h3>
+            <p className="text-slate-600 dark:text-slate-300">
+              Bạn vẫn làm đề và xem kết quả của mình bình thường.
+            </p>
+          </div>
         ) : leaderboard.length === 0 ? (
           <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-8 sm:p-12 text-center">
             <Trophy className="w-16 h-16 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
             <h3 className="text-lg font-semibold text-slate-800 dark:text-white mb-2">Chưa có dữ liệu</h3>
-            <p className="text-slate-500 dark:text-slate-400">Hãy là người đầu tiên làm bài thi!</p>
+            <p className="text-slate-600 dark:text-slate-300">Chưa có lượt Thi thử nào được xếp hạng trong khoảng này.</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -290,8 +312,8 @@ export default function LeaderboardPage() {
               </div>
             )}
 
-            {/* Full List */}
-            {leaderboard.slice(3).map((entry) => (
+            {/* Danh sách. Bục chỉ dựng khi đủ 3 người; chưa đủ thì ai cũng nằm ở đây. */}
+            {leaderboard.slice(leaderboard.length >= 3 ? 3 : 0).map((entry) => (
               <div 
                 key={entry.id}
                 className={`flex items-center gap-4 p-4 rounded-xl border transition-all ${
@@ -315,7 +337,7 @@ export default function LeaderboardPage() {
                     {entry.name} {entry.isCurrentUser && <span className="text-xs">(Bạn)</span>}
                   </p>
                   <p className="text-sm text-slate-500 dark:text-slate-400">
-                    {entry.totalAttempts} lượt thi
+                    {entry.totalAttempts} đề đã thi
                   </p>
                 </div>
                 
@@ -327,7 +349,7 @@ export default function LeaderboardPage() {
                   </p>
                   <p className="text-xs text-slate-500">
                     {sortBy === 'avgScore' ? 'điểm TB' : 
-                     sortBy === 'bestScore' ? 'cao nhất' : 'lượt'}
+                     sortBy === 'bestScore' ? 'cao nhất' : 'đề'}
                   </p>
                 </div>
               </div>

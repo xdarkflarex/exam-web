@@ -4,6 +4,8 @@
  *
  * ĐỊNH NGHĨA (đổi ở đây thì đổi cả câu chú thích trên trang):
  *
+ *   - Chế độ là của TỪNG LƯỢT (`exam_attempts.attempt_mode`, 20261225), không phải của đề:
+ *     cùng một đề, lượt này có thể là Thi thử và lượt kia là Ôn tập.
  *   - Chỉ tính `simulation` (Thi thử) và `practice` (Ôn tập). Bài tập về nhà có
  *     thang đo khác nên có hàm riêng (`homeworkRows`) và KHÔNG bao giờ gộp vào
  *     các số của đề.
@@ -553,6 +555,12 @@ export function hardestQuestions(
 
 export interface ExamStatsRow {
   exam: StatsExam
+  /**
+   * Cách làm của các lượt trong dòng này. Từ `20261225` một đề thi làm được cả Thi thử lẫn
+   * Ôn tập, nên một đề có thể chiếm HAI dòng: gộp lại thì điểm trung vị là số trộn giữa bài
+   * có giờ và bài không giờ, không nói lên điều gì.
+   */
+  mode: StatsMode
   students: number
   submissions: number
   blank: number
@@ -573,21 +581,24 @@ export function examRows(
   attempts: readonly StatsAttempt[],
   blank: ReadonlySet<string>
 ): ExamStatsRow[] {
-  const byExam = new Map<string, StatsAttempt[]>()
+  const examById = new Map(exams.map((exam) => [exam.id, exam]))
+  const groups = new Map<string, { exam: StatsExam; mode: StatsMode; list: StatsAttempt[] }>()
   for (const attempt of attempts) {
-    const list = byExam.get(attempt.examId) ?? []
-    list.push(attempt)
-    byExam.set(attempt.examId, list)
+    const exam = examById.get(attempt.examId)
+    if (!exam) continue
+    const key = `${exam.id}:${attempt.mode}`
+    const group = groups.get(key) ?? { exam, mode: attempt.mode, list: [] }
+    group.list.push(attempt)
+    groups.set(key, group)
   }
-  return exams
-    .filter((exam) => byExam.has(exam.id))
-    .map((exam) => {
-      const list = byExam.get(exam.id) ?? []
+  return [...groups.values()]
+    .map(({ exam, mode, list }) => {
       const submitted = list.filter((attempt) => isSubmittedStatus(attempt.status))
       const scores = finalScores(submitted, blank)
       const passing = exam.passingScore
       return {
         exam,
+        mode,
         students: new Set(submitted.map((attempt) => attempt.studentId)).size,
         submissions: submitted.length,
         blank: submitted.filter((attempt) => blank.has(attempt.id)).length,

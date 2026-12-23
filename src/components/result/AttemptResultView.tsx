@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Loader2, CheckCircle2, XCircle, ArrowLeft, BookOpen, Clock, MessageSquare, Sparkles, ListFilter, Bookmark, BookmarkCheck } from 'lucide-react'
+import { Loader2, CheckCircle2, XCircle, ArrowLeft, BookOpen, Clock, MessageSquare, Sparkles, ListFilter, Bookmark, BookmarkCheck, NotebookPen } from 'lucide-react'
 import MathContent, { MathProvider } from '@/components/MathContent'
 import QuestionImage from '@/components/QuestionImage'
 import FeedbackModal from '@/components/FeedbackModal'
@@ -18,7 +18,8 @@ import {
   RawQuestion,
   RawStudentAnswer
 } from '@/lib/attempts/attemptView'
-import type { ExamAttemptQuestionBundle } from '@/lib/exam/questions'
+import { ATTEMPT_MODE_LABEL, type AttemptMode } from '@/lib/exam/attempt-mode'
+import { bundleAttemptMode, type ExamAttemptQuestionBundle } from '@/lib/exam/questions'
 import { addBookmark, getBookmarkIdsByQuestion, removeBookmark } from '@/lib/bookmarks/actions'
 import ProgressRing from '@/components/viz/ProgressRing'
 import ResultQuestionMap from '@/components/result/ResultQuestionMap'
@@ -83,8 +84,8 @@ export default function AttemptResultView({ attemptId, loadBundle, viewer }: Att
   const [attempt, setAttempt] = useState<ExamAttempt | null>(null)
   const [questions, setQuestions] = useState<AttemptQuestionView[]>([])
   const [examTitle, setExamTitle] = useState('')
-  /** Để nút quay lại đưa về đúng nơi học sinh vừa bấm "Xem lại". */
-  const [examMode, setExamMode] = useState<string | null>(null)
+  /** Cách làm của LƯỢT này (20261225), không phải loại đề. */
+  const [attemptMode, setAttemptMode] = useState<AttemptMode | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [feedbackModal, setFeedbackModal] = useState<{
@@ -132,7 +133,7 @@ export default function AttemptResultView({ attemptId, loadBundle, viewer }: Att
 
       setAttempt(bundle.attempt)
       setExamTitle(bundle.exam.title)
-      setExamMode(bundle.exam.exam_mode)
+      setAttemptMode(bundleAttemptMode(bundle))
       const examQuestions = bundle.questions.map((question) => ({
         part_number: question.part_number,
         order_in_part: question.order_in_part,
@@ -353,6 +354,8 @@ export default function AttemptResultView({ attemptId, loadBundle, viewer }: Att
     return <MathContent content={question.studentAnswerText} className="text-slate-700 dark:text-slate-300" />
   }
 
+  const isPractice = attemptMode === 'practice'
+
   const renderQuestionResult = (question: AttemptQuestionView, index: number) => {
     const isEssay = question.questionType === 'essay'
     const questionTypeLabel = question.questionType === 'multiple_choice' 
@@ -360,6 +363,50 @@ export default function AttemptResultView({ attemptId, loadBundle, viewer }: Att
       : question.questionType === 'true_false' 
         ? 'Đúng / Sai' 
         : question.questionType === 'essay' ? 'Tự luận' : 'Trả lời ngắn'
+
+    /*
+      TỰ LUẬN TRONG LƯỢT ÔN TẬP: học sinh làm ra giấy và tự đối chiếu. Không có bài
+      nộp, không điểm, không chờ ai chấm — nên không dùng nhánh dưới, vốn nói "đã ghi
+      nhận" và "chờ duyệt".
+    */
+    if (isEssay && isPractice) {
+      return (
+        <div key={question.questionId} id={`cau-${index + 1}`} className="bento-tile mb-4 scroll-mt-24 p-6">
+          <div className="flex items-start gap-3">
+            <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">
+              <NotebookPen className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="mb-2 text-sm font-medium text-slate-500 dark:text-slate-400">
+                Câu {index + 1} • {questionTypeLabel} • Tự đối chiếu
+              </div>
+              <MathContent content={question.content} className="mb-3 text-slate-800 dark:text-slate-200" />
+              {question.tikzImageUrl && (
+                <QuestionImage src={question.tikzImageUrl} alt="Hình của câu hỏi" className="mb-3" />
+              )}
+              <p className="mb-3 rounded-lg bg-indigo-50 p-3 text-sm text-indigo-900 dark:bg-indigo-900/20 dark:text-indigo-200">
+                Câu này không tính vào điểm ôn tập. Bạn so bài làm trên giấy với lời giải dưới đây.
+              </p>
+              {question.solution || question.explanation ? (
+                <div className="space-y-3">
+                  {question.explanation && (
+                    <div className="rounded-lg bg-amber-50 p-3 dark:bg-amber-900/20">
+                      <div className="mb-1 text-sm font-medium text-amber-700 dark:text-amber-300">Giải thích:</div>
+                      <MathContent content={question.explanation} className="text-sm text-slate-700 dark:text-slate-300" />
+                    </div>
+                  )}
+                  <SolutionBox question={question} />
+                </div>
+              ) : (
+                <p className="text-sm text-amber-700 dark:text-amber-300">
+                  {attempt?.answer_key_revealed ? 'Câu này chưa có lời giải.' : 'Lời giải chưa được công bố.'}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )
+    }
 
     if (isEssay) {
       const revealed = attempt?.answer_key_revealed === true
@@ -620,15 +667,15 @@ export default function AttemptResultView({ attemptId, loadBundle, viewer }: Att
       <div className="min-h-screen">
         <div className="sticky top-0 z-30 bg-slate-100/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-300 dark:border-slate-700 px-4 sm:px-6 py-4">
           <div className="max-w-4xl mx-auto flex items-center justify-between">
-            {/* Đề ôn tập: về danh sách ôn tập — học sinh tới đây từ nút "Xem lại"
-                ở đó, và bước tiếp theo của vòng ôn tập là "Làm lại" cũng ở đó. */}
+            {/* Về danh sách đề: học sinh tới đây từ nút "Xem lại" ở đó, và bước tiếp
+                theo (làm lại, đổi chế độ, chọn đề khác) cũng ở đó. */}
             {isOwner ? (
               <button
-                onClick={() => router.push(examMode === 'practice' ? '/student/practice' : '/student')}
+                onClick={() => router.push('/student/exams')}
                 className="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span className="hidden sm:inline">{examMode === 'practice' ? 'Về ôn tập' : 'Về trang chủ'}</span>
+                <span className="hidden sm:inline">Về danh sách đề</span>
               </button>
             ) : (
               <Link
@@ -658,7 +705,7 @@ export default function AttemptResultView({ attemptId, loadBundle, viewer }: Att
           */}
           <div className="bento-tile-lead mb-6 p-6 sm:p-8">
             <p className="text-xs font-semibold uppercase tracking-wide text-teal-700 dark:text-teal-300">
-              Kết quả bài làm
+              Kết quả bài làm{attemptMode ? ` · ${ATTEMPT_MODE_LABEL[attemptMode]}` : ''}
             </p>
             <h1 className="mt-1 font-baloo text-xl font-bold leading-snug text-slate-800 dark:text-white sm:text-2xl">
               {examTitle}
@@ -701,8 +748,14 @@ export default function AttemptResultView({ attemptId, loadBundle, viewer }: Att
                     </div>
                     <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                       {typeof attempt?.score === 'number'
-                        ? 'Điểm tính theo trọng số của đề'
-                        : 'Chưa có điểm tổng cho lượt thi này. Hãy liên hệ giáo viên.'}
+                        ? isPractice
+                          ? essayQuestionCount > 0
+                            ? 'Điểm chưa tính câu tự luận, không xếp hạng.'
+                            : 'Điểm ôn tập, không xếp hạng.'
+                          : 'Điểm tính theo trọng số của đề'
+                        : isPractice && objectiveQuestions.length === 0
+                          ? 'Đề này chỉ có tự luận nên lượt ôn tập không có điểm.'
+                          : 'Chưa có điểm tổng cho lượt thi này. Hãy liên hệ giáo viên.'}
                     </p>
                   </>
                 )}
@@ -757,6 +810,7 @@ export default function AttemptResultView({ attemptId, loadBundle, viewer }: Att
             <ResultQuestionMap
               questions={questions}
               revealed={attempt?.answer_key_revealed === true}
+              practice={isPractice}
               onJump={jumpToQuestion}
             />
           </div>

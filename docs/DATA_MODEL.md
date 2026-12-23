@@ -57,7 +57,7 @@ Hardening 20260722 đã thêm `questions.created_by`. Backfill chỉ gán owner 
 |---|---|
 | `exams` | Metadata, `exam_mode`, `scoring_profile`, publish/rule/time, `is_public` (Công khai / Riêng, `20261210`; đề ôn tập luôn Riêng: ràng buộc `exams_practice_never_public`, `20261211`) |
 | `exam_questions` | Snapshot/thứ tự câu theo part |
-| `exam_attempts` | Attempt của học sinh |
+| `exam_attempts` | Attempt của học sinh; `attempt_mode` (`simulation` Thi thử / `practice` Ôn tập, NOT NULL, `20261225`) là chế độ của lượt đó, client không sửa được |
 | `student_answers` | Câu trả lời, trạng thái chấm và điểm |
 | `exam_analytics` | Dữ liệu analytics cũ |
 | `anti_cheat_logs` | Tín hiệu tab/fullscreen/copy phía client |
@@ -66,13 +66,13 @@ Hardening 20260722 đã thêm `questions.created_by`. Backfill chỉ gán owner 
 | `guest_exam_links` | Link làm bài cho khách (`20261213`): `token` (uuid ngẫu nhiên, 32 hex), `kind` `teacher` / `self`, người nhận (`bound_user_id`), bài làm (`attempt_id`), hạn nhận, thu hồi. RLS bật; chỉ admin SELECT; mọi ghi qua RPC |
 | `guest_ai_usage` | Lượt AI đã cấp cho bài của khách tự vào, một dòng mỗi bài; `ip_hash` là HMAC. Không vai trò client nào đọc; chỉ `guest_ai_claim_slot` ghi |
 
-`simulation` và `practice` dùng domain này nhưng mọi query bề mặt phải filter đúng mode.
+`exams.exam_mode` là LOẠI ĐỀ, `exam_attempts.attempt_mode` là CHẾ ĐỘ của lượt. Đề `simulation` có lượt ở cả hai chế độ; đề `practice` chỉ có lượt `practice`. Mọi query về lượt làm phải lọc theo `attempt_mode`.
 
 `exams.scoring_profile` (`moet_standard` | `custom`, DEFAULT `custom`) là cột **độc lập** với `exam_mode`: đề thi thử và đề thi học kì cùng `exam_mode = 'simulation'` nhưng khác hồ sơ điểm, nên không được suy hồ sơ điểm từ mode. Client được `INSERT` cột này nhưng **không** được `UPDATE` — đổi hồ sơ điểm của đề đã tồn tại phải làm bằng SQL/service_role có chủ ý. Xem [`SCORING.md`](SCORING.md).
 
 ### Pilot chấm tự luận simulation
 
-`essay` là question type thứ tư, dùng `student_answers.text_answer` cho raw answer và chỉ được bật trong source cho `exam_mode='simulation'`. Practice bị chặn khi source đề có essay. Homework nhận `essay` từ `20261222` qua `homework_answers` và RPC riêng, chấm tay.
+`essay` là question type thứ tư, dùng `student_answers.text_answer` cho raw answer và chỉ được bật trong source cho đề `exam_mode='simulation'`; đề loại `practice` không nhận essay. Lượt Ôn tập của đề thi không ghi gì cho câu essay (tự đối chiếu, `20261225`). Homework nhận `essay` từ `20261222` qua `homework_answers` và RPC riêng, chấm tay.
 
 Migration pilot dự kiến thêm:
 
@@ -199,6 +199,8 @@ RPC được source gọi:
 | `20260808_essay_ocr_snapshots_lock_append_only.sql` | Sửa lỗi quyền của `20260807`: `REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER` khỏi `service_role` để `essay_ocr_snapshots` thật sự append-only. Nguyên nhân gốc là `ALTER DEFAULT PRIVILEGES ... GRANT ALL ON TABLES TO ... service_role` của Supabase — **bảng mới trong `public` sinh ra đã có ALL**, nên "không grant UPDATE" ≠ "không có UPDATE", và `REVOKE` của `20260807` không liệt kê `service_role`. Chỉ đổi ACL, tự kiểm trong transaction trước COMMIT, chạy lại vô hại; **chưa apply**. Không chạm default privileges cấp schema — bẫy vẫn còn cho bảng mới, xem `supabase/preflight/20260808_default_privileges_audit.sql` và quy ước ở [`RUNBOOK.md`](RUNBOOK.md) |
 | `20261222_homework_essay.sql` | Tự luận trong bài tập về nhà: cột chấm tay ở `homework_answers`, bảng `homework_answer_uploads`, bảy RPC; định nghĩa lại `submit_homework_attempt`, `get_homework_attempt_questions`, `can_attach_question_to_homework`. Đã nạp 2026-12-22 — RUNBOOK mục 8quatervicies |
 | `20261224_sgk_knowledge_tree.sql` | Khung SGK đủ 3 lớp, gắn câu ngân hàng vào từng bài, trigger tự xếp, ẩn cây cũ khỏi học sinh, khoá quyền ghi bài giảng và liên kết. Đã nạp 2026-12-23 — RUNBOOK mục 8sexvicies |
+| `20261225_attempt_mode.sql` | Cột `exam_attempts.attempt_mode`, `available_attempt_modes()`, `start_exam_attempt(text, text)`; định nghĩa lại các RPC chuẩn bị, lấy đề, nộp, xếp hạng theo chế độ của lượt. **Chưa nạp** — RUNBOOK mục 8septvicies |
+| `20261226_lock_archive_tables.sql` | Bật RLS và thu quyền client ở 5 bảng lưu trữ cũ, không xoá gì. **Chưa nạp** — RUNBOOK mục 8octovicies |
 
 Chuỗi này tham chiếu các bảng nền và function như `update_updated_at_column()` nhưng không tự tạo đầy đủ. Snapshot lại thiếu các bảng homework/essay mới và còn object đã drop.
 

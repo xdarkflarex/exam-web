@@ -7,7 +7,10 @@ import CalculatorToggle from './fx580/CalculatorToggle'
 
 interface PracticeSidebarProps {
   examTitle: string
+  /** Câu được chấm. Tiến độ đếm trên danh sách này. */
   questions: Question[]
+  /** Câu tự luận: chỉ để nhảy tới, không có trạng thái đã làm và không vào tiến độ. */
+  essayQuestions: Question[]
   answeredQuestions: Set<string>
   currentQuestionId?: string
   onQuestionClick: (questionId: string, partNumber: number) => void
@@ -19,6 +22,7 @@ interface PracticeSidebarProps {
 export default function PracticeSidebar({
   examTitle,
   questions,
+  essayQuestions,
   answeredQuestions,
   currentQuestionId,
   onQuestionClick,
@@ -149,6 +153,7 @@ export default function PracticeSidebar({
               {renderQuestionGrid(part1Questions, 'Phần 1 - Trắc nghiệm', 0, true)}
               {renderQuestionGrid(part2Questions, 'Phần 2 - Đúng/Sai', part1Questions.length, true)}
               {renderQuestionGrid(part3Questions, 'Phần 3 - Trả lời ngắn', part1Questions.length + part2Questions.length, true)}
+              {renderQuestionGrid(essayQuestions, 'Tự luận - tự đối chiếu', questions.length, true)}
 
               {/* Legend */}
               <div className="flex items-center gap-4 mt-4 pt-4 border-t border-slate-300 dark:border-slate-700">
@@ -219,6 +224,7 @@ export default function PracticeSidebar({
             {renderQuestionGrid(part1Questions, 'Phần 1 - Trắc nghiệm', 0)}
             {renderQuestionGrid(part2Questions, 'Phần 2 - Đúng/Sai', part1Questions.length)}
             {renderQuestionGrid(part3Questions, 'Phần 3 - Trả lời ngắn', part1Questions.length + part2Questions.length)}
+            {renderQuestionGrid(essayQuestions, 'Tự luận - tự đối chiếu', questions.length)}
 
             {/* Legend */}
             <div className="flex items-center gap-4 mt-4 pt-4 border-t border-slate-300 dark:border-slate-700">

@@ -202,8 +202,8 @@ export default async function ExamCatalogPage({
           <div className="space-y-1">
             <p>
               {isAuthenticated
-                ? 'Bấm vào một đề để vào phòng chuẩn bị làm bài.'
-                : 'Bấm vào một đề rồi chọn: làm ngay với tư cách khách (chỉ nhập họ tên), hoặc đăng nhập để lưu bài vào tài khoản.'}
+                ? 'Bấm vào một đề rồi chọn Thi thử (có đồng hồ) hoặc Ôn tập (không đồng hồ).'
+                : 'Bấm vào một đề rồi chọn: thi thử ngay với tư cách khách (chỉ nhập họ tên), hoặc đăng nhập để có thêm chế độ Ôn tập và lưu bài vào tài khoản.'}
             </p>
             <p>
               Mỗi đề được <strong className="font-semibold">chấm tự động phần tự luận tối đa 1 lượt mỗi ngày</strong>.

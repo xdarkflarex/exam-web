@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
+import { NotebookPen } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { Question, ExamData } from '@/types'
 import MathContent, { MathProvider } from './MathContent'
@@ -32,7 +33,13 @@ export default function PracticeRunner({ attemptId, examData, initialAnswers }: 
   
   const [answers, setAnswers] = useState<Record<string, StudentAnswer>>(initialAnswers || {})
   const [submitting, setSubmitting] = useState(false)
-  const [currentPart, setCurrentPart] = useState(1)
+  // Mở ở phần đầu tiên có câu hỏi: đề thiếu Phần 1 thì mở Phần 1 là trang trắng.
+  const [currentPart, setCurrentPart] = useState(() =>
+    examData.part1.length > 0 ? 1
+      : examData.part2.length > 0 ? 2
+        : examData.part3.length > 0 ? 3
+          : 4
+  )
   const [currentQuestionId, setCurrentQuestionId] = useState<string | undefined>()
   
   const [showSubmitModal, setShowSubmitModal] = useState(false)
@@ -44,7 +51,13 @@ export default function PracticeRunner({ attemptId, examData, initialAnswers }: 
   const questionRefs = useRef<Record<string, HTMLDivElement | null>>({})
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
+  /*
+    CÂU ĐƯỢC CHẤM, không có tự luận (20261225). Tự luận trong Ôn tập để học sinh làm ra
+    giấy rồi tự đối chiếu lời giải sau khi nộp: không lưu bài, không vào bài nộp, không
+    đếm vào tiến độ. `submit_practice_attempt` cũng bỏ qua câu tự luận.
+  */
   const allQuestions = [...examData.part1, ...examData.part2, ...examData.part3]
+  const essayQuestions = examData.part4
   const totalQuestions = allQuestions.length
 
   const getAnsweredQuestionIds = (): Set<string> => {
@@ -176,7 +189,7 @@ export default function PracticeRunner({ attemptId, examData, initialAnswers }: 
 
   const handleConfirmExit = () => {
     setShowExitModal(false)
-    router.push('/student/practice')
+    router.push('/student/exams')
   }
 
   const handleSubmit = async () => {
@@ -205,6 +218,12 @@ export default function PracticeRunner({ attemptId, examData, initialAnswers }: 
       if (submitError) {
         console.error('Submit practice attempt error:', submitError)
         hideLoading()
+        // Bài đã được nộp trước đó (tab khác, nút Back): đưa thẳng tới kết quả thay
+        // vì để học sinh bấm nộp mãi. Cùng cách xử lý với phòng thi thử.
+        if (submitError.message.includes('SUBMISSION_PAYLOAD_CONFLICT')) {
+          router.replace(`/result/${attemptId}`)
+          return
+        }
         setErrorMessage('Không thể nộp bài ôn tập. Vui lòng kiểm tra lại và thử lại.')
         setShowErrorModal(true)
         setSubmitting(false)
@@ -351,6 +370,13 @@ export default function PracticeRunner({ attemptId, examData, initialAnswers }: 
             />
           </div>
         )}
+
+        {question.question_type === 'essay' && (
+          <p className="ml-0 sm:ml-10 flex items-start gap-2 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-900 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-100">
+            <NotebookPen className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Bạn làm câu này ra giấy. Nộp bài xong, lời giải sẽ hiện ở trang kết quả để bạn tự đối chiếu.</span>
+          </p>
+        )}
       </div>
     )
   }
@@ -437,18 +463,32 @@ export default function PracticeRunner({ attemptId, examData, initialAnswers }: 
                     Phần 3
                   </button>
                 )}
+                {essayQuestions.length > 0 && (
+                  <button
+                    onClick={() => setCurrentPart(4)}
+                    className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition-all whitespace-nowrap text-sm sm:text-base flex-shrink-0 ${
+                      currentPart === 4
+                        ? 'bg-teal-600 dark:bg-teal-600 text-white'
+                        : 'bg-white dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+                    }`}
+                  >
+                    Tự luận
+                  </button>
+                )}
               </div>
 
               {/* Questions */}
               {renderPart(examData.part1, 1, 'Phần 1: Trắc nghiệm nhiều lựa chọn', 0)}
               {renderPart(examData.part2, 2, 'Phần 2: Đúng / Sai', examData.part1.length)}
               {renderPart(examData.part3, 3, 'Phần 3: Trả lời ngắn', examData.part1.length + examData.part2.length)}
+              {renderPart(essayQuestions, 4, 'Phần 4: Tự luận (tự đối chiếu)', totalQuestions)}
             </div>
 
             {/* Right: Sidebar */}
             <PracticeSidebar
               examTitle={examData.examMeta.title}
               questions={allQuestions}
+              essayQuestions={essayQuestions}
               answeredQuestions={getAnsweredQuestionIds()}
               currentQuestionId={currentQuestionId}
               onQuestionClick={handleQuestionClick}
@@ -465,7 +505,11 @@ export default function PracticeRunner({ attemptId, examData, initialAnswers }: 
           onClose={() => setShowSubmitModal(false)}
           onConfirm={handleSubmit}
           title="Xác nhận nộp bài"
-          message={`Bạn đã làm ${getAnsweredQuestionIds().size}/${totalQuestions} câu. Bạn có chắc chắn muốn nộp bài? Sau khi nộp bạn sẽ không thể chỉnh sửa.`}
+          message={`Bạn đã làm ${getAnsweredQuestionIds().size}/${totalQuestions} câu${
+            essayQuestions.length > 0 ? ' (không tính tự luận)' : ''
+          }. Bạn có chắc chắn muốn nộp bài? Sau khi nộp bạn sẽ không thể chỉnh sửa.${
+            essayQuestions.length > 0 ? ' Lời giải phần tự luận cũng hiện ra sau khi nộp.' : ''
+          }`}
           confirmText="Nộp bài"
           cancelText="Tiếp tục làm"
           type="warning"

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { getFeatureFlags, hasFeatureAccess } from '@/lib/auth/access'
 import { 
   ArrowLeft, 
   Play, 
@@ -10,6 +11,7 @@ import {
   AlertTriangle,
   CheckCircle,
   BookOpen,
+  NotebookPen,
   Ticket,
   Timer
 } from 'lucide-react'
@@ -17,6 +19,15 @@ import { useLoading } from '@/contexts/LoadingContext'
 import ConfirmModal from '@/components/ConfirmModal'
 import PageLoader from '@/components/fragma/PageLoader'
 import { withNextParam } from '@/lib/auth/next-path'
+import { describeAttemptError } from '@/lib/exam/attempt-errors'
+import {
+  ATTEMPT_MODE_LABEL,
+  attemptPath,
+  readAttemptMode,
+  readAvailableModes,
+  readStartedAttempt,
+  type AttemptMode,
+} from '@/lib/exam/attempt-mode'
 import {
   PREPARATION_BLOCK_COPY,
   classifyPreparationBlock,
@@ -30,63 +41,30 @@ interface ExamInfo {
   subject: string
   duration: number
   question_count: number
+  // Bổ sung bởi 20261225; vắng mặt thì coi như không biết, không coi là 0 câu.
+  essay_count?: number
 }
 
 interface ExistingAttempt {
   id: string
   start_time: string
+  mode: AttemptMode
+  /** -1 = không có đồng hồ (lượt Ôn tập, hoặc đề không giới hạn thời gian). */
   remaining_seconds: number
 }
 
 interface ExamPreparationPayload {
   exam: ExamInfo
-  existing_attempt: { id: string; start_time: string } | null
+  existing_attempt: { id: string; start_time: string; attempt_mode?: string | null } | null
   attempt_count: number
+  /** Điểm Thi thử cao nhất. Điểm Ôn tập nằm riêng, không trộn. */
   best_score: number | null
+  // Hai khoá dưới bổ sung bởi 20261225.
+  best_practice_score?: number | null
+  modes?: unknown
   // Bổ sung bởi migration 20260803; có thể vắng mặt nếu database chưa áp.
   max_attempts?: number | null
   attempts_remaining?: number | null
-}
-
-/**
- * `start_exam_attempt` raise exception có tên mã ở đầu message.
- * Ánh xạ sang tiếng Việt để học sinh biết vì sao không vào thi được,
- * thay vì spinner tắt im lặng và chỉ có lỗi 403 trong console.
- */
-const START_ERROR_MESSAGES: Record<string, string> = {
-  MAX_ATTEMPTS_REACHED:
-    'Bạn đã dùng hết số lượt thi cho đề này. Hãy liên hệ giáo viên nếu cần mở thêm lượt.',
-  FEATURE_NOT_AVAILABLE:
-    'Tài khoản của bạn chưa được mở tính năng này. Hãy liên hệ giáo viên.',
-  // 20261210: đề Riêng, tài khoản không thuộc nhóm học sinh của thầy.
-  EXAM_PRIVATE:
-    'Đề này chỉ dành cho học sinh trong lớp của thầy. Tài khoản của bạn làm được các đề công khai ở trang chủ.',
-  EXAM_NOT_AVAILABLE: 'Đề thi này hiện không khả dụng.',
-  EXAM_NOT_STARTED: 'Đề thi chưa tới giờ mở. Hãy quay lại sau.',
-  EXAM_ENDED: 'Đề thi đã đóng, bạn không thể bắt đầu lượt mới.',
-  EXAM_NOT_ASSIGNED_TO_STUDENT_CLASS: 'Đề thi này không được giao cho lớp của bạn.',
-  STUDENT_ROLE_REQUIRED: 'Chỉ tài khoản học sinh mới có thể làm bài thi.',
-  UNSUPPORTED_EXAM_MODE: 'Đề thi này không hỗ trợ chế độ làm bài hiện tại.',
-  UNAUTHENTICATED: 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.',
-}
-
-function describeStartError(error: { message?: string } | null): string {
-  const raw = error?.message ?? ''
-
-  for (const [code, message] of Object.entries(START_ERROR_MESSAGES)) {
-    if (raw.includes(code)) return message
-  }
-
-  return 'Không thể bắt đầu bài thi. Vui lòng thử lại hoặc liên hệ giáo viên.'
-}
-
-function readAttemptId(value: unknown): string | null {
-  if (typeof value !== 'object' || value === null || !('attempt_id' in value)) {
-    return null
-  }
-
-  const attemptId = (value as { attempt_id?: unknown }).attempt_id
-  return typeof attemptId === 'string' && attemptId.length > 0 ? attemptId : null
 }
 
 export default function ExamPreparePage() {
@@ -102,6 +80,15 @@ export default function ExamPreparePage() {
   const [starting, setStarting] = useState(false)
   const [attemptCount, setAttemptCount] = useState(0)
   const [bestScore, setBestScore] = useState<number | null>(null)
+  const [bestPracticeScore, setBestPracticeScore] = useState<number | null>(null)
+  /** Các chế độ database cho phép học sinh này chọn ở đề này. */
+  const [modes, setModes] = useState<AttemptMode[]>([])
+  /*
+    KHÔNG chọn sẵn khi có từ hai chế độ. Mỗi lượt đã bắt đầu là trừ vào giới hạn khi
+    nộp và không đổi chế độ giữa chừng được, nên đây phải là một lựa chọn thật, không
+    phải một ô tick sẵn mà học sinh lướt qua.
+  */
+  const [mode, setMode] = useState<AttemptMode | null>(null)
   const [maxAttempts, setMaxAttempts] = useState<number | null>(null)
   const [attemptsRemaining, setAttemptsRemaining] = useState<number | null>(null)
   const [startError, setStartError] = useState<string | null>(null)
@@ -111,6 +98,8 @@ export default function ExamPreparePage() {
   // Hủy bài dở là hành động KHÔNG hoàn tác được: nó nộp bài với 0 đáp án và
   // chốt điểm. Phải hỏi lại trước khi gọi RPC (DESIGN_SYSTEM: "destructive
   // action cần confirm").
+  /** Gói của em có mở bảng xếp hạng không. Chưa mở thì không nhắc chuyện xếp hạng. */
+  const [canSeeRanking, setCanSeeRanking] = useState(false)
   const [showCancelModal, setShowCancelModal] = useState(false)
 
   const fetchExamInfo = useCallback(async () => {
@@ -121,8 +110,12 @@ export default function ExamPreparePage() {
         return
       }
 
-      const { data: preparationData, error: preparationError } = await supabase
-        .rpc('get_exam_preparation', { p_exam_id: examId })
+      const [{ data: preparationData, error: preparationError }, { data: tierRow }, flags] =
+        await Promise.all([
+          supabase.rpc('get_exam_preparation', { p_exam_id: examId }),
+          supabase.from('profiles').select('access_tier').eq('id', user.id).maybeSingle(),
+          getFeatureFlags(),
+        ])
       const preparation = preparationData as unknown as ExamPreparationPayload | null
 
       if (preparationError || !preparation?.exam) {
@@ -147,9 +140,21 @@ export default function ExamPreparePage() {
       }
 
       setBlock(null)
+      setCanSeeRanking(hasFeatureAccess(tierRow?.access_tier, 'simulation', flags))
       setExam(preparation.exam)
       setAttemptCount(preparation.attempt_count || 0)
       setBestScore(typeof preparation.best_score === 'number' ? preparation.best_score : null)
+      setBestPracticeScore(
+        typeof preparation.best_practice_score === 'number' ? preparation.best_practice_score : null
+      )
+      // Thiếu khoá `modes` (database chưa nạp 20261225): RPC cũ chỉ mở đề thi thử.
+      const available = readAvailableModes(preparation.modes ?? ['simulation'])
+      setModes(available)
+      setMode((current) =>
+        available.length === 1
+          ? available[0]
+          : current && available.includes(current) ? current : null
+      )
       setMaxAttempts(
         typeof preparation.max_attempts === 'number' ? preparation.max_attempts : null
       )
@@ -165,15 +170,19 @@ export default function ExamPreparePage() {
         const elapsedSeconds = Math.floor((now.getTime() - startTime.getTime()) / 1000)
         // duration = 0 → không giới hạn thời gian
         const totalSeconds = preparation.exam.duration * 60
-        const remainingSeconds = preparation.exam.duration > 0
+        const existingMode = readAttemptMode(preparation.existing_attempt.attempt_mode) ?? 'simulation'
+        const remainingSeconds = existingMode === 'simulation' && preparation.exam.duration > 0
           ? Math.max(0, totalSeconds - elapsedSeconds)
           : -1
 
         setExistingAttempt({
           id: preparation.existing_attempt.id,
           start_time: preparation.existing_attempt.start_time,
+          mode: existingMode,
           remaining_seconds: remainingSeconds
         })
+      } else {
+        setExistingAttempt(null)
       }
 
     } catch (error) {
@@ -198,10 +207,10 @@ export default function ExamPreparePage() {
   }, [fetchExamInfo])
 
   const handleStartExam = async () => {
-    if (!exam) return
+    if (!exam || !mode) return
     setStarting(true)
     setStartError(null)
-    showLoading('Đang chuẩn bị bài thi...')
+    showLoading(mode === 'practice' ? 'Đang chuẩn bị bài ôn tập...' : 'Đang chuẩn bị bài thi...')
 
     try {
       const { data: { user } } = await supabase.auth.getUser()
@@ -212,12 +221,15 @@ export default function ExamPreparePage() {
 
       const { data: attemptResult, error } = await supabase.rpc('start_exam_attempt', {
         p_exam_id: examId,
+        p_mode: mode,
       })
-      const startedAttemptId = readAttemptId(attemptResult)
+      // Đi theo chế độ server trả về: nếu đang có lượt dở ở chế độ kia thì server trả
+      // lại chính lượt đó.
+      const started = readStartedAttempt(attemptResult, mode)
 
-      if (error || !startedAttemptId) {
+      if (error || !started) {
         console.error('Create attempt error:', error)
-        setStartError(describeStartError(error))
+        setStartError(describeAttemptError(error))
         hideLoading()
         setStarting(false)
         // Đồng bộ lại số lượt để UI phản ánh đúng trạng thái server.
@@ -225,10 +237,10 @@ export default function ExamPreparePage() {
         return
       }
 
-      router.push(`/exam/${startedAttemptId}`)
+      router.push(attemptPath(started.attemptId, started.mode))
     } catch (error) {
       console.error('Error starting exam:', error)
-      setStartError('Không thể bắt đầu bài thi. Vui lòng kiểm tra kết nối và thử lại.')
+      setStartError(describeAttemptError(error))
       hideLoading()
       setStarting(false)
     }
@@ -236,12 +248,14 @@ export default function ExamPreparePage() {
 
   const handleContinueExam = () => {
     if (existingAttempt) {
-      router.push(`/exam/${existingAttempt.id}`)
+      router.push(attemptPath(existingAttempt.id, existingAttempt.mode))
     }
   }
 
   const handleCancelExam = async () => {
-    if (!existingAttempt) return
+    // Chỉ lượt Thi thử. Lượt Ôn tập nộp trong trang làm bài, nơi các câu đã lưu được
+    // gửi kèm; nộp rỗng ở đây sẽ xoá sạch bài đã lưu.
+    if (!existingAttempt || existingAttempt.mode !== 'simulation') return
 
     setShowCancelModal(false)
     setStartError(null)
@@ -286,6 +300,11 @@ export default function ExamPreparePage() {
     attemptsRemaining <= 0 &&
     maxAttempts !== null &&
     maxAttempts > 0
+
+  const canChoose = modes.length > 1
+  const essayCount = exam?.essay_count ?? 0
+  // Chế độ mà phần thông tin trên trang đang nói về.
+  const shownMode: AttemptMode | null = existingAttempt?.mode ?? mode
 
   if (loading) {
     return <PageLoader label="Đang tải thông tin đề thi..." />
@@ -365,7 +384,7 @@ export default function ExamPreparePage() {
               Ba con số cần biết trước khi bấm giờ nằm hết trên cuống. */}
           <div className="board px-5 pb-7 pt-6 shadow-none! sm:px-7">
             <p className="chalk-dim text-sm font-medium">
-              Phiếu dự thi{exam.subject ? ` · ${exam.subject}` : ''}
+              Phiếu làm bài{exam.subject ? ` · ${exam.subject}` : ''}
             </p>
             <h1 className="mt-1 break-words font-baloo text-2xl font-bold leading-snug sm:text-3xl">{exam.title}</h1>
             <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-4">
@@ -375,7 +394,7 @@ export default function ExamPreparePage() {
                   Thời gian
                 </dt>
                 <dd className="mt-0.5 text-xl font-bold">
-                  {exam.duration > 0 ? `${exam.duration} phút` : 'Không giới hạn'}
+                  {shownMode === 'practice' || exam.duration <= 0 ? 'Không giới hạn' : `${exam.duration} phút`}
                 </dd>
               </div>
               <div>
@@ -383,7 +402,12 @@ export default function ExamPreparePage() {
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
                   Số câu hỏi
                 </dt>
-                <dd className="mt-0.5 text-xl font-bold">{exam.question_count} câu</dd>
+                <dd className="mt-0.5 text-xl font-bold">
+                  {exam.question_count} câu
+                  {essayCount > 0 && (
+                    <span className="chalk-dim text-sm font-medium"> ({essayCount} tự luận)</span>
+                  )}
+                </dd>
               </div>
               {attemptsRemaining !== null && maxAttempts !== null && maxAttempts > 0 && (
                 <div>
@@ -421,7 +445,13 @@ export default function ExamPreparePage() {
                 </div>
                 {bestScore !== null && (
                   <p className="text-sm text-green-700 dark:text-green-400">
-                    Điểm cao nhất: <span className="font-bold">{bestScore.toFixed(1)}</span>/10
+                    Thi thử cao nhất: <span className="font-bold">{bestScore.toFixed(1)}</span>/10
+                  </p>
+                )}
+                {bestPracticeScore !== null && (
+                  <p className="text-sm text-green-700 dark:text-green-400">
+                    Ôn tập cao nhất: <span className="font-bold">{bestPracticeScore.toFixed(1)}</span>/10
+                    {essayCount > 0 ? ' (chưa tính tự luận)' : ''}
                   </p>
                 )}
               </div>
@@ -433,12 +463,12 @@ export default function ExamPreparePage() {
                 <div className="flex items-center gap-2 mb-1">
                   <AlertTriangle className="w-5 h-5 text-slate-500 dark:text-slate-400" />
                   <span className="font-medium text-slate-800 dark:text-slate-200">
-                    Bạn không còn lượt thi
+                    Bạn đã dùng hết lượt làm đề này
                   </span>
                 </div>
                 <p className="text-sm text-slate-600 dark:text-slate-400">
-                  Đề này giới hạn {maxAttempts} lượt và bạn đã dùng hết. Hãy liên hệ giáo
-                  viên nếu cần mở thêm lượt.
+                  Mỗi học sinh có {maxAttempts} lượt{canChoose ? ', tính chung Thi thử và Ôn tập' : ''}. Bạn
+                  vẫn xem lại được bài đã làm ở trang danh sách đề.
                 </p>
               </div>
             )}
@@ -462,12 +492,12 @@ export default function ExamPreparePage() {
                 <div className="flex items-center gap-2 mb-2">
                   <Timer className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                   <span className="font-medium text-amber-800 dark:text-amber-300">
-                    Bạn đang có bài thi dở dang
+                    Bạn đang làm dở một lượt {ATTEMPT_MODE_LABEL[existingAttempt.mode]}
                   </span>
                 </div>
                 <p className="text-sm text-amber-700 dark:text-amber-400 mb-4">
                   {existingAttempt.remaining_seconds < 0
-                    ? 'Bạn có thể tiếp tục làm bất cứ lúc nào.'
+                    ? 'Bạn có thể tiếp tục làm bất cứ lúc nào. Muốn đổi chế độ thì nộp lượt này trước.'
                     : <>Thời gian còn lại: <span className="font-bold">{formatTime(existingAttempt.remaining_seconds)}</span></>}
                 </p>
                 <div className="flex flex-col gap-3 sm:flex-row">
@@ -476,52 +506,68 @@ export default function ExamPreparePage() {
                     className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-medium btn-action"
                   >
                     <Play className="w-4 h-4" />
-                    Tiếp tục thi
+                    {existingAttempt.mode === 'practice' ? 'Tiếp tục ôn tập' : 'Tiếp tục thi'}
                   </button>
-                  <button
-                    onClick={() => setShowCancelModal(true)}
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-xl font-medium btn-action"
-                  >
-                    <AlertTriangle className="w-4 h-4" />
-                    Nộp bài dở dang
-                  </button>
+                  {existingAttempt.mode === 'simulation' && (
+                    <button
+                      onClick={() => setShowCancelModal(true)}
+                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-xl font-medium btn-action"
+                    >
+                      <AlertTriangle className="w-4 h-4" />
+                      Nộp bài dở dang
+                    </button>
+                  )}
                 </div>
               </div>
             )}
 
-            {/* Rules */}
-            <div className="bg-slate-50 dark:bg-slate-700/50 rounded-xl p-4 mb-6">
-              <h2 className="font-semibold text-slate-800 dark:text-white mb-3">
-                Lưu ý trước khi thi
-              </h2>
-              <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-400 animate-list-stagger">
-                <li className="flex items-start gap-2">
-                  <span className="text-teal-500 mt-0.5">•</span>
-                  Đảm bảo kết nối internet ổn định trong suốt bài thi
-                </li>
-                {exam.duration > 0 ? (
-                  <>
-                    <li className="flex items-start gap-2">
-                      <span className="text-teal-500 mt-0.5">•</span>
-                      Thời gian sẽ bắt đầu tính ngay khi bạn bấm “Bắt đầu thi”
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-teal-500 mt-0.5">•</span>
-                      Bài thi sẽ tự động nộp khi hết thời gian
-                    </li>
-                  </>
-                ) : (
-                  <li className="flex items-start gap-2">
-                    <span className="text-teal-500 mt-0.5">•</span>
-                    Không giới hạn thời gian — bạn làm thoải mái và nộp khi hoàn thành
-                  </li>
+            {/* Chọn chế độ */}
+            {!existingAttempt && !outOfAttempts && canChoose && (
+              <fieldset className="mb-6">
+                <legend className="mb-3 font-semibold text-slate-800 dark:text-white">
+                  Bạn muốn làm đề này thế nào?
+                </legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {modes.map((option) => (
+                    <ModeOption
+                      key={option}
+                      mode={option}
+                      checked={mode === option}
+                      onSelect={() => setMode(option)}
+                      duration={exam.duration}
+                      hasEssay={essayCount > 0}
+                      ranking={!canSeeRanking ? 'hidden' : attemptCount === 0 ? 'open' : 'closed'}
+                    />
+                  ))}
+                </div>
+                {maxAttempts !== null && maxAttempts > 0 && (
+                  <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
+                    Hai chế độ dùng chung {maxAttempts} lượt của đề.
+                    {attemptCount === 0
+                      ? canSeeRanking
+                        ? ' Nộp bài Ôn tập là thấy đáp án, nên muốn được xếp hạng thì bạn Thi thử trước.'
+                        : ' Nộp bài Ôn tập là thấy đáp án, nên muốn biết sức mình thì bạn Thi thử trước.'
+                      : canSeeRanking
+                        ? ' Bạn đã nộp đề này nên các lượt sau không xếp hạng nữa.'
+                        : ''}
+                  </p>
                 )}
-                <li className="flex items-start gap-2">
-                  <span className="text-teal-500 mt-0.5">•</span>
-                  Bạn có thể quay lại tiếp tục nếu thoát giữa chừng (thời gian vẫn tiếp tục chạy)
-                </li>
-              </ul>
-            </div>
+              </fieldset>
+            )}
+
+            {/* Lưu ý theo chế độ đang chọn. Chưa chọn thì chưa có gì đúng để nói. */}
+            {shownMode && !(outOfAttempts && !existingAttempt) && (
+              <div className="bg-slate-50 dark:bg-slate-700/50 rounded-xl p-4 mb-6">
+                <h2 className="font-semibold text-slate-800 dark:text-white mb-3">
+                  Lưu ý khi làm {shownMode === 'practice' ? 'Ôn tập' : 'Thi thử'}
+                </h2>
+                <ul className="list-disc space-y-2 pl-5 text-sm text-slate-600 marker:text-teal-500 dark:text-slate-400">
+                  {modeNotes(shownMode, exam.duration, essayCount > 0, canSeeRanking).map((note) => (
+                    <li key={note}>{note}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {/* Action Buttons */}
             {!existingAttempt && (
@@ -534,7 +580,7 @@ export default function ExamPreparePage() {
                 </button>
                 <button
                   onClick={handleStartExam}
-                  disabled={starting || outOfAttempts}
+                  disabled={starting || outOfAttempts || !mode}
                   className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-teal-600 hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-400 dark:text-teal-950 disabled:bg-slate-300 dark:disabled:bg-slate-600 disabled:cursor-not-allowed disabled:text-slate-500 dark:disabled:text-slate-400 text-white rounded-xl font-semibold btn-action"
                 >
                   {starting ? (
@@ -545,12 +591,14 @@ export default function ExamPreparePage() {
                   ) : outOfAttempts ? (
                     <>
                       <AlertTriangle className="w-5 h-5" />
-                      Hết lượt thi
+                      Hết lượt làm
                     </>
                   ) : (
                     <>
                       <Play className="w-5 h-5" />
-                      Bắt đầu thi
+                      {mode === 'practice'
+                        ? 'Bắt đầu ôn tập'
+                        : mode === 'simulation' ? 'Bắt đầu thi' : 'Chọn chế độ để bắt đầu'}
                     </>
                   )}
                 </button>
@@ -573,5 +621,91 @@ export default function ExamPreparePage() {
         type="danger"
       />
     </div>
+  )
+}
+
+/** Những điều khác nhau thật giữa hai chế độ. Câu nào cũng phải đúng với server. */
+function modeNotes(
+  mode: AttemptMode,
+  duration: number,
+  hasEssay: boolean,
+  canSeeRanking: boolean
+): string[] {
+  if (mode === 'practice') {
+    return [
+      'Không có đồng hồ. Bài được tự động lưu, bạn thoát ra và làm tiếp lúc nào cũng được.',
+      'Nộp bài xong thấy ngay điểm, đáp án và lời giải.',
+      ...(hasEssay
+        ? ['Câu tự luận bạn làm ra giấy rồi tự so với lời giải; phần này không chấm và không tính điểm.']
+        : []),
+      ...(canSeeRanking ? ['Điểm ôn tập không lên bảng xếp hạng.'] : []),
+    ]
+  }
+  return [
+    ...(duration > 0
+      ? [
+          'Đồng hồ chạy ngay khi bạn bấm “Bắt đầu thi” và vẫn chạy khi bạn thoát ra giữa chừng.',
+          'Hết giờ, bài tự động nộp.',
+        ]
+      : ['Không giới hạn thời gian, bạn nộp khi làm xong.']),
+    'Giữ kết nối internet ổn định trong suốt bài thi.',
+    ...(hasEssay ? ['Câu tự luận được chấm và tính vào điểm.'] : []),
+  ]
+}
+
+/**
+ * Một ô chọn chế độ. Là `radio` thật (ẩn hình) để bàn phím và trình đọc màn hình dùng
+ * được như một nhóm lựa chọn. Đang chọn = viền đậm + dấu tick + chữ "Đang chọn", không
+ * chỉ đổi màu (DESIGN_SYSTEM.md).
+ */
+function ModeOption({
+  mode,
+  checked,
+  onSelect,
+  duration,
+  hasEssay,
+  ranking,
+}: {
+  mode: AttemptMode
+  checked: boolean
+  onSelect: () => void
+  duration: number
+  hasEssay: boolean
+  /**
+   * Bảng xếp hạng chỉ tính lượt Thi thử đầu tiên, khi chưa từng nộp đề này:
+   * `open` = lượt này còn được tính, `closed` = không còn, `hidden` = gói chưa mở bảng.
+   */
+  ranking: 'open' | 'closed' | 'hidden'
+}) {
+  const Icon = mode === 'practice' ? NotebookPen : Timer
+  const facts = mode === 'practice'
+    ? ['Không giới hạn thời gian', hasEssay ? 'Tự luận: tự so lời giải' : 'Xem lời giải sau khi nộp', ...(ranking === 'hidden' ? [] : ['Không xếp hạng'])]
+    : [duration > 0 ? `${duration} phút, có đồng hồ` : 'Không giới hạn thời gian', hasEssay ? 'Tự luận được chấm' : 'Giống phòng thi thật', ...(ranking === 'hidden' ? [] : [ranking === 'open' ? 'Được xếp hạng' : 'Không xếp hạng nữa'])]
+
+  return (
+    <label
+      className={`relative flex cursor-pointer flex-col gap-2 rounded-xl border-2 p-4 transition-colors focus-within:ring-2 focus-within:ring-teal-500 focus-within:ring-offset-2 dark:focus-within:ring-offset-slate-800 ${
+        checked
+          ? 'border-teal-600 bg-teal-50 dark:border-teal-400 dark:bg-teal-950/40'
+          : 'border-slate-300 hover:border-teal-400 dark:border-slate-600 dark:hover:border-teal-600'
+      }`}
+    >
+      <input type="radio" name="attempt-mode" value={mode} checked={checked} onChange={onSelect} className="sr-only" />
+      <span className="flex items-center gap-2">
+        <Icon className="h-5 w-5 shrink-0 text-teal-700 dark:text-teal-300" aria-hidden="true" />
+        <span className="font-baloo text-lg font-bold text-slate-800 dark:text-white">{ATTEMPT_MODE_LABEL[mode]}</span>
+        {checked && (
+          <span className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-teal-700 dark:text-teal-300">
+            <CheckCircle className="h-4 w-4" aria-hidden="true" />
+            Đang chọn
+          </span>
+        )}
+      </span>
+      <ul className="space-y-1 text-sm text-slate-600 dark:text-slate-300">
+        {facts.map((fact) => (
+          <li key={fact}>{fact}</li>
+        ))}
+      </ul>
+    </label>
   )
 }

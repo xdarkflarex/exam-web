@@ -16,7 +16,7 @@ import { surfaceClass, type SectionSurface } from './sectionSurface'
 /**
  * Lưới truy cập nhanh (lấy ý từ "Quick Access Grid" của bản thiết kế mới).
  *
- * Mọi ô đều trỏ tới route THẬT đang có trong app. `/learn`, `/student/practice`,
+ * Mọi ô đều trỏ tới route THẬT đang có trong app. `/learn`, `/student/exams`,
  * `/student/analytics`, `/leaderboard` nằm sau auth (xem `src/middleware.ts`):
  * khách chưa đăng nhập sẽ được middleware đẩy sang `/login`. Đây là hành vi có
  * chủ đích, giống nav ở header, nên khi CHƯA đăng nhập thì ô đó có nhãn
@@ -60,7 +60,7 @@ const ITEMS: readonly {
     glyph: 'f(x)',
   },
   { label: 'Kiến thức', href: '/learn', Icon: GraduationCap, needAuth: true, span: 'tile', glyph: 'π' },
-  { label: 'Luyện đề', href: '/student/practice', Icon: ClipboardList, needAuth: true, span: 'tile', glyph: '∫' },
+  { label: 'Luyện đề', href: '/student/exams', Icon: ClipboardList, needAuth: true, span: 'tile', glyph: '∫' },
   { label: 'Tiến độ', href: '/student/analytics', Icon: BarChart3, needAuth: true, span: 'tile', glyph: 'Δ' },
   { label: 'Bảng xếp hạng', href: '/leaderboard', Icon: Trophy, needAuth: true, span: 'tile', glyph: '≥' },
   {

@@ -43,7 +43,7 @@ export const attemptColumns: ExportColumn<AttemptExportRow>[] = [
   { header: 'Lớp', value: (row) => row.student.className, width: 14 },
   { header: 'Email', value: (row) => row.student.email, width: 28 },
   { header: 'Đề', value: (row) => row.exam.title, width: 40 },
-  { header: 'Loại', value: (row) => modeLabel(row.exam.mode), width: 10 },
+  { header: 'Loại', value: (row) => modeLabel(row.attempt.mode), width: 10 },
   { header: 'Điểm', value: (row) => round(row.attempt.score), width: 8 },
   { header: 'Số câu đúng', value: (row) => row.attempt.correctAnswers, width: 12 },
   { header: 'Tổng số câu', value: (row) => row.attempt.totalQuestions, width: 12 },
@@ -69,7 +69,7 @@ export function studentColumns(standingLabel: (row: StudentStatsRow) => string):
 
 export const examColumns: ExportColumn<ExamStatsRow>[] = [
   { header: 'Đề', value: (row) => row.exam.title, width: 40 },
-  { header: 'Loại', value: (row) => modeLabel(row.exam.mode), width: 10 },
+  { header: 'Loại', value: (row) => modeLabel(row.mode), width: 10 },
   { header: 'Khối', value: (row) => row.exam.grade, width: 7 },
   { header: 'Thời gian (phút)', value: (row) => row.exam.durationMinutes, width: 15 },
   { header: 'Số em nộp', value: (row) => row.students, width: 11 },

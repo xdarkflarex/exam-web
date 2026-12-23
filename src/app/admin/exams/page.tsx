@@ -273,7 +273,7 @@ export default function AdminExamsPage() {
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
                 }`}
               >
-                {m === 'all' ? 'Tất cả loại' : m === 'simulation' ? 'Thi thử' : 'Ôn tập'}
+                {m === 'all' ? 'Tất cả loại' : m === 'simulation' ? 'Đề thi' : 'Chỉ ôn tập'}
               </button>
             ))}
           </div>
@@ -453,7 +453,7 @@ export default function AdminExamsPage() {
                             ? 'bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400'
                             : 'bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-400'
                         }`}>
-                          {exam.exam_mode === 'practice' ? 'Ôn tập' : 'Thi thử'}
+                          {exam.exam_mode === 'practice' ? 'Chỉ ôn tập' : 'Đề thi'}
                         </span>
                         <span className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${
                           exam.is_public

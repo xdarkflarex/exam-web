@@ -74,7 +74,7 @@ docs/                  tài liệu chuẩn
 | Đặt lại mật khẩu học sinh | `/admin/users` (nút chìa khoá), `src/components/admin/ResetPasswordModal.tsx`, `src/app/api/admin/reset-password/route.ts`, luật ở `src/lib/auth/password-reset.ts`, mật khẩu tạm ở `src/lib/auth/temp-password.ts`; quy trình ở `RUNBOOK.md` mục 14 |
 | Kết quả ôn tập theo đề | `/admin/practice-results`; tính ở `src/lib/analytics/practice-results.ts` (có test), đọc ở `practice-results-data.ts` (phân trang qua giới hạn 1000 dòng) |
 | Pilot tự luận | `docs/ESSAY_GRADING.md`, `src/app/admin/questions/essay/new/page.tsx`, `src/components/admin/EssayGradingPanel.tsx`, `src/lib/essay-grading/prompt.ts` |
-| Practice | `src/app/practice/**`, `src/components/PracticeRunner.tsx`; danh sách `/student/practice` ở `src/components/student/AssessmentListPage.tsx` (nút "Xem lại" → `/result/<lượt nộp gần nhất>`); trang xem lại `src/app/result/[attemptId]/page.tsx`, dựng từ `src/lib/attempts/attemptView.ts` (có test); ô "Lời giải" tách theo phần/bước bằng `src/lib/attempts/solutionLayout.ts` (có test), vẽ ở `src/components/result/SolutionContent.tsx` (`SolutionPanel` dùng chung với `HomeworkRunner`) |
+| Practice | `src/app/practice/**`, `src/components/PracticeRunner.tsx`; danh sách chung `/student/exams` ở `src/components/student/AssessmentListPage.tsx`; chế độ của lượt (đọc, định tuyến, điều kiện mở Ôn tập) ở `src/lib/exam/attempt-mode.ts` (có test) (nút "Xem lại" → `/result/<lượt nộp gần nhất>`); trang xem lại `src/app/result/[attemptId]/page.tsx`, dựng từ `src/lib/attempts/attemptView.ts` (có test); ô "Lời giải" tách theo phần/bước bằng `src/lib/attempts/solutionLayout.ts` (có test), vẽ ở `src/components/result/SolutionContent.tsx` (`SolutionPanel` dùng chung với `HomeworkRunner`) |
 | Homework | `src/app/homework/**`, `src/components/HomeworkRunner.tsx`, `src/lib/homework/actions.ts`; tự luận: `src/components/homework/`, `src/lib/homework/essay.ts`, `src/app/api/homework/essay-upload/route.ts` |
 | Knowledge | `src/app/learn/page.tsx`, `src/lib/theories/sgk-tree.ts`, `src/components/admin/LessonSelect.tsx`, `src/components/theories/LearningPath.tsx`, `src/types/skill-tree.ts`, `src/lib/theories/actions.ts` |
 | Analytics học sinh | `src/lib/analytics/student-capability.ts`, trang `/student/analytics` |
@@ -110,8 +110,8 @@ Route group `(auth)` và `(student)` không xuất hiện trong URL.
 
 ```text
 /student
-/student/exams
-/student/practice
+/student/exams                    danh sách Đề thi: đề thi + đề Chỉ ôn tập (`?loai=on-tap` lọc sẵn)
+/student/practice                 chuyển hướng về /student/exams?loai=on-tap
 /student/homework
 /student/history
 /student/analytics
@@ -133,8 +133,8 @@ Route group `(auth)` và `(student)` không xuất hiện trong URL.
 /learn
 /learn/map                        redirect compatibility
 /learn/theories/[id]              redirect compatibility
-/practice
-/practice/[attemptId]
+/practice                         chuyển hướng về /student/exams?loai=on-tap
+/practice/[attemptId]             làm một lượt Ôn tập
 /exam/prepare/[examId]
 /exam/[attemptId]
 /exam/[attemptId]/result
@@ -240,7 +240,7 @@ Thầy phát link `/exam/prepare/<id>`; học sinh chưa đăng nhập phải qu
 - Middleware import được `next-path` vì module này thuần như `roles` (không `window`, không API Node). Quy ước "middleware không import từ `lib`" thực chất là "không import module phụ thuộc trình duyệt/Node" — `src/lib/session/utils.ts` vẫn thuộc loại đó.
 - `/exam/prepare/[examId]` không còn đẩy im lặng về `/student/exams` khi `get_exam_preparation` trả `EXAM_NOT_AVAILABLE`: trang hỏi thêm vai trò của chính mình và `student_can_open_exam(false)` — tài khoản này có mở được đề Riêng không — rồi nói lý do (`src/lib/exam/preparation-block.ts`). Trước `20261210` câu hỏi là `student_has_feature('simulation')`; từ đó công tắc gói không còn khoá đề.
 - Admin lấy link ở `/admin/exams/[examId]/publish`, khối "Link phát đề" (chỉ đề `simulation`), kèm cảnh báo: đề nháp, đề gắn `class_id`, khung giờ; và một dòng nói đề đang Công khai hay Riêng. `exams.grade` chỉ lọc danh sách — không chặn người có link.
-- Đề Công khai / Riêng (`exams.is_public`, `20261210`): chọn ở mục "Ai được làm đề" trang xuất bản (lưu ngay khi bấm) hoặc hàng loạt ở `/admin/exams` (lọc Công khai/Riêng, tích chọn, "Chọn tất cả N đề đang hiện", "Mở công khai" có hỏi lại). Thông báo "Đề thi mới" chỉ tự đăng khi xuất bản đề Công khai. `/admin/access` ghi rõ công tắc Ôn tập / Thi thử chỉ còn ẩn/hiện menu. Từ `20261211` đề ôn tập luôn Riêng (ràng buộc `exams_practice_never_public`): trang xuất bản khoá lựa chọn Công khai của đề ôn tập; "Mở công khai" hàng loạt chỉ gửi đề thi thử và báo đã bỏ qua bao nhiêu đề ôn tập.
+- Đề Công khai / Riêng (`exams.is_public`, `20261210`): chọn ở mục "Ai được làm đề" trang xuất bản (lưu ngay khi bấm) hoặc hàng loạt ở `/admin/exams` (lọc Công khai/Riêng, tích chọn, "Chọn tất cả N đề đang hiện", "Mở công khai" có hỏi lại). Thông báo "Đề thi mới" chỉ tự đăng khi xuất bản đề Công khai. Từ `20261225` công tắc `simulation` ở `/admin/access` chỉ còn mở bảng xếp hạng, không còn công tắc Ôn tập. Từ `20261211` đề ôn tập luôn Riêng (ràng buộc `exams_practice_never_public`): trang xuất bản khoá lựa chọn Công khai của đề ôn tập; "Mở công khai" hàng loạt chỉ gửi đề thi thử và báo đã bỏ qua bao nhiêu đề ôn tập.
 
 ## Luồng dữ liệu chính
 
@@ -248,11 +248,11 @@ Thầy phát link `/exam/prepare/<id>`; học sinh chưa đăng nhập phải qu
 
 Runtime expectation sau cutover đồng bộ `20260721` + `20260722` và source cùng phiên bản:
 
-1. Prepare gọi `get_exam_preparation`; `start_exam_attempt` tạo/resume attempt sau khi kiểm tra mode, publish, feature, thời gian và số lượt ở server.
+1. Prepare gọi `get_exam_preparation` (trả `modes`: chế độ được chọn), học sinh chọn Thi thử hoặc Ôn tập; `start_exam_attempt(p_exam_id, p_mode)` tạo/resume attempt, ghi chế độ vào `exam_attempts.attempt_mode` sau khi kiểm tra mode, publish, feature, thời gian và số lượt ở server.
 2. `src/lib/exam/questions.ts` gọi `get_exam_attempt_questions` bằng capability attempt. Payload học sinh không lấy answer key/solution trực tiếp từ `questions`/`answers` trước policy cho phép.
 3. Simulation runner chỉ gửi raw answer tới `submit_exam_attempt`; wrapper chấm ba loại cũ ở server, đưa essay có nội dung vào `pending_review` và không công bố điểm khi grading/release policy chưa đạt.
    Từ 2026-10-27 runner còn lưu **nháp trên máy học sinh** (`src/lib/exam/draft.ts`, khoá `exam-draft:<attemptId>` trong `localStorage`) để F5 không mất đáp án. Nháp **không** đi lên server và bị xoá ngay sau khi RPC nộp trả về — hợp đồng "một lượt ghi server cho một bài thi" không đổi.
-4. Practice chỉ autosave raw draft của attempt đang làm; `submit_practice_attempt` chấm ba loại cũ ở server và trả feedback theo policy practice. Practice từ chối `essay`.
+4. Practice chỉ autosave raw draft của attempt đang làm; `submit_practice_attempt` chấm ba loại cũ ở server và trả feedback theo policy practice. Câu tự luận trong lượt Ôn tập không được lưu hay chấm; trang kết quả hiện lời giải để tự đối chiếu (`20261225`).
 5. Student dashboard/history/result dùng các RPC metadata an toàn thay vì đọc answer key trực tiếp; admin/teacher vẫn phải được scope theo exam/lớp.
 
 Migration 20260721, backfill essay legacy và hardening 20260722 đều **đã được áp** trên Primary (20260721 + backfill ngày 2026-07-22 với hậu kiểm cấu trúc đạt; 20260722 xác minh live ngày 2026-08-06 qua `to_regprocedure` — `submit_exam_attempt_trusted_internal`, `can_edit_homework_question_links`, `get_my_safe_bookmarks` đều tồn tại và chỉ được định nghĩa trong file đó). JWT negative test và E2E vẫn chưa hoàn tất; đó là phần còn chặn rollout, không phải migration. Xem `docs/RUNBOOK.md`.
@@ -308,7 +308,7 @@ Các bước server-side ở trên dựa vào hardening 20260722, đã live từ
 |---|---|---|
 | Sai điểm/nộp bài | runner tương ứng + prepare page | attempts, answers, question snapshot, RLS |
 | Tự luận chờ mãi/sai gợi ý | `EssayGradingPanel`, attempt detail, prompt parser | configs, answer hash/rubric version, review RPC, grading status |
-| Lẫn thi thử/ôn tập | list/prepare/result + `ActiveExamBanner` | `exams.exam_mode` |
+| Lẫn thi thử/ôn tập | list/prepare/result + `ActiveExamBanner` | lượt làm: `exam_attempts.attempt_mode`; loại đề: `exams.exam_mode` |
 | Homework sai tiến độ | homework runner + admin results | homework questions/attempt counters |
 | Sai quyền | middleware + page/action + RLS | profiles, classes, site_settings |
 | Dashboard sai thống kê | `src/lib/analytics/class-stats.ts` trước, rồi mới tới page | cả exam và homework domains |

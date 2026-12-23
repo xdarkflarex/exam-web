@@ -39,6 +39,12 @@ export default function AssignHomeworkPage() {
     void load()
   }, [homeworkId, supabase])
 
+  // Bài tập về nhà dành cho các lớp thầy đang dạy (chốt 2026-12-23), nên danh sách giao riêng
+  // chỉ gồm em đã xếp lớp. Nói rõ còn bao nhiêu em bị ẩn, không để người giao tưởng thiếu dữ liệu.
+  const classNames = new Map(classes.map(row => [row.id, row.name]))
+  const classStudents = students.filter(row => row.class_id !== null)
+  const withoutClass = students.length - classStudents.length
+
   const toggle = (items: string[], id: string, setter: (value: string[]) => void) =>
     setter(items.includes(id) ? items.filter(item => item !== id) : [...items, id])
 
@@ -93,7 +99,22 @@ export default function AssignHomeworkPage() {
           </section>
           <section className="max-h-[50vh] overflow-y-auto rounded-2xl border bg-white p-5 dark:border-slate-700 dark:bg-slate-800">
             <h2 className="mb-3 font-semibold">Giao trực tiếp học sinh</h2>
-            {students.map(row => <label key={row.id} className="flex gap-2 py-2"><input type="checkbox" checked={studentIds.includes(row.id)} onChange={() => toggle(studentIds, row.id, setStudentIds)} /><span>{row.full_name || row.email}</span></label>)}
+            {withoutClass > 0 && (
+              <p className="mb-2 text-sm text-slate-600 dark:text-slate-300">
+                Chỉ liệt kê em đã có lớp. {withoutClass} em chưa xếp lớp không hiện ở đây; xếp lớp ở trang Học sinh trước khi giao.
+              </p>
+            )}
+            {classStudents.map(row => (
+              <label key={row.id} className="flex gap-2 py-2">
+                <input type="checkbox" checked={studentIds.includes(row.id)} onChange={() => toggle(studentIds, row.id, setStudentIds)} />
+                <span>
+                  {row.full_name || row.email}
+                  {row.class_id && classNames.has(row.class_id) && (
+                    <span className="text-slate-500 dark:text-slate-400"> · {classNames.get(row.class_id)}</span>
+                  )}
+                </span>
+              </label>
+            ))}
           </section>
         </div>
         <div className="flex justify-end"><button onClick={assign} disabled={saving || (!classIds.length && !studentIds.length)} className="rounded-xl bg-teal-600 px-5 py-3 font-medium text-white disabled:opacity-50">{saving ? 'Đang giao...' : 'Giao bài'}</button></div>

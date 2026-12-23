@@ -119,9 +119,10 @@ export default function BadgesPage() {
         // chuyện khác hẳn, và gộp chúng lại chính là cái đã giấu lỗi này suốt.
         setStatsError(logger.supabaseError('fetch badge stats', attemptsError))
       } else if (attemptsData && attemptsData.length > 0) {
-        const scores = attemptsData.map(a => a.score || 0)
-        const avgScore = scores.reduce((a, b) => a + b, 0) / scores.length
-        const highestScore = Math.max(...scores)
+        // Bài chưa có điểm (chờ chấm, hoặc Ôn tập đề toàn tự luận) không phải 0 điểm.
+        const scores = attemptsData.filter(a => a.score !== null).map(a => Number(a.score))
+        const avgScore = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0
+        const highestScore = Math.max(0, ...scores)
 
         // Chuỗi ngày học tính bằng module dùng chung, không tự đếm tại chỗ nữa.
         // Trước đây logic này được chép ở cả `badges` lẫn `goals`; hai bản sao là

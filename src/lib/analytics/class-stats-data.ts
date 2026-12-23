@@ -71,6 +71,7 @@ interface AttemptRow {
   id: string
   exam_id: string
   student_id: string
+  attempt_mode: string
   status: string
   score: number | null
   grading_status: string | null
@@ -132,7 +133,7 @@ export async function fetchStatsScope(options: { homework?: boolean } = {}): Pro
       supabase
         .from('exam_attempts')
         .select(
-          'id, exam_id, student_id, status, score, grading_status, pending_grading_count, total_questions, correct_answers, start_time, submit_time'
+          'id, exam_id, student_id, attempt_mode, status, score, grading_status, pending_grading_count, total_questions, correct_answers, start_time, submit_time'
         )
         .order('id')
         .range(from, to)
@@ -172,7 +173,7 @@ export async function fetchStatsScope(options: { homework?: boolean } = {}): Pro
       id: row.id,
       examId: row.exam_id,
       studentId: row.student_id,
-      mode: exam.mode,
+      mode: row.attempt_mode === 'practice' ? 'practice' : 'simulation',
       status: row.status,
       score: row.score === null ? null : Number(row.score),
       gradingStatus: row.grading_status,

@@ -1,14 +1,17 @@
 /**
- * Danh sách đề thi thử.
+ * Danh sách đề thi của học sinh, chung cho Thi thử và Ôn tập (20261225).
  *
- * Xem `src/app/(student)/student/practice/page.tsx` — hai trang chia nhau
- * `AssessmentListPage`, khác nhau đúng một tham số `mode`.
+ * `?loai=on-tap` mở sẵn bộ lọc "Đề chỉ ôn tập" — đường dẫn `/student/practice` cũ chuyển
+ * về đây với tham số đó.
  */
-
-'use client'
 
 import AssessmentListPage from '@/components/student/AssessmentListPage'
 
-export default function ExamsPage() {
-  return <AssessmentListPage mode="simulation" />
+export default async function ExamsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ loai?: string }>
+}) {
+  const { loai } = await searchParams
+  return <AssessmentListPage initialKind={loai === 'on-tap' ? 'on-tap' : loai === 'thi' ? 'thi' : 'all'} />
 }

@@ -62,14 +62,15 @@ tài khoản admin (`RUNBOOK.md` mục 8sexvicies, bước 4). Cần giáo viên
 sách in, xem 85 câu "cần xem lại" và 3 câu chưa có bài. Việc phụ: bật RLS cho 5 bảng cũ
 (`SECURITY_AND_AUDIT.md`, mục "5 bảng cũ chưa bật RLS").
 
-## A01. Gộp Thi thử và Ôn tập, chọn chế độ trước khi vào đề — chưa làm
+## A01. Gộp Thi thử và Ôn tập, chọn chế độ trước khi vào đề — code xong, chưa nạp, chưa lên site
 
-Chủ dự án chốt hướng 2026-12-23: chỉ 30 đề trường Công khai miễn phí; Bài tập về nhà dành
-cho học sinh các lớp đang dạy. Quy tắc đã đề xuất: hai chế độ dùng chung số lượt của đề;
-bảng xếp hạng chỉ tính lượt Thi thử đầu tiên khi em đó chưa từng nộp đề; câu tự luận trong
-Ôn tập tự đối chiếu lời giải, không chấm; khách chỉ được Thi thử; 16 đề ôn tập tự soạn giữ
-cho gói `full`. Chế độ phải chuyển từ `exams.exam_mode` sang từng lượt làm, và thay ràng
-buộc `exams_practice_never_public` (`20261211`).
+Chủ dự án chốt 2026-12-23. Luật: `AGENTS.md`, mục "Mode đánh giá". Còn lại, theo thứ tự:
+
+1. Chủ dự án duyệt, nạp `20261225` rồi `20261226` (`RUNBOOK.md` mục 8septvicies, 8octovicies).
+2. Gộp code vào `main`, thử bằng một tài khoản gói Cơ bản thật.
+
+Chờ chủ dự án quyết: gói Cơ bản có được xem bảng xếp hạng không. Hiện không; bật ở
+`/admin/access`, mục "Bảng xếp hạng". Điểm Thi thử của các em vẫn được tính trên bảng.
 
 ## A0. Mười một học sinh chưa được xếp lớp
 

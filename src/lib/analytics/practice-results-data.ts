@@ -19,6 +19,8 @@ import type { PracticeAttemptRow } from './practice-results'
 export interface PracticeExam {
   id: string
   title: string
+  /** `simulation` = đề thi mà học sinh chọn làm Ôn tập (20261225). */
+  exam_mode: string
   grade: number | null
   is_published: boolean | null
   created_at: string | null
@@ -51,13 +53,23 @@ export async function fetchPracticeResultsData(): Promise<PracticeResultsData> {
   const supabase = createClient()
   const warnings: string[] = []
 
-  const [exams, students, classesRes] = await Promise.all([
+  const [allExams, attempts, students, classesRes] = await Promise.all([
     fetchAll<PracticeExam>((from, to) =>
       supabase
         .from('exams')
-        .select('id, title, grade, is_published, created_at')
-        .eq('exam_mode', 'practice')
+        .select('id, title, exam_mode, grade, is_published, created_at')
+        .in('exam_mode', ['practice', 'simulation'])
         .order('created_at', { ascending: false })
+        .order('id')
+        .range(from, to)
+    ),
+    // Lọc theo cách làm của LƯỢT, không theo loại đề: từ 20261225 đề thi cũng làm được ở
+    // chế độ Ôn tập.
+    fetchAll<PracticeAttemptRow>((from, to) =>
+      supabase
+        .from('exam_attempts')
+        .select('id, exam_id, student_id, status, score, total_questions, correct_answers, start_time, submit_time')
+        .eq('attempt_mode', 'practice')
         .order('id')
         .range(from, to)
     ),
@@ -78,17 +90,10 @@ export async function fetchPracticeResultsData(): Promise<PracticeResultsData> {
     warnings.push('Không đọc được danh sách lớp — bộ lọc theo lớp tạm thời không dùng được.')
   }
 
-  const examIds = exams.map((exam) => exam.id)
-  const attempts = examIds.length
-    ? await fetchAll<PracticeAttemptRow>((from, to) =>
-        supabase
-          .from('exam_attempts')
-          .select('id, exam_id, student_id, status, score, total_questions, correct_answers, start_time, submit_time')
-          .in('exam_id', examIds)
-          .order('id')
-          .range(from, to)
-      )
-    : []
+  // Đề chỉ ôn tập thì luôn liệt kê (kể cả chưa ai làm); đề thi chỉ hiện khi đã có lượt Ôn tập,
+  // không thì 30 đề trường chen kín danh sách mà không có số nào.
+  const practisedIds = new Set(attempts.map((attempt) => attempt.exam_id))
+  const exams = allExams.filter((exam) => exam.exam_mode === 'practice' || practisedIds.has(exam.id))
 
   // Lượt đang làm dở: đếm số câu đã tự lưu. Đếm bằng `head: true` nên không kéo
   // nội dung bài làm nào về trình duyệt.

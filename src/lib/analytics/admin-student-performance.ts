@@ -145,6 +145,7 @@ interface ExamAttemptRow {
   id: string
   exam_id: string
   student_id: string
+  attempt_mode: string | null
   score: number | string | null
   total_questions: number | null
   correct_answers: number | null
@@ -270,8 +271,9 @@ function finalScore(row: ExamAttemptRow): number | null {
   return nullableNumber(row.score)
 }
 
+/** Cách làm của LƯỢT (20261225), không phải loại đề: một đề thi có cả lượt Ôn tập. */
 function examMode(row: ExamAttemptRow): 'simulation' | 'practice' | null {
-  const mode = relationString(row.exams, 'exam_mode', '')
+  const mode = row.attempt_mode
   return mode === 'simulation' || mode === 'practice' ? mode : null
 }
 
@@ -577,8 +579,7 @@ export async function fetchStudentPerformanceOverview(): Promise<StudentOverview
       .select(`
         id, exam_id, student_id, score, total_questions, correct_answers,
         time_spent, status, grading_status, pending_grading_count,
-        submit_time, graded_at, created_at, updated_at,
-        exams!exam_id(exam_mode)
+        submit_time, graded_at, created_at, updated_at, attempt_mode
       `),
   ])
 
@@ -967,8 +968,8 @@ export async function fetchStudentPerformanceDetail(
       .select(`
         id, exam_id, student_id, score, total_questions, correct_answers,
         time_spent, status, grading_status, pending_grading_count,
-        submit_time, graded_at, created_at, updated_at,
-        exams!exam_id(title, exam_mode)
+        submit_time, graded_at, created_at, updated_at, attempt_mode,
+        exams!exam_id(title)
       `)
       .eq('student_id', studentId)
       .order('created_at', { ascending: false }),

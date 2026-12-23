@@ -446,8 +446,8 @@ export async function getStudentCapabilitySummary(studentId: string): Promise<St
           }
         : {
             label: 'Duy trì nhịp học',
-            detail: homeworks.length ? 'Hoàn thành tốt các bài được giao.' : 'Chưa có bài được giao mới.',
-            href: '/student/practice',
+            detail: homeworks.length ? 'Hoàn thành tốt các bài được giao.' : 'Chọn một đề để làm hôm nay.',
+            href: '/student/exams',
             tone: 'slate' as const,
           }
 

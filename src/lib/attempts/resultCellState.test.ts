@@ -77,3 +77,12 @@ test('tự luận bỏ trống -> chưa làm, không phải chờ chấm', () =>
     'unanswered'
   )
 })
+
+test('tự luận trong lượt Ôn tập là tự đối chiếu, không phải chưa làm', () => {
+  const essay = { questionType: 'essay' as const, studentAnswerText: null, gradingStatus: null }
+  assert.equal(cellState(q(essay), true, true), 'self_check')
+  assert.equal(cellState(q(essay), false, true), 'self_check')
+  // Câu khách quan trong lượt Ôn tập vẫn theo luật cũ, kể cả luật không lộ đáp án.
+  assert.equal(cellState(q(), true, true), 'correct')
+  assert.equal(cellState(q(), false, true), 'hidden')
+})

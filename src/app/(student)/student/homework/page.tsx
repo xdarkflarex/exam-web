@@ -188,10 +188,10 @@ export default function StudentHomeworkPage() {
                 Khi giáo viên giao bài, bài sẽ hiện ở đây và ở trang Hôm nay.
               </p>
               <Link
-                href="/student/practice"
+                href="/student/exams"
                 className="mt-5 inline-flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:bg-teal-500 dark:hover:bg-teal-400 dark:focus:ring-offset-slate-800"
               >
-                Tự ôn tập trong lúc chờ
+                Làm đề thi trong lúc chờ
               </Link>
             </div>
           )}

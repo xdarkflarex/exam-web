@@ -141,7 +141,7 @@ export default function PracticeResultsPage() {
 
   return (
     <div className="min-h-screen bg-slate-100 dark:bg-slate-900">
-      <AdminHeader title="Kết quả ôn tập" subtitle="Đề ôn tập nào, em nào đã làm, đúng bao nhiêu câu" />
+      <AdminHeader title="Kết quả ôn tập" subtitle="Các lượt làm ở chế độ Ôn tập: em nào đã làm, đúng bao nhiêu câu" />
 
       <div className="space-y-6 p-4 sm:p-6 lg:p-8">
         {loading && !data ? (
@@ -160,9 +160,9 @@ export default function PracticeResultsPage() {
         ) : examList.length === 0 ? (
           <div className="rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center dark:border-slate-700 dark:bg-slate-800">
             <BookOpenCheck className="mx-auto mb-3 h-10 w-10 text-slate-400" />
-            <p className="font-semibold text-slate-700 dark:text-slate-200">Chưa có đề ôn tập nào</p>
+            <p className="font-semibold text-slate-700 dark:text-slate-200">Chưa có lượt Ôn tập nào</p>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Tạo đề và chọn loại &ldquo;Ôn tập&rdquo; ở{' '}
+              Học sinh chọn Ôn tập khi vào một đề thi, hoặc bạn tạo đề loại &ldquo;Chỉ ôn tập&rdquo; ở{' '}
               <Link href="/admin/exams" className="font-semibold text-teal-700 underline dark:text-teal-300">Đề thi</Link>.
             </p>
           </div>
@@ -259,6 +259,7 @@ export default function PracticeResultsPage() {
                         <p className="line-clamp-2 text-sm font-semibold text-slate-800 dark:text-slate-100">{exam.title}</p>
                         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                           {exam.grade ? `Lớp ${exam.grade} · ` : ''}
+                          {exam.exam_mode === 'practice' ? 'Chỉ ôn tập · ' : 'Đề thi · '}
                           {overview.studentsSubmitted} em · {overview.submissions} lượt
                           {overview.averageLatestRate !== null && ` · đúng TB ${Math.round(overview.averageLatestRate * 100)}%`}
                         </p>

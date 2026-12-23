@@ -14,7 +14,7 @@ const PENDING_SHOWN = 6
 
 /** Ôn tập có trang riêng xem từng em từng câu; thi thử có trang kết quả của đề. */
 function resultHref(row: ExamStatsRow): string {
-  return row.exam.mode === 'practice' ? `/admin/practice-results?exam=${row.exam.id}` : `/admin/exams/${row.exam.id}/results`
+  return row.mode === 'practice' ? `/admin/practice-results?exam=${row.exam.id}` : `/admin/exams/${row.exam.id}/results`
 }
 
 export default function ExamsTab({ view, scope }: { view: StatsView; scope: StatsScope }) {
@@ -67,7 +67,7 @@ export default function ExamsTab({ view, scope }: { view: StatsView; scope: Stat
 
       <Panel
         title="Kết quả theo đề"
-        note="Chỉ gồm đề có người làm trong khoảng này, đề vừa làm ở trên."
+        note="Chỉ gồm đề có người làm trong khoảng này, đề vừa làm ở trên. Đề làm cả hai chế độ thì mỗi chế độ một dòng."
         action={
           <ExportButtons
             disabled={view.examRows.length === 0}
@@ -89,11 +89,11 @@ export default function ExamsTab({ view, scope }: { view: StatsView; scope: Stat
           <>
             <ul className="divide-y divide-[var(--border)] lg:hidden">
               {view.examRows.map((row) => (
-                <li key={row.exam.id}>
+                <li key={`${row.exam.id}:${row.mode}`}>
                   <Link href={resultHref(row)} className="block rounded-lg py-3.5">
                     <p className="font-medium text-[var(--foreground)]">{row.exam.title}</p>
                     <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--foreground-secondary)]">
-                      <ModeTag mode={row.exam.mode} />
+                      <ModeTag mode={row.mode} />
                       <span>{row.students} em, {row.submissions} lượt</span>
                       <span>Trung vị {formatScore(row.medianScore)}</span>
                       {row.blank > 0 && <span>{row.blank} bỏ trắng</span>}
@@ -119,13 +119,13 @@ export default function ExamsTab({ view, scope }: { view: StatsView; scope: Stat
                 </thead>
                 <tbody>
                   {view.examRows.map((row) => (
-                    <tr key={row.exam.id} className="border-b border-[var(--border)] last:border-0">
+                    <tr key={`${row.exam.id}:${row.mode}`} className="border-b border-[var(--border)] last:border-0">
                       <th scope="row" className="max-w-md py-3 pr-4 font-normal">
                         <Link href={resultHref(row)} className="font-medium text-[var(--foreground)] hover:text-[var(--accent)] hover:underline">
                           {row.exam.title}
                         </Link>
                         <span className="mt-1 flex items-center gap-2 text-xs text-[var(--foreground-secondary)]">
-                          <ModeTag mode={row.exam.mode} />
+                          <ModeTag mode={row.mode} />
                           {row.exam.grade && `Khối ${row.exam.grade}`}
                         </span>
                       </th>

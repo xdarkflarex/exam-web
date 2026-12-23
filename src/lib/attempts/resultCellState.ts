@@ -9,7 +9,7 @@
 
 import type { AttemptQuestionView } from './attemptView'
 
-export type CellState = 'correct' | 'wrong' | 'unanswered' | 'pending' | 'hidden'
+export type CellState = 'correct' | 'wrong' | 'unanswered' | 'pending' | 'hidden' | 'self_check'
 
 /**
  * Suy trạng thái hiển thị của một câu.
@@ -24,18 +24,24 @@ export type CellState = 'correct' | 'wrong' | 'unanswered' | 'pending' | 'hidden
  * Câu tự luận đi nhánh riêng: `isCorrect` của nó chỉ có nghĩa sau khi giáo viên
  * duyệt (`approved`). Bài do AI chấm (`ai_graded`) hay đang chờ duyệt đều là
  * `pending` — điểm còn có thể đổi, nên tô xanh/đỏ là nói quá về dữ liệu.
+ *
+ * Trong lượt Ôn tập (`practice`, 20261225) câu tự luận không được nộp cũng không được
+ * chấm: học sinh tự đối chiếu lời giải. Ghi "chưa làm" cho nó là nói sai — học sinh có
+ * thể đã làm ra giấy.
  */
 export function cellState(
   question: Pick<
     AttemptQuestionView,
     'questionType' | 'studentAnswerText' | 'isCorrect' | 'gradingStatus'
   >,
-  revealed: boolean
+  revealed: boolean,
+  practice = false
 ): CellState {
   const answered =
     question.studentAnswerText !== null && question.studentAnswerText !== ''
 
   if (question.questionType === 'essay') {
+    if (practice) return 'self_check'
     if (revealed && question.gradingStatus === 'approved') {
       return question.isCorrect === true ? 'correct' : 'wrong'
     }
@@ -53,4 +59,5 @@ export const CELL_STATE_TEXT: Record<CellState, string> = {
   unanswered: 'chưa làm',
   pending: 'chờ chấm',
   hidden: 'đã trả lời',
+  self_check: 'tự đối chiếu',
 }

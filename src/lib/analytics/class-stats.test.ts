@@ -253,6 +253,16 @@ test('bảng theo đề: chỉ hiện đề có người làm, tỉ lệ đạt 
   assert.equal(first?.medianScore, 5.5)
   assert.equal(first?.lowestScore, 4)
   assert.equal(rows.find((row) => row.exam.id === 'e2')?.passShare, null)
+
+  // 20261225: cùng một đề, lượt Ôn tập đứng dòng riêng và không kéo điểm Thi thử lên.
+  const both = examRows(
+    [exam('e1', 5)],
+    [attempt({ score: 4 }), attempt({ score: 10, mode: 'practice' })],
+    NONE
+  )
+  assert.equal(both.length, 2)
+  assert.equal(both.find((row) => row.mode === 'simulation')?.medianScore, 4)
+  assert.equal(both.find((row) => row.mode === 'practice')?.medianScore, 10)
 })
 
 test('xếp nhóm học sinh nói đúng lý do', () => {

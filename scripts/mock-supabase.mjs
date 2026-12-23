@@ -275,11 +275,12 @@ const [BINH, CHI, DUNG, , HOA, KHANH] = DEMO_STUDENTS.map((student) => student.i
 
 let demoSeq = 0
 function demoAttempt(examId, studentId, correct, total, hoursAgo, status = 'submitted') {
+  // Các lượt mẫu đều thuộc đề Chỉ ôn tập, nên chế độ của lượt cũng là ôn tập.
   demoSeq += 1
   const started = new Date(Date.now() - hoursAgo * 3600_000)
   const row = {
     id: `5a1d7c3e-0000-4000-8000-2000000000${String(demoSeq).padStart(2, '0')}`,
-    exam_id: examId, student_id: studentId, status,
+    exam_id: examId, student_id: studentId, attempt_mode: 'practice', status,
     grading_status: status === 'submitted' ? 'completed' : 'not_required',
     attempt_number: demoSeq, start_time: started.toISOString(),
     submit_time: status === 'submitted' ? new Date(started.getTime() + 25 * 60_000).toISOString() : null,
@@ -312,7 +313,7 @@ demoAttempt('exam-on-xac-suat', KHANH, 3, 12, 2, 'in_progress')
 for (let i = 0; i < Number(process.env.MOCK_BULK_ATTEMPTS || 0); i++) {
   db.exam_attempts.push({
     id: `5a1d7c3e-0000-4000-9000-${String(i).padStart(12, '0')}`,
-    exam_id: 'exam-on-xac-suat', student_id: BINH, status: 'submitted', grading_status: 'completed',
+    exam_id: 'exam-on-xac-suat', student_id: BINH, attempt_mode: 'practice', status: 'submitted', grading_status: 'completed',
     start_time: daysAgo(30 - (i % 30)), submit_time: daysAgo(30 - (i % 30)),
     score: 5, correct_answers: 6, total_questions: 12, created_at: daysAgo(30),
   })
@@ -511,23 +512,6 @@ function profileOf(userId) {
   return db.profiles.find((row) => row.id === userId) || null
 }
 
-function featureFlags() {
-  const row = db.site_settings.find((item) => item.key === 'access.feature_flags')
-  return row?.value || {}
-}
-
-/** Bản sao của `public.student_has_feature` (20260722:300). */
-function studentHasFeature(user, feature) {
-  if (!user) return false
-  const profile = profileOf(user.id)
-  if (!profile || profile.role !== 'student') return false
-  if (profile.access_tier === 'full') return true
-  const defaults = { practice: true, simulation: false, homework: true }
-  const flags = featureFlags()
-  const override = flags?.[profile.access_tier || 'basic']?.[feature]
-  return typeof override === 'boolean' ? override : Boolean(defaults[feature])
-}
-
 function questionsOfExam(examId) {
   return db.exam_questions
     .filter((link) => link.exam_id === examId && db.questions.some((q) => q.id === link.question_id))
@@ -541,9 +525,98 @@ function rpcError(message, code = '42501') {
   return { status: code === '42501' ? 403 : 400, body: { code, message, details: null, hint: null } }
 }
 
+/** Chấm và chốt điểm, dùng chung cho hai chế độ (đề giả lập không có câu tự luận). */
+function gradeAttempt(user, args) {
+  if (!user) return rpcError('UNAUTHENTICATED')
+  const attempt = db.exam_attempts.find((row) => row.id === args.p_attempt_id)
+  if (!attempt || attempt.student_id !== user.id) return rpcError('ATTEMPT_NOT_FOUND')
+  if (attempt.status !== 'in_progress') return { status: 200, body: { already_submitted: true } }
+
+  const questions = questionsOfExam(attempt.exam_id)
+  let correct = 0
+  let points = 0
+
+  for (const sent of args.p_answers || []) {
+    const question = questions.find((row) => row.id === sent.question_id)
+    if (!question) continue
+    let isCorrect = false
+    let score = 0
+
+    if (question.question_type === 'multiple_choice') {
+      const key = question.answers.find((answer) => answer.is_correct)
+      isCorrect = Boolean(sent.selected_answer) && sent.selected_answer === key?.id
+      score = isCorrect ? 0.25 : 0
+    } else if (question.question_type === 'true_false') {
+      // Thang MOET: đúng 1 ý 0,1 · 2 ý 0,25 · 3 ý 0,5 · 4 ý 1,0.
+      // Khoá là `order_index` như RPC thật (20260806:470) — ExamRunner và
+      // PracticeRunner đều gửi đúng kiểu đó; ý bỏ trống không được tính đúng.
+      const picks = sent.selected_answers || {}
+      const hit = question.answers.filter((answer) =>
+        typeof picks[answer.order_index] === 'boolean' && picks[answer.order_index] === Boolean(answer.is_correct)).length
+      score = { 1: 0.1, 2: 0.25, 3: 0.5, 4: 1 }[hit] || 0
+      isCorrect = hit === question.answers.length
+    } else if (question.question_type === 'short_answer') {
+      const key = question.answers[0]?.content || ''
+      const normalize = (text) => String(text ?? '').trim().replace(',', '.')
+      isCorrect = normalize(sent.text_answer) === normalize(key)
+      score = isCorrect ? 0.5 : 0
+    }
+
+    if (isCorrect) correct++
+    points += score
+    db.student_answers = db.student_answers.filter((row) =>
+      !(row.attempt_id === attempt.id && row.question_id === sent.question_id))
+    db.student_answers.push({
+      id: `sa-${randomUUID()}`, attempt_id: attempt.id, question_id: sent.question_id,
+      selected_answer: sent.selected_answer ?? null, selected_answers: sent.selected_answers ?? null,
+      text_answer: sent.text_answer ?? null, is_correct: isCorrect,
+      score, max_score: question.question_type === 'true_false' ? 1 : question.question_type === 'short_answer' ? 0.5 : 0.25,
+      grading_status: null, grading_feedback: null, grading_confidence: null,
+      grading_rubric_version: null, answer_hash: null,
+    })
+  }
+
+  const maxPoints = questions.reduce((sum, question) =>
+    sum + (question.question_type === 'true_false' ? 1 : question.question_type === 'short_answer' ? 0.5 : 0.25), 0)
+  attempt.status = 'submitted'
+  attempt.grading_status = 'completed'
+  attempt.submit_time = now()
+  attempt.correct_answers = correct
+  attempt.score = maxPoints > 0 ? Math.round((points / maxPoints) * 10 * 100) / 100 : 0
+  return { status: 200, body: { attempt_id: attempt.id, score: attempt.score } }
+}
+
+/**
+ * Chế độ học sinh được chọn cho một đề, theo 20261225: đề `practice` chỉ ôn tập; đề thi
+ * mở thêm Ôn tập khi hiện kết quả ngay, cho xem lại và không đặt khung giờ.
+ */
+function modesOf(exam) {
+  if (exam.exam_mode === 'practice') return ['practice']
+  const canPractise = exam.show_results_immediately !== false && exam.allow_review !== false
+    && !exam.start_time && !exam.end_time
+  return canPractise ? ['simulation', 'practice'] : ['simulation']
+}
+
+/** Số lượt tính chung hai chế độ; đề Chỉ ôn tập không giới hạn (0). */
+function maxAttemptsOf(exam) {
+  return exam.exam_mode === 'simulation' ? (exam.max_attempts ?? 1) : 0
+}
+
+function submitAttempt(user, args, mode) {
+  const attempt = user && db.exam_attempts.find((row) => row.id === args.p_attempt_id)
+  if (attempt && attempt.student_id === user.id && attempt.attempt_mode !== mode) {
+    return rpcError('UNSUPPORTED_EXAM_MODE', 'P0001')
+  }
+  return gradeAttempt(user, args)
+}
+
 const RPC = {
   submit_practice_attempt(user, args) {
-    return RPC.submit_exam_attempt(user, args)
+    return submitAttempt(user, args, 'practice')
+  },
+
+  submit_exam_attempt(user, args) {
+    return submitAttempt(user, args, 'simulation')
   },
 
   get_my_grade(user) {
@@ -563,7 +636,11 @@ const RPC = {
     const mine = db.exam_attempts.filter((row) => row.exam_id === exam.id && row.student_id === user.id)
     const done = mine.filter((row) => ['submitted', 'graded'].includes(row.status))
     const open = mine.find((row) => row.status === 'in_progress') || null
-    const max = exam.exam_mode === 'simulation' ? (exam.max_attempts ?? 1) : 0
+    const max = maxAttemptsOf(exam)
+    const best = (mode) => {
+      const scores = done.filter((row) => row.attempt_mode === mode && row.score !== null).map((row) => row.score)
+      return scores.length ? Math.max(...scores) : null
+    }
     return {
       status: 200,
       body: {
@@ -571,10 +648,15 @@ const RPC = {
           id: exam.id, title: exam.title, description: exam.description, subject: exam.subject,
           duration: exam.duration,
           question_count: db.exam_questions.filter((link) => link.exam_id === exam.id).length,
+          essay_count: questionsOfExam(exam.id).filter((row) => row.question_type === 'essay').length,
         },
-        existing_attempt: open ? { id: open.id, start_time: open.start_time } : null,
+        modes: modesOf(exam),
+        existing_attempt: open
+          ? { id: open.id, start_time: open.start_time, attempt_mode: open.attempt_mode }
+          : null,
         attempt_count: done.length,
-        best_score: done.length ? Math.max(...done.map((row) => row.score || 0)) : null,
+        best_score: best('simulation'),
+        best_practice_score: best('practice'),
         max_attempts: max,
         attempts_remaining: max > 0 ? Math.max(0, max - done.length) : null,
       },
@@ -588,27 +670,42 @@ const RPC = {
     if (!['simulation', 'practice'].includes(exam.exam_mode)) return rpcError('UNSUPPORTED_EXAM_MODE', 'P0001')
     const profile = profileOf(user.id)
     if (!profile || profile.role !== 'student') return rpcError('STUDENT_ROLE_REQUIRED')
-    if (!studentHasFeature(user, exam.exam_mode)) return rpcError('FEATURE_NOT_AVAILABLE')
+    // 20261210: quyền làm đề đi theo từng đề. Đề mẫu không ghi `is_public` thì coi đề thi là
+    // Công khai, đề Chỉ ôn tập là Riêng (chỉ gói full).
+    const isPublic = exam.is_public ?? exam.exam_mode === 'simulation'
+    if (!isPublic && profile.access_tier !== 'full') return rpcError('EXAM_PRIVATE')
     if (exam.class_id && exam.class_id !== profile.class_id) return rpcError('EXAM_NOT_ASSIGNED_TO_STUDENT_CLASS')
 
     const mine = db.exam_attempts.filter((row) => row.exam_id === exam.id && row.student_id === user.id)
     const open = mine.find((row) => row.status === 'in_progress')
-    if (open) return { status: 200, body: { attempt_id: open.id, status: open.status, created: false } }
+    if (open) {
+      return {
+        status: 200,
+        body: { attempt_id: open.id, status: open.status, attempt_mode: open.attempt_mode, created: false },
+      }
+    }
+
+    const modes = modesOf(exam)
+    const mode = args.p_mode ?? modes[0]
+    if (!modes.includes(mode)) return rpcError('MODE_NOT_AVAILABLE')
 
     const done = mine.filter((row) => ['submitted', 'graded'].includes(row.status))
-    if (exam.exam_mode === 'simulation' && (exam.max_attempts ?? 1) > 0 && done.length >= (exam.max_attempts ?? 1)) {
+    if (maxAttemptsOf(exam) > 0 && done.length >= maxAttemptsOf(exam)) {
       return rpcError('MAX_ATTEMPTS_REACHED')
     }
 
     const attempt = {
-      id: `attempt-${randomUUID()}`, exam_id: exam.id, student_id: user.id,
+      id: `attempt-${randomUUID()}`, exam_id: exam.id, student_id: user.id, attempt_mode: mode,
       status: 'in_progress', grading_status: 'not_required', attempt_number: mine.length + 1,
       start_time: now(), submit_time: null, score: null, correct_answers: null,
       total_questions: db.exam_questions.filter((link) => link.exam_id === exam.id).length,
       created_at: now(),
     }
     db.exam_attempts.push(attempt)
-    return { status: 200, body: { attempt_id: attempt.id, status: attempt.status, created: true } }
+    return {
+      status: 200,
+      body: { attempt_id: attempt.id, status: attempt.status, attempt_mode: mode, created: true },
+    }
   },
 
   get_exam_attempt_questions(user, args) {
@@ -617,7 +714,7 @@ const RPC = {
     if (!attempt || attempt.student_id !== user.id) return rpcError('ATTEMPT_NOT_FOUND')
     const exam = db.exams.find((row) => row.id === attempt.exam_id)
     const submitted = ['submitted', 'graded'].includes(attempt.status)
-    const reveal = submitted && (exam.exam_mode === 'practice' || exam.allow_review)
+    const reveal = submitted && (attempt.attempt_mode === 'practice' || exam.allow_review)
 
     const questions = questionsOfExam(exam.id).map((question) => ({
       id: question.id, content: question.content, question_type: question.question_type,
@@ -638,7 +735,8 @@ const RPC = {
       body: {
         exam: { id: exam.id, title: exam.title, duration: exam.duration, subject: exam.subject, exam_mode: exam.exam_mode },
         attempt: {
-          id: attempt.id, status: attempt.status, grading_status: attempt.grading_status,
+          id: attempt.id, status: attempt.status, attempt_mode: attempt.attempt_mode,
+          grading_status: attempt.grading_status,
           total_questions: attempt.total_questions, correct_answers: attempt.correct_answers,
           score: attempt.score, pending_grading_count: 0,
           objective_points: attempt.score, essay_points: null,
@@ -650,66 +748,6 @@ const RPC = {
         student_answers: mine,
       },
     }
-  },
-
-  submit_exam_attempt(user, args) {
-    if (!user) return rpcError('UNAUTHENTICATED')
-    const attempt = db.exam_attempts.find((row) => row.id === args.p_attempt_id)
-    if (!attempt || attempt.student_id !== user.id) return rpcError('ATTEMPT_NOT_FOUND')
-    if (attempt.status !== 'in_progress') return { status: 200, body: { already_submitted: true } }
-
-    const questions = questionsOfExam(attempt.exam_id)
-    let correct = 0
-    let points = 0
-
-    for (const sent of args.p_answers || []) {
-      const question = questions.find((row) => row.id === sent.question_id)
-      if (!question) continue
-      let isCorrect = false
-      let score = 0
-
-      if (question.question_type === 'multiple_choice') {
-        const key = question.answers.find((answer) => answer.is_correct)
-        isCorrect = Boolean(sent.selected_answer) && sent.selected_answer === key?.id
-        score = isCorrect ? 0.25 : 0
-      } else if (question.question_type === 'true_false') {
-        // Thang MOET: đúng 1 ý 0,1 · 2 ý 0,25 · 3 ý 0,5 · 4 ý 1,0.
-        // Khoá là `order_index` như RPC thật (20260806:470) — ExamRunner và
-        // PracticeRunner đều gửi đúng kiểu đó; ý bỏ trống không được tính đúng.
-        const picks = sent.selected_answers || {}
-        const hit = question.answers.filter((answer) =>
-          typeof picks[answer.order_index] === 'boolean' && picks[answer.order_index] === Boolean(answer.is_correct)).length
-        score = { 1: 0.1, 2: 0.25, 3: 0.5, 4: 1 }[hit] || 0
-        isCorrect = hit === question.answers.length
-      } else if (question.question_type === 'short_answer') {
-        const key = question.answers[0]?.content || ''
-        const normalize = (text) => String(text ?? '').trim().replace(',', '.')
-        isCorrect = normalize(sent.text_answer) === normalize(key)
-        score = isCorrect ? 0.5 : 0
-      }
-
-      if (isCorrect) correct++
-      points += score
-      db.student_answers = db.student_answers.filter((row) =>
-        !(row.attempt_id === attempt.id && row.question_id === sent.question_id))
-      db.student_answers.push({
-        id: `sa-${randomUUID()}`, attempt_id: attempt.id, question_id: sent.question_id,
-        selected_answer: sent.selected_answer ?? null, selected_answers: sent.selected_answers ?? null,
-        text_answer: sent.text_answer ?? null, is_correct: isCorrect,
-        score, max_score: question.question_type === 'true_false' ? 1 : question.question_type === 'short_answer' ? 0.5 : 0.25,
-        grading_status: null, grading_feedback: null, grading_confidence: null,
-        grading_rubric_version: null, answer_hash: null,
-      })
-    }
-
-    const maxPoints = questions.reduce((sum, question) =>
-      sum + (question.question_type === 'true_false' ? 1 : question.question_type === 'short_answer' ? 0.5 : 0.25), 0)
-    attempt.status = 'submitted'
-    attempt.grading_status = 'completed'
-    attempt.submit_time = now()
-    attempt.correct_answers = correct
-    attempt.score = maxPoints > 0 ? Math.round((points / maxPoints) * 10 * 100) / 100 : 0
-    return { status: 200, body: { attempt_id: attempt.id, score: attempt.score } }
   },
 }
 

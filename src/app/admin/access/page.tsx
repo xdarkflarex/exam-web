@@ -182,16 +182,14 @@ export default function AdminAccessPage() {
           <p className="text-sm text-slate-500 dark:text-slate-400 mb-2">
             HS có access tier <span className="font-medium">full</span> luôn dùng được mọi tính năng, không bị ảnh hưởng bởi các công tắc dưới đây.
           </p>
-          {/* 20261210: quyền làm đề đi theo từng đề (Công khai / Riêng), không theo
-              gói. Hai công tắc Ôn tập / Thi thử chỉ còn ẩn/hiện mục menu (và bảng
-              xếp hạng với Thi thử). Đừng viết lại câu "bật Thi thử là mở đề thi
-              thử cho gói basic": từ 20261210 câu đó sai. */}
+          {/* 20261210: quyền làm đề đi theo từng đề (Công khai / Riêng), không theo gói.
+              20261225: hai công tắc Ôn tập / Thi thử không còn ẩn hiện menu nữa — mục Đề
+              thi hiện cho mọi học sinh. */}
           <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-            Công tắc <span className="font-medium">Ôn tập</span> và <span className="font-medium">Thi thử</span> không
-            mở hay khoá đề nào: HS basic làm được mọi đề <span className="font-medium">Công khai</span> và không làm
-            được đề <span className="font-medium">Riêng</span>, bật tắt thế nào cũng vậy. Chọn Công khai / Riêng ở
-            trang xuất bản từng đề hoặc ở danh sách đề. Hai công tắc này chỉ quyết định mục đó có hiện trong menu của
-            HS basic không (Thi thử kèm bảng xếp hạng).
+            Mục <span className="font-medium">Đề thi</span> không có công tắc: mọi học sinh đều thấy và làm được đề{' '}
+            <span className="font-medium">Công khai</span>; đề <span className="font-medium">Riêng</span> chỉ dành cho
+            HS full. Chọn Công khai / Riêng ở trang xuất bản từng đề hoặc ở danh sách đề. Mục{' '}
+            <span className="font-medium">Bài tập về nhà</span> còn ẩn với em không thuộc lớp nào và chưa được giao bài.
           </p>
 
           {flagsLoading ? (

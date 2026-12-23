@@ -726,6 +726,8 @@ async function fetchQueue(
     .neq('text_answer', '')
     .eq('exam_attempts.status', 'submitted')
     .eq('exam_attempts.exams.exam_mode', 'simulation')
+    // 20261225: lượt Ôn tập không có tự luận chờ chấm; lọc thêm ở đây để không bao giờ gọi AI cho nó.
+    .eq('exam_attempts.attempt_mode', 'simulation')
     // Bài chờ lâu nhất được chấm trước. Sắp theo `answered_at` của chính
     // student_answers chứ không theo `exam_attempts.submit_time`: PostgREST
     // `order` trên bảng nhúng chỉ sắp thứ tự các hàng con bên trong mỗi hàng

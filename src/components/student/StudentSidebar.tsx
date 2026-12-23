@@ -15,7 +15,6 @@ import {
   User,
   Moon,
   Sun,
-  PenTool,
   BookOpen,
   ClipboardList,
   TrendingUp,
@@ -24,6 +23,7 @@ import {
 import { useTheme } from '@/contexts/ThemeContext'
 import MinhMathLogo from '@/components/MinhMathLogo'
 import '@/components/fragma/fragma.css'
+import { canSeeHomework } from '@/lib/homework/visibility'
 import { getFeatureFlags, hasFeatureAccess, FeatureFlags, FeatureKey, DEFAULT_FEATURE_FLAGS } from '@/lib/auth/access'
 
 // feature: null => luôn hiển thị
@@ -53,8 +53,9 @@ const menuItems: {
   // Trỏ thẳng `/learn`. `/learn/map` chỉ là redirect tương thích cho link cũ,
   // không nên là đích của điều hướng chính.
   { label: 'Cây kỹ năng', href: '/learn', icon: BookOpen, feature: 'theories', primary: true },
-  { label: 'Ôn tập', href: '/student/practice', icon: PenTool, feature: 'practice', primary: true },
-  { label: 'Thi thử', href: '/student/exams', icon: FileText, feature: 'simulation' },
+  // Một mục cho cả Thi thử và Ôn tập: học sinh chọn chế độ sau khi bấm vào đề
+  // (20261225). Không có feature flag — đề nào mở cho ai là do Công khai / Riêng.
+  { label: 'Đề thi', href: '/student/exams', icon: FileText, feature: null, primary: true },
   { label: 'Lịch sử', href: '/student/history', icon: BarChart3, feature: 'history' },
   { label: 'Phân tích', href: '/student/analytics', icon: TrendingUp, feature: 'analytics' },
   // Cuối danh sách: nếu thanh ngang vẫn thiếu chỗ thì mục ít quan trọng nhất
@@ -100,13 +101,16 @@ export default function StudentSidebar() {
   const [userInfo, setUserInfo] = useState<{ name: string; email: string } | null>(null)
   const [accessTier, setAccessTier] = useState<string>('basic')
   const [flags, setFlags] = useState<FeatureFlags>(DEFAULT_FEATURE_FLAGS)
+  // Ẩn cho tới khi biết chắc: mục hiện ra rồi biến mất ngay lúc sắp bấm thì tệ hơn là
+  // hiện muộn một nhịp.
+  const [homeworkVisible, setHomeworkVisible] = useState(false)
 
   async function fetchUserInfo() {
     const { data: { user } } = await supabase.auth.getUser()
     if (user) {
       const { data: profile } = await supabase
         .from('profiles')
-        .select('full_name, access_tier')
+        .select('full_name, access_tier, class_id')
         .eq('id', user.id)
         .single()
       
@@ -115,6 +119,7 @@ export default function StudentSidebar() {
         email: user.email || ''
       })
       setAccessTier(profile?.access_tier || 'basic')
+      setHomeworkVisible(await canSeeHomework(user.id, profile?.class_id ?? null))
     }
   }
 
@@ -134,7 +139,8 @@ export default function StudentSidebar() {
   const initial = userInfo?.name?.trim().split(/\s+/).pop()?.charAt(0).toUpperCase() || null
 
   const visibleItems = menuItems.filter(item =>
-    item.feature === null || hasFeatureAccess(accessTier, item.feature, flags)
+    (item.feature === null || hasFeatureAccess(accessTier, item.feature, flags))
+    && (item.feature !== 'homework' || homeworkVisible)
   )
 
   // Bottom nav chỉ lấy các mục chính, tối đa 4. Trước đây nó map qua toàn bộ
@@ -157,7 +163,7 @@ export default function StudentSidebar() {
     return pathname.startsWith(href)
   }
 
-  // -1 khi đang ở trang không có trên thanh dưới (Thi thử, Lịch sử, Cài đặt…).
+  // -1 khi đang ở trang không có trên thanh dưới (Lịch sử, Cài đặt…).
   const bottomIndex = bottomItems.findIndex(item => isActive(item.href))
 
   return (

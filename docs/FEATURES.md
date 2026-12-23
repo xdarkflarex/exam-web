@@ -14,8 +14,8 @@ Tài liệu này mô tả baseline toàn repo ngày 2026-07-19 và delta pilot t
 Access tier của học sinh:
 
 - `full`: được phép tất cả feature.
-- `basic`: theo `site_settings['access.feature_flags']` cho `practice`, `simulation`, `theories`, `graph`, `homework`, `history`, `analytics`.
-- Riêng đề thi thử / ôn tập thì đi theo từng đề từ `20261210`: đề Công khai mọi tài khoản làm được, đề Riêng chỉ gói `full`; công tắc `practice` / `simulation` chỉ còn ẩn/hiện menu. Từ `20261211` chỉ đề thi thử mới Công khai được; đề ôn tập luôn Riêng (ràng buộc `exams_practice_never_public`).
+- `basic`: theo `site_settings['access.feature_flags']` cho `simulation` (chỉ còn là bảng xếp hạng), `theories`, `graph`, `homework`, `history`, `analytics`.
+- Riêng đề thi thử / ôn tập thì đi theo từng đề từ `20261210`: đề Công khai mọi tài khoản làm được, đề Riêng chỉ gói `full`; mục Đề thi luôn hiện (`20261225`). Đề Chỉ ôn tập luôn Riêng (ràng buộc `exams_practice_never_public`).
 - Hiện feature flags chủ yếu lọc sidebar; chưa phải rào chắn route/data hoàn chỉnh.
 
 ## Bề mặt công khai
@@ -38,20 +38,21 @@ Access tier của học sinh:
 
 - `/student`: workspace “Hôm nay”, ưu tiên attempt đang làm, bài còn hạn và
   phản hồi đã được công bố; không hiển thị điểm tự luận đang chờ duyệt như 0.
-- `/student/exams`: danh sách đề thi thử.
-- `/student/practice`: danh sách ôn tập.
-- `/student/homework`: bài tập được giao và trạng thái.
+- `/student/exams`: danh sách Đề thi, chọn Thi thử hay Ôn tập khi bấm vào đề. `/student/practice` chuyển hướng về đây.
+- `/student/homework`: bài tập được giao và trạng thái. Menu chỉ hiện với học sinh đã có lớp hoặc đang có bài được giao (`src/lib/homework/visibility.ts`).
 - `/student/history`: lịch sử dựa chủ yếu vào `exam_attempts`/`student_answers`.
 - `/student/analytics`: hồ sơ năng lực; tier basic/full có cách hiển thị khác nhau.
 - `/student/settings`: hồ sơ/cài đặt cá nhân.
 
 ### Thi thử, ôn tập và kết quả
 
+- Chọn chế độ ở `/exam/prepare/[examId]`. Hai chế độ dùng chung số lượt của đề. Ôn tập chỉ mở khi đề hiện kết quả ngay, cho xem lại và không đặt khung giờ; khách chỉ được Thi thử.
 - Thi thử: `/exam/prepare/[examId]` -> `/exam/[attemptId]` -> `/exam/[attemptId]/result` hoặc `/result/[attemptId]`.
 - Link phát đề: `/exam/prepare/[examId]` là link thầy gửi thẳng cho học sinh (lấy ở khối "Link phát đề" trang `/admin/exams/[examId]/publish`). Chưa đăng nhập thì qua `/login?next=…` / `/signup?next=…` rồi vào thẳng đề. Không mở được đề thì trang chuẩn bị nói lý do: chưa xuất bản/không dành cho lớp, đề Riêng mà tài khoản không thuộc gói Đầy đủ, tài khoản không phải học sinh, hoặc lỗi mạng.
-- Ôn tập: `/practice` -> `/practice/[attemptId]`.
+- Ôn tập: `/exam/prepare/[examId]` -> `/practice/[attemptId]` -> `/result/[attemptId]`. Không đồng hồ; câu tự luận tự đối chiếu với lời giải sau khi nộp, không chấm, không tính điểm.
+- Bảng xếp hạng: mỗi đề chỉ tính lượt Thi thử nộp đầu tiên, khi em đó chưa từng nộp đề này. Lịch sử và thống kê ghi rõ chế độ, không trộn điểm hai chế độ.
 - Simulation runner gửi raw answer tới RPC `submit_exam_attempt`; nếu migration pilot đã được áp, server chấm ba loại cũ và giữ essay ở trạng thái chờ giáo viên.
-- Practice runner vẫn autosave/chấm qua Supabase browser client và không nhận đề có `essay` trong source hiện tại.
+- Practice runner tự lưu nháp từng câu và nộp qua RPC `submit_practice_attempt`.
 - Với simulation có essay chưa duyệt, học sinh thấy trạng thái chờ và chưa thấy điểm tổng. Sau khi duyệt đủ, điểm được công bố trên thang 10 cùng feedback cuối.
 - Anti-cheat phía trình duyệt ghi `anti_cheat_logs`; đây là tín hiệu hỗ trợ, không phải rào chắn bảo mật tuyệt đối.
 
@@ -130,14 +131,14 @@ Giáo viên chọn một trong ba khi tạo đề, và lựa chọn đó ghi xu�
 |---|---|---|---|
 | Thi thử | `simulation` | `moet_standard` | thang Bộ, cố định |
 | Thi học kì | `simulation` | `custom` | giáo viên tự đặt |
-| Ôn tập | `practice` | `custom` | giáo viên tự đặt |
+| Chỉ ôn tập | `practice` | `custom` | giáo viên tự đặt |
 
 Thi thử và thi học kì **cùng** `exam_mode`, nên không được suy hồ sơ điểm từ mode — phải đọc
 `scoring_profile`. Bài tập về nhà không có cột này, luôn tự do cấu hình.
 
 ### Pilot tự luận có AI hỗ trợ
 
-- Chỉ hỗ trợ `simulation`; trang tạo đề chặn đề có câu essay khi chọn `practice`. Homework có tự luận chấm tay riêng, xem mục Homework ở trên.
+- Chỉ chấm lượt Thi thử; lượt Ôn tập tự đối chiếu. Trang tạo đề chặn đề có câu essay khi chọn `practice`. Homework có tự luận chấm tay riêng, xem mục Homework ở trên.
 - Admin/teacher tạo câu tại `/admin/questions/essay/new`, gồm đáp án tham chiếu, điểm tối đa và rubric có tổng điểm khớp.
 - Trọng số câu tự luận trong đề là **tổng `max_score` của các tiêu chí rubric**, không phải `questions.essay_max_score`. Lệch quá 0,0001 thì `submit_exam_attempt` raise `ESSAY_RUBRIC_SCORE_MISMATCH`; trang cấu hình điểm chặn từ lúc cấu hình.
 - Học sinh nhập tối đa 20.000 ký tự. Non-empty essay chuyển `pending_review`; blank essay được server chốt 0.
@@ -148,13 +149,13 @@ Thi thử và thi học kì **cùng** `exam_mode`, nên không được suy hồ
 
 Quy trình và giới hạn đầy đủ: [`ESSAY_GRADING.md`](ESSAY_GRADING.md).
 
-### Ba mode không được trộn
+### Ba chế độ không được trộn
 
-| Mode | Dữ liệu chính | Feedback mặc định |
+| Chế độ | Dữ liệu chính | Feedback mặc định |
 |---|---|---|
-| `simulation` | `exams` + `exam_*` | Mục tiêu không lộ đáp án; source đã bỏ `is_correct`/solution nhưng option query còn finding short-answer cần sửa/test |
-| `practice` | `exams` + `exam_*` với filter practice | Có thể phản hồi ngay; chưa hỗ trợ essay |
-| `homework` | `homeworks` + `homework_*` | Không lộ lời giải khi đang làm, trừ khi assignment cho phép |
+| Thi thử | `exam_attempts.attempt_mode = 'simulation'` | Không lộ đáp án khi đang làm; sau khi nộp theo cài đặt của đề |
+| Ôn tập | `exam_attempts.attempt_mode = 'practice'` | Điểm, đáp án và lời giải ngay sau khi nộp; tự luận tự đối chiếu |
+| Bài tập về nhà | `homeworks` + `homework_*` | Không lộ lời giải khi đang làm, trừ khi assignment cho phép |
 
 ## Thành phần nền tảng
 

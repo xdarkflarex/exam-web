@@ -66,13 +66,13 @@ export default function ActiveExamBanner() {
           start_time,
           exams!inner (
             title,
-            duration,
-            exam_mode
+            duration
           )
         `)
         .eq('student_id', user.id)
         .eq('status', 'in_progress')
-        .eq('exams.exam_mode', 'simulation')
+        // Lượt Ôn tập không có đồng hồ, kể cả trên đề thi thử có `duration`.
+        .eq('attempt_mode', 'simulation')
         .order('start_time', { ascending: false })
         .limit(1)
         .maybeSingle()
