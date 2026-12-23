@@ -145,7 +145,8 @@ Bằng chứng:
 - ĐÃ KHOÁ 2026-12-23 (`20261223_admin_otp_lockdown.sql`, đã nạp production): `admin_otp_codes` bật RLS, `anon`/`authenticated` không còn quyền nào; chỉ server đọc ghi.
 - Bước hai chỉ chặn ở giao diện web. Người có mật khẩu admin vẫn gọi thẳng được Supabase và phần lớn `/api/*`. Chặn thật cần MFA của Supabase (AAL2) trong policy.
 - `assignment_knowledge_targets` và mastery migration có policy `FOR ALL USING (true)` cho authenticated/public role tùy file.
-- **ĐÃ VÁ 2026-12-23 (`20261224`):** `theories`, `knowledge_blocks`, hai bảng cạnh, `question_theories` và `question_knowledge_links` từng có policy "Allow all": theo catalog, ai có anon key cũng sửa, xoá được bài giảng. Nay chỉ staff ghi, học sinh chỉ đọc bài đã xuất bản, anon chỉ đếm được số bài. Kiểm bằng catalog trên Primary (postflight) và thử ghi theo vai trò ở máy thử; chưa thử ghi bằng JWT thật trên Primary.
+- **ĐÃ VÁ 2026-12-23 (`20261224`):** `theories`, `knowledge_blocks`, hai bảng cạnh, `question_theories` và `question_knowledge_links` từng có policy "Allow all": theo catalog, ai có anon key cũng sửa, xoá được bài giảng. Nay chỉ staff ghi, học sinh chỉ đọc bài đã xuất bản, anon chỉ đếm được số bài. Đã thử ghi theo vai trò ngay trên Primary: anon bị từ chối, học sinh sửa 0 dòng.
+- **ĐANG MỞ — 5 bảng cũ chưa bật RLS** (đọc catalog Primary 2026-12-23): `homework_legacy_migration_audit` (2 dòng, chỉ mã bài và số đếm) và bốn bảng `*_archive_20260621` (0 dòng). Anon đọc và sửa được. Không mã nào trong `src/` dùng. Hướng vá: bật RLS và thu quyền, cần một migration riêng.
 
 Tác động:
 

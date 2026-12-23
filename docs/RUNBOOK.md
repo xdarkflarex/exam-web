@@ -29,7 +29,7 @@ khi cả bốn đã live.
 | `20261213` link làm bài cho khách | **chưa nạp** (viết 2026-12-13) | mục 8trevicies; sau khi nạp: `to_regprocedure('public.claim_guest_link(text, text)')` khác NULL, postflight mọi `chan_*` = 0 |
 | `20261222` tự luận trong bài tập | đã nạp 2026-12-22 | postflight 7/7 = 0; 14 hàm khớp md5 với bản repo; `to_regprocedure('public.grade_homework_essay(text, text, numeric, text)')` khác NULL; chưa thử bằng tài khoản học sinh thử trên site; mục 8quatervicies |
 | `20261223` khoá bảng mã OTP admin | đã nạp 2026-12-23 | RLS bật, `anon`/`authenticated` không còn quyền nào, `anon` đọc bảng bị từ chối 42501, `service_role` vẫn đọc được; chưa gửi thử mã thật qua email; mục 8quinvicies |
-| `20261224` cây SGK gắn câu hỏi | đã nạp 2026-12-23 | postflight 7/7 = 0; 4991/4994 câu có bài, 160 liên kết gắn tay còn nguyên; khung, bản đồ, quy tắc, liên kết khớp md5 với máy thử; chưa thử bằng tài khoản thật; mục 8sexvicies |
+| `20261224` cây SGK gắn câu hỏi | đã nạp 2026-12-23 | postflight 7/7 = 0; 4991/4994 câu có bài, 160 liên kết gắn tay còn nguyên; khung, bản đồ, quy tắc, liên kết khớp md5 với máy thử; quyền theo vai trò đã thử trên Primary; code lên site cùng ngày; chưa thử màn hình bằng tài khoản thật; mục 8sexvicies |
 | `20261210` đề Công khai / Riêng | đã nạp 2026-12-10 | postflight đạt; phép thử bằng anon key 9/9 (2026-12-11); `to_regprocedure('public.student_can_open_exam(boolean)')` khác NULL. Nạp xong mọi đề là Riêng: mở Công khai ở `/admin/exams` |
 
 ### Cách kiểm, và cái bẫy của từng cách
@@ -1714,8 +1714,14 @@ Nạp qua connector Supabase: file dài 100 KB nên được chuyển từng ph�
 `sgk_nap`, dựng lại, so md5 với file trong repo rồi chạy nguyên văn trong một giao dịch.
 Vì vậy dòng trong `supabase_migrations` chỉ chứa lệnh gọi; nội dung thật là file trong repo.
 
-**Còn lại:** xoá schema tạm bằng `DROP SCHEMA sgk_nap CASCADE;` (chỉ chứa bản chép của
-migration, không mở ra API, không mã nào dùng), bước 4 bên dưới, và thử quyền bằng tài khoản thật.
+Schema tạm đã xoá cùng ngày.
+
+**Thử quyền trên Primary 2026-12-23** (đặt vai trò và JWT claims trong một khối tự huỷ):
+anon và học sinh không sửa được bài giảng, liên kết, không gọi được "Gắn lại"; học sinh
+thấy 111 mục, 29 bài đọc được, 0 dòng cây cũ; admin sửa được, gắn lại 500 câu mất 0,78 giây.
+
+**Code lên site 2026-12-23** (commit `4d66506`), trang chủ và `/learn` trả 200.
+**Còn lại:** thử màn hình bằng tài khoản thật ở bước 4.
 
 ### Đổi ngay lúc chạy — đọc trước
 
@@ -1750,7 +1756,7 @@ câu vào khung. Không trả lại quyền ghi cho anon.
 **Đã kiểm ngày 2026-12-23** trên PostgreSQL 16 với bản chép ngân hàng và bản chép các hàm
 trên Primary: nạp dưới 5 giây, hoàn tác về như cũ, quyền của anon/học sinh/admin, trigger,
 và `/learn` cùng `/admin/knowledge-links` bằng trình duyệt qua PostgREST thật.
-**Chưa kiểm:** JWT thật, đồng bộ từ `question-bank` (bước 4).
+**Chưa kiểm:** đăng nhập thật trên site, đồng bộ từ `question-bank` (bước 4).
 
 ## 9. Database troubleshooting
 
