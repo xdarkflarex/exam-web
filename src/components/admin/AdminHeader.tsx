@@ -1,52 +1,80 @@
 'use client'
 
-import { Bell, User } from 'lucide-react'
-import ThemeToggle from '@/components/ThemeToggle'
+import type { ReactNode } from 'react'
 import Link from 'next/link'
+import { Bell } from 'lucide-react'
+import ThemeToggle from '@/components/ThemeToggle'
+import { useAdminIdentity } from './useAdminIdentity'
+import { useAdminInbox } from './useAdminInbox'
 
 interface AdminHeaderProps {
   title?: string
   subtitle?: string
+  /** Nút riêng của trang, đứng trước chuông và nút sáng/tối. */
+  actions?: ReactNode
 }
 
-export default function AdminHeader({ title, subtitle }: AdminHeaderProps) {
+/** Chữ cái đầu của TÊN (từ cuối), đúng cách người Việt gọi nhau. */
+function initial(name: string): string {
+  return name.trim().split(/\s+/).at(-1)?.charAt(0).toUpperCase() ?? ''
+}
+
+export default function AdminHeader({ title, subtitle, actions }: AdminHeaderProps) {
+  const identity = useAdminIdentity()
+  const inbox = useAdminInbox()
+  const waiting = (inbox.essays ?? 0) + (inbox.feedbacks ?? 0) + (inbox.enrollments ?? 0)
+
   return (
-    <header className="h-14 sm:h-16 bg-slate-100 dark:bg-slate-900 border-b border-slate-300 dark:border-slate-700 flex items-center justify-between px-4 sm:px-6 lg:px-8">
-      {/* Left: Page Title */}
-      <div className="min-w-0 flex-1 pl-10 lg:pl-0">
+    // `-mt-14` trên điện thoại: `admin/layout.tsx` chừa sẵn 56px cho nút menu nổi.
+    // Đầu trang nằm đúng vào dải đó, thay vì để trống một dải rồi mới tới tiêu đề.
+    <header className="sticky top-0 z-30 -mt-14 flex h-14 items-center justify-between border-b border-[var(--border)] bg-[var(--background)] px-4 sm:h-16 sm:px-6 lg:mt-0 lg:px-8">
+      <div className="min-w-0 flex-1 pl-11 lg:pl-0">
         {title && (
-          <h1 className="text-base sm:text-lg lg:text-xl font-semibold text-slate-800 dark:text-slate-100 truncate">{title}</h1>
+          <h1 className="truncate font-baloo text-lg font-semibold leading-tight text-[var(--foreground)] lg:text-xl">{title}</h1>
         )}
         {subtitle && (
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate">{subtitle}</p>
+          <p className="truncate text-xs text-[var(--foreground-secondary)] sm:text-sm">{subtitle}</p>
         )}
       </div>
 
-      {/* Right: Actions */}
-      <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-        {/* Tới danh sách "Cần bạn xử lý" ở trang Tổng quan. Không có chấm đỏ: ở
-            đây không đếm việc, mà chấm đỏ luôn sáng là báo sai. Ô tìm kiếm đã
-            chuyển sang bảng lệnh Ctrl K ở thanh bên (`CommandPalette`). */}
+      <div className="flex flex-shrink-0 items-center gap-1 sm:gap-2">
+        {actions}
+        {/* Số trên chuông là số ĐẾM THẬT (`useAdminInbox`). Chưa đếm được hoặc
+            không còn việc thì không có nhãn: một chấm luôn sáng là báo sai. */}
         <Link
           href="/admin#inbox-heading"
-          aria-label="Việc cần xử lý"
+          aria-label={waiting > 0 ? `Việc cần xử lý: ${waiting}` : 'Việc cần xử lý'}
           title="Việc cần xử lý"
-          className="rounded-xl p-2 transition-colors hover:bg-slate-200 dark:hover:bg-slate-800"
+          className="relative rounded-xl p-2 text-[var(--foreground-secondary)] transition-colors hover:bg-slate-200 hover:text-[var(--accent)] dark:hover:bg-slate-800"
         >
-          <Bell className="w-5 h-5 text-slate-600 dark:text-slate-400" aria-hidden="true" />
+          <Bell className="h-5 w-5" aria-hidden="true" />
+          {waiting > 0 && (
+            <span
+              aria-hidden="true"
+              className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-700 px-1 text-[11px] font-bold leading-none text-white"
+            >
+              {waiting > 99 ? '99+' : waiting}
+            </span>
+          )}
         </Link>
 
-        {/* Theme Toggle */}
         <ThemeToggle />
 
-        {/* User Avatar */}
-        <div className="flex items-center gap-2 sm:gap-3 pl-2 sm:pl-4 border-l border-slate-200 dark:border-slate-700">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-teal-100 dark:bg-teal-900 flex items-center justify-center flex-shrink-0">
-            <User className="w-4 h-4 sm:w-5 sm:h-5 text-teal-600 dark:text-teal-400" />
-          </div>
-          <div className="hidden md:block">
-            <p className="text-sm font-medium text-slate-700 dark:text-slate-200">Admin</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Giáo viên</p>
+        {/* Chưa biết tên thì giữ chỗ bằng ô tròn trống, không bịa chữ "Admin". */}
+        <div className="flex items-center gap-2.5 border-l border-[var(--border)] pl-2 sm:pl-4">
+          <span
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] font-baloo text-sm font-semibold text-[var(--accent-soft-text)] sm:h-9 sm:w-9"
+            aria-hidden="true"
+          >
+            {identity ? initial(identity.name) : ''}
+          </span>
+          <div className="hidden min-w-24 md:block">
+            {identity && (
+              <>
+                <p className="max-w-44 truncate text-sm font-medium text-[var(--foreground)]">{identity.name}</p>
+                <p className="text-xs text-[var(--foreground-secondary)]">{identity.roleLabel}</p>
+              </>
+            )}
           </div>
         </div>
       </div>

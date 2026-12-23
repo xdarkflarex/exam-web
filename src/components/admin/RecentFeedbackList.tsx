@@ -1,105 +1,83 @@
 'use client'
 
-import { MessageSquare, Clock, ChevronRight, User } from 'lucide-react'
 import Link from 'next/link'
+import { Check, ChevronRight, Clock, Eye } from 'lucide-react'
+import { EmptyNote, Panel } from './stats/StatsBits'
+import ListSkeleton from './ListSkeleton'
 
 interface Feedback {
   id: string
   studentName: string
   examTitle: string
-  questionNumber: number
+  position: string | null
   content: string
   createdAt: string
   status: 'pending' | 'reviewed' | 'resolved'
 }
 
-interface RecentFeedbackListProps {
-  feedbacks: Feedback[]
-}
-
-const statusConfig = {
+const STATUS = {
   pending: {
     label: 'Chờ xử lý',
-    bg: 'bg-amber-50 dark:bg-amber-900/30',
-    text: 'text-amber-700 dark:text-amber-400'
+    icon: Clock,
+    className: 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200',
   },
   reviewed: {
     label: 'Đã xem',
-    bg: 'bg-blue-50 dark:bg-blue-900/30',
-    text: 'text-blue-700 dark:text-blue-400'
+    icon: Eye,
+    className: 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200',
   },
   resolved: {
-    label: 'Đã giải quyết',
-    bg: 'bg-green-50 dark:bg-green-900/30',
-    text: 'text-green-700 dark:text-green-400'
-  }
+    label: 'Đã sửa',
+    icon: Check,
+    className: 'bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-200',
+  },
 }
 
-export default function RecentFeedbackList({ feedbacks }: RecentFeedbackListProps) {
-  if (feedbacks.length === 0) {
-    return (
-      <div className="bg-slate-200 dark:bg-slate-800 rounded-2xl border border-slate-300 dark:border-slate-700 p-6">
-        <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-4">Góp ý mới</h3>
-        <div className="text-center py-8">
-          <div className="w-12 h-12 bg-slate-300 dark:bg-slate-700 rounded-xl flex items-center justify-center mx-auto mb-3">
-            <MessageSquare className="w-6 h-6 text-slate-400 dark:text-slate-500" />
-          </div>
-          <p className="text-slate-500 dark:text-slate-400">Chưa có góp ý nào</p>
-        </div>
-      </div>
-    )
-  }
-
+export default function RecentFeedbackList({ feedbacks, loading }: { feedbacks: Feedback[]; loading?: boolean }) {
   return (
-    <div className="bg-slate-200 dark:bg-slate-800 rounded-2xl border border-slate-300 dark:border-slate-700 p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100">Góp ý mới</h3>
-        <Link 
-          href="/admin/feedback" 
-          className="text-sm text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 flex items-center gap-1"
-        >
+    <Panel
+      title="Góp ý mới"
+      action={
+        <Link href="/admin/feedback" className="inline-flex items-center gap-1 rounded text-sm font-semibold text-[var(--accent)] hover:underline">
           Xem tất cả
-          <ChevronRight className="w-4 h-4" />
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </Link>
-      </div>
-      
-      <div className="space-y-3 animate-list-stagger">
-        {feedbacks.map((feedback) => {
-          const status = statusConfig[feedback.status]
-          return (
-            /* Mỗi góp ý là `Link`, không phải `div`. Trước đây danh sách này có
-               cùng layout với danh sách đề thi nhưng không bấm được — người dùng
-               bấm vào và không có gì xảy ra. */
-            <Link
-              key={feedback.id}
-              href="/admin/feedback"
-              className="block rounded-xl border border-slate-300 bg-slate-100 p-4 transition-colors hover:border-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:border-slate-600 dark:bg-slate-700/50 dark:hover:border-teal-600"
-            >
-              <div className="flex items-start justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 bg-slate-300 dark:bg-slate-600 rounded-full flex items-center justify-center">
-                    <User className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-slate-800 dark:text-slate-100 text-sm">{feedback.studentName}</p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {feedback.examTitle} - Câu {feedback.questionNumber}
-                    </p>
-                  </div>
-                </div>
-                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${status.bg} ${status.text}`}>
-                  {status.label}
-                </span>
-              </div>
-              <p className="text-sm text-slate-600 dark:text-slate-300 line-clamp-2">{feedback.content}</p>
-              <div className="flex items-center gap-1 mt-2 text-xs text-slate-400 dark:text-slate-500">
-                <Clock className="w-3 h-3" />
-                {feedback.createdAt}
-              </div>
-            </Link>
-          )
-        })}
-      </div>
-    </div>
+      }
+    >
+      {loading ? (
+        <ListSkeleton label="Đang tải góp ý mới" />
+      ) : feedbacks.length === 0 ? (
+        <EmptyNote title="Chưa có góp ý nào">Khi học sinh báo lỗi một câu hỏi, góp ý sẽ hiện ở đây.</EmptyNote>
+      ) : (
+        <ul className="-mx-3 space-y-1">
+          {feedbacks.map((feedback) => {
+            const { label, icon: Icon, className } = STATUS[feedback.status]
+            return (
+              /* Mỗi góp ý là `Link`, không phải `div`. Trước đây danh sách này có
+                 cùng layout với danh sách đề thi nhưng không bấm được. */
+              <li key={feedback.id}>
+                <Link href="/admin/feedback" className="block rounded-xl p-3 transition-colors hover:bg-slate-200/70 dark:hover:bg-slate-700/50">
+                  <span className="flex items-start justify-between gap-3">
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium text-[var(--foreground)]">{feedback.studentName}</span>
+                      <span className="block truncate text-xs text-[var(--foreground-secondary)]">
+                        {feedback.examTitle}
+                        {feedback.position && `, ${feedback.position.toLowerCase()}`}
+                      </span>
+                    </span>
+                    <span className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold ${className}`}>
+                      <Icon className="h-3 w-3" aria-hidden="true" />
+                      {label}
+                    </span>
+                  </span>
+                  <span className="mt-1.5 line-clamp-2 text-sm text-[var(--foreground)]">{feedback.content}</span>
+                  <span className="mt-1 block text-xs text-[var(--foreground-secondary)]">{feedback.createdAt}</span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </Panel>
   )
 }

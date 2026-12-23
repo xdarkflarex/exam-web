@@ -205,6 +205,158 @@ html.dark .fg-tab:has(input:checked) {
 .fg-perforation::before { left: -12px; }
 .fg-perforation::after { right: -12px; }
 
+/* ── Thanh bên quản trị (Focus Rail) ──
+   `--fg-y`, `--fg-h` do `AdminSidebar` đo. Trước khi đo xong thì chính mục đang
+   mở tự mang nền, nên trang đang đứng luôn đọc được. */
+.fg-rail-thumb {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: var(--fg-h, 0);
+  transform: translateY(var(--fg-y, 0));
+  border-radius: 0.75rem;
+  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fg-rail-thumb::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 4px;
+  border-radius: 0 9999px 9999px 0;
+  background-color: var(--accent);
+}
+
+.fg-rail[data-measured] > .fg-rail-thumb { opacity: 1; }
+
+.fg-rail[data-animate] > .fg-rail-thumb {
+  transition:
+    transform 0.3s var(--mm-ease-out),
+    height 0.3s var(--mm-ease-out);
+}
+
+.fg-rail:not([data-measured]) .fg-rail-item[aria-current='page'] {
+  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* ── Biểu đồ cột soi được (Pulse Report) ──
+   Vùng bấm là cả chiều cao biểu đồ, không phải riêng phần cột: cột thấp 1 lượt
+   chỉ cao vài pixel thì không ai trỏ trúng. Cột đang xem đổi SẮC và có vạch
+   dưới chân, nên không chỉ dựa vào màu. */
+.fg-pulse {
+  --fg-ink: var(--foreground);
+  --fg-dim: var(--foreground-secondary);
+  --fg-rule: var(--border);
+  --fg-bar: color-mix(in srgb, var(--accent) 62%, var(--background-card));
+  --fg-bar-on: var(--accent);
+}
+
+.fg-pulse-board {
+  --fg-ink: var(--mm-chalk);
+  --fg-dim: var(--mm-chalk-dim);
+  --fg-rule: rgb(236 253 245 / 0.2);
+  --fg-bar: var(--mm-chalk-teal);
+  --fg-bar-on: var(--mm-chalk-yellow);
+}
+
+.fg-pulse .fg-pulse-ink { color: var(--fg-ink); }
+.fg-pulse .fg-pulse-dim { color: var(--fg-dim); }
+.fg-pulse .fg-pulse-rule { border-color: var(--fg-rule); }
+
+.fg-pulse-link:hover { text-decoration: underline; }
+
+.fg-pulse-plot {
+  background-image:
+    linear-gradient(var(--fg-rule), var(--fg-rule)),
+    linear-gradient(var(--fg-rule), var(--fg-rule)),
+    linear-gradient(var(--fg-dim), var(--fg-dim));
+  background-size: 100% 1px;
+  background-position: 0 0, 0 50%, 0 100%;
+  background-repeat: no-repeat;
+}
+
+.fg-pulse-col {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 1px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.fg-pulse-col > i {
+  display: block;
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background-color: var(--fg-bar);
+  transform-origin: bottom;
+  transition:
+    height 0.45s var(--mm-ease-out),
+    background-color var(--mm-motion-fast) var(--mm-ease-out);
+  animation: fg-pulse-grow 0.5s var(--mm-ease-out) calc(var(--fg-i) * 14ms) both;
+}
+
+.fg-pulse-col[data-active] > i,
+.fg-pulse-col:focus-visible > i {
+  background-color: var(--fg-bar-on);
+}
+
+.fg-pulse-col[data-active]::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: min(100%, 24px);
+  height: 3px;
+  transform: translateX(-50%);
+  border-radius: 9999px;
+  background-color: var(--fg-bar-on);
+}
+
+.fg-pulse-col:focus-visible {
+  outline: 2px solid var(--fg-bar-on);
+  outline-offset: 1px;
+}
+
+@keyframes fg-pulse-grow {
+  from { transform: scaleY(0); }
+}
+
+/* ── Thanh mức (Tide Gauge) ──
+   Đầy dần từ gốc khi hiện ra. Gốc vuông, đầu dữ liệu bo 4px. */
+.fg-meter {
+  display: block;
+  height: 8px;
+  border-radius: 2px 4px 4px 2px;
+  background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.fg-meter > i {
+  display: block;
+  height: 100%;
+  border-radius: 2px 4px 4px 2px;
+  background-color: var(--accent);
+  transform-origin: left;
+  transition: width 0.45s var(--mm-ease-out);
+  animation: fg-meter-fill 0.55s var(--mm-ease-out) both;
+}
+
+.fg-meter[data-weak] > i {
+  background-image: repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.34) 0 2px, transparent 2px 6px);
+}
+
+@keyframes fg-meter-fill {
+  from { transform: scaleX(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Chỉ báo đang tải: giữ chuyển động nhưng chậm lại, cùng quy ước với
      `.animate-spin` trong `globals.css`. */

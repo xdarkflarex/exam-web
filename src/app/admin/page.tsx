@@ -1,7 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
 import { AlertTriangle, RefreshCcw } from 'lucide-react'
 import {
   AdminHeader,
@@ -11,8 +10,8 @@ import {
   RecentFeedbackList,
   type InboxItem,
 } from '@/components/admin'
+import WeekPulse from '@/components/admin/WeekPulse'
 import { createClient } from '@/lib/supabase/client'
-import { useLoading } from '@/contexts/LoadingContext'
 
 interface RecentExam {
   id: string
@@ -25,7 +24,8 @@ interface Feedback {
   id: string
   studentName: string
   examTitle: string
-  questionNumber: number
+  /** `null` khi câu hỏi không nằm trong đề nào. */
+  position: string | null
   content: string
   createdAt: string
   status: 'pending' | 'reviewed' | 'resolved'
@@ -35,14 +35,12 @@ interface Counts {
   /** Bài tự luận đang chờ giáo viên duyệt. `null` khi cột chưa tồn tại trên DB. */
   pendingEssays: number | null
   pendingFeedbacks: number | null
-  overdueHomeworks: number | null
   uncoveredTheories: number | null
 }
 
 const EMPTY_COUNTS: Counts = {
   pendingEssays: null,
   pendingFeedbacks: null,
-  overdueHomeworks: null,
   uncoveredTheories: null,
 }
 
@@ -66,25 +64,23 @@ function mapFeedbackStatus(status: string): Feedback['status'] {
 
 export default function AdminDashboard() {
   const supabase = useMemo(() => createClient(), [])
-  const { showLoading, hideLoading } = useLoading()
   const [counts, setCounts] = useState<Counts>(EMPTY_COUNTS)
   const [recentExams, setRecentExams] = useState<RecentExam[]>([])
   const [recentFeedbacks, setRecentFeedbacks] = useState<Feedback[]>([])
   const [loading, setLoading] = useState(true)
+  /** Do `WeekPulse` tính; `undefined` = đang tính. */
+  const [overdueHomeworks, setOverdueHomeworks] = useState<number | null | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
 
   const fetchDashboardData = useCallback(async () => {
     setLoading(true)
     setError(null)
-    showLoading('Đang tải dữ liệu dashboard...')
 
     try {
-      const nowIso = new Date().toISOString()
-
       // Mỗi truy vấn độc lập: một cái hỏng không được làm trắng cả trang.
       // `head: true` chỉ lấy count, không kéo dòng về client — khác với bản cũ
       // tải toàn bộ `exam_attempts` rồi đếm distinct bằng Set trong browser.
-      const [essayRes, feedbackRes, overdueRes, theoryRes, targetRes, examsRes, feedbackListRes] =
+      const [essayRes, feedbackRes, theoryRes, targetRes, examsRes, feedbackListRes] =
         await Promise.allSettled([
           supabase
             .from('exam_attempts')
@@ -94,12 +90,6 @@ export default function AdminDashboard() {
             .from('question_feedbacks')
             .select('id', { count: 'exact', head: true })
             .eq('status', 'pending'),
-          supabase
-            .from('homework_attempts')
-            .select('id, status, homework_assignments!inner(deadline)')
-            .not('homework_assignments.deadline', 'is', null)
-            .lt('homework_assignments.deadline', nowIso)
-            .not('status', 'in', '("submitted","graded")'),
           supabase.from('theories').select('id').eq('is_published', true),
           supabase.from('homework_knowledge_targets').select('theory_id'),
           supabase
@@ -118,7 +108,8 @@ export default function AdminDashboard() {
               questions!question_id(
                 content,
                 exam_questions(
-                  order,
+                  part_number,
+                  order_in_part,
                   exams(title)
                 )
               )
@@ -150,12 +141,15 @@ export default function AdminDashboard() {
       setCounts({
         pendingEssays: countOf(essayRes as PromiseSettledResult<{ count: number | null; error: unknown }>),
         pendingFeedbacks: countOf(feedbackRes as PromiseSettledResult<{ count: number | null; error: unknown }>),
-        overdueHomeworks:
-          overdueRes.status === 'fulfilled' && !overdueRes.value.error
-            ? (overdueRes.value.data || []).length
-            : null,
         uncoveredTheories,
       })
+
+      // `supabase-js` không ném lỗi khi truy vấn sai. Danh sách góp ý từng đọc một
+      // cột không có thật nên luôn hiện "Chưa có góp ý nào" mà không ai biết.
+      const listFailed = [examsRes, feedbackListRes].some(
+        (result) => result.status === 'rejected' || result.value.error
+      )
+      if (listFailed) setError('Một phần dữ liệu không tải được, danh sách bên dưới có thể thiếu.')
 
       if (examsRes.status === 'fulfilled' && examsRes.value.data) {
         setRecentExams(
@@ -175,15 +169,15 @@ export default function AdminDashboard() {
         setRecentFeedbacks(
           feedbackListRes.value.data.map((row) => {
             const question = row.questions as unknown as {
-              exam_questions?: Array<{ order?: number; exams?: { title?: string } }>
+              exam_questions?: Array<{ part_number: number; order_in_part: number; exams?: { title?: string } }>
             } | null
             const examQuestion = question?.exam_questions?.[0]
             const profile = row.profiles as unknown as { full_name?: string } | null
             return {
               id: row.id,
               studentName: profile?.full_name || 'Học sinh',
-              examTitle: examQuestion?.exams?.title || 'Đề thi',
-              questionNumber: examQuestion?.order || 1,
+              examTitle: examQuestion?.exams?.title || 'Câu trong ngân hàng',
+              position: examQuestion ? `Phần ${examQuestion.part_number}, câu ${examQuestion.order_in_part}` : null,
               content: row.message,
               createdAt: formatTimeAgo(row.created_at),
               status: mapFeedbackStatus(row.status),
@@ -192,7 +186,7 @@ export default function AdminDashboard() {
         )
       }
 
-      const allFailed = [essayRes, feedbackRes, overdueRes, examsRes].every(
+      const allFailed = [essayRes, feedbackRes, examsRes].every(
         (result) => result.status === 'rejected'
       )
       if (allFailed) throw new Error('Không tải được dữ liệu tổng quan.')
@@ -201,9 +195,8 @@ export default function AdminDashboard() {
       setError('Không tải được dữ liệu tổng quan. Vui lòng thử lại.')
     } finally {
       setLoading(false)
-      hideLoading()
     }
-  }, [hideLoading, showLoading, supabase])
+  }, [supabase])
 
   useEffect(() => {
     void fetchDashboardData()
@@ -214,7 +207,7 @@ export default function AdminDashboard() {
       id: 'essays',
       label: 'Bài tự luận chờ duyệt',
       count: counts.pendingEssays,
-      href: '/admin/exams',
+      href: '/admin/analytics?tab=exams',
       note: counts.pendingEssays === null ? 'Chưa bật chấm tự luận' : 'Học sinh chưa thấy điểm tổng',
       tone: 'rose',
     },
@@ -227,10 +220,11 @@ export default function AdminDashboard() {
     },
     {
       id: 'overdue',
-      label: 'Bài tập quá hạn chưa nộp',
-      count: counts.overdueHomeworks,
-      href: '/admin/homework',
-      note: 'Cần nhắc học sinh',
+      label: 'Lượt bài tập quá hạn chưa nộp',
+      count: overdueHomeworks ?? null,
+      loading: overdueHomeworks === undefined,
+      href: '/admin/analytics?tab=homework',
+      note: 'Tính cả em chưa mở bài',
       tone: 'amber',
     },
     {
@@ -244,25 +238,25 @@ export default function AdminDashboard() {
   ]
 
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-slate-900">
-      <AdminHeader title="Tổng quan" subtitle="Việc đang chờ và hoạt động gần đây" />
+    <div className="min-h-screen">
+      <AdminHeader title="Tổng quan" subtitle="Việc đang chờ và nhịp học của tuần" />
 
-      <div className="space-y-6 p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
         {error && (
           <div
-            className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200 sm:flex-row sm:items-center sm:justify-between"
-            role="status"
+            className="flex flex-col gap-3 rounded-2xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-100 sm:flex-row sm:items-center sm:justify-between"
+            role="alert"
           >
             <span className="flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
               {error}
             </span>
             <button
               type="button"
               onClick={() => void fetchDashboardData()}
-              className="inline-flex items-center gap-2 font-semibold hover:underline"
+              className="inline-flex w-fit items-center gap-2 rounded font-semibold hover:underline"
             >
-              <RefreshCcw className="h-4 w-4" />
+              <RefreshCcw className="h-4 w-4" aria-hidden="true" />
               Thử lại
             </button>
           </div>
@@ -270,19 +264,15 @@ export default function AdminDashboard() {
 
         <QuickActions />
 
-        <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+          <WeekPulse onOverdue={setOverdueHomeworks} />
           <InboxPanel items={inboxItems} loading={loading} />
-          <RecentFeedbackList feedbacks={recentFeedbacks} />
         </div>
 
-        <RecentExamsList exams={recentExams} />
-
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          Cần số liệu chi tiết hơn?{' '}
-          <Link href="/admin/analytics" className="font-medium text-teal-700 hover:underline dark:text-teal-400">
-            Mở trang thống kê
-          </Link>
-        </p>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <RecentFeedbackList feedbacks={recentFeedbacks} loading={loading} />
+          <RecentExamsList exams={recentExams} loading={loading} />
+        </div>
       </div>
     </div>
   )

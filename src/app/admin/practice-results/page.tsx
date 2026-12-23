@@ -72,6 +72,9 @@ export default function PracticeResultsPage() {
   }, [])
 
   useEffect(() => {
+    // `?exam=<id>`: trang Thống kê dẫn thẳng tới một đề.
+    const examId = new URLSearchParams(window.location.search).get('exam')
+    if (examId) setSelectedExamId(examId)
     void load()
   }, [load])
 

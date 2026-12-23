@@ -51,16 +51,16 @@ export default function QuickActions() {
             <Link
               key={action.href}
               href={action.href}
-              className="group flex items-start gap-3 rounded-2xl border border-slate-300 bg-slate-200 p-4 transition-colors hover:border-teal-400 hover:bg-teal-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-teal-600 dark:hover:bg-teal-950/30"
+              className="bento-tile group flex items-center gap-3 p-4 transition-colors hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300">
-                <Icon className="h-5 w-5" />
+                <Icon className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">
+                <span className="block text-sm font-semibold text-[var(--foreground)] group-hover:text-[var(--accent)]">
                   {action.label}
                 </span>
-                <span className="block text-xs text-slate-500 dark:text-slate-400">{action.detail}</span>
+                <span className="block text-xs text-[var(--foreground-secondary)]">{action.detail}</span>
               </span>
             </Link>
           )
