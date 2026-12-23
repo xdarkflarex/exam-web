@@ -55,11 +55,12 @@ vào một dòng nào, đếm lại theo `RUNBOOK.md` mục 0.
 
 # Phần A — việc đang mở
 
-## A00. Cây SGK gắn câu hỏi — chờ nạp `20261224`, rồi mới gộp code
+## A00. Cây SGK gắn câu hỏi — đã nạp `20261224` (2026-12-23), chờ gộp code
 
-Code và migration đã viết, đã thử ở máy thử. Nạp theo `RUNBOOK.md` mục 8sexvicies.
-**Migration trước, code sau**: `/learn` mới gọi `get_sgk_tree()`. Sau đó cần giáo viên:
-đối chiếu tên bài với sách in, xem 85 câu "cần xem lại" và 3 câu chưa có bài.
+Database đã có cây; học sinh và giáo viên chỉ thấy màn hình mới sau khi code được gộp.
+Còn lại, theo thứ tự: gộp code; thử bằng một tài khoản học sinh và một tài khoản admin
+(`RUNBOOK.md` mục 8sexvicies, bước 4); xoá schema tạm `sgk_nap`. Cần giáo viên: đối chiếu
+tên bài với sách in, xem 85 câu "cần xem lại" và 3 câu chưa có bài.
 
 ## A01. Gộp Thi thử và Ôn tập, chọn chế độ trước khi vào đề — chưa làm
 
