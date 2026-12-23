@@ -104,6 +104,10 @@ export default function SlidingTabs<T extends string>({
             <input
               type="radio"
               name={name}
+              // `useId` trong một ranh giới Suspense có thể ra mã khác giữa server và
+              // client khi trang mở ở chế độ tối. Tên chỉ để gom nhóm và cả nhóm luôn
+              // giữ chung một tên, nên lệch ở đây không đổi hành vi nào.
+              suppressHydrationWarning
               value={option.value}
               checked={option.value === value}
               onChange={() => onChange(option.value)}

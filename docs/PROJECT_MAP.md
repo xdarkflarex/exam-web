@@ -41,7 +41,7 @@ src/
     analytics/         tổng hợp năng lực học sinh
     answers/           tải đáp án
     attempts/          view model attempt
-    auth/              role, access tier, OTP
+    auth/              role, access tier, bước hai của admin (`admin-2fa.ts`)
     essay-grading/     prompt ẩn danh + parser JSON gợi ý AI
     exam/              tải câu hỏi exam
     homework/          action homework
@@ -77,7 +77,13 @@ docs/                  tài liệu chuẩn
 | Practice | `src/app/practice/**`, `src/components/PracticeRunner.tsx`; danh sách `/student/practice` ở `src/components/student/AssessmentListPage.tsx` (nút "Xem lại" → `/result/<lượt nộp gần nhất>`); trang xem lại `src/app/result/[attemptId]/page.tsx`, dựng từ `src/lib/attempts/attemptView.ts` (có test); ô "Lời giải" tách theo phần/bước bằng `src/lib/attempts/solutionLayout.ts` (có test), vẽ ở `src/components/result/SolutionContent.tsx` (`SolutionPanel` dùng chung với `HomeworkRunner`) |
 | Homework | `src/app/homework/**`, `src/components/HomeworkRunner.tsx`, `src/lib/homework/actions.ts`; tự luận: `src/components/homework/`, `src/lib/homework/essay.ts`, `src/app/api/homework/essay-upload/route.ts` |
 | Knowledge | `src/app/learn/page.tsx`, `src/components/theories/LearningPath.tsx`, `src/types/skill-tree.ts`, `src/lib/theories/actions.ts` |
-| Analytics | `src/lib/analytics/student-capability.ts`, admin/student analytics pages |
+| Analytics học sinh | `src/lib/analytics/student-capability.ts`, trang `/student/analytics` |
+| Thống kê lớp | `/admin/analytics` (`src/components/admin/stats/**`); định nghĩa chỉ số và toàn bộ phép tính ở `src/lib/analytics/class-stats.ts` (thuần, có test), đọc dữ liệu ở `class-stats-data.ts`, cột xuất file ở `class-stats-export.ts`. Trang Tổng quan (`WeekPulse`) và `/admin/reports` dùng lại đúng các hàm này: sửa định nghĩa ở một chỗ |
+| Đọc quá 1000 dòng | `src/lib/analytics/fetch-all.ts` (`fetchAll` phân trang, `mapLimit`, `chunk`). Truy vấn thống kê mới phải đi qua đây |
+| Xuất Excel/CSV | `src/lib/export/table-export.ts` (có test: dấu tiếng Việt, chặn công thức chèn vào ô) |
+| Việc chờ của admin | `src/components/admin/useAdminInbox.ts`: một bộ đếm cho cả chuông và nhãn số ở thanh bên |
+| Đăng nhập | `src/app/(auth)/login/` (`page.tsx` dựng theo request, `LoginClient.tsx`), `src/components/LoginView.tsx`, khung ở `src/components/auth/`, lời báo ở `src/lib/auth/login-messages.ts` (có test) |
+| Bước hai của admin | `/admin/verify-otp`, `src/app/api/admin/{send,verify}-otp/route.ts`, luật ở `src/lib/auth/admin-2fa.ts` (có test), email ở `otp-email.ts`, kiểm ở `src/middleware.ts` |
 | Question bank | `src/app/admin/questions/**`, `src/components/admin/QuestionEditor.tsx` |
 | Database evolution | `supabase/migrations/**`, sau đó đối chiếu `database/SUPABASE_SCHEMA.sql` |
 
@@ -210,7 +216,7 @@ Admin API:
 | `/complete-profile` | chỉ user đã auth nhưng chưa có profile |
 | `/change-password` | chỉ user bị đánh dấu phải đổi mật khẩu; gọi `POST /api/auth/change-password`, không ghi trực tiếp `profiles.must_change_password` từ client |
 | `/admin/verify-otp` | chỉ exact `admin` đã auth, đang hoàn tất thử thách OTP |
-| `/admin/*` | auth + `isAdmin(role)`; exact `admin` cần OTP cookie, `teacher` không đi qua OTP nhưng vẫn phải bị scope bởi API/RLS |
+| `/admin/*` | auth + `isAdmin(role)`; exact `admin` cần cookie bước hai còn hạn, đã ký cho đúng phiên này (khi công tắc OTP bật); `teacher` không đi qua OTP nhưng vẫn phải bị scope bởi API/RLS |
 | `/student/*`, `/result/*` | student |
 | `/learn/*` | student hoặc admin/teacher |
 | `/exam/prepare/*`, `/homework/prepare/*` | yêu cầu auth, không có role guard; riêng học sinh chịu cổng hết phiên như `/student` (2026-12-08) |
@@ -305,7 +311,7 @@ Các bước server-side ở trên dựa vào hardening 20260722, đã live từ
 | Lẫn thi thử/ôn tập | list/prepare/result + `ActiveExamBanner` | `exams.exam_mode` |
 | Homework sai tiến độ | homework runner + admin results | homework questions/attempt counters |
 | Sai quyền | middleware + page/action + RLS | profiles, classes, site_settings |
-| Dashboard sai thống kê | analytics service + page | cả exam và homework domains |
+| Dashboard sai thống kê | `src/lib/analytics/class-stats.ts` trước, rồi mới tới page | cả exam và homework domains |
 | Kiến thức không hiện | `/learn`, theory actions, `LearningPath`, `TheoryStages` | theories, blocks, edges, links |
 | Math/TikZ lỗi | `MathContent`, `TikzRenderer`, theory LaTeX libs | content/solution/tikz URL |
 

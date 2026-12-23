@@ -76,7 +76,7 @@ Access tier của học sinh:
 - **Câu tự luận** (`20261222_homework_essay.sql`, giáo viên chấm tay):
   - Học sinh chụp ảnh bài viết tay và/hoặc gõ chữ, sửa được tới lúc nộp; bỏ qua câu rồi quay lại
     được, nhưng phải đủ câu mới nộp.
-  - Giáo viên thấy "bài tự luận chờ chấm" ở Tổng quan, `/admin/homework` và trang Kết quả; chấm ở
+  - Giáo viên thấy "bài tự luận chờ chấm" ở Tổng quan, Thống kê, nhãn số ở thanh bên, `/admin/homework` và trang Kết quả; chấm ở
     `/admin/homework/[id]/grade/[attemptId]` (ảnh lớn, lời giải mẫu, điểm, nhận xét, sang bài kế).
   - Trước khi chấm xong, học sinh thấy "Chờ chấm" thay cho điểm. Câu chờ chấm không bị tính là sai
     ở trang năng lực hay ở thống kê của giáo viên.
@@ -98,7 +98,7 @@ Access tier của học sinh:
 | Homework | `/admin/homework`, create, detail, assign, results, knowledge targets |
 | Kiến thức | `/admin/theories`, new/edit/import/export/edges, `/admin/knowledge-links` |
 | Người học | `/admin/students`, detail, `/admin/users`, `/admin/classes` |
-| Analytics | `/admin/analytics` là workspace kết quả lớp cho `simulation/practice` (không gộp homework), có điểm trung vị, hàng chờ tự luận và drill-down; `/admin/reports`, attempt detail |
+| Analytics | `/admin/analytics`: bốn tab Tổng quan, Học sinh, Đề thi, Bài tập; lọc theo lớp, loại đề, thời gian (nằm trên URL), so với kỳ trước, xuất Excel/CSV. Bài tập về nhà có tab riêng, không gộp điểm với `simulation/practice`. Lượt trả lời không quá 10% số câu tính là "bỏ trắng": vẫn đếm là đã nộp, không tính vào trung vị. `/admin/reports`: bốn loại báo cáo có xem trước |
 | Nội dung | posts, calendar, announcements, landing sections, media |
 | Tuyển sinh | `/admin/enrollments`, duyệt và tạo tài khoản tạm |
 | Hệ thống | settings, feature access, OTP admin, LaTeX templates, feedback |

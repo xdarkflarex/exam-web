@@ -153,6 +153,10 @@ Nguồn: [Fragma UI](https://github.com/minh-kendo25/Fragma-UI), giấy phép MI
 | `fragma/SlidingTabs` | Nhóm chọn một, nền teal trượt sang mục mới (radio thật, dùng được bằng phím mũi tên) | Tab Lịch sử, Phân tích; bộ lọc Thi thử, Ôn tập; chọn lớp `/learn`; chế độ của Công cụ |
 | `fragma/CopyButton` | Nút sao chép có xác nhận | Link phát đề, link khách |
 | `fragma/BoardMessage` | Thông báo toàn trang viết trên bảng | `not-found.tsx`, `error.tsx` |
+| `fragma/PulseChart` | Biểu đồ cột chọn được từng cột bằng chuột, chạm hoặc phím mũi tên; luôn kèm bảng số | Tổng quan, Thống kê (nền bảng cho MỘT biểu đồ chính, còn lại nền thẻ) |
+| `fragma/OtpCells` | Sáu ô mã trên một ô nhập thật; sáng lần lượt khi đúng, lắc khi sai | `/admin/verify-otp` |
+| `.fg-meter` | Thanh mức đầy dần, có vân chéo khi cần củng cố | Thống kê: theo chương, loại câu, bài tập |
+| `.fg-rail` | Nền mục đang mở trượt theo khi đổi trang | Thanh bên quản trị |
 | `.fg-drift` | Viên thuốc đánh dấu mục đang mở, trượt giữa các mục | Thanh dưới của học sinh trên điện thoại |
 | `.fg-perforation` | Đường xé phiếu có hai khuyết tròn | Phiếu dự thi `/exam/prepare/[examId]` |
 | `admin/CommandPalette` | Bảng lệnh Ctrl K, tìm không dấu | Mọi trang quản trị |

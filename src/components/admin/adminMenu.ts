@@ -44,6 +44,8 @@ export interface AdminMenuItem {
   icon: typeof LayoutDashboard
   /** Route con của một mục khác: chỉ sáng khi khớp chính xác tiền tố của chính nó. */
   child?: boolean
+  /** Số việc chờ hiện cạnh nhãn, lấy từ `useAdminInbox`. */
+  badge?: 'essays' | 'homeworkEssays' | 'feedbacks' | 'enrollments'
   /** Từ khác thầy có thể gõ để tìm trang này trong bảng lệnh. */
   keywords?: string
 }
@@ -74,7 +76,7 @@ export const menuGroups: AdminMenuGroup[] = [
       { label: 'Câu hỏi', href: '/admin/questions', icon: HelpCircle, keywords: 'ngân hàng câu hỏi' },
       { label: 'Gom nguồn câu hỏi', href: '/admin/questions/sources', icon: FolderInput, child: true },
       { label: 'Rà soát bằng AI', href: '/admin/questions/audit', icon: ScanSearch, child: true },
-      { label: 'Bài tập về nhà', href: '/admin/homework', icon: ClipboardList, keywords: 'btvn giao bài' },
+      { label: 'Bài tập về nhà', href: '/admin/homework', icon: ClipboardList, badge: 'homeworkEssays', keywords: 'btvn giao bài' },
       { label: 'Lý thuyết', href: '/admin/theories', icon: BookOpen, keywords: 'kiến thức bài học' },
       { label: 'Liên kết tri thức', href: '/admin/knowledge-links', icon: Link2 },
     ],
@@ -87,8 +89,8 @@ export const menuGroups: AdminMenuGroup[] = [
       { label: 'Học sinh', href: '/admin/students', icon: Users },
       { label: 'Kết quả ôn tập', href: '/admin/practice-results', icon: ClipboardCheck, keywords: 'điểm' },
       { label: 'Lớp học', href: '/admin/classes', icon: School },
-      { label: 'Thống kê', href: '/admin/analytics', icon: BarChart3, keywords: 'phân tích biểu đồ' },
-      { label: 'Góp ý', href: '/admin/feedback', icon: MessageSquare, keywords: 'phản hồi báo lỗi' },
+      { label: 'Thống kê', href: '/admin/analytics', icon: BarChart3, badge: 'essays', keywords: 'phân tích biểu đồ kết quả lớp' },
+      { label: 'Góp ý', href: '/admin/feedback', icon: MessageSquare, badge: 'feedbacks', keywords: 'phản hồi báo lỗi' },
     ],
   },
   {
@@ -100,7 +102,7 @@ export const menuGroups: AdminMenuGroup[] = [
       { label: 'Bài viết', href: '/admin/posts', icon: PenLine, keywords: 'tin tức' },
       { label: 'Thư viện media', href: '/admin/media', icon: Image, keywords: 'ảnh hình' },
       { label: 'Thông báo', href: '/admin/announcements', icon: Megaphone },
-      { label: 'Đơn đăng ký học', href: '/admin/enrollments', icon: UserPlus, keywords: 'tuyển sinh' },
+      { label: 'Đơn đăng ký học', href: '/admin/enrollments', icon: UserPlus, badge: 'enrollments', keywords: 'tuyển sinh' },
     ],
   },
   {
@@ -123,6 +125,8 @@ export const menuGroups: AdminMenuGroup[] = [
 /** Việc làm ngay, không có chỗ trên thanh bên. Chỉ hiện trong bảng lệnh. */
 export const quickTasks: AdminMenuItem[] = [
   { label: 'Tạo đề thi', href: '/admin/exams/create', icon: FilePlus2, keywords: 'thêm đề mới' },
+  { label: 'Duyệt bài tự luận', href: '/admin/analytics?tab=exams', icon: PenLine, keywords: 'chấm bài chờ duyệt' },
+  { label: 'Học sinh cần hỗ trợ', href: '/admin/analytics?tab=students', icon: Users, keywords: 'yếu bỏ trắng chưa làm' },
   { label: 'Tạo bài tập về nhà', href: '/admin/homework/create', icon: ClipboardList, keywords: 'btvn giao bài mới' },
   { label: 'Soạn câu tự luận', href: '/admin/questions/essay/new', icon: PenLine, keywords: 'thêm câu hỏi essay rubric' },
   { label: 'Nhập lý thuyết từ LaTeX', href: '/admin/theories/import', icon: FileUp, keywords: 'tex import' },

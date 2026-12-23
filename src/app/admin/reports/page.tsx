@@ -1,503 +1,327 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { logger } from '@/lib/logger'
-import { 
-  FileSpreadsheet, FileText, Download, Filter,
-  Calendar, Users, BookOpen, ChevronDown, Loader2,
-  CheckCircle
-} from 'lucide-react'
+/**
+ * Xuất báo cáo ra Excel/CSV.
+ *
+ * Bản cũ lọc `status = 'completed'` (giá trị không tồn tại) và đọc những cột
+ * không có thật, nên tệp nào cũng rỗng mà trang không báo gì. Trang này dùng
+ * CHUNG phần đọc và phần tính với Thống kê, nên số trong tệp và số trên màn
+ * hình luôn khớp nhau, và cho xem trước đúng những dòng sẽ được xuất.
+ */
 
-interface Exam {
-  id: string
-  title: string
+import { useEffect, useMemo, useState } from 'react'
+import { AlertTriangle, BookOpenCheck, ClipboardList, FileText, Users, type LucideIcon } from 'lucide-react'
+import AdminHeader from '@/components/admin/AdminHeader'
+import { EmptyNote, ExportButtons, Panel, standingLabel } from '@/components/admin/stats/StatsBits'
+import { studentsOfClass } from '@/components/admin/stats/useClassStats'
+import PageLoader from '@/components/fragma/PageLoader'
+import {
+  attemptTime,
+  examRows,
+  findBlankAttempts,
+  homeworkRows,
+  isSubmittedStatus,
+  studentRows,
+  vnDay,
+  type StatsAnswer,
+} from '@/lib/analytics/class-stats'
+import { fetchAnswers, fetchStatsScope, type StatsScope } from '@/lib/analytics/class-stats-data'
+import {
+  attemptColumns,
+  examColumns,
+  homeworkColumns,
+  studentColumns,
+  type AttemptExportRow,
+} from '@/lib/analytics/class-stats-export'
+import { downloadTable, type ExportColumn, type ExportFormat } from '@/lib/export/table-export'
+
+type ReportType = 'attempts' | 'students' | 'exams' | 'homework'
+
+const REPORTS: { id: ReportType; label: string; description: string; icon: LucideIcon }[] = [
+  { id: 'attempts', label: 'Bảng điểm', description: 'Mỗi dòng là một lượt nộp', icon: ClipboardList },
+  { id: 'students', label: 'Theo học sinh', description: 'Mỗi dòng là một em', icon: Users },
+  { id: 'exams', label: 'Theo đề', description: 'Mỗi dòng là một đề', icon: FileText },
+  { id: 'homework', label: 'Bài tập về nhà', description: 'Đã giao, đã nộp, còn thiếu ai', icon: BookOpenCheck },
+]
+const PREVIEW_ROWS = 8
+
+interface Prepared {
+  count: number
+  headers: string[]
+  preview: string[][]
+  download: (format: ExportFormat) => Promise<string>
 }
 
-interface ClassItem {
-  id: string
-  name: string
+function prepare<T>(columns: readonly ExportColumn<T>[], rows: readonly T[], baseName: string, sheetName: string): Prepared {
+  return {
+    count: rows.length,
+    headers: columns.map((column) => column.header),
+    preview: rows.slice(0, PREVIEW_ROWS).map((row) =>
+      columns.map((column) => {
+        const value = column.value(row)
+        return value === null ? '' : typeof value === 'number' ? value.toLocaleString('vi-VN') : value
+      })
+    ),
+    download: (format) => downloadTable({ format, baseName, sheetName, columns, rows }),
+  }
 }
 
-type ReportType = 'student_scores' | 'exam_stats' | 'class_report'
+/** `2026-12-23` từ ô chọn ngày → số thứ tự ngày, để so sánh theo giờ Việt Nam. */
+function dayOf(value: string): number | null {
+  const time = value ? Date.parse(`${value}T00:00:00+07:00`) : Number.NaN
+  return Number.isFinite(time) ? vnDay(time) : null
+}
+
+const fieldClass =
+  'mt-1.5 h-11 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background-raised)] px-3 text-sm text-[var(--foreground)] disabled:opacity-50'
 
 export default function ReportsPage() {
-  const supabase = createClient()
-
-  const [loading, setLoading] = useState(true)
-  const [exporting, setExporting] = useState(false)
-  const [success, setSuccess] = useState(false)
-  
-  const [exams, setExams] = useState<Exam[]>([])
-  const [classes, setClasses] = useState<ClassItem[]>([])
-  
-  const [reportType, setReportType] = useState<ReportType>('student_scores')
-  const [selectedExam, setSelectedExam] = useState<string>('all')
-  const [selectedClass, setSelectedClass] = useState<string>('all')
-  const [dateFrom, setDateFrom] = useState('')
-  const [dateTo, setDateTo] = useState('')
+  const [data, setData] = useState<{ scope: StatsScope; answers: StatsAnswer[] } | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [report, setReport] = useState<ReportType>('attempts')
+  const [examId, setExamId] = useState('all')
+  const [classId, setClassId] = useState('all')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const [saved, setSaved] = useState<string | null>(null)
+  const [loadKey, setLoadKey] = useState(0)
 
   useEffect(() => {
-    fetchData()
-  }, [])
-
-  const fetchData = async () => {
-    setLoading(true)
-    try {
-      const [examsRes, classesRes] = await Promise.all([
-        supabase.from('exams').select('id, title').order('created_at', { ascending: false }),
-        supabase.from('classes').select('id, name').order('name')
-      ])
-
-      setExams(examsRes.data || [])
-      setClasses(classesRes.data || [])
-    } catch (err) {
-      logger.error('Fetch data error', err)
-    } finally {
-      setLoading(false)
+    let cancelled = false
+    async function run() {
+      const scope = await fetchStatsScope({ homework: true })
+      const submitted = scope.attempts.filter((attempt) => isSubmittedStatus(attempt.status))
+      const answers = await fetchAnswers(submitted.map((attempt) => attempt.id))
+      if (!cancelled) setData({ scope, answers })
     }
-  }
-
-  const exportToCSV = (data: any[], filename: string) => {
-    if (data.length === 0) return
-
-    const headers = Object.keys(data[0])
-    const csvContent = [
-      headers.join(','),
-      ...data.map(row => 
-        headers.map(header => {
-          const value = row[header]
-          if (typeof value === 'string' && (value.includes(',') || value.includes('"'))) {
-            return `"${value.replace(/"/g, '""')}"`
-          }
-          return value ?? ''
-        }).join(',')
-      )
-    ].join('\n')
-
-    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' })
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(blob)
-    link.download = `${filename}_${new Date().toISOString().split('T')[0]}.csv`
-    link.click()
-  }
-
-  const handleExport = async () => {
-    setExporting(true)
-    setSuccess(false)
-    
-    try {
-      let data: any[] = []
-      let filename = ''
-
-      switch (reportType) {
-        case 'student_scores':
-          data = await fetchStudentScores()
-          filename = 'bang_diem_hoc_sinh'
-          break
-        case 'exam_stats':
-          data = await fetchExamStats()
-          filename = 'thong_ke_de_thi'
-          break
-        case 'class_report':
-          data = await fetchClassReport()
-          filename = 'bao_cao_lop_hoc'
-          break
-      }
-
-      if (data.length > 0) {
-        exportToCSV(data, filename)
-        setSuccess(true)
-        setTimeout(() => setSuccess(false), 3000)
-      } else {
-        logger.error('Không có dữ liệu để xuất')
-      }
-    } catch (err) {
-      logger.error('Export error', err)
-    } finally {
-      setExporting(false)
-    }
-  }
-
-  const fetchStudentScores = async () => {
-    let query = supabase
-      .from('exam_attempts')
-      .select(`
-        id,
-        score,
-        total_questions,
-        correct_answers,
-        time_spent,
-        created_at,
-        user:profiles(full_name, email),
-        exam:exams(title)
-      `)
-      .eq('status', 'completed')
-      .order('created_at', { ascending: false })
-
-    if (selectedExam !== 'all') {
-      query = query.eq('exam_id', selectedExam)
-    }
-
-    if (dateFrom) {
-      query = query.gte('created_at', dateFrom)
-    }
-
-    if (dateTo) {
-      query = query.lte('created_at', dateTo + 'T23:59:59')
-    }
-
-    const { data, error } = await query
-
-    if (error) {
-      logger.supabaseError('fetch student scores', error)
-      return []
-    }
-
-    return (data || []).map((row: any) => ({
-      'Họ tên': row.user?.full_name || 'N/A',
-      'Email': row.user?.email || 'N/A',
-      'Đề thi': row.exam?.title || 'N/A',
-      'Điểm': row.score?.toFixed(2) || 0,
-      'Số câu đúng': `${row.correct_answers || 0}/${row.total_questions || 0}`,
-      'Thời gian (phút)': Math.round((row.time_spent || 0) / 60),
-      'Ngày làm': new Date(row.created_at).toLocaleString('vi-VN')
-    }))
-  }
-
-  const fetchExamStats = async () => {
-    let query = supabase
-      .from('exams')
-      .select(`
-        id,
-        title,
-        time_limit,
-        passing_score,
-        is_published,
-        created_at,
-        exam_attempts(score, status)
-      `)
-      .order('created_at', { ascending: false })
-
-    if (selectedExam !== 'all') {
-      query = query.eq('id', selectedExam)
-    }
-
-    const { data, error } = await query
-
-    if (error) {
-      logger.supabaseError('fetch exam stats', error)
-      return []
-    }
-
-    return (data || []).map((exam: any) => {
-      const attempts = (exam.exam_attempts || []).filter((a: any) => a.status === 'completed')
-      const scores = attempts.map((a: any) => a.score || 0)
-      const avgScore = scores.length > 0 ? scores.reduce((a: number, b: number) => a + b, 0) / scores.length : 0
-      const passCount = scores.filter((s: number) => s >= (exam.passing_score || 5)).length
-
-      return {
-        'Tên đề': exam.title,
-        'Thời gian (phút)': exam.time_limit || 0,
-        'Điểm đạt': exam.passing_score || 5,
-        'Trạng thái': exam.is_published ? 'Đã xuất bản' : 'Nháp',
-        'Lượt làm': attempts.length,
-        'Điểm TB': avgScore.toFixed(2),
-        'Điểm cao nhất': scores.length > 0 ? Math.max(...scores).toFixed(2) : 0,
-        'Điểm thấp nhất': scores.length > 0 ? Math.min(...scores).toFixed(2) : 0,
-        'Tỷ lệ đạt': attempts.length > 0 ? `${((passCount / attempts.length) * 100).toFixed(1)}%` : '0%',
-        'Ngày tạo': new Date(exam.created_at).toLocaleDateString('vi-VN')
-      }
+    run().catch((reason: unknown) => {
+      if (!cancelled) setError(reason instanceof Error ? reason.message : 'Không đọc được dữ liệu.')
     })
+    return () => {
+      cancelled = true
+    }
+  }, [loadKey])
+
+  function retry() {
+    setError(null)
+    setData(null)
+    setLoadKey((key) => key + 1)
   }
 
-  const fetchClassReport = async () => {
-    let query = supabase
-      .from('classes')
-      .select(`
-        id,
-        name,
-        description,
-        created_at,
-        profiles(id, full_name, email)
-      `)
-      .order('name')
+  const fromDay = dayOf(from)
+  const toDay = dayOf(to)
+  const badRange = fromDay !== null && toDay !== null && fromDay > toDay
 
-    if (selectedClass !== 'all') {
-      query = query.eq('id', selectedClass)
+  const prepared = useMemo<Prepared | null>(() => {
+    if (!data || badRange) return null
+    const { scope, answers } = data
+    const students = studentsOfClass(scope, classId)
+
+    if (report === 'homework') {
+      const { homework } = scope
+      return prepare(
+        homeworkColumns,
+        homework ? homeworkRows(homework.assignments, homework.recipients, homework.attempts, students, scope.loadedAt) : [],
+        'bai-tap-ve-nha',
+        'Bài tập về nhà'
+      )
     }
 
-    const { data: classesData, error } = await query
+    const studentById = new Map(students.map((student) => [student.id, student]))
+    const examById = new Map(scope.exams.map((exam) => [exam.id, exam]))
+    const all = scope.attempts.filter(
+      (attempt) => studentById.has(attempt.studentId) && (examId === 'all' || attempt.examId === examId)
+    )
+    const inRange = all.filter((attempt) => {
+      const time = attemptTime(attempt)
+      if (time === null) return fromDay === null && toDay === null
+      const day = vnDay(time)
+      return (fromDay === null || day >= fromDay) && (toDay === null || day <= toDay)
+    })
+    const blank = findBlankAttempts(inRange, answers)
 
-    if (error) {
-      logger.supabaseError('fetch class report', error)
-      return []
+    if (report === 'students') {
+      return prepare(
+        studentColumns((row) => standingLabel(row.standing)),
+        studentRows(students, inRange, all, blank).sort((a, b) =>
+          (a.student.className ?? '').localeCompare(b.student.className ?? '', 'vi') ||
+          a.student.name.localeCompare(b.student.name, 'vi')
+        ),
+        'bao-cao-hoc-sinh',
+        'Theo học sinh'
+      )
     }
-
-    const results: any[] = []
-
-    for (const cls of classesData || []) {
-      const students = (cls as any).profiles || []
-      
-      if (students.length === 0) {
-        results.push({
-          'Lớp': cls.name,
-          'Mô tả': cls.description || '',
-          'Học sinh': 'Chưa có học sinh',
-          'Email': '',
-          'Số bài đã làm': 0,
-          'Điểm TB': 0
-        })
-        continue
-      }
-
-      for (const student of students) {
-        const { data: attempts } = await supabase
-          .from('exam_attempts')
-          .select('score')
-          .eq('user_id', student.id)
-          .eq('status', 'completed')
-
-        const scores = (attempts || []).map((a: any) => a.score || 0)
-        const avgScore = scores.length > 0 ? scores.reduce((a, b) => a + b, 0) / scores.length : 0
-
-        results.push({
-          'Lớp': cls.name,
-          'Mô tả': cls.description || '',
-          'Học sinh': student.full_name || 'N/A',
-          'Email': student.email || 'N/A',
-          'Số bài đã làm': scores.length,
-          'Điểm TB': avgScore.toFixed(2)
-        })
-      }
+    if (report === 'exams') {
+      return prepare(examColumns, examRows(scope.exams, inRange, blank), 'bao-cao-de', 'Theo đề')
     }
+    const rows: AttemptExportRow[] = inRange
+      .filter((attempt) => isSubmittedStatus(attempt.status))
+      .sort((a, b) => (attemptTime(b) ?? 0) - (attemptTime(a) ?? 0))
+      .flatMap((attempt) => {
+        const student = studentById.get(attempt.studentId)
+        const exam = examById.get(attempt.examId)
+        return student && exam ? [{ attempt, student, exam, blank: blank.has(attempt.id) }] : []
+      })
+    return prepare(attemptColumns, rows, 'bang-diem', 'Bảng điểm')
+  }, [badRange, classId, data, examId, fromDay, report, toDay])
 
-    return results
-  }
+  const examsWithAttempts = useMemo(() => {
+    if (!data) return []
+    const used = new Set(data.scope.attempts.map((attempt) => attempt.examId))
+    return data.scope.exams.filter((exam) => used.has(exam.id)).sort((a, b) => a.title.localeCompare(b.title, 'vi'))
+  }, [data])
 
-  const reportTypes = [
-    { 
-      id: 'student_scores', 
-      label: 'Bảng điểm học sinh', 
-      description: 'Xuất danh sách điểm của học sinh theo đề thi',
-      icon: Users 
-    },
-    { 
-      id: 'exam_stats', 
-      label: 'Thống kê đề thi', 
-      description: 'Thống kê lượt làm, điểm TB của từng đề',
-      icon: BookOpen 
-    },
-    { 
-      id: 'class_report', 
-      label: 'Báo cáo lớp học', 
-      description: 'Danh sách học sinh và điểm theo lớp',
-      icon: Users 
-    }
-  ]
+  const isHomework = report === 'homework'
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <main>
-        <div className="p-4 sm:p-6 lg:p-8">
-          {/* Header */}
-          <div className="mb-6">
-            <h1 className="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-3">
-              <FileSpreadsheet className="w-7 h-7 text-teal-600" />
-              Xuất báo cáo
-            </h1>
-            <p className="text-slate-500 dark:text-slate-400 mt-1">
-              Xuất dữ liệu ra file Excel/CSV
-            </p>
+    <div className="min-h-screen">
+      <AdminHeader title="Xuất báo cáo" subtitle="Tải bảng điểm và số liệu ra Excel hoặc CSV" />
+
+      {error ? (
+        <div className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+          <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-rose-300 bg-rose-50 p-5 text-sm text-rose-900 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-100 sm:flex-row sm:items-center sm:justify-between">
+            <span className="flex items-start gap-2">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              Không đọc được dữ liệu để xuất. {error}
+            </span>
+            <button type="button" onClick={retry} className="w-fit rounded font-semibold underline-offset-4 hover:underline">
+              Thử lại
+            </button>
+          </div>
+        </div>
+      ) : !data ? (
+        <PageLoader label="Đang đọc dữ liệu báo cáo..." className="min-h-[60vh]" />
+      ) : (
+        <div className="mx-auto grid max-w-7xl gap-6 p-4 sm:p-6 lg:grid-cols-[18rem_minmax(0,1fr)] lg:p-8">
+          <div className="space-y-6">
+            <fieldset className="bento-tile p-5">
+              <legend className="float-left mb-3 w-full font-baloo text-lg font-semibold text-[var(--foreground)]">Loại báo cáo</legend>
+              <div className="clear-both space-y-2">
+                {REPORTS.map(({ id, label, description, icon: Icon }) => (
+                  <label
+                    key={id}
+                    className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[var(--border)] p-3 transition-colors hover:border-[var(--accent)] has-[:checked]:border-[var(--accent)] has-[:checked]:bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--accent)]"
+                  >
+                    <input
+                      type="radio"
+                      name="report"
+                      value={id}
+                      checked={report === id}
+                      onChange={() => {
+                        setReport(id)
+                        setSaved(null)
+                      }}
+                      className="mt-1 accent-[var(--accent)]"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium text-[var(--foreground)]">{label}</span>
+                      <span className="block text-sm text-[var(--foreground-secondary)]">{description}</span>
+                    </span>
+                    <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[var(--foreground-secondary)]" aria-hidden="true" />
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <div className="bento-tile space-y-4 p-5 text-sm font-medium text-[var(--foreground)]">
+              <label className="block">
+                Lớp
+                <select value={classId} onChange={(event) => setClassId(event.target.value)} className={fieldClass}>
+                  <option value="all">Mọi lớp</option>
+                  {data.scope.classes.map((item) => (
+                    <option key={item.id} value={item.id}>{item.name}</option>
+                  ))}
+                  <option value="none">Chưa xếp lớp</option>
+                </select>
+              </label>
+              <label className="block">
+                Đề
+                <select value={examId} disabled={isHomework} onChange={(event) => setExamId(event.target.value)} className={fieldClass}>
+                  <option value="all">Mọi đề đã có người làm</option>
+                  {examsWithAttempts.map((exam) => (
+                    <option key={exam.id} value={exam.id}>{exam.title}</option>
+                  ))}
+                </select>
+              </label>
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+                <label className="block">
+                  Từ ngày
+                  <input type="date" value={from} disabled={isHomework} onChange={(event) => setFrom(event.target.value)} className={fieldClass} />
+                </label>
+                <label className="block">
+                  Đến ngày
+                  <input
+                    type="date"
+                    value={to}
+                    disabled={isHomework}
+                    onChange={(event) => setTo(event.target.value)}
+                    aria-invalid={badRange || undefined}
+                    aria-describedby={badRange ? 'report-range-error' : undefined}
+                    className={fieldClass}
+                  />
+                </label>
+              </div>
+              {badRange && !isHomework && (
+                <p id="report-range-error" role="alert" className="text-sm font-medium text-rose-800 dark:text-rose-300">
+                  Ngày bắt đầu đang sau ngày kết thúc.
+                </p>
+              )}
+              {isHomework && (
+                <p className="text-sm font-normal text-[var(--foreground-secondary)]">Báo cáo bài tập chỉ lọc theo lớp.</p>
+              )}
+            </div>
           </div>
 
-          {loading ? (
-            <div className="flex items-center justify-center py-20">
-              <div className="w-8 h-8 border-2 border-teal-600 border-t-transparent rounded-full animate-spin"></div>
-            </div>
-          ) : (
-            <div className="grid lg:grid-cols-3 gap-6">
-              {/* Report Type Selection */}
-              <div className="lg:col-span-2 space-y-4">
-                <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
-                  <h2 className="text-lg font-semibold text-slate-800 dark:text-white mb-4">
-                    Chọn loại báo cáo
-                  </h2>
-                  <div className="space-y-3">
-                    {reportTypes.map((type) => {
-                      const Icon = type.icon
-                      return (
-                        <button
-                          key={type.id}
-                          onClick={() => setReportType(type.id as ReportType)}
-                          className={`w-full flex items-start gap-4 p-4 rounded-xl border-2 text-left transition-all ${
-                            reportType === type.id
-                              ? 'border-teal-500 bg-teal-50 dark:bg-teal-900/20'
-                              : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
-                          }`}
-                        >
-                          <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                            reportType === type.id
-                              ? 'bg-teal-100 dark:bg-teal-900/50'
-                              : 'bg-slate-100 dark:bg-slate-700'
-                          }`}>
-                            <Icon className={`w-5 h-5 ${
-                              reportType === type.id
-                                ? 'text-teal-600 dark:text-teal-400'
-                                : 'text-slate-500'
-                            }`} />
-                          </div>
-                          <div>
-                            <h3 className="font-medium text-slate-800 dark:text-white">
-                              {type.label}
-                            </h3>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">
-                              {type.description}
-                            </p>
-                          </div>
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-
-                {/* Filters */}
-                <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
-                  <h2 className="text-lg font-semibold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
-                    <Filter className="w-5 h-5" />
-                    Bộ lọc
-                  </h2>
-
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    {/* Exam Filter */}
-                    {reportType !== 'class_report' && (
-                      <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                          Đề thi
-                        </label>
-                        <div className="relative">
-                          <select
-                            value={selectedExam}
-                            onChange={(e) => setSelectedExam(e.target.value)}
-                            className="w-full appearance-none px-4 py-2.5 pr-10 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-teal-500"
-                          >
-                            <option value="all">Tất cả đề thi</option>
-                            {exams.map((exam) => (
-                              <option key={exam.id} value={exam.id}>{exam.title}</option>
-                            ))}
-                          </select>
-                          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Class Filter */}
-                    {reportType === 'class_report' && (
-                      <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                          Lớp học
-                        </label>
-                        <div className="relative">
-                          <select
-                            value={selectedClass}
-                            onChange={(e) => setSelectedClass(e.target.value)}
-                            className="w-full appearance-none px-4 py-2.5 pr-10 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-teal-500"
-                          >
-                            <option value="all">Tất cả lớp</option>
-                            {classes.map((cls) => (
-                              <option key={cls.id} value={cls.id}>{cls.name}</option>
-                            ))}
-                          </select>
-                          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Date From */}
-                    {reportType === 'student_scores' && (
-                      <>
-                        <div>
-                          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                            Từ ngày
-                          </label>
-                          <input
-                            type="date"
-                            value={dateFrom}
-                            onChange={(e) => setDateFrom(e.target.value)}
-                            className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-teal-500"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                            Đến ngày
-                          </label>
-                          <input
-                            type="date"
-                            value={dateTo}
-                            onChange={(e) => setDateTo(e.target.value)}
-                            className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-teal-500"
-                          />
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </div>
+          <Panel
+            title="Xem trước"
+            note={
+              !prepared ? undefined
+              : prepared.count === 0 ? 'Không có dòng nào khớp bộ lọc.'
+              : prepared.count > PREVIEW_ROWS ? `${prepared.count.toLocaleString('vi-VN')} dòng, đang hiện ${PREVIEW_ROWS} dòng đầu.`
+              : `${prepared.count} dòng.`
+            }
+            action={
+              <ExportButtons
+                disabled={!prepared || prepared.count === 0}
+                onExport={async (format) => {
+                  setSaved(null)
+                  if (prepared) setSaved(await prepared.download(format))
+                }}
+              />
+            }
+          >
+            <p role="status" className={saved ? 'mb-3 text-sm font-medium text-teal-800 dark:text-teal-300' : 'sr-only'}>
+              {saved ? `Đã tải xuống ${saved}` : ''}
+            </p>
+            {!prepared || prepared.count === 0 ? (
+              <EmptyNote title="Chưa có gì để xuất">Đổi lớp, đề hoặc khoảng ngày để có dữ liệu.</EmptyNote>
+            ) : (
+              <div className="overflow-x-auto rounded-2xl border border-[var(--border)]" tabIndex={0} role="region" aria-label="Bảng xem trước, cuộn ngang được">
+                <table className="w-max min-w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[var(--border)] text-xs text-[var(--foreground-secondary)]">
+                      {prepared.headers.map((header) => (
+                        <th key={header} scope="col" className="whitespace-nowrap px-3 py-2.5 font-medium">{header}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {prepared.preview.map((cells, rowIndex) => (
+                      <tr key={rowIndex} className="border-b border-[var(--border)] last:border-0">
+                        {cells.map((cell, index) => (
+                          <td key={prepared.headers[index]} className="max-w-64 truncate px-3 py-2.5 text-[var(--foreground)]" title={cell}>
+                            {cell}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-
-              {/* Export Panel */}
-              <div className="lg:col-span-1">
-                <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5 sticky top-20">
-                  <h2 className="text-lg font-semibold text-slate-800 dark:text-white mb-4">
-                    Xuất file
-                  </h2>
-
-                  <div className="space-y-4">
-                    <div className="p-4 bg-slate-50 dark:bg-slate-900 rounded-xl">
-                      <p className="text-sm text-slate-600 dark:text-slate-400 mb-2">
-                        Loại báo cáo:
-                      </p>
-                      <p className="font-medium text-slate-800 dark:text-white">
-                        {reportTypes.find(r => r.id === reportType)?.label}
-                      </p>
-                    </div>
-
-                    <button
-                      onClick={handleExport}
-                      disabled={exporting}
-                      className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold transition-colors ${
-                        success
-                          ? 'bg-green-500 text-white'
-                          : 'bg-teal-600 hover:bg-teal-700 disabled:bg-slate-400 text-white'
-                      }`}
-                    >
-                      {exporting ? (
-                        <>
-                          <Loader2 className="w-5 h-5 animate-spin" />
-                          Đang xuất...
-                        </>
-                      ) : success ? (
-                        <>
-                          <CheckCircle className="w-5 h-5" />
-                          Đã tải xuống!
-                        </>
-                      ) : (
-                        <>
-                          <Download className="w-5 h-5" />
-                          Xuất CSV
-                        </>
-                      )}
-                    </button>
-
-                    <p className="text-xs text-slate-500 dark:text-slate-400 text-center">
-                      File CSV có thể mở bằng Excel, Google Sheets
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+            )}
+          </Panel>
         </div>
-      </main>
+      )}
     </div>
   )
 }

@@ -301,7 +301,7 @@ export default function LandingCMSPage() {
         <div className="flex gap-6">
           {/* Sidebar tabs */}
           <div className="w-48 flex-shrink-0">
-            <div className="sticky top-6 space-y-1">
+            <div className="sticky top-22 space-y-1">
               {TABS.map(t => (
                 <button
                   key={t.id}

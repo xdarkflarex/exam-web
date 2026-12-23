@@ -40,6 +40,10 @@ export default function AdminSettingsPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [saveStatus, setSaveStatus] = useState<'idle' | 'success' | 'error'>('idle')
+  const [otpCheck, setOtpCheck] = useState<{ state: 'idle' | 'sending' | 'sent' | 'failed'; text: string }>({
+    state: 'idle',
+    text: '',
+  })
 
   useEffect(() => {
     fetchSettings()
@@ -60,6 +64,38 @@ export default function AdminSettingsPage() {
       console.log('No existing settings, using defaults')
     }
     setLoading(false)
+  }
+
+  /**
+   * Bật OTP thì gửi thử một mã ngay. Gửi không được mà vẫn bật là lần đăng nhập
+   * sau không nhận được mã, tức tự khoá cửa mình.
+   */
+  const toggleAdminOtp = async () => {
+    if (settings.requireAdminOTP) {
+      setSettings({ ...settings, requireAdminOTP: false })
+      setOtpCheck({ state: 'idle', text: '' })
+      return
+    }
+    setOtpCheck({ state: 'sending', text: 'Đang gửi thử một mã tới email của bạn...' })
+    try {
+      const response = await fetch('/api/admin/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+      })
+      const reply: { to?: string; error?: string } = await response.json()
+      if (!response.ok) throw new Error(reply.error)
+      setSettings((current) => ({ ...current, requireAdminOTP: true }))
+      setOtpCheck({
+        state: 'sent',
+        text: `Đã gửi thử một mã tới ${reply.to}. Mở hộp thư thấy mã rồi hãy bấm Lưu; không thấy thì tắt lại công tắc này.`,
+      })
+    } catch (error) {
+      setOtpCheck({
+        state: 'failed',
+        text: `Chưa bật được. ${(error instanceof Error && error.message) || 'Không kết nối được máy chủ.'}`,
+      })
+    }
   }
 
   const handleSave = async () => {
@@ -102,7 +138,7 @@ export default function AdminSettingsPage() {
     <div className="min-h-screen">
       <AdminHeader title="Cài đặt" subtitle="Quản lý cấu hình hệ thống" />
       
-      <div className="p-8 max-w-4xl">
+      <div className="max-w-4xl p-4 sm:p-6 lg:p-8">
         {/* General Settings */}
         <div className="bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 mb-6">
           <div className="flex items-center gap-3 mb-6">
@@ -253,12 +289,17 @@ export default function AdminSettingsPage() {
 
           <div className="flex items-center justify-between py-3">
             <div>
-              <p className="font-medium text-slate-800 dark:text-slate-100">Xác thực OTP qua Gmail</p>
+              <p className="font-medium text-slate-800 dark:text-slate-100">Xác thực OTP qua email</p>
               <p className="text-sm text-slate-500">Yêu cầu mã OTP gửi qua email mỗi lần đăng nhập admin (khuyến nghị bật)</p>
             </div>
             <button
-              onClick={() => setSettings({ ...settings, requireAdminOTP: !settings.requireAdminOTP })}
-              className={`relative w-12 h-6 rounded-full transition-colors flex-shrink-0 ${
+              type="button"
+              role="switch"
+              aria-checked={settings.requireAdminOTP}
+              aria-label="Xác thực OTP qua email"
+              disabled={otpCheck.state === 'sending'}
+              onClick={() => void toggleAdminOtp()}
+              className={`relative w-12 h-6 rounded-full transition-colors flex-shrink-0 disabled:opacity-60 ${
                 settings.requireAdminOTP ? 'bg-teal-500' : 'bg-slate-300 dark:bg-slate-600'
               }`}
             >
@@ -267,6 +308,26 @@ export default function AdminSettingsPage() {
               }`} />
             </button>
           </div>
+
+          {otpCheck.text && (
+            <p
+              role={otpCheck.state === 'failed' ? 'alert' : 'status'}
+              className={`mt-1 flex items-start gap-2 rounded-xl border p-3 text-sm ${
+                otpCheck.state === 'failed'
+                  ? 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-100'
+                  : 'border-teal-200 bg-teal-50 text-teal-900 dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-100'
+              }`}
+            >
+              {otpCheck.state === 'sending' ? (
+                <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+              ) : otpCheck.state === 'failed' ? (
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              ) : (
+                <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              )}
+              {otpCheck.text}
+            </p>
+          )}
 
           {!settings.requireAdminOTP && (
             <div className="mt-3 p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
@@ -285,6 +346,10 @@ export default function AdminSettingsPage() {
               </p>
             </div>
             <button
+              type="button"
+              role="switch"
+              aria-checked={settings.adminSessionTimeout}
+              aria-label="Tự động đăng xuất admin"
               onClick={() => setSettings({ ...settings, adminSessionTimeout: !settings.adminSessionTimeout })}
               className={`relative w-12 h-6 rounded-full transition-colors flex-shrink-0 ${
                 settings.adminSessionTimeout ? 'bg-teal-500' : 'bg-slate-300 dark:bg-slate-600'

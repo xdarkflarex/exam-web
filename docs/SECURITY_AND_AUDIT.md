@@ -141,14 +141,14 @@ Bằng chứng:
 - Hardening 20260722 vẫn giữ homework helper/policy exact `admin` trong khi admin UI/middleware có thể cho `teacher` vào; đây là P1 semantics có chủ đích chưa giải quyết, không phải lý do nới một policy riêng lẻ.
 - Constraint role live hiện chỉ chấp nhận `admin|student`; đừng tự thêm `teacher` để kiểm thử.
 - Middleware return sớm cho mọi `/api/*`; OTP middleware không bảo vệ server mutation.
-- Cookie `admin_2fa_verified=true` sống 6 giờ, không gắn user/session; logout admin không xóa cookie.
-- OTP dùng `Math.random`, lưu plaintext; không thấy attempt counter/rate limit đầy đủ.
+- ĐÃ SỬA 2026-12-23: cookie bước hai từng là chữ `true` không gắn user/session, OTP dùng `Math.random`, lưu trần, thử sai không giới hạn. Nay cookie là chữ ký buộc vào user + `session_id`, mã sinh bằng CSPRNG, lưu HMAC, 5 lượt mỗi mã, 60 giây mỗi lần gửi, 10 mã mỗi giờ (`src/lib/auth/admin-2fa.ts`).
+- CÒN MỞ tới khi áp `20261223_admin_otp_lockdown.sql`: `admin_otp_codes` RLS tắt, `anon` có đủ SELECT/INSERT/UPDATE/DELETE (đọc trên production 2026-12-23).
+- Bước hai chỉ chặn ở giao diện web. Người có mật khẩu admin vẫn gọi thẳng được Supabase và phần lớn `/api/*`. Chặn thật cần MFA của Supabase (AAL2) trong policy.
 - `question_knowledge_links`, `assignment_knowledge_targets` và mastery migration có policy `FOR ALL USING (true)` cho authenticated/public role tùy file.
 
 Tác động:
 
 - Teacher có thể bị kẹt hoặc có quyền không nhất quán.
-- Đổi account trong cùng browser có nguy cơ kế thừa trạng thái OTP.
 - API mutation nhạy cảm có thể bỏ qua yêu cầu OTP.
 - Mapping/mastery có thể bị client không có quyền quản trị sửa nếu policy đã áp.
 
@@ -156,7 +156,7 @@ Hướng sửa:
 
 1. Chốt role matrix và teacher scope.
 2. Tạo server authorization helper dùng chung cho page/action/API.
-3. Bind 2FA assertion với user id + session/auth time; clear logout; OTP CSPRNG + hash + rate limit.
+3. ~~Bind 2FA assertion với user id + session; OTP CSPRNG + hash + rate limit~~ (xong 2026-12-23). Tiếp theo: Supabase MFA (AAL2) để RLS cũng đòi bước hai.
 4. Thay policy allow-all bằng ownership/role policy và RLS negative tests.
 
 ## P1 — sai nghiệp vụ hoặc bypass đáng kể

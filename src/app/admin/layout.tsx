@@ -11,25 +11,20 @@ export default function AdminLayout({
   children: React.ReactNode
 }) {
   const pathname = usePathname()
-  const isVerifyOtpPage = pathname === '/admin/verify-otp'
+
+  // Chưa qua bước nhập mã thì chưa mở được trang nào khác. Không dựng thanh bên:
+  // bản cũ chỉ làm mờ nó, phím Tab vẫn đi vào từng mục bên trong.
+  if (pathname === '/admin/verify-otp') {
+    return <SessionTimeoutProvider role="admin">{children}</SessionTimeoutProvider>
+  }
 
   return (
     <SessionTimeoutProvider role="admin">
       <div className="min-h-screen bg-slate-100 dark:bg-slate-900">
-        {/* Sidebar - dimmed/blurred on verify-otp page */}
-        <div className={`${isVerifyOtpPage ? 'opacity-30 blur-sm pointer-events-none' : ''} transition-all duration-300`}>
-          <AdminSidebar />
-        </div>
-        
-        {/* Chưa qua OTP thì chưa mở được trang nào khác, nên không có gì để tìm. */}
-        {!isVerifyOtpPage && <CommandPalette />}
-
-        {/* Main Content Area - responsive margin */}
+        <AdminSidebar />
+        <CommandPalette />
         <div className="lg:ml-64">
-          {/* Content */}
-          <main className="min-h-screen pt-14 lg:pt-0">
-            {children}
-          </main>
+          <main className="min-h-screen pt-14 lg:pt-0">{children}</main>
         </div>
       </div>
     </SessionTimeoutProvider>

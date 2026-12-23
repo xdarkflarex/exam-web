@@ -13,6 +13,7 @@
  */
 
 import { createClient } from '@/lib/supabase/client'
+import { fetchAll, mapLimit } from './fetch-all'
 import type { PracticeAttemptRow } from './practice-results'
 
 export interface PracticeExam {
@@ -44,35 +45,6 @@ export interface PracticeResultsData {
   /** attemptId → số câu đã trả lời, chỉ cho lượt đang làm dở. */
   answeredCounts: Map<string, number>
   warnings: string[]
-}
-
-const PAGE = 1000
-
-type PageResult<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null }>
-
-/** Đọc hết mọi trang. `build(from, to)` phải có `.order(...)` để các trang không chồng nhau. */
-async function fetchAll<T>(build: (from: number, to: number) => PageResult<T>): Promise<T[]> {
-  const rows: T[] = []
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await build(from, from + PAGE - 1)
-    if (error) throw new Error(error.message)
-    rows.push(...(data ?? []))
-    if (!data || data.length < PAGE) return rows
-  }
-}
-
-/** Chạy tối đa `limit` việc cùng lúc — đếm từng lượt dở mà không dội cả trăm request. */
-async function mapLimit<T, R>(items: readonly T[], limit: number, task: (item: T) => Promise<R>): Promise<R[]> {
-  const results: R[] = new Array(items.length)
-  let next = 0
-  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (next < items.length) {
-      const index = next++
-      results[index] = await task(items[index])
-    }
-  })
-  await Promise.all(workers)
-  return results
 }
 
 export async function fetchPracticeResultsData(): Promise<PracticeResultsData> {
