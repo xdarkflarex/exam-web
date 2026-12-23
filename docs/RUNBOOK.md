@@ -28,7 +28,7 @@ khi cả bốn đã live.
 | `20261211` đề Công khai là đề thi thử | đã nạp 2026-12-11 | khối tự kiểm cuối migration đạt; phép thử bằng anon key 10/10: đúng 30 đề trường, cả 30 là thi thử 90 phút; mục 8duovicies |
 | `20261213` link làm bài cho khách | **chưa nạp** (viết 2026-12-13) | mục 8trevicies; sau khi nạp: `to_regprocedure('public.claim_guest_link(text, text)')` khác NULL, postflight mọi `chan_*` = 0 |
 | `20261222` tự luận trong bài tập | đã nạp 2026-12-22 | postflight 7/7 = 0; 14 hàm khớp md5 với bản repo; `to_regprocedure('public.grade_homework_essay(text, text, numeric, text)')` khác NULL; chưa thử bằng tài khoản học sinh thử trên site; mục 8quatervicies |
-| `20261223` khoá bảng mã OTP admin | **chưa nạp** (viết 2026-12-23), nạp SAU khi deploy code | mục 8quinvicies; sau khi nạp: postflight in `DAT`, REST bằng anon key trả 401 |
+| `20261223` khoá bảng mã OTP admin | đã nạp 2026-12-23 | RLS bật, `anon`/`authenticated` không còn quyền nào, `anon` đọc bảng bị từ chối 42501, `service_role` vẫn đọc được; chưa gửi thử mã thật qua email; mục 8quinvicies |
 | `20261210` đề Công khai / Riêng | đã nạp 2026-12-10 | postflight đạt; phép thử bằng anon key 9/9 (2026-12-11); `to_regprocedure('public.student_can_open_exam(boolean)')` khác NULL. Nạp xong mọi đề là Riêng: mở Công khai ở `/admin/exams` |
 
 ### Cách kiểm, và cái bẫy của từng cách
@@ -1672,7 +1672,11 @@ Xong bước 4: sửa dòng trạng thái đầu mục này kèm ngày, và dòn
 
 ## 8quinvicies. Nạp `20261223_admin_otp_lockdown.sql` — khoá bảng mã OTP của admin
 
-`admin_otp_codes` đang để RLS tắt và cho `anon` đọc, ghi, sửa, xoá. Migration bật
+**ĐÃ NẠP 2026-12-23**, sau khi code đã deploy (có dòng `20261223_admin_otp_lockdown`
+trong `supabase_migrations.schema_migrations`). Hậu kiểm đạt, 43 dòng cũ còn nguyên.
+**Còn lại:** gửi thử một mã thật khi bật OTP lần đầu.
+
+Trước đó `admin_otp_codes` để RLS tắt và cho `anon` đọc, ghi, sửa, xoá. Migration bật
 RLS và thu quyền, chỉ còn server chạm được. Không đổi cấu trúc, không xoá dòng nào.
 
 ### Thứ tự
