@@ -90,6 +90,7 @@ export const homeworkColumns: ExportColumn<HomeworkRow>[] = [
   { header: 'Đã bắt đầu', value: (row) => row.started, width: 11 },
   { header: 'Đã nộp', value: (row) => row.submitted, width: 9 },
   { header: 'Quá hạn chưa nộp', value: (row) => row.overdue, width: 17 },
+  { header: 'Chờ chấm tự luận', value: (row) => row.awaitingGrading, width: 16 },
   { header: 'Điểm trung vị', value: (row) => round(row.medianScore), width: 13 },
   { header: 'Em chưa nộp', value: (row) => row.missing.map((student) => student.name).join('; '), width: 60 },
 ]

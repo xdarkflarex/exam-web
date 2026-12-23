@@ -29,6 +29,9 @@ import { UPLOAD_BUCKET, createAdminClient } from '@/lib/essay-ai/uploads'
  * giữ ảnh 3 ngày, không theo TTL chung. Danh sách do hàm SQL
  * `guest_uploads_due_for_purge` chọn (bài của khách, trừ bài nộp qua link giáo
  * viên); lượt này gộp chung với ảnh quá TTL rồi dọn cùng một đường.
+ *
+ * ẢNH BÀI TẬP VỀ NHÀ (`20261222_homework_essay`): bảng riêng
+ * `homework_answer_uploads`, chung bucket và chung TTL. Hai bảng đánh dấu riêng.
  */
 
 export const dynamic = 'force-dynamic'
@@ -47,6 +50,8 @@ interface TtlReport {
   found: number
   /** Trong `found`, số ảnh của khách quá 3 ngày. */
   guestFound: number
+  /** Trong `found`, số ảnh của bài tập về nhà. */
+  homeworkFound: number
   /** Số tệp đã xoá khỏi Storage. */
   filesRemoved: number
   /** Số dòng đã đánh dấu `purged_at`. */
@@ -167,6 +172,19 @@ export async function POST(request: NextRequest) {
     return json({ error: 'Không đọc được danh sách ảnh.', code: 'GUEST_LOOKUP_FAILED' }, 500)
   }
 
+  const { data: homeworkData, error: homeworkError } = await admin
+    .from('homework_answer_uploads')
+    .select('id, storage_path')
+    .lt('created_at', cutoff)
+    .is('purged_at', null)
+    .order('created_at', { ascending: true })
+    .limit(limit)
+
+  if (homeworkError) {
+    console.error('[essay-ai uploads-ttl] tra ảnh bài tập hỏng:', homeworkError.message)
+    return json({ error: 'Không đọc được danh sách ảnh.', code: 'HOMEWORK_LOOKUP_FAILED' }, 500)
+  }
+
   // Một ảnh có thể nằm trong cả hai danh sách (khách cũ hơn TTL chung): gộp theo id.
   const guestRows = (Array.isArray(guestData) ? guestData : []) as Array<{
     id: string
@@ -176,11 +194,17 @@ export async function POST(request: NextRequest) {
   for (const row of [...(data ?? []), ...guestRows]) {
     byId.set(String(row.id), { id: String(row.id), storage_path: String(row.storage_path) })
   }
-  const rows = Array.from(byId.values())
+  const examRows = Array.from(byId.values())
+  const homeworkRows = (homeworkData ?? []).map((row) => ({
+    id: String(row.id),
+    storage_path: String(row.storage_path),
+  }))
+  const rows = [...examRows, ...homeworkRows]
   const report: TtlReport = {
     ttlDays,
     found: rows.length,
     guestFound: guestRows.length,
+    homeworkFound: homeworkRows.length,
     filesRemoved: 0,
     marked: 0,
     failed: 0,
@@ -209,23 +233,31 @@ export async function POST(request: NextRequest) {
   report.filesRemoved = rows.length
 
   const purgedAt = new Date().toISOString()
-  const { error: markError } = await admin
-    .from('essay_answer_uploads')
-    .update({ purged_at: purgedAt })
-    .in(
-      'id',
-      rows.map((row) => String(row.id))
-    )
+  let markError: { message: string } | null = null
+  for (const [table, group] of [
+    ['essay_answer_uploads', examRows],
+    ['homework_answer_uploads', homeworkRows],
+  ] as const) {
+    if (group.length === 0) continue
+    const { error: tableError } = await admin
+      .from(table)
+      .update({ purged_at: purgedAt })
+      .in(
+        'id',
+        group.map((row) => row.id)
+      )
+    if (tableError) markError = tableError
+    else report.marked += group.length
+  }
 
   if (markError) {
     // Tệp đã xoá nhưng chưa đánh dấu. Lượt sau tìm lại đúng những dòng này
     // (`purged_at` vẫn NULL), thử xoá lại (no-op) rồi đánh dấu. Không mất gì
     // ngoài một lượt chạy.
     console.error('[essay-ai uploads-ttl] đánh dấu purged_at hỏng:', markError.message)
-    report.failed = rows.length
+    report.failed = rows.length - report.marked
     return json({ report, code: 'MARK_FAILED' }, 500)
   }
 
-  report.marked = rows.length
   return json({ report, code: 'OK' })
 }

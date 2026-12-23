@@ -34,12 +34,15 @@ interface Feedback {
 interface Counts {
   /** Bài tự luận đang chờ giáo viên duyệt. `null` khi cột chưa tồn tại trên DB. */
   pendingEssays: number | null
+  /** Bài tập về nhà đã nộp, còn câu tự luận chưa chấm nên chưa có điểm. */
+  pendingHomeworkEssays: number | null
   pendingFeedbacks: number | null
   uncoveredTheories: number | null
 }
 
 const EMPTY_COUNTS: Counts = {
   pendingEssays: null,
+  pendingHomeworkEssays: null,
   pendingFeedbacks: null,
   uncoveredTheories: null,
 }
@@ -80,12 +83,19 @@ export default function AdminDashboard() {
       // Mỗi truy vấn độc lập: một cái hỏng không được làm trắng cả trang.
       // `head: true` chỉ lấy count, không kéo dòng về client — khác với bản cũ
       // tải toàn bộ `exam_attempts` rồi đếm distinct bằng Set trong browser.
-      const [essayRes, feedbackRes, theoryRes, targetRes, examsRes, feedbackListRes] =
+      const [essayRes, homeworkEssayRes, feedbackRes, theoryRes, targetRes, examsRes, feedbackListRes] =
         await Promise.allSettled([
           supabase
             .from('exam_attempts')
             .select('id', { count: 'exact', head: true })
             .eq('grading_status', 'pending_review'),
+          // Bài tập nộp rồi mà chưa có điểm chỉ xảy ra khi còn câu tự luận chờ chấm
+          // (`submit_homework_attempt`, 20261222).
+          supabase
+            .from('homework_attempts')
+            .select('id', { count: 'exact', head: true })
+            .eq('status', 'submitted')
+            .is('score', null),
           supabase
             .from('question_feedbacks')
             .select('id', { count: 'exact', head: true })
@@ -140,6 +150,7 @@ export default function AdminDashboard() {
 
       setCounts({
         pendingEssays: countOf(essayRes as PromiseSettledResult<{ count: number | null; error: unknown }>),
+        pendingHomeworkEssays: countOf(homeworkEssayRes as PromiseSettledResult<{ count: number | null; error: unknown }>),
         pendingFeedbacks: countOf(feedbackRes as PromiseSettledResult<{ count: number | null; error: unknown }>),
         uncoveredTheories,
       })
@@ -205,10 +216,18 @@ export default function AdminDashboard() {
   const inboxItems: InboxItem[] = [
     {
       id: 'essays',
-      label: 'Bài tự luận chờ duyệt',
+      label: 'Bài thi tự luận chờ duyệt',
       count: counts.pendingEssays,
       href: '/admin/analytics?tab=exams',
       note: counts.pendingEssays === null ? 'Chưa bật chấm tự luận' : 'Học sinh chưa thấy điểm tổng',
+      tone: 'rose',
+    },
+    {
+      id: 'homework-essays',
+      label: 'Bài tập tự luận chờ chấm',
+      count: counts.pendingHomeworkEssays,
+      href: '/admin/homework',
+      note: 'Học sinh đã nộp, chưa có điểm',
       tone: 'rose',
     },
     {

@@ -96,7 +96,7 @@ Bằng chứng:
 - Catalog live đã cho thấy RLS bật nhưng grant/policy core trước hardening còn rộng; chỉ bật RLS không ngăn được direct key/score access nếu policy vẫn allow-all.
 - Migration 20260721 và backfill 20260723 đã live với hậu kiểm 20/20 + 8/8 dòng bằng 0, nhưng các hậu kiểm đó chỉ xác nhận cấu trúc/dữ liệu được liệt kê.
 - Source hiện lấy exam/practice question qua capability attempt, chỉ gửi raw answer và chấm bằng `submit_exam_attempt`/`submit_practice_attempt`; simulation giữ essay có nội dung ở `pending_review` và không release điểm trước policy.
-- Homework hiện lấy bundle/check/submit qua RPC server, không tin grading field từ client và trả feedback/lời giải theo policy assignment; source từ chối `essay` ở practice/homework.
+- Homework hiện lấy bundle/check/submit qua RPC server, không tin grading field từ client và trả feedback/lời giải theo policy assignment; practice từ chối `essay`. Homework nhận `essay` từ `20261222`: bài làm, ảnh và điểm chỉ ghi qua RPC `SECURITY DEFINER` tự kiểm chủ bài/admin; `homework_answer_uploads` không có grant ghi cho `authenticated`; ảnh đọc bằng signed URL ngắn hạn theo policy của `storage.objects`.
 - Migration 20260722 rebuild policy/grant core gồm cả parent trust anchors, bảo vệ direct mutation, owner/link, legacy RPC và key reveal; wrapper submit simulation che điểm khi grading/release policy chưa đạt.
 - Source `POST /api/auth/change-password` đổi mật khẩu bằng session user rồi mới clear `must_change_password` qua service role; trigger của 20260722 từ chối mọi thay đổi client-side của cờ này.
 - 20260722 đã áp, nhưng parent policy/grant **chưa qua postflight live** và **chưa có JWT negative test** chứng minh đường trực tiếp đã bị khóa. Đó là lý do finding này còn mở, không phải vì migration.

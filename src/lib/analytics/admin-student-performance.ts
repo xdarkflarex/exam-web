@@ -1,6 +1,7 @@
 'use client'
 
 import { createClient } from '@/lib/supabase/client'
+import { fetchPendingEssayCounts } from '@/lib/homework/essay-pending'
 
 export type LearningSignal =
   | 'needs_attention'
@@ -84,6 +85,8 @@ export interface HomeworkActivity {
   answeredQuestions: number
   totalQuestions: number
   correctAnswers: number
+  /** Câu tự luận đã làm nhưng chưa chấm: chưa đúng cũng chưa sai. */
+  pendingEssays: number
   score: number | null
   overdue: boolean
   occurredAt: string
@@ -405,6 +408,8 @@ function buildStudentOverviews(input: {
   homeworkAssignments: HomeworkAssignmentRow[]
   homeworkRecipients: HomeworkRecipientRow[]
   homeworkAttempts: HomeworkAttemptRow[]
+  /** Số câu tự luận chờ chấm theo `homework_attempts.id`. */
+  pendingEssaysByAttempt: Map<string, number>
   homeworkAccess: HomeworkDataAccess
 }): StudentPerformanceOverview[] {
   const classMap = new Map(input.classes.map((row) => [row.id, row]))
@@ -466,8 +471,12 @@ function buildStudentOverviews(input: {
       if (!assignment?.deadline || (attempt && completedStatus(attempt.status))) return false
       return new Date(assignment.deadline).getTime() < Date.now()
     }).length
+    // Câu tự luận chờ chấm chưa đúng cũng chưa sai: bỏ khỏi mẫu số.
     const answered = relevantHomeworkRows.reduce(
-      (sum, row) => sum + (row.answered_questions || 0),
+      (sum, row) => sum + Math.max(
+        0,
+        (row.answered_questions || 0) - (input.pendingEssaysByAttempt.get(row.id) || 0),
+      ),
       0,
     )
     const correct = relevantHomeworkRows.reduce(
@@ -585,9 +594,10 @@ export async function fetchStudentPerformanceOverview(): Promise<StudentOverview
   let homeworkAssignments: HomeworkAssignmentRow[] = []
   let homeworkRecipients: HomeworkRecipientRow[] = []
   let homeworkAttempts: HomeworkAttemptRow[] = []
+  let pendingEssaysByAttempt = new Map<string, number>()
 
   if (actor.role === 'admin') {
-    const [assignmentsRes, recipientsRes, homeworkAttemptsRes] = await Promise.all([
+    const [assignmentsRes, recipientsRes, homeworkAttemptsRes, pendingCounts] = await Promise.all([
       supabase
         .from('homework_assignments')
         .select('id, homework_id, title, deadline, status, created_at, homeworks!homework_id(title)'),
@@ -600,6 +610,7 @@ export async function fetchStudentPerformanceOverview(): Promise<StudentOverview
           id, assignment_id, student_id, status, answered_questions,
           total_questions, correct_answers, score, started_at, submitted_at, updated_at
         `),
+      fetchPendingEssayCounts(supabase),
     ])
     const homeworkError = assignmentsRes.error || recipientsRes.error || homeworkAttemptsRes.error
     if (homeworkError) {
@@ -609,6 +620,7 @@ export async function fetchStudentPerformanceOverview(): Promise<StudentOverview
       homeworkAssignments = (assignmentsRes.data || []) as unknown as HomeworkAssignmentRow[]
       homeworkRecipients = (recipientsRes.data || []) as HomeworkRecipientRow[]
       homeworkAttempts = (homeworkAttemptsRes.data || []) as HomeworkAttemptRow[]
+      pendingEssaysByAttempt = pendingCounts
     }
   } else {
     warnings.push('Dữ liệu bài tập hiện chỉ mở cho quản trị viên hệ thống theo RLS.')
@@ -629,6 +641,7 @@ export async function fetchStudentPerformanceOverview(): Promise<StudentOverview
       homeworkAssignments,
       homeworkRecipients,
       homeworkAttempts,
+      pendingEssaysByAttempt,
       homeworkAccess,
     }),
     homeworkAccess,
@@ -848,7 +861,7 @@ async function fetchHomeworkDetail(
     )
   }
 
-  const [recipientResults, attemptsRes] = await Promise.all([
+  const [recipientResults, attemptsRes, pendingEssaysByAttempt] = await Promise.all([
     Promise.all(recipientRequests),
     supabase
       .from('homework_attempts')
@@ -857,6 +870,7 @@ async function fetchHomeworkDetail(
         total_questions, correct_answers, score, started_at, submitted_at, updated_at
       `)
       .eq('student_id', studentId),
+    fetchPendingEssayCounts(supabase, { studentId }),
   ])
   const recipientError = recipientResults.find((result) => result.error)?.error
   if (recipientError || attemptsRes.error) {
@@ -910,6 +924,7 @@ async function fetchHomeworkDetail(
         answeredQuestions: attempt?.answered_questions || 0,
         totalQuestions: attempt?.total_questions || 0,
         correctAnswers: attempt?.correct_answers || 0,
+        pendingEssays: (attempt && pendingEssaysByAttempt.get(attempt.id)) || 0,
         score: nullableNumber(attempt?.score),
         overdue: Boolean(
           assignment.deadline

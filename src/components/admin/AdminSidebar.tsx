@@ -24,6 +24,7 @@ const childRoutes = menuGroups
 
 const BADGE_TEXT: Record<keyof AdminInbox, string> = {
   essays: 'bài chờ duyệt',
+  homeworkEssays: 'bài tập chờ chấm',
   feedbacks: 'góp ý chưa xem',
   enrollments: 'đơn mới',
 }

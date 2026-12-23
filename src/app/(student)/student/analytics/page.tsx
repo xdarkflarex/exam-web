@@ -126,7 +126,8 @@ export default function StudentAnalyticsPage() {
 
   // Ba giá trị dưới đây phân biệt "chưa có" với "bằng 0". `percent()` trong
   // student-capability trả 0 cho cả hai trường hợp, nên phải kiểm mẫu số ở đây.
-  const accuracy = summary.totals.answered > 0 ? summary.totals.accuracy : null
+  const accuracy = summary.totals.judged > 0 ? summary.totals.accuracy : null
+  const noAccuracyNote = summary.totals.answered > 0 ? 'Bài làm đang chờ chấm' : 'Chưa trả lời câu nào'
   const completion = summary.totals.assigned > 0 ? summary.totals.completionRate : null
 
   return (
@@ -147,14 +148,14 @@ export default function StudentAnalyticsPage() {
                 caption="đúng"
                 ariaLabel={
                   accuracy === null
-                    ? 'Chưa trả lời câu nào nên chưa tính được độ chính xác'
-                    : `Độ chính xác ${accuracy}%, trên ${summary.totals.answered} câu đã trả lời`
+                    ? 'Chưa có câu nào được chấm nên chưa tính được độ chính xác'
+                    : `Độ chính xác ${accuracy}%, trên ${summary.totals.judged} câu đã trả lời`
                 }
               />
               <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                 {accuracy === null
-                  ? 'Chưa có câu trả lời'
-                  : `${summary.totals.correct}/${summary.totals.answered} câu đúng`}
+                  ? noAccuracyNote
+                  : `${summary.totals.correct}/${summary.totals.judged} câu đúng`}
               </p>
             </div>
 
@@ -224,7 +225,7 @@ export default function StudentAnalyticsPage() {
           icon={Target}
           label="Độ chính xác"
           value={accuracy === null ? '—' : `${accuracy}%`}
-          note={accuracy === null ? 'Chưa trả lời câu nào' : `${summary.totals.correct}/${summary.totals.answered} câu đúng`}
+          note={accuracy === null ? noAccuracyNote : `${summary.totals.correct}/${summary.totals.judged} câu đúng`}
           rail="#10b981"
         />
         <MetricCard

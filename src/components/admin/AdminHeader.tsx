@@ -22,7 +22,7 @@ function initial(name: string): string {
 export default function AdminHeader({ title, subtitle, actions }: AdminHeaderProps) {
   const identity = useAdminIdentity()
   const inbox = useAdminInbox()
-  const waiting = (inbox.essays ?? 0) + (inbox.feedbacks ?? 0) + (inbox.enrollments ?? 0)
+  const waiting = (inbox.essays ?? 0) + (inbox.homeworkEssays ?? 0) + (inbox.feedbacks ?? 0) + (inbox.enrollments ?? 0)
 
   return (
     // `-mt-14` trên điện thoại: `admin/layout.tsx` chừa sẵn 56px cho nút menu nổi.

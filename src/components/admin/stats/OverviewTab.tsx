@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, BookOpenCheck, FileWarning, ListChecks, MoonStar, PenLine, type LucideIcon } from 'lucide-react'
+import { ArrowRight, BookOpenCheck, ClipboardList, FileWarning, ListChecks, MoonStar, PenLine, type LucideIcon } from 'lucide-react'
 import MathContent from '@/components/MathContent'
 import PulseChart from '@/components/fragma/PulseChart'
 import {
@@ -41,6 +41,16 @@ function focusItems(view: StatsView): FocusItem[] {
       title: `${view.pending.length} bài chờ duyệt tự luận`,
       detail: essays > 0 ? `${essays} câu, học sinh chưa thấy điểm tổng` : 'Học sinh chưa thấy điểm tổng',
       action: { label: 'Duyệt bài', tab: 'exams' },
+    })
+  }
+  const homework = (view.homework ?? []).reduce((sum, row) => sum + row.awaitingGrading, 0)
+  if (homework > 0) {
+    items.push({
+      key: 'homework',
+      icon: ClipboardList,
+      title: `${homework} bài tập tự luận chờ chấm`,
+      detail: 'Học sinh đã nộp, chưa có điểm',
+      action: { label: 'Chấm bài tập', tab: 'homework' },
     })
   }
   const support = view.studentRows.filter((row) => row.standing === 'needs_support')
@@ -84,7 +94,7 @@ function focusItems(view: StatsView): FocusItem[] {
       action: { label: 'Xem danh sách', tab: 'students' },
     })
   }
-  return items.slice(0, 4)
+  return items.slice(0, 5)
 }
 
 export default function OverviewTab({ view, onTab }: { view: StatsView; onTab: (tab: StatsTab) => void }) {

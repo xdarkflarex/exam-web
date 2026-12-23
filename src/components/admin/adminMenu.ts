@@ -45,7 +45,7 @@ export interface AdminMenuItem {
   /** Route con của một mục khác: chỉ sáng khi khớp chính xác tiền tố của chính nó. */
   child?: boolean
   /** Số việc chờ hiện cạnh nhãn, lấy từ `useAdminInbox`. */
-  badge?: 'essays' | 'feedbacks' | 'enrollments'
+  badge?: 'essays' | 'homeworkEssays' | 'feedbacks' | 'enrollments'
   /** Từ khác thầy có thể gõ để tìm trang này trong bảng lệnh. */
   keywords?: string
 }
@@ -76,7 +76,7 @@ export const menuGroups: AdminMenuGroup[] = [
       { label: 'Câu hỏi', href: '/admin/questions', icon: HelpCircle, keywords: 'ngân hàng câu hỏi' },
       { label: 'Gom nguồn câu hỏi', href: '/admin/questions/sources', icon: FolderInput, child: true },
       { label: 'Rà soát bằng AI', href: '/admin/questions/audit', icon: ScanSearch, child: true },
-      { label: 'Bài tập về nhà', href: '/admin/homework', icon: ClipboardList, keywords: 'btvn giao bài' },
+      { label: 'Bài tập về nhà', href: '/admin/homework', icon: ClipboardList, badge: 'homeworkEssays', keywords: 'btvn giao bài' },
       { label: 'Lý thuyết', href: '/admin/theories', icon: BookOpen, keywords: 'kiến thức bài học' },
       { label: 'Liên kết tri thức', href: '/admin/knowledge-links', icon: Link2 },
     ],

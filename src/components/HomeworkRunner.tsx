@@ -1,16 +1,23 @@
 'use client'
 
-import React, { useState, useMemo, useCallback } from 'react'
+import React, { useState, useMemo, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import {
-  CheckCircle2, XCircle, ArrowRight, ArrowLeft, Loader2,
+  CheckCircle2, XCircle, ArrowRight, ArrowLeft, Loader2, AlertTriangle,
   ClipboardList, Lightbulb, Trophy, LogOut
 } from 'lucide-react'
 import MathContent, { MathProvider } from './MathContent'
 import QuestionImage from './QuestionImage'
 import { SolutionPanel } from './result/SolutionContent'
 import { solutionImageUrls } from '@/lib/attempts/attemptView'
+import HomeworkEssayEditor, { type HomeworkEssayEditorHandle } from './homework/HomeworkEssayEditor'
+import HomeworkEssayReview from './homework/HomeworkEssayReview'
+import {
+  describeHomeworkEssayError,
+  formatPoints,
+  type HomeworkEssayGradingStatus
+} from '@/lib/homework/essay'
 
 // ============================================================
 // Types
@@ -25,8 +32,10 @@ export interface HomeworkAnswerOption {
 export interface HomeworkQuestion {
   id: string
   content: string
-  question_type: 'multiple_choice' | 'true_false' | 'short_answer'
+  question_type: 'multiple_choice' | 'true_false' | 'short_answer' | 'essay'
   order_index: number
+  /** Điểm tối đa của câu trong bài này (20261222). Payload cũ không có. */
+  max_score?: number | null
   /** Câu thuộc đoạn luyện hay đoạn kiểm tra cuối bài. Thiếu = đoạn luyện. */
   phase?: 'practice' | 'test'
   explanation?: string | null
@@ -44,6 +53,10 @@ export interface SavedHomeworkAnswer {
   textAnswer?: string | null
   isCorrect?: boolean | null
   shownFeedback?: boolean
+  /** Ba trường dưới chỉ có ở câu tự luận, và chỉ có giá trị sau khi giáo viên chấm. */
+  gradingStatus?: HomeworkEssayGradingStatus | null
+  score?: number | null
+  teacherFeedback?: string | null
 }
 
 interface HomeworkRunnerProps {
@@ -53,6 +66,9 @@ interface HomeworkRunnerProps {
   sessionSize: number
   initialAnswers: Record<string, SavedHomeworkAnswer>
   initialSessionIndex: number
+  /** Khác `in_progress` thì bài đã khoá: chỉ xem lại. */
+  attemptStatus: string
+  attemptScore: number | null
 }
 
 interface HomeworkCheckResult {
@@ -89,7 +105,8 @@ function isAnswered(q: HomeworkQuestion, ans?: SavedHomeworkAnswer): boolean {
 // Component
 // ============================================================
 export default function HomeworkRunner({
-  attemptId, examTitle, questions, sessionSize, initialAnswers, initialSessionIndex
+  attemptId, examTitle, questions, sessionSize, initialAnswers, initialSessionIndex,
+  attemptStatus, attemptScore
 }: HomeworkRunnerProps) {
   const router = useRouter()
   const supabase = createClient()
@@ -121,8 +138,10 @@ export default function HomeworkRunner({
     () => sessions.findIndex(session => session.some(question => question.phase === 'test')),
     [sessions]
   )
+  const locked = attemptStatus !== 'in_progress'
+  // Xem lại bài đã nộp thì đọc từ câu đầu; đang làm dở thì về đúng phần đang làm.
   const [sessionIndex, setSessionIndex] = useState(
-    Math.min(initialSessionIndex, Math.max(0, totalSessions - 1))
+    locked ? 0 : Math.min(initialSessionIndex, Math.max(0, totalSessions - 1))
   )
   const currentSession = useMemo(
     () => sessions[sessionIndex] || [],
@@ -134,9 +153,13 @@ export default function HomeworkRunner({
   const [saving, setSaving] = useState(false)
   const [showSessionDone, setShowSessionDone] = useState(false)
   const [exiting, setExiting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const essayRef = useRef<HomeworkEssayEditorHandle | null>(null)
 
   const currentQuestion = currentSession[questionPtr]
   const currentAns = currentQuestion ? answers[currentQuestion.id] : undefined
+  const isEssay = currentQuestion?.question_type === 'essay'
+  /** Ở câu tự luận: đã có chữ hoặc ảnh được lưu, KHÔNG có nghĩa là câu đã khoá. */
   const revealed = !!currentAns?.shownFeedback
   const feedbackReleased = revealed && typeof currentAns?.isCorrect === 'boolean'
   const currentSolutionImages = currentQuestion ? solutionImageUrls(currentQuestion) : []
@@ -144,6 +167,24 @@ export default function HomeworkRunner({
   // Số câu đã trả lời toàn bài
   const answeredCount = useMemo(
     () => questionData.filter(q => answers[q.id]?.shownFeedback).length,
+    [questionData, answers]
+  )
+
+  /** Câu chưa làm, kèm vị trí để nhảy tới. Chỉ tự luận bỏ qua được nên thường rỗng. */
+  const missing = useMemo(() => {
+    const out: Array<{ session: number; pointer: number; number: number }> = []
+    let number = 0
+    sessions.forEach((session, sessionPosition) => {
+      session.forEach((question, pointer) => {
+        number++
+        if (!answers[question.id]?.shownFeedback) out.push({ session: sessionPosition, pointer, number })
+      })
+    })
+    return out
+  }, [sessions, answers])
+  const hasEssay = useMemo(() => questionData.some(q => q.question_type === 'essay'), [questionData])
+  const pendingEssays = useMemo(
+    () => questionData.filter(q => answers[q.id]?.gradingStatus === 'pending').length,
     [questionData, answers]
   )
 
@@ -227,7 +268,39 @@ export default function HomeworkRunner({
   }, [currentQuestion, answers, saving, attemptId, supabase])
 
   // -------- Điều hướng --------
-  const handleNext = () => {
+  /** Câu tự luận giữ chữ chưa lưu: chưa lưu được thì ở lại câu, ô soạn đã báo lỗi. */
+  const flushEssay = async () => (essayRef.current ? essayRef.current.flush() : true)
+
+  const handleEssaySaved = (questionId: string, answered: boolean, text: string) => {
+    setAnswers(prev => ({
+      ...prev,
+      [questionId]: { ...prev[questionId], textAnswer: text, shownFeedback: answered }
+    }))
+  }
+
+  const handlePrevious = async () => {
+    if (saving) return
+    setSaving(true)
+    const ok = await flushEssay()
+    setSaving(false)
+    if (ok) setQuestionPtr(p => Math.max(0, p - 1))
+  }
+
+  const jumpTo = (target: { session: number; pointer: number }) => {
+    setSubmitError(null)
+    setSessionIndex(target.session)
+    setQuestionPtr(target.pointer)
+    setShowSessionDone(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleNext = async () => {
+    if (saving) return
+    setSaving(true)
+    const ok = await flushEssay()
+    setSaving(false)
+    if (!ok) return
+    window.scrollTo({ top: 0, behavior: 'smooth' })
     if (questionPtr < currentSession.length - 1) {
       setQuestionPtr(p => p + 1)
     } else {
@@ -237,10 +310,12 @@ export default function HomeworkRunner({
 
   const handleNextSession = async () => {
     const nextIdx = sessionIndex + 1
-    await supabase
-      .from('homework_attempts')
-      .update({ current_session_index: nextIdx })
-      .eq('id', attemptId)
+    if (!locked) {
+      await supabase
+        .from('homework_attempts')
+        .update({ current_session_index: nextIdx })
+        .eq('id', attemptId)
+    }
     setSessionIndex(nextIdx)
     setQuestionPtr(0)
     setShowSessionDone(false)
@@ -249,23 +324,36 @@ export default function HomeworkRunner({
 
   const handleExit = async () => {
     setExiting(true)
+    if (!(await flushEssay())) {
+      setExiting(false)
+      return
+    }
     // Lưu session hiện tại để lần sau quay lại đúng chỗ
-    await supabase
-      .from('homework_attempts')
-      .update({ current_session_index: sessionIndex })
-      .eq('id', attemptId)
+    if (!locked) {
+      await supabase
+        .from('homework_attempts')
+        .update({ current_session_index: sessionIndex })
+        .eq('id', attemptId)
+    }
     router.push('/student/homework')
   }
 
   const handleFinishHomework = async () => {
     if (exiting) return
+    if (locked) {
+      router.push('/student/homework')
+      return
+    }
     setExiting(true)
+    setSubmitError(null)
     const { error } = await supabase.rpc('submit_homework_attempt', {
       p_attempt_id: attemptId
     })
 
     if (error) {
       console.error('Nộp bài tập lỗi:', error)
+      const known = describeHomeworkEssayError(error.message)
+      setSubmitError(known.code === 'UNKNOWN' ? 'Chưa nộp được. Kiểm tra kết nối rồi thử lại.' : known.message)
       setExiting(false)
       return
     }
@@ -280,11 +368,13 @@ export default function HomeworkRunner({
   const sessionStats = useMemo(() => {
     let correct = 0
     let released = 0
+    let recorded = 0
     for (const q of currentSession) {
+      if (answers[q.id]?.shownFeedback) recorded++
       if (typeof answers[q.id]?.isCorrect === 'boolean') released++
       if (answers[q.id]?.isCorrect === true) correct++
     }
-    return { correct, released, total: currentSession.length }
+    return { correct, released, recorded }
   }, [currentSession, answers])
 
   if (questionData.length === 0) {
@@ -309,7 +399,7 @@ export default function HomeworkRunner({
 
   return (
     <MathProvider>
-      <div className="min-h-screen bg-slate-100 dark:bg-slate-900 pb-10">
+      <div className="min-h-screen bg-slate-100 dark:bg-slate-900 pb-28 sm:pb-10">
         {/* Header */}
         <div className="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 px-4 sm:px-6 py-3">
           <div className="max-w-3xl mx-auto flex items-center justify-between gap-4">
@@ -319,9 +409,15 @@ export default function HomeworkRunner({
                 {examTitle}
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                {sessionLabel} · Đã làm {answeredCount}/{questionData.length} câu
+                {sessionLabel} · {locked ? 'Đã nộp' : 'Đã làm'} {answeredCount}/{questionData.length} câu
+                {locked && attemptScore !== null && (
+                  <span className="font-semibold text-emerald-700 dark:text-emerald-300"> · Điểm {formatPoints(attemptScore)}/10</span>
+                )}
+                {locked && attemptScore === null && pendingEssays > 0 && (
+                  <span className="font-semibold text-amber-700 dark:text-amber-300"> · Chờ chấm {pendingEssays} câu tự luận</span>
+                )}
               </p>
-              {isTestSession && (
+              {isTestSession && !locked && (
                 <p className="text-xs font-medium text-amber-600 dark:text-amber-400">
                   Phần này tính điểm, không hiện đáp án khi đang làm.
                 </p>
@@ -330,10 +426,11 @@ export default function HomeworkRunner({
             <button
               onClick={handleExit}
               disabled={exiting}
+              aria-label={locked ? 'Thoát' : 'Lưu và thoát'}
               className="flex-shrink-0 flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               {exiting ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
-              <span className="hidden sm:inline">Lưu & thoát</span>
+              <span className="hidden sm:inline">{locked ? 'Thoát' : 'Lưu & thoát'}</span>
             </button>
           </div>
           {/* Progress bar trong session */}
@@ -355,27 +452,62 @@ export default function HomeworkRunner({
                 <Trophy className="w-8 h-8 text-teal-600 dark:text-teal-400" />
               </div>
               <h2 className="text-xl font-bold text-slate-800 dark:text-white mb-1">
-                {isTestSession ? 'Hoàn thành bài kiểm tra' : `Hoàn thành phần ${sessionIndex + 1}/${totalSessions}`}
+                {locked
+                  ? isLastSession ? 'Đã xem hết bài' : `Hết phần ${sessionIndex + 1}/${totalSessions}`
+                  : missing.some(item => item.session === sessionIndex)
+                    ? `Đã tới cuối ${isTestSession ? 'bài kiểm tra' : `phần ${sessionIndex + 1}/${totalSessions}`}`
+                    : isTestSession ? 'Hoàn thành bài kiểm tra' : `Hoàn thành phần ${sessionIndex + 1}/${totalSessions}`}
               </h2>
               <p className="text-slate-500 dark:text-slate-400 mb-6">
                 {isTestSession
-                  ? `Đã ghi nhận ${sessionStats.total} câu. Điểm được chấm khi nộp bài.`
+                  ? `Đã ghi nhận ${sessionStats.recorded} câu. Điểm được chấm khi nộp bài.`
                   : sessionStats.released > 0
                     ? `Đúng ${sessionStats.correct}/${sessionStats.released} câu đã công bố kết quả.`
-                    : `Đã ghi nhận ${sessionStats.total} câu trong phần này.`}
+                    : `Đã ghi nhận ${sessionStats.recorded} câu trong phần này.`}
               </p>
               {isLastSession ? (
-                <div className="space-y-3">
-                  <p className="text-teal-600 dark:text-teal-400 font-medium">
-                    Bạn đã hoàn thành toàn bộ bài tập!
-                  </p>
+                <div className="space-y-4">
+                  {locked ? null : missing.length > 0 ? (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-left dark:border-amber-900 dark:bg-amber-950/30">
+                      <p className="flex items-center gap-2 font-medium text-amber-800 dark:text-amber-200">
+                        <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />
+                        Còn {missing.length} câu chưa làm nên chưa nộp được
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {missing.map(item => (
+                          <button
+                            key={item.number}
+                            type="button"
+                            onClick={() => jumpTo(item)}
+                            className="min-h-11 rounded-lg border border-amber-300 bg-white px-4 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-800 dark:bg-slate-800 dark:text-amber-100 dark:hover:bg-slate-700"
+                          >
+                            Câu {item.number}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="font-medium text-teal-700 dark:text-teal-300">
+                      Bạn đã làm đủ {questionData.length} câu.
+                    </p>
+                  )}
+                  {!locked && hasEssay && (
+                    <p className="text-sm text-slate-600 dark:text-slate-300">
+                      Nộp xong thì không sửa được nữa. Giáo viên chấm phần tự luận rồi điểm và nhận xét hiện ở bài này.
+                    </p>
+                  )}
+                  {submitError && (
+                    <p role="alert" className="flex items-center justify-center gap-2 text-sm font-medium text-red-700 dark:text-red-300">
+                      <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" /> {submitError}
+                    </p>
+                  )}
                   <button
                     onClick={handleFinishHomework}
-                    disabled={exiting}
-                    className="w-full sm:w-auto px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-medium transition-colors inline-flex items-center justify-center gap-2"
+                    disabled={exiting || (!locked && missing.length > 0)}
+                    className="w-full sm:w-auto px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-medium transition-colors inline-flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {exiting ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
-                    Về danh sách bài tập
+                    {locked ? 'Về danh sách bài tập' : 'Nộp bài'}
                   </button>
                 </div>
               ) : (
@@ -385,13 +517,15 @@ export default function HomeworkRunner({
                     disabled={exiting}
                     className="px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
                   >
-                    Để dành mai làm tiếp
+                    {locked ? 'Về danh sách bài tập' : 'Để dành mai làm tiếp'}
                   </button>
                   <button
                     onClick={handleNextSession}
                     className="px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-medium transition-colors inline-flex items-center justify-center gap-2"
                   >
-                    {sessionIndex + 1 === testSessionIndex ? 'Vào bài kiểm tra' : 'Làm phần tiếp theo'}
+                    {locked
+                      ? 'Xem phần tiếp theo'
+                      : sessionIndex + 1 === testSessionIndex ? 'Vào bài kiểm tra' : 'Làm phần tiếp theo'}
                     <ArrowRight className="w-5 h-5" />
                   </button>
                 </div>
@@ -407,6 +541,11 @@ export default function HomeworkRunner({
                 <span className="text-xs text-slate-400">
                   {questionPtr + 1}/{currentSession.length} trong phần này
                 </span>
+                {isEssay && (
+                  <span className="ml-auto rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 dark:bg-slate-700 dark:text-slate-300">
+                    Tự luận{typeof currentQuestion.max_score === 'number' && ` · ${formatPoints(currentQuestion.max_score)} điểm`}
+                  </span>
+                )}
               </div>
 
               <MathContent content={currentQuestion.content} className="text-slate-800 dark:text-slate-200 text-base mb-4" />
@@ -506,10 +645,34 @@ export default function HomeworkRunner({
                 </div>
               )}
 
+              {/* Tự luận: đang làm thì soạn, nộp rồi thì xem điểm và lời phê */}
+              {isEssay && !locked && (
+                <HomeworkEssayEditor
+                  key={currentQuestion.id}
+                  ref={essayRef}
+                  attemptId={attemptId}
+                  questionId={currentQuestion.id}
+                  initialText={currentAns?.textAnswer || ''}
+                  onSaved={(answered, text) => handleEssaySaved(currentQuestion.id, answered, text)}
+                />
+              )}
+              {isEssay && locked && (
+                <HomeworkEssayReview
+                  key={currentQuestion.id}
+                  attemptId={attemptId}
+                  questionId={currentQuestion.id}
+                  text={currentAns?.textAnswer ?? null}
+                  gradingStatus={currentAns?.gradingStatus ?? null}
+                  score={currentAns?.score ?? null}
+                  maxScore={currentQuestion.max_score ?? null}
+                  feedback={currentAns?.teacherFeedback ?? null}
+                />
+              )}
+
               {/* Feedback box */}
-              {revealed && (
+              {revealed && (!isEssay || locked) && (
                 <div className="mt-5 space-y-3">
-                  {feedbackReleased ? (
+                  {isEssay ? null : feedbackReleased ? (
                   <div className={`flex items-center gap-2 p-3 rounded-lg font-medium ${
                     currentAns?.isCorrect
                       ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
@@ -540,14 +703,14 @@ export default function HomeworkRunner({
               {/* Actions */}
               <div className="mt-6 flex items-center justify-between gap-3">
                 <button
-                  onClick={() => setQuestionPtr(p => Math.max(0, p - 1))}
-                  disabled={questionPtr === 0}
-                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                  onClick={handlePrevious}
+                  disabled={questionPtr === 0 || saving}
+                  className="flex items-center gap-1.5 whitespace-nowrap px-3 sm:px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
                 >
                   <ArrowLeft className="w-4 h-4" /> Câu trước
                 </button>
 
-                {!revealed ? (
+                {!revealed && !isEssay && !locked ? (
                   <button
                     onClick={handleCheck}
                     disabled={saving || !isAnswered(currentQuestion, currentAns)}
@@ -559,9 +722,12 @@ export default function HomeworkRunner({
                 ) : (
                   <button
                     onClick={handleNext}
-                    className="flex items-center gap-2 px-6 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-medium transition-colors"
+                    disabled={saving}
+                    className="flex items-center gap-2 whitespace-nowrap px-4 sm:px-6 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-medium transition-colors disabled:opacity-60"
                   >
-                    {questionPtr < currentSession.length - 1 ? 'Câu tiếp theo' : 'Kết thúc phần'}
+                    {isEssay && !revealed && !locked
+                      ? 'Bỏ qua, làm sau'
+                      : questionPtr < currentSession.length - 1 ? 'Câu tiếp theo' : 'Kết thúc phần'}
                     <ArrowRight className="w-5 h-5" />
                   </button>
                 )}

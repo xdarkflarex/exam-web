@@ -306,7 +306,7 @@ export default function StudentDetailPage() {
     ).length
     const homeworkOverdue = detail.homeworkActivities.filter((activity) => activity.overdue).length
     const homeworkAnswered = detail.homeworkActivities.reduce(
-      (sum, activity) => sum + activity.answeredQuestions,
+      (sum, activity) => sum + Math.max(0, activity.answeredQuestions - activity.pendingEssays),
       0,
     )
     const homeworkCorrect = detail.homeworkActivities.reduce(
@@ -400,7 +400,7 @@ export default function StudentDetailPage() {
       ? `Điểm thi thử trung bình ${metrics.simulationAverage.toFixed(1)}`
       : null,
     metrics.homeworkAccuracy !== null
-      && detail.homeworkActivities.reduce((sum, item) => sum + item.answeredQuestions, 0) >= 5
+      && detail.homeworkActivities.reduce((sum, item) => sum + item.answeredQuestions - item.pendingEssays, 0) >= 5
       && metrics.homeworkAccuracy < 50
       ? `Độ chính xác bài tập ${metrics.homeworkAccuracy}%`
       : null,
@@ -429,7 +429,11 @@ export default function StudentDetailPage() {
         ? activity.deadline
           ? `Hạn nộp ${formatDate(activity.deadline)}`
           : 'Chưa bắt đầu'
-        : `${activity.answeredQuestions}/${activity.totalQuestions} câu đã làm`,
+        : `${activity.answeredQuestions}/${activity.totalQuestions} câu đã làm${
+            completedStatus(activity.status) && activity.pendingEssays > 0
+              ? ` · ${activity.pendingEssays} câu tự luận chờ chấm`
+              : ''
+          }`,
       score: completedStatus(activity.status) ? activity.score : null,
       status: homeworkStatus(activity),
       href: `/admin/homework/${activity.homeworkId}/results`,

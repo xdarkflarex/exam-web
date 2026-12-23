@@ -757,6 +757,12 @@ export interface HomeworkRow {
   submitted: number
   /** Đã quá hạn mà chưa nộp. */
   overdue: number
+  /**
+   * Đã nộp mà chưa có điểm: còn câu tự luận chờ chấm (`submit_homework_attempt`,
+   * 20261222, để `score` NULL tới khi chấm xong). Không phải điểm 0, nên đứng
+   * ngoài trung vị.
+   */
+  awaitingGrading: number
   medianScore: number | null
   missing: StatsStudent[]
 }
@@ -802,6 +808,7 @@ export function homeworkRows(
       started: new Set(own.map((attempt) => attempt.studentId)).size,
       submitted: submitted.size,
       overdue: deadline !== null && deadline < now ? missing.length : 0,
+      awaitingGrading: done.filter((attempt) => attempt.status === 'submitted' && attempt.score === null).length,
       medianScore: median(
         done.map((attempt) => attempt.score).filter((score): score is number => score !== null)
       ),

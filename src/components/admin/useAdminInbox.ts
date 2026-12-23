@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * Số việc đang chờ: bài tự luận chưa duyệt, góp ý chưa xem, đơn đăng ký mới.
+ * Số việc đang chờ: bài thi và bài tập tự luận chưa chấm, góp ý chưa xem, đơn đăng ký mới.
  *
  * Một bộ nhớ dùng chung cho chuông ở đầu trang và nhãn số ở thanh bên, nên hai
  * nơi không bao giờ nói hai con số khác nhau và không hỏi server hai lần. Hỏi
@@ -17,11 +17,12 @@ import { createClient } from '@/lib/supabase/client'
 
 export interface AdminInbox {
   essays: number | null
+  homeworkEssays: number | null
   feedbacks: number | null
   enrollments: number | null
 }
 
-const EMPTY: AdminInbox = { essays: null, feedbacks: null, enrollments: null }
+const EMPTY: AdminInbox = { essays: null, homeworkEssays: null, feedbacks: null, enrollments: null }
 const FRESH_MS = 60_000
 
 let snapshot: AdminInbox = EMPTY
@@ -38,13 +39,16 @@ function subscribe(listener: () => void) {
 
 async function load(): Promise<void> {
   const supabase = createClient()
-  const [essays, feedbacks, enrollments] = await Promise.all([
+  const [essays, homeworkEssays, feedbacks, enrollments] = await Promise.all([
     supabase.from('exam_attempts').select('id', { count: 'exact', head: true }).eq('grading_status', 'pending_review'),
+    // Nộp rồi mà chưa có điểm = còn câu tự luận chờ chấm (20261222).
+    supabase.from('homework_attempts').select('id', { count: 'exact', head: true }).eq('status', 'submitted').is('score', null),
     supabase.from('question_feedbacks').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
     supabase.from('enrollment_registrations').select('id', { count: 'exact', head: true }).eq('status', 'new'),
   ])
   snapshot = {
     essays: essays.error ? null : essays.count,
+    homeworkEssays: homeworkEssays.error ? null : homeworkEssays.count,
     feedbacks: feedbacks.error ? null : feedbacks.count,
     enrollments: enrollments.error ? null : enrollments.count,
   }

@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { PenLine } from 'lucide-react'
 import { formatScore, type HomeworkRow } from '@/lib/analytics/class-stats'
 import { homeworkColumns } from '@/lib/analytics/class-stats-export'
 import { downloadTable } from '@/lib/export/table-export'
@@ -64,6 +65,15 @@ export default function HomeworkTab({
                     {deadlineText(row, now)}
                     {row.medianScore !== null && ` · trung vị ${formatScore(row.medianScore)}`}
                   </p>
+                  {row.awaitingGrading > 0 && (
+                    <Link
+                      href={`/admin/homework/${row.assignment.homeworkId}/results`}
+                      className="mt-1.5 inline-flex items-center gap-1.5 rounded text-sm font-medium text-[var(--accent)] hover:underline"
+                    >
+                      <PenLine className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      Chấm {row.awaitingGrading} bài tự luận
+                    </Link>
+                  )}
                   {row.missing.length > 0 && (
                     <details className="mt-1.5 text-sm text-[var(--foreground-secondary)]">
                       <summary className="w-fit cursor-pointer rounded font-medium hover:underline">

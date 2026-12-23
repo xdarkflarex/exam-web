@@ -38,6 +38,8 @@ export interface HomeworkCapabilityItem {
   deadline: string | null
   status: string | null
   answered: number
+  /** Câu đã có kết luận đúng/sai: `answered` trừ câu tự luận chờ chấm. */
+  judged: number
   total: number
   correct: number
   completionRate: number
@@ -59,6 +61,8 @@ export interface StudentCapabilitySummary {
     pending: number
     overdue: number
     answered: number
+    /** Mẫu số của `accuracy`. Nhỏ hơn `answered` khi còn câu tự luận chờ chấm. */
+    judged: number
     totalQuestions: number
     correct: number
     completionRate: number
@@ -207,7 +211,7 @@ export async function getStudentCapabilitySummary(studentId: string): Promise<St
   const assignmentIds = assignments.map((row) => row.id)
   const homeworkIds = [...new Set(assignments.map((row) => row.homework_id))]
 
-  const [questionsRes, attemptsRes, targetsRes] = await Promise.all([
+  const [questionsRes, attemptsRes, targetsRes, essaysRes] = await Promise.all([
     homeworkIds.length
       ? supabase.rpc('get_my_homework_question_metadata')
       : Promise.resolve({ data: [] }),
@@ -224,7 +228,15 @@ export async function getStudentCapabilitySummary(studentId: string): Promise<St
           .select('homework_id, theory_id, knowledge_block_id, weight')
           .in('homework_id', homeworkIds)
       : Promise.resolve({ data: [] }),
+    // Lỗi (database chưa có 20261222) thì coi như không có câu nào chờ chấm.
+    assignmentIds.length
+      ? supabase.rpc('get_my_homework_essay_progress')
+      : Promise.resolve({ data: [] }),
   ])
+  const pendingEssays = new Map(
+    ((essaysRes.data || []) as Array<{ assignment_id: string; essay_pending: number }>)
+      .map((row) => [row.assignment_id, row.essay_pending]),
+  )
 
   const questionRows = (questionsRes.data || []) as Array<{
     homework_id: string
@@ -327,8 +339,11 @@ export async function getStudentCapabilitySummary(studentId: string): Promise<St
 
   for (const answer of answers) {
     const isCorrect = answer.is_correct === true
-    const level = questionLevel.get(answer.question_id) || 'OTHER'
-    aggregateStat(levelMap, level, LEVEL_LABELS[level] || level, isCorrect, answer.answered_at)
+    // `null` là "chưa mở đáp án" hoặc "tự luận chờ chấm", không phải "sai".
+    if (answer.is_correct !== null) {
+      const level = questionLevel.get(answer.question_id) || 'OTHER'
+      aggregateStat(levelMap, level, LEVEL_LABELS[level] || level, isCorrect, answer.answered_at)
+    }
 
     const directLinks = linksByQuestion.get(answer.question_id) || []
     const fallbackLinks = targetsByHomework.get(homeworkByAttempt.get(answer.attempt_id) || '') || []
@@ -377,6 +392,7 @@ export async function getStudentCapabilitySummary(studentId: string): Promise<St
     const answerRows = attempt ? answerByAttempt.get(attempt.id) || [] : []
     const answered = attempt?.answered_questions ?? answerRows.length
     const correct = attempt?.correct_answers ?? answerRows.filter((row) => row.is_correct === true).length
+    const judged = Math.max(0, answered - (pendingEssays.get(assignment.id) || 0))
     const total = homeworkQuestions.get(assignment.homework_id)?.size || attempt?.total_questions || 0
     const homework = readTitle(assignment.homeworks, 'Bài tập')
     const done = attempt?.status === 'submitted' || attempt?.status === 'graded'
@@ -387,10 +403,11 @@ export async function getStudentCapabilitySummary(studentId: string): Promise<St
       deadline: assignment.deadline,
       status: attempt?.status || null,
       answered,
+      judged,
       total,
       correct,
       completionRate: percent(answered, total),
-      accuracy: percent(correct, answered),
+      accuracy: percent(correct, judged),
       overdue: Boolean(assignment.deadline && new Date(assignment.deadline).getTime() < now && !done),
     }
   })
@@ -398,6 +415,7 @@ export async function getStudentCapabilitySummary(studentId: string): Promise<St
   const submitted = homeworks.filter((row) => row.status === 'submitted' || row.status === 'graded').length
   const pending = homeworks.length - submitted
   const answered = homeworks.reduce((sum, row) => sum + row.answered, 0)
+  const judged = homeworks.reduce((sum, row) => sum + row.judged, 0)
   const totalQuestions = homeworks.reduce((sum, row) => sum + row.total, 0)
   const correct = homeworks.reduce((sum, row) => sum + row.correct, 0)
   const overdue = homeworks.filter((row) => row.overdue).length
@@ -447,10 +465,11 @@ export async function getStudentCapabilitySummary(studentId: string): Promise<St
       pending,
       overdue,
       answered,
+      judged,
       totalQuestions,
       correct,
       completionRate: percent(submitted, homeworks.length),
-      accuracy: percent(correct, answered),
+      accuracy: percent(correct, judged),
     },
     homeworks,
     levelStats: toCapabilityStats(levelMap),

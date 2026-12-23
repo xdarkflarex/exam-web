@@ -73,6 +73,14 @@ Access tier của học sinh:
   - Điểm: bài **có** câu `test` thì `submit_homework_attempt` chỉ tính điểm trên các câu `test`; bài
     không có thì công thức cũ (toàn bộ câu) giữ nguyên. Học sinh vẫn phải trả lời hết mọi câu mới
     nộp được — đó là chỗ "bắt buộc" của thiết kế.
+- **Câu tự luận** (`20261222_homework_essay.sql`, giáo viên chấm tay):
+  - Học sinh chụp ảnh bài viết tay và/hoặc gõ chữ, sửa được tới lúc nộp; bỏ qua câu rồi quay lại
+    được, nhưng phải đủ câu mới nộp.
+  - Giáo viên thấy "bài tự luận chờ chấm" ở Tổng quan, Thống kê, nhãn số ở thanh bên, `/admin/homework` và trang Kết quả; chấm ở
+    `/admin/homework/[id]/grade/[attemptId]` (ảnh lớn, lời giải mẫu, điểm, nhận xét, sang bài kế).
+  - Trước khi chấm xong, học sinh thấy "Chờ chấm" thay cho điểm. Câu chờ chấm không bị tính là sai
+    ở trang năng lực hay ở thống kê của giáo viên.
+  - Chi tiết: `docs/ESSAY_GRADING.md`, mục "Tự luận trong bài tập về nhà".
 
 ### Kiến thức và động lực học
 
@@ -129,7 +137,7 @@ Thi thử và thi học kì **cùng** `exam_mode`, nên không được suy hồ
 
 ### Pilot tự luận có AI hỗ trợ
 
-- Chỉ hỗ trợ `simulation`; trang tạo đề chặn đề có câu essay khi chọn `practice`. Homework chưa hỗ trợ.
+- Chỉ hỗ trợ `simulation`; trang tạo đề chặn đề có câu essay khi chọn `practice`. Homework có tự luận chấm tay riêng, xem mục Homework ở trên.
 - Admin/teacher tạo câu tại `/admin/questions/essay/new`, gồm đáp án tham chiếu, điểm tối đa và rubric có tổng điểm khớp.
 - Trọng số câu tự luận trong đề là **tổng `max_score` của các tiêu chí rubric**, không phải `questions.essay_max_score`. Lệch quá 0,0001 thì `submit_exam_attempt` raise `ESSAY_RUBRIC_SCORE_MISMATCH`; trang cấu hình điểm chặn từ lúc cấu hình.
 - Học sinh nhập tối đa 20.000 ký tự. Non-empty essay chuyển `pending_review`; blank essay được server chốt 0.

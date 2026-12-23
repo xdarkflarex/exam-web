@@ -311,4 +311,22 @@ test('bài tập về nhà: giao cả lớp lẫn từng em chỉ đếm một l
   assert.equal(row.overdue, 1)
   assert.equal(row.medianScore, 7, 'em ngoài danh sách giao không lọt vào điểm')
   assert.deepEqual(row.missing.map((item) => item.id), ['binh'])
+  assert.equal(row.awaitingGrading, 0)
+})
+
+test('bài tập có câu tự luận chưa chấm: đã nộp, chưa có điểm, không kéo trung vị về 0', () => {
+  const [row] = homeworkRows(
+    [{ id: 'h1', homeworkId: 'hw', title: 'Bài 1', deadline: null, createdAt: null }],
+    [{ assignmentId: 'h1', classId: 'c1', studentId: null }],
+    [
+      { assignmentId: 'h1', studentId: 'an', status: 'submitted', score: null, submittedAt: null },
+      { assignmentId: 'h1', studentId: 'binh', status: 'graded', score: 8, submittedAt: null },
+    ],
+    [student('an'), student('binh'), student('chi')],
+    NOW
+  )
+  assert.equal(row.submitted, 2)
+  assert.equal(row.awaitingGrading, 1)
+  assert.equal(row.medianScore, 8)
+  assert.deepEqual(row.missing.map((item) => item.id), ['chi'])
 })
