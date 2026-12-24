@@ -137,6 +137,11 @@ không ai đăng nhập bằng mật khẩu được.
 5. **Thử ngay** ở cửa sổ ẩn danh: đăng ký một tài khoản thử, đăng nhập bằng mật
    khẩu, đổi mật khẩu trong Cài đặt. Cả ba phải chạy.
 
+**App điện thoại (`exam-web-app-phone`) dùng chung Supabase Auth này.** CAPTCHA đang bật thì
+mọi bản app phải được build với `EXPO_PUBLIC_TURNSTILE_SITE_KEY` = cùng Site key ở bước 1. Bản app
+thiếu biến đó chỉ còn đăng nhập Google. Đổi Site key nghĩa là phải build và phát lại app, nên đừng
+xoá widget cũ trước khi học sinh đã cập nhật.
+
 **Gỡ khẩn cấp:** tắt CAPTCHA ở Supabase (bước 4) là đủ, đăng nhập chạy lại ngay;
 ô kiểm tra vẫn hiện nhưng token bị bỏ qua. Muốn bỏ hẳn ô kiểm tra thì xoá biến ở
 bước 2 rồi deploy lại.
