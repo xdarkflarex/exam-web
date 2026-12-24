@@ -182,6 +182,12 @@ function PrerequisiteChip({
   )
 }
 
+/**
+ * Một bài trong chặng. Bài chưa có bài giảng dùng CHUNG thẻ này, chỉ khác tên bài
+ * không bấm được và nhãn "Chưa có bài giảng" thay cho "Đọc lý thuyết". Bản trước vẽ
+ * chúng thành một dòng chữ trơn; bài giảng mới có ở các chương đầu, nên nửa sau của
+ * mỗi lớp trông như một trang khác.
+ */
 function PathNode({ item, selected, now, onSelect, onJump }: NodeProps) {
   const face = STATUS_FACE[item.mastery]
   const StatusIcon = face.Icon
@@ -235,15 +241,22 @@ function PathNode({ item, selected, now, onSelect, onJump }: NodeProps) {
               `overflow: hidden` để cắt dải màu bên trái, và cái đó cắt luôn phần
               tràn ra ngoài của con — vòng focus vẽ ra ngoài sẽ bị xén mất, tức
               là điều hướng bằng bàn phím không thấy mình đang ở đâu.
+
+              Bài chưa có bài giảng thì tên là chữ thường: nút dẫn vào trang trống
+              tệ hơn không có nút.
             */}
-            <button
-              type="button"
-              onClick={() => onSelect(item)}
-              aria-current={selected ? 'true' : undefined}
-              className="text-left outline-none after:absolute after:inset-0 after:rounded-2xl hover:text-teal-700 focus-visible:after:outline-2 focus-visible:after:outline-teal-700 focus-visible:after:[outline-offset:-3px] focus-visible:after:[outline-style:solid] dark:hover:text-teal-300 dark:focus-visible:after:outline-teal-400"
-            >
-              {item.title}
-            </button>
+            {item.published ? (
+              <button
+                type="button"
+                onClick={() => onSelect(item)}
+                aria-current={selected ? 'true' : undefined}
+                className="text-left outline-none after:absolute after:inset-0 after:rounded-2xl hover:text-teal-700 focus-visible:after:outline-2 focus-visible:after:outline-teal-700 focus-visible:after:[outline-offset:-3px] focus-visible:after:[outline-style:solid] dark:hover:text-teal-300 dark:focus-visible:after:outline-teal-400"
+              >
+                {item.title}
+              </button>
+            ) : (
+              item.title
+            )}
           </h4>
 
           {/* Trạng thái = màu + icon + CHỮ. Chữ luôn có mặt, không phụ thuộc màu. */}
@@ -330,11 +343,18 @@ function PathNode({ item, selected, now, onSelect, onJump }: NodeProps) {
         )}
       </div>
 
-      {(chips.length > 0 || item.openAssignments > 0 || item.assignmentCount === 0) && (
+      {(chips.length > 0 || item.openAssignments > 0 || item.assignmentCount === 0 || !item.published) && (
         <div className="mt-3 flex flex-wrap items-center gap-2 pl-11">
           {chips.map((prerequisite) => (
             <PrerequisiteChip key={prerequisite.id} prerequisite={prerequisite} onJump={onJump} />
           ))}
+
+          {!item.published && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-dashed border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-500 dark:border-slate-600 dark:text-slate-400">
+              <BookOpen className="h-3 w-3" aria-hidden="true" />
+              Chưa có bài giảng
+            </span>
+          )}
 
           {item.openAssignments > 0 && item.nextAssignmentId ? (
             <Link
@@ -344,7 +364,7 @@ function PathNode({ item, selected, now, onSelect, onJump }: NodeProps) {
               Làm bài
               <ArrowRight className="h-3 w-3" aria-hidden="true" />
             </Link>
-          ) : (
+          ) : item.published && (
             /*
               Trạng thái rỗng (mục 3.3): CTA là "Đọc lý thuyết", và không có 0% ở
               đâu cả. Đây là nhãn của chính lớp phủ bấm được nên `pointer-events-none`
@@ -357,41 +377,6 @@ function PathNode({ item, selected, now, onSelect, onJump }: NodeProps) {
           )}
         </div>
       )}
-    </article>
-  )
-}
-
-/**
- * Bài có trong sách nhưng chưa có bài giảng.
- *
- * Một dòng gọn, không bấm được: nút dẫn vào trang trống thì tệ hơn không có nút. Bài
- * tập được giao và kết quả đã có thì vẫn phải hiện, vì câu hỏi trong bài tập gắn vào
- * bài SGK bất kể bài đó đã có bài giảng hay chưa.
- */
-function OutlineNode({ item }: { item: SkillTreeItem }) {
-  const face = STATUS_FACE[item.mastery]
-  return (
-    <article className={`py-2 pr-4 ${item.matched ? '' : 'opacity-40'}`}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <h4 className="text-sm font-medium text-slate-600 dark:text-slate-300">{item.title}</h4>
-        <span className="text-xs text-slate-500 dark:text-slate-400">Chưa có bài giảng</span>
-        {item.mastery !== 'no_data' && (
-          <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold ${face.chip}`}>
-            <face.Icon className="h-3 w-3" aria-hidden="true" />
-            {getMasteryStatusLabel(item.mastery)}
-            {item.accuracy !== null && `, đúng ${item.accuracy}%`}
-          </span>
-        )}
-        {item.openAssignments > 0 && item.nextAssignmentId && (
-          <Link
-            href={`/homework/prepare/${item.nextAssignmentId}`}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline dark:text-teal-300"
-          >
-            Làm bài tập
-            <ArrowRight className="h-3 w-3" aria-hidden="true" />
-          </Link>
-        )}
-      </div>
     </article>
   )
 }
@@ -571,21 +556,15 @@ export default function LearningPath({ items, selectedId, filtering = false, now
                   >
                     <span
                       aria-hidden="true"
-                      className={`absolute -left-8 h-4 w-4 rounded-full border-[3px] bg-[var(--background)] ${
-                        item.published ? 'top-5' : 'top-2.5'
-                      } ${STATUS_FACE[item.mastery].dot} ${item.matched ? '' : 'opacity-40'}`}
+                      className={`absolute -left-8 top-5 h-4 w-4 rounded-full border-[3px] bg-[var(--background)] ${STATUS_FACE[item.mastery].dot} ${item.matched ? '' : 'opacity-40'}`}
                     />
-                    {item.published ? (
-                      <PathNode
-                        item={item}
-                        selected={selectedId === item.id}
-                        now={now}
-                        onSelect={onSelect}
-                        onJump={onJump}
-                      />
-                    ) : (
-                      <OutlineNode item={item} />
-                    )}
+                    <PathNode
+                      item={item}
+                      selected={selectedId === item.id}
+                      now={now}
+                      onSelect={onSelect}
+                      onJump={onJump}
+                    />
                   </li>
                 ))}
               </ol>

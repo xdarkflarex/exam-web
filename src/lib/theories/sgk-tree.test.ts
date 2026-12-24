@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { findTheoryForLesson, lessonTitleKey, sgkLessonLabels, type SgkTreeRow } from './sgk-tree.ts'
+import { findTheoryForLesson, lessonTitleKey, sgkCategoryOfDir, sgkLessonLabels, type SgkTreeRow } from './sgk-tree.ts'
 
 const row = (theory_id: string, section_id: string, section_name: string, title: string) =>
   ({ theory_id, section_id, section_name, title }) as SgkTreeRow
@@ -40,4 +40,13 @@ test('tìm bài: đúng chương trước, rồi tới bài duy nhất trong l�
   assert.equal(find('c4', 'Hệ thống hoá và bài tập cuối chương'), 'cuoi-4')
   assert.equal(find('c1', 'HỆ THỐNG HÓA VÀ BÀI TẬP CUỐI CHƯƠNG'), undefined)
   assert.equal(find('c1', 'DÃY SỐ'), undefined)
+})
+
+test('thư mục chương trong kho LaTeX suy ra id chương', () => {
+  assert.equal(sgkCategoryOfDir('lop10/chuong01-menh-de-va-tap-hop'), 'sgk-l10-c01')
+  assert.equal(sgkCategoryOfDir('lop12/chuong03-thong-ke'), 'sgk-l12-c03')
+  assert.equal(sgkCategoryOfDir('lop12/chuong04-nguyen-ham-va-tich-phan'), 'sgk-l12-c04')
+  assert.equal(sgkCategoryOfDir('lop12/phu-luc-kien-thuc-nen'), 'sgk-l12-pl')
+  assert.equal(sgkCategoryOfDir('lop12/nhap'), null)
+  assert.equal(sgkCategoryOfDir('chuong04-nguyen-ham'), null)
 })

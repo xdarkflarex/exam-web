@@ -39,7 +39,7 @@ const TEX_ROOT = process.env.TEX_ROOT || 'D:/ToanTHPT/LATEX/HethongtrithucToanTH
 const WRITE = process.argv.includes('--ghi')
 
 const { parseTexFile } = await import(`file:///${APP}/src/lib/theories/latex-parser.ts`)
-const { findTheoryForLesson } = await import(`file:///${APP}/src/lib/theories/sgk-tree.ts`)
+const { findTheoryForLesson, sgkCategoryOfDir } = await import(`file:///${APP}/src/lib/theories/sgk-tree.ts`)
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL
 const key = process.env.SUPABASE_SERVICE_KEY
@@ -58,20 +58,6 @@ async function rest(path, init) {
   return text ? JSON.parse(text) : null
 }
 
-/* Thư mục chương trong kho LaTeX -> id `categories` đã có sẵn trên database.
-   Bảng này là chỗ DUY NHẤT nối hai thế giới; sai một dòng ở đây là bài rơi vào
-   nhầm chương mà không có lỗi nào bắn ra. */
-const CATEGORY_BY_DIR = {
-  'lop10/chuong01-menh-de-va-tap-hop': 'sgk-l10-c01',
-  'lop10/chuong02-bat-phuong-trinh-va-he-bat-phuong-trinh-bac-nhat-hai-an': 'sgk-l10-c02',
-  'lop11/chuong01-ham-so-luong-giac-va-phuong-trinh-luong-giac': 'sgk-l11-c01',
-  'lop11/chuong02-day-so-cap-so-cong-va-cap-so-nhan': 'sgk-l11-c02',
-  'lop12/chuong01-ung-dung-dao-ham': 'sgk-l12-c01',
-  'lop12/chuong02-vecto-va-he-truc-toa-do': 'sgk-l12-c02',
-  'lop12/chuong03-thong-ke': 'sgk-l12-c03',
-  'lop12/phu-luc-kien-thuc-nen': 'sgk-l12-pl',
-}
-
 /** Đọc danh sách `\input{chapters/...}` theo đúng thứ tự trong một file chính. */
 function readMainFile(name) {
   const p = join(TEX_ROOT, name)
@@ -85,8 +71,8 @@ function readMainFile(name) {
 
 function relToCategory(rel) {
   const dir = rel.slice(0, rel.lastIndexOf('/'))
-  const cat = CATEGORY_BY_DIR[dir]
-  if (!cat) throw new Error(`Chưa ánh xạ thư mục "${dir}" sang chương nào. Bổ sung vào CATEGORY_BY_DIR.`)
+  const cat = sgkCategoryOfDir(dir)
+  if (!cat) throw new Error(`Thư mục "${dir}" không theo dạng lopNN/chuongMM-... nên không biết thuộc chương nào.`)
   return cat
 }
 
@@ -125,6 +111,9 @@ for (const l of lessons) {
 // ---------------------------------------------------------------------------
 const categories = await rest('categories?select=id,topic_id')
 const topicByCategory = new Map(categories.map(c => [c.id, c.topic_id]))
+for (const l of lessons) {
+  if (!topicByCategory.has(l.categoryId)) throw new Error(`${l.rel}: chương ${l.categoryId} không có trong cây SGK.`)
+}
 const sections = await rest('sections?select=id,category_id,name,order_index')
 const theories = await rest('theories?select=id,section_id,title,is_published')
 const positionBySection = new Map(

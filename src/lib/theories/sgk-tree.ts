@@ -81,6 +81,17 @@ export function lessonTitleKey(title: string): string {
   return key
 }
 
+/**
+ * Thư mục chương trong kho LaTeX -> id `categories`:
+ * "lop12/chuong04-nguyen-ham-va-tich-phan" -> "sgk-l12-c04". Chỉ đọc số lớp và số
+ * chương, phần tên phía sau đổi thoải mái. `null` khi thư mục không theo quy ước.
+ */
+export function sgkCategoryOfDir(dir: string): string | null {
+  const [, grade, chapter] = dir.match(/^lop(\d{2})\/(?:chuong(\d{2})(?:-|$)|phu-luc)/) ?? []
+  if (!grade) return null
+  return `sgk-l${grade}-${chapter ? `c${chapter}` : 'pl'}`
+}
+
 interface ExistingTheory { id: string; section_id: string; title: string | null }
 interface TreePosition { category_id: string; topic_id: string | null }
 
