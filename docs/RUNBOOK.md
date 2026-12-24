@@ -32,8 +32,8 @@ khi cả bốn đã live.
 | `20261224` cây SGK gắn câu hỏi | đã nạp 2026-12-23 | postflight 7/7 = 0; 4991/4994 câu có bài, 160 liên kết gắn tay còn nguyên; khung, bản đồ, quy tắc, liên kết khớp md5 với máy thử; quyền theo vai trò đã thử trên Primary; code lên site cùng ngày; chưa thử màn hình bằng tài khoản thật; mục 8sexvicies |
 | `20261225` chế độ theo từng lượt làm | đã nạp 2026-12-24 | postflight 7/7 = 0; 66 lượt cũ (40 thi thử, 26 ôn tập) giữ nguyên dấu vân tay; luồng làm bài đã thử theo vai trò trên Primary trong khối tự huỷ; chưa thử màn hình bằng tài khoản thật; mục 8septvicies |
 | `20261226` khoá 5 bảng lưu trữ cũ | đã nạp 2026-12-24 | postflight = 0; không còn bảng `public` nào chưa bật RLS; mục 8octovicies |
-| `20261227` khoá đáp án của khách, quyền theo lớp | **chưa nạp** (viết 2026-12-24) | mục 8novovicies; sau khi nạp: `to_regprocedure('public.claim_guest_result(text, text)')` khác NULL |
-| `20261228` tự luyện theo bài | **chưa nạp** (viết 2026-12-24) | mục 8novovicies; sau khi nạp: `to_regclass('public.lesson_practice_results')` khác NULL |
+| `20261227` khoá đáp án của khách, quyền theo lớp | đã nạp 2026-12-24 | postflight mọi `chan_*` = 0, dấu vân tay lượt làm không đổi; luồng khách → tài khoản thử trên Primary trong giao dịch tự huỷ 9/9; mục 8novovicies; `to_regprocedure('public.claim_guest_result(text, text)')` khác NULL |
+| `20261228` tự luyện theo bài | đã nạp 2026-12-24 | postflight mọi `chan_*` = 0; anon key và bốn nhóm quyền 20/20; mục 8novovicies; `to_regclass('public.lesson_practice_results')` khác NULL |
 | `20261210` đề Công khai / Riêng | đã nạp 2026-12-10 | postflight đạt; phép thử bằng anon key 9/9 (2026-12-11); `to_regprocedure('public.student_can_open_exam(boolean)')` khác NULL. Nạp xong mọi đề là Riêng: mở Công khai ở `/admin/exams` |
 
 ### Cách kiểm, và cái bẫy của từng cách
@@ -1820,7 +1820,15 @@ bảng hay dòng nào, `service_role` giữ nguyên quyền. Độc lập với 
 
 ## 8novovicies. Nạp `20261227` và `20261228` — bốn nhóm quyền, tự luyện theo bài
 
-**CHƯA NẠP.** Bảng bốn nhóm ở `FEATURES.md`, mục Học sinh.
+**ĐÃ NẠP 2026-12-24**, sau một lần diễn tập trọn chuỗi trong giao dịch ROLLBACK trên Primary.
+Bảng bốn nhóm ở `FEATURES.md`, mục Học sinh. Nạp thẳng hai file trong repo qua `DATABASE_URL`
+(driver `pg`), nên `supabase_migrations` **không có dòng** cho hai migration này.
+
+**Thử trên Primary 2026-12-24:** anon key qua PostgREST bị từ chối 42501 ở cả 10 hàm và bảng
+`lesson_practice_results`; tài khoản thường, Đầy đủ, trong lớp, khách đúng quyền và bốc đúng kho
+câu; một bài thật của khách (giao dịch tự huỷ): khách thấy điểm, không thấy đáp án, tài khoản
+thường thấy đủ, nhận bài bằng mã được, sai mã bị chặn.
+**Còn lại:** đăng ký thật từ trang kết quả bằng email và Google (bước 5).
 
 ### Đổi ngay lúc chạy — đọc trước
 
@@ -1843,8 +1851,7 @@ bảng hay dòng nào, `service_role` giữ nguyên quyền. Độc lập với 
 xoá kết quả tự luyện; rollback `20261227` giữ các bài đã chuyển sang tài khoản.
 
 **Đã kiểm 2026-12-24** trên Postgres trong bộ nhớ (PGlite) với hàm lấy từ repo và vai trò
-anon/authenticated: 62/62, gồm nạp, hoàn tác, nạp lại và bốn file kiểm. **Chưa kiểm:**
-PostgREST và đăng nhập thật (bước 4, 5).
+anon/authenticated: 62/62, gồm nạp, hoàn tác, nạp lại và bốn file kiểm.
 
 ### Đo khách thành tài khoản
 

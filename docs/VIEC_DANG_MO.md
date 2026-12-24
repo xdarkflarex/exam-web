@@ -55,10 +55,11 @@ vào một dòng nào, đếm lại theo `RUNBOOK.md` mục 0.
 
 # Phần A — việc đang mở
 
-## A0000. Bốn nhóm quyền, tự luyện, Cây tri thức — chờ nạp `20261227`, `20261228`
+## A0000. Bốn nhóm quyền, tự luyện, Cây tri thức — đã lên site 2026-12-24, chờ thử bằng tài khoản thật
 
-Code và migration viết xong 2026-12-24, thử ở máy đạt. Còn lại: nạp theo RUNBOOK mục
-8novovicies, đưa code lên, thử bằng tài khoản học sinh thật.
+`20261227`, `20261228` đã nạp, code ở `35e6a17`. Còn lại: đăng ký thật từ trang kết quả của
+khách (email và Google), tự luyện một bài, mở Cây tri thức trong một bài tập (RUNBOOK mục
+8novovicies, bước 5).
 
 Cần giáo viên: xếp lớp cho các em gói Đầy đủ đang dạy mà chưa có lớp, và xếp lại một tài
 khoản đang gắn với lớp không còn tồn tại (lớp ma không cho quyền).

@@ -121,7 +121,7 @@ export default async function ExamCatalogPage({
           </h1>
           <p className="chalk-dim mt-3 max-w-2xl">
             {catalog.exams.length > 0
-              ? `${catalog.exams.length} đề công khai, đề mới nhất lên đầu. Có đáp án sau khi nộp.`
+              ? `${catalog.exams.length} đề công khai, đề mới nhất lên đầu. Nộp xong biết ngay câu đúng, câu sai; đáp án và lời giải cần tài khoản miễn phí.`
               : 'Đề công khai sẽ xuất hiện ở đây.'}
           </p>
 
