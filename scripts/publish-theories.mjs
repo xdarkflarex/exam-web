@@ -101,6 +101,95 @@ const DO_KHO = {
   'sgk-l12-pl--phu-luc-a-hinh-hoc-thcs': 2,
   'sgk-l12-pl--phu-luc-b-dai-so-toi-uu-lop10': 3,
   'sgk-l12-pl--phu-luc-c-conic-lop10': 3,
+
+  // ---- Đợt 2026-12-24: 63 bài, chấm theo các dạng bài có trong từng bài ----
+
+  // Lớp 10 chương 3 — hệ thức lượng. Giải tam giác phải tự chọn định lí và có đo đạc thực tế.
+  'sgk-l10-c03--bai05-gia-tri-luong-giac-0-180': 3,
+  'sgk-l10-c03--bai06-he-thuc-luong-trong-tam-giac': 4,
+  'sgk-l10-c03--bai-tap-cuoi-chuong': 5,
+
+  // Lớp 10 chương 4 — vectơ. Phân tích vectơ, tập hợp điểm và tích vô hướng là chỗ khó.
+  'sgk-l10-c04--bai07-cac-khai-niem-mo-dau': 2,
+  'sgk-l10-c04--bai08-tong-va-hieu-cua-hai-vecto': 3,
+  'sgk-l10-c04--bai09-tich-cua-mot-vecto-voi-mot-so': 4,
+  'sgk-l10-c04--bai10-vecto-trong-mat-phang-toa-do': 3,
+  'sgk-l10-c04--bai11-tich-vo-huong-cua-hai-vecto': 4,
+  'sgk-l10-c04--bai-tap-cuoi-chuong': 5,
+
+  // Lớp 10 chương 5 — thống kê mẫu không ghép nhóm, nhẹ hơn mẫu ghép nhóm lớp 12.
+  'sgk-l10-c05--bai12-so-gan-dung-va-sai-so': 2,
+  'sgk-l10-c05--bai13-xu-the-trung-tam': 2,
+  'sgk-l10-c05--bai14-do-phan-tan': 3,
+  'sgk-l10-c05--bai-tap-cuoi-chuong': 3,
+
+  // Lớp 10 chương 6 — hàm số bậc hai: tìm hàm, xét dấu hệ số, tối ưu và mô hình cổng, bóng.
+  'sgk-l10-c06--bai15-ham-so': 3,
+  'sgk-l10-c06--bai16-ham-so-bac-hai': 4,
+  'sgk-l10-c06--bai17-dau-cua-tam-thuc-bac-hai': 3,
+  'sgk-l10-c06--bai18-phuong-trinh-quy-ve-bac-hai': 3,
+  'sgk-l10-c06--bai-tap-cuoi-chuong': 5,
+
+  // Lớp 11 chương 3 — cuối chương có dạng ngược (tìm hai tần số), như chương 3 lớp 12.
+  'sgk-l11-c03--bai08-mau-so-lieu-ghep-nhom': 2,
+  'sgk-l11-c03--bai09-xu-the-trung-tam-ghep-nhom': 3,
+  'sgk-l11-c03--bai-tap-cuoi-chuong': 4,
+
+  // Lớp 11 chương 4 — hình không gian: chứng minh và thiết diện, sai một giao tuyến là hỏng cả bài.
+  'sgk-l11-c04--bai10-duong-thang-va-mat-phang': 4,
+  'sgk-l11-c04--bai11-hai-duong-thang-song-song': 4,
+  'sgk-l11-c04--bai12-duong-thang-song-song-mat-phang': 4,
+  'sgk-l11-c04--bai13-hai-mat-phang-song-song': 4,
+  'sgk-l11-c04--bai14-phep-chieu-song-song': 3,
+  'sgk-l11-c04--bai-tap-cuoi-chuong': 5,
+  'sgk-l11-c04--bai-tap-tu-luan-chuong04': 5,
+  'sgk-l11-c04--bai-tap-tu-luan-chuong04-phan2': 5,
+
+  // Lớp 11 chương 5 — giới hạn: phải nhận đúng dạng vô định rồi mới chọn cách khử.
+  'sgk-l11-c05--bai15-gioi-han-cua-day-so': 4,
+  'sgk-l11-c05--bai16-gioi-han-cua-ham-so': 4,
+  'sgk-l11-c05--bai17-ham-so-lien-tuc': 3,
+  'sgk-l11-c05--bai-tap-cuoi-chuong': 5,
+  'sgk-l11-c05--bai-tap-tu-luan-chuong05': 5,
+
+  // Lớp 11 chương 6 — mũ và lôgarit.
+  'sgk-l11-c06--bai18-luy-thua-voi-so-mu-thuc': 3,
+  'sgk-l11-c06--bai19-logarit': 4,
+  'sgk-l11-c06--bai20-ham-so-mu-va-ham-so-logarit': 3,
+  'sgk-l11-c06--bai21-phuong-trinh-bat-phuong-trinh-mu-logarit': 4,
+  'sgk-l11-c06--bai-tap-cuoi-chuong': 5,
+
+  // Lớp 12 — ôn giới hạn (chấm như bài giới hạn lớp 11), nguyên hàm, tích phân.
+  'sgk-l12-c01--bai04a-on-tap-gioi-han-cach-tinh-lim': 4,
+  'sgk-l12-c04--bai11-nguyen-ham': 3,
+  'sgk-l12-c04--bai12-tich-phan': 4,
+  'sgk-l12-c04--bai13-ung-dung-hinh-hoc-cua-tich-phan': 4,
+  'sgk-l12-c04--bai-tap-cuoi-chuong': 5,
+
+  // Lớp 12 chương 5 — Oxyz. Đường thẳng khó nhất: hai đường cắt, chéo, giao với mặt phẳng.
+  'sgk-l12-c05--bai14-phuong-trinh-mat-phang': 3,
+  'sgk-l12-c05--bai15-phuong-trinh-duong-thang': 4,
+  'sgk-l12-c05--bai16-cong-thuc-tinh-goc': 3,
+  'sgk-l12-c05--bai17-phuong-trinh-mat-cau': 3,
+  'sgk-l12-c05--bai-tap-cuoi-chuong': 5,
+
+  // Lớp 12 chương 6 — xác suất có điều kiện.
+  'sgk-l12-c06--bai18-xac-suat-co-dieu-kien': 3,
+  'sgk-l12-c06--bai19-xac-suat-toan-phan-bayes': 4,
+  'sgk-l12-c06--bai-tap-cuoi-chuong': 5,
+
+  // Phụ lục lớp 12 — tra cứu; 3 cho chủ đề có nhiều công thức dễ lẫn.
+  'sgk-l12-pl--phu-luc-d-dai-so-thcs': 2,
+  'sgk-l12-pl--phu-luc-e-tap-hop-dau-tam-thuc': 2,
+  'sgk-l12-pl--phu-luc-f-vecto-toa-do-phang': 2,
+  'sgk-l12-pl--phu-luc-g-to-hop-xac-suat': 3,
+  'sgk-l12-pl--phu-luc-h-thong-ke': 2,
+  'sgk-l12-pl--phu-luc-i-luong-giac': 3,
+  'sgk-l12-pl--phu-luc-k-day-so-cap-so': 2,
+  'sgk-l12-pl--phu-luc-l-gioi-han-lien-tuc': 3,
+  'sgk-l12-pl--phu-luc-m-mu-logarit': 3,
+  'sgk-l12-pl--phu-luc-n-khong-gian-lop11': 3,
+  'sgk-l12-pl--phu-luc-p-the-tich': 2,
 }
 
 /* Bỏ khung bài SGK chưa soạn (id `outline-*`, migration 20261224): chúng cũng là

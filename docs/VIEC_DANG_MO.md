@@ -55,12 +55,16 @@ vào một dòng nào, đếm lại theo `RUNBOOK.md` mục 0.
 
 # Phần A — việc đang mở
 
-## A000. 63 bài lý thuyết nháp chờ duyệt — đã nhập 2026-12-24
+## A000. Còn 34 bài lý thuyết phải soạn — 92 bài đã xuất bản 2026-12-24
 
-92 bài từ kho LaTeX đã vào database; 29 bài đang xuất bản được cập nhật nội dung, 63 bài là
-nháp. Cần giáo viên: đọc lướt rồi xuất bản ở `/admin/theories`, hoặc
-`npm run theories:publish -- --ghi` để xuất bản cả loạt (script tự bỏ qua 34 khung trống).
+92 bài từ kho LaTeX đã vào database và đều đang xuất bản. 63 bài mới được chấm độ khó theo các
+dạng bài có trong từng bài (bảng `DO_KHO` trong `scripts/publish-theories.mjs`); 29 bài cũ giữ
+nguyên sao. Độ khó chỉ là ghi chú ở `/admin/theories`, sai thì sửa ở trang soạn bài.
 Còn 34 bài phải soạn: lớp 10 có 14, lớp 11 có 16, lớp 12 có 4.
+
+Cần giáo viên: đọc lướt 63 bài mới, vì chúng lên web trước khi có người đọc hết. Muốn ẩn một bài
+thì chuyển về "Bản nháp" ở trang soạn bài. Trạng thái trước khi xuất bản nằm ở
+`.theories-published-2026-12-24T07-19-41-978Z.json` trên máy thầy.
 
 Bản trước khi nhập (bài, mục, khối) nằm ở `.theories-published-truoc-nhap-2026-12-24.json`
 trên máy thầy, không lên git.
