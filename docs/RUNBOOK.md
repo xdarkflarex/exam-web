@@ -34,6 +34,7 @@ khi cả bốn đã live.
 | `20261226` khoá 5 bảng lưu trữ cũ | đã nạp 2026-12-24 | postflight = 0; không còn bảng `public` nào chưa bật RLS; mục 8octovicies |
 | `20261227` khoá đáp án của khách, quyền theo lớp | đã nạp 2026-12-24 | postflight mọi `chan_*` = 0, dấu vân tay lượt làm không đổi; luồng khách → tài khoản thử trên Primary trong giao dịch tự huỷ 9/9; mục 8novovicies; `to_regprocedure('public.claim_guest_result(text, text)')` khác NULL |
 | `20261228` tự luyện theo bài | đã nạp 2026-12-24 | postflight mọi `chan_*` = 0; anon key và bốn nhóm quyền 20/20; mục 8novovicies; `to_regclass('public.lesson_practice_results')` khác NULL |
+| `20261229` học sinh tự xoá tài khoản | **chưa nạp** (viết 2026-12-24) | mục 8tricies; sau khi nạp: `to_regprocedure('public.delete_student_account_data(uuid)')` khác NULL, postflight mọi dòng = 0 |
 | `20261210` đề Công khai / Riêng | đã nạp 2026-12-10 | postflight đạt; phép thử bằng anon key 9/9 (2026-12-11); `to_regprocedure('public.student_can_open_exam(boolean)')` khác NULL. Nạp xong mọi đề là Riêng: mở Công khai ở `/admin/exams` |
 
 ### Cách kiểm, và cái bẫy của từng cách
@@ -1861,6 +1862,37 @@ SELECT count(*) FILTER (WHERE attempt_id IS NOT NULL) AS khach_lam_bai,
        count(account_claimed_at) AS thanh_tai_khoan
 FROM guest_exam_links WHERE kind = 'self';
 ```
+
+## 8tricies. Nạp `20261229_student_account_deletion.sql` — học sinh tự xoá tài khoản
+
+Google Play và App Store bắt buộc app có tạo tài khoản phải cho người dùng tự xoá.
+Chưa nạp file này thì `/xoa-tai-khoan` và nút xoá trong app báo "chưa sẵn sàng", không
+xoá gì. Nạp trước hay sau khi đẩy code đều được.
+
+1. **Preflight** — [`20261229_student_account_deletion_preflight.sql`](../supabase/preflight/20261229_student_account_deletion_preflight.sql).
+   Mọi dòng `chan_*` phải = 0. Đọc ảnh chụp 1: dòng `hanh_vi` = `a`/`r` mà `ham_da_xu_ly` = false
+   phải là cột chỉ giáo viên/admin mới có (máy thử có 6: `admin_otp_codes`, `announcements`,
+   `classes`, `essay_grading_reviews`, `exams`, `posts`). Có bảng khác chứa id học sinh thì
+   thêm vào danh sách trong migration trước khi nạp.
+2. **Migration** — [`20261229_student_account_deletion.sql`](../supabase/migrations/20261229_student_account_deletion.sql). Chỉ tạo một hàm, không đổi dữ liệu.
+3. **Postflight** — [`20261229_student_account_deletion_postflight.sql`](../supabase/preflight/20261229_student_account_deletion_postflight.sql). Mọi dòng = 0.
+4. **Thử thật** — tạo rồi xoá tài khoản thử do chính script dựng lên, không đụng tài khoản thật:
+
+   ```bash
+   node --env-file=.env scripts/account-deletion-check.mjs --base-url <url-web> --write
+   ```
+
+**Thêm bảng mới có cột id học sinh thì phải thêm vào danh sách trong hàm** (migration mới,
+`CREATE OR REPLACE`), kể cả khi khoá ngoại là `SET NULL`: `SET NULL` để lại họ tên hay nội
+dung của người đã xoá tài khoản. Sửa kèm trang `/chinh-sach-bao-mat`.
+
+**Đã kiểm 2026-12-24**: hàm trên PostgreSQL 16 trong máy với schema và trigger lấy từ repo
+(25 bảng có dấu vết về 0, học sinh khác còn nguyên, bốn ca phải chặn đều chặn); route với
+Supabase giả, 11/11 ca, gồm thứ tự xoá ảnh → dữ liệu → `auth.users`. **Chưa** chạy trên
+database thật.
+
+Rollback: [`20261229_student_account_deletion_rollback.sql`](../supabase/rollback/20261229_student_account_deletion_rollback.sql).
+Gỡ hàm thì không ai xoá được tài khoản; tài khoản đã xoá không khôi phục được.
 
 ## 9. Database troubleshooting
 

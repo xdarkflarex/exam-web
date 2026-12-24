@@ -99,6 +99,8 @@ Route group `(auth)` và `(student)` không xuất hiện trong URL.
 ```text
 /
 /de-thi                           kho đề Công khai chia theo lớp (anon, middleware cho qua như /)
+/chinh-sach-bao-mat               chính sách quyền riêng tư của web và app (công khai)
+/xoa-tai-khoan                    học sinh tự xoá tài khoản; link khai với Google Play (công khai)
 /login
 /signup
 /complete-profile
@@ -106,6 +108,7 @@ Route group `(auth)` và `(student)` không xuất hiện trong URL.
 /auth/callback                    GET route handler
 /api/auth/signup                  POST
 /api/auth/change-password         POST, self-service password change + server-only flag clear
+/api/account/delete               POST, học sinh tự xoá tài khoản; Bearer token, dùng chung web + app
 /api/enrollments                  POST public
 ```
 
@@ -215,7 +218,7 @@ Admin API:
 
 | Pattern | Hành vi hiện tại |
 |---|---|
-| `/`, `/de-thi`, `/login`, `/signup`, `/auth/callback` | public/special handling |
+| `/`, `/de-thi`, `/chinh-sach-bao-mat`, `/xoa-tai-khoan`, `/login`, `/signup`, `/auth/callback` | public/special handling |
 | `/api/*` | middleware bỏ qua; handler phải tự bảo vệ |
 | `/complete-profile` | chỉ user đã auth nhưng chưa có profile |
 | `/change-password` | chỉ user bị đánh dấu phải đổi mật khẩu; gọi `POST /api/auth/change-password`, không ghi trực tiếp `profiles.must_change_password` từ client |

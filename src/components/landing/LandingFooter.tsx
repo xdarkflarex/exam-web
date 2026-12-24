@@ -41,6 +41,8 @@ const ACCOUNT_LINKS = [
   { label: 'Đăng nhập', href: '/login' },
   { label: 'Tạo tài khoản', href: '/signup' },
   { label: 'Kiến thức', href: '/learn' },
+  { label: 'Chính sách quyền riêng tư', href: '/chinh-sach-bao-mat' },
+  { label: 'Xoá tài khoản', href: '/xoa-tai-khoan' },
 ] as const
 
 export default function LandingFooter({

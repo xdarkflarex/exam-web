@@ -202,6 +202,14 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
+  // Chính sách quyền riêng tư và trang xoá tài khoản: Google Play / App Store
+  // đòi hai đường link này mở được mà KHÔNG cần đăng nhập. Trang xoá tài khoản
+  // tự kiểm phiên ở trình duyệt; route xoá xác thực bằng Bearer, không bằng
+  // cookie, nên cho qua ở đây không mở thêm quyền gì.
+  if (pathname === '/chinh-sach-bao-mat' || pathname === '/xoa-tai-khoan') {
+    return response
+  }
+
   // ============================================
   // LINK LÀM BÀI CHO KHÁCH "/l/*" - PUBLIC
   // ============================================

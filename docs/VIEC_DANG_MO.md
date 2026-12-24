@@ -55,6 +55,15 @@ vào một dòng nào, đếm lại theo `RUNBOOK.md` mục 0.
 
 # Phần A — việc đang mở
 
+## A00000. Học sinh tự xoá tài khoản — code xong 2026-12-24, chờ nạp `20261229`
+
+App muốn lên Google Play / App Store phải có tính năng này. Việc còn lại của thầy:
+
+1. Nạp migration theo RUNBOOK mục 8tricies, rồi chạy script thử ở bước 4.
+2. Đọc lại `/chinh-sach-bao-mat`: bản này mô tả đúng code nhưng không phải văn bản luật sư
+   soạn. Trang lấy email và hotline từ `landing.brand`; cửa hàng cần có ít nhất một email liên
+   hệ ở đó.
+
 ## A0000. Bốn nhóm quyền, tự luyện, Cây tri thức — đã lên site 2026-12-24, chờ thử bằng tài khoản thật
 
 `20261227`, `20261228` đã nạp, code ở `35e6a17`. Còn lại: đăng ký thật từ trang kết quả của
