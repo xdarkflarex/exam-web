@@ -34,7 +34,20 @@ import { fileURLToPath } from 'node:url'
 
 import { tikzFigureKey, normalizeTikzSource } from '../src/lib/theories/tikz-figure-key.ts'
 
-const run = promisify(execFile)
+const execFileAsync = promisify(execFile)
+const TOOL_TIMEOUT_MS = 60_000
+
+// dvisvgm thỉnh thoảng treo vô hạn khi chạy nhiều bản cùng lúc (2026-12-24: đứng 12
+// phút ở một hình, chạy lại thì xong ngay). Quá giờ thì tắt và thử lại đúng một lần.
+async function run(tool, args, options) {
+  try {
+    return await execFileAsync(tool, args, { timeout: TOOL_TIMEOUT_MS, ...options })
+  } catch (error) {
+    if (!error.killed) throw error
+    console.warn(`  … ${tool} quá ${TOOL_TIMEOUT_MS / 1000} giây, thử lại một lần`)
+    return execFileAsync(tool, args, { timeout: TOOL_TIMEOUT_MS, ...options })
+  }
+}
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 // ==============================================
@@ -153,7 +166,9 @@ function extractBalancedBlocks(text, command) {
 
 function buildStandaloneDocument(tikzCode, { colors, libraries, styles }) {
   return [
-    '\\documentclass[border=3pt,varwidth]{standalone}',
+    // `varwidth` trần lấy bề rộng một dòng chữ (345pt) làm trần: hình rộng hơn bị cắt mất
+    // mép phải mà không báo lỗi. Đặt trần thật lớn, khung vẫn tự ôm sát hình.
+    '\\documentclass[border=3pt,varwidth=60cm]{standalone}',
     '\\usepackage[T5]{fontenc}',
     '\\usepackage[utf8]{inputenc}',
     '\\usepackage[vietnamese]{babel}',

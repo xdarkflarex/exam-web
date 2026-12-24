@@ -47,7 +47,7 @@ vào một dòng nào, đếm lại theo `RUNBOOK.md` mục 0.
 | Câu hỏi trong ngân hàng | 1621 · đã phân loại 1511 · **chưa 110** |
 | Câu nhắc tới hình mà chưa có hình | **176** / 312 câu có nhắc hình |
 | Bài lý thuyết | 29 · đã xuất bản **29** · nháp 0 |
-| Hình TikZ | 111 dựng sẵn · **0 hình trắng** |
+| Hình TikZ | 111 dựng sẵn · **0 hình trắng** (2026-12-24: 510 hình trong LaTeX, đủ SVG, chưa nhập bài) |
 | Công thức trong bài lý thuyết | 3927 · **0 lỗi** |
 | Hồ sơ học sinh | 30 · khớp lớp 16 · lệch 1 · **chưa xếp lớp 13** |
 

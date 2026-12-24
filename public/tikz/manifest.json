@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-07T05:07:19.808Z",
+  "generatedAt": "2026-12-24T06:51:16.203Z",
   "chaptersDir": "D:\\ToanTHPT\\LATEX\\HethongtrithucToanTHPT\\chapters",
   "figures": [
     {
@@ -103,6 +103,11 @@
       "bytes": 19135
     },
     {
+      "key": "e465cf98643eb87c",
+      "source": "lop10/chuong02-bat-phuong-trinh-va-he-bat-phuong-trinh-bac-nhat-hai-an/bai03-bat-phuong-trinh-bac-nhat-hai-an.tex",
+      "bytes": 73271
+    },
+    {
       "key": "005489ef78f8423b",
       "source": "lop10/chuong02-bat-phuong-trinh-va-he-bat-phuong-trinh-bac-nhat-hai-an/bai04-he-bat-phuong-trinh-bac-nhat-hai-an.tex",
       "bytes": 22027
@@ -116,6 +121,281 @@
       "key": "bc7bce22f979068e",
       "source": "lop10/chuong02-bat-phuong-trinh-va-he-bat-phuong-trinh-bac-nhat-hai-an/bai04-he-bat-phuong-trinh-bac-nhat-hai-an.tex",
       "bytes": 38931
+    },
+    {
+      "key": "9ff9606970081b35",
+      "source": "lop10/chuong03-he-thuc-luong-trong-tam-giac/bai-tap-cuoi-chuong03.tex",
+      "bytes": 20913
+    },
+    {
+      "key": "ab4aeb0dfc185411",
+      "source": "lop10/chuong03-he-thuc-luong-trong-tam-giac/bai-tap-cuoi-chuong03.tex",
+      "bytes": 16357
+    },
+    {
+      "key": "0ceae6fdffdfb781",
+      "source": "lop10/chuong03-he-thuc-luong-trong-tam-giac/bai05-gia-tri-luong-giac-cua-mot-goc-tu-0-den-180.tex",
+      "bytes": 25219
+    },
+    {
+      "key": "a04da18275de506e",
+      "source": "lop10/chuong03-he-thuc-luong-trong-tam-giac/bai05-gia-tri-luong-giac-cua-mot-goc-tu-0-den-180.tex",
+      "bytes": 14915
+    },
+    {
+      "key": "4e67166f7cbd7d03",
+      "source": "lop10/chuong03-he-thuc-luong-trong-tam-giac/bai06-he-thuc-luong-trong-tam-giac.tex",
+      "bytes": 27306
+    },
+    {
+      "key": "b2d8eb11288807f5",
+      "source": "lop10/chuong03-he-thuc-luong-trong-tam-giac/bai06-he-thuc-luong-trong-tam-giac.tex",
+      "bytes": 40387
+    },
+    {
+      "key": "bced7e5c3cae1d28",
+      "source": "lop10/chuong03-he-thuc-luong-trong-tam-giac/bai06-he-thuc-luong-trong-tam-giac.tex",
+      "bytes": 19836
+    },
+    {
+      "key": "c40eb8bf5bc9dea3",
+      "source": "lop10/chuong03-he-thuc-luong-trong-tam-giac/bai06-he-thuc-luong-trong-tam-giac.tex",
+      "bytes": 9871
+    },
+    {
+      "key": "cc6ec8aa0a79cac6",
+      "source": "lop10/chuong03-he-thuc-luong-trong-tam-giac/bai06-he-thuc-luong-trong-tam-giac.tex",
+      "bytes": 25658
+    },
+    {
+      "key": "ce0093fef189dd2a",
+      "source": "lop10/chuong03-he-thuc-luong-trong-tam-giac/bai06-he-thuc-luong-trong-tam-giac.tex",
+      "bytes": 16243
+    },
+    {
+      "key": "fb28b7cc1f980988",
+      "source": "lop10/chuong03-he-thuc-luong-trong-tam-giac/bai06-he-thuc-luong-trong-tam-giac.tex",
+      "bytes": 6336
+    },
+    {
+      "key": "42d8fc97d2f24bbb",
+      "source": "lop10/chuong04-vecto/bai-tap-cuoi-chuong04.tex",
+      "bytes": 9429
+    },
+    {
+      "key": "bd7d08300ad00f04",
+      "source": "lop10/chuong04-vecto/bai07-cac-khai-niem-mo-dau.tex",
+      "bytes": 8602
+    },
+    {
+      "key": "c3251437fbb11a9b",
+      "source": "lop10/chuong04-vecto/bai07-cac-khai-niem-mo-dau.tex",
+      "bytes": 6769
+    },
+    {
+      "key": "ca4569cbab191c8f",
+      "source": "lop10/chuong04-vecto/bai07-cac-khai-niem-mo-dau.tex",
+      "bytes": 6810
+    },
+    {
+      "key": "398d5600ce5e5efc",
+      "source": "lop10/chuong04-vecto/bai08-tong-va-hieu-cua-hai-vecto.tex",
+      "bytes": 27508
+    },
+    {
+      "key": "4269dd15814af931",
+      "source": "lop10/chuong04-vecto/bai08-tong-va-hieu-cua-hai-vecto.tex",
+      "bytes": 10769
+    },
+    {
+      "key": "8d16cfff3a7728ab",
+      "source": "lop10/chuong04-vecto/bai08-tong-va-hieu-cua-hai-vecto.tex",
+      "bytes": 43064
+    },
+    {
+      "key": "db6d6d3fe4dfce3b",
+      "source": "lop10/chuong04-vecto/bai08-tong-va-hieu-cua-hai-vecto.tex",
+      "bytes": 9659
+    },
+    {
+      "key": "0cbe0258bb3e93f4",
+      "source": "lop10/chuong04-vecto/bai09-tich-cua-mot-vecto-voi-mot-so.tex",
+      "bytes": 13096
+    },
+    {
+      "key": "9c40e483ab155dcf",
+      "source": "lop10/chuong04-vecto/bai09-tich-cua-mot-vecto-voi-mot-so.tex",
+      "bytes": 12158
+    },
+    {
+      "key": "ff58eeb90df72c85",
+      "source": "lop10/chuong04-vecto/bai09-tich-cua-mot-vecto-voi-mot-so.tex",
+      "bytes": 5968
+    },
+    {
+      "key": "83b5f305ab95f9f1",
+      "source": "lop10/chuong04-vecto/bai10-vecto-trong-mat-phang-toa-do.tex",
+      "bytes": 37660
+    },
+    {
+      "key": "c413cec0f72ac564",
+      "source": "lop10/chuong04-vecto/bai10-vecto-trong-mat-phang-toa-do.tex",
+      "bytes": 20896
+    },
+    {
+      "key": "6cbbe6a9ebcbbb6d",
+      "source": "lop10/chuong04-vecto/bai11-tich-vo-huong-cua-hai-vecto.tex",
+      "bytes": 5536
+    },
+    {
+      "key": "9b03bbf1fb76ab5d",
+      "source": "lop10/chuong04-vecto/bai11-tich-vo-huong-cua-hai-vecto.tex",
+      "bytes": 18643
+    },
+    {
+      "key": "d9b96662d87bf71e",
+      "source": "lop10/chuong04-vecto/bai11-tich-vo-huong-cua-hai-vecto.tex",
+      "bytes": 10980
+    },
+    {
+      "key": "9a070f108e2673dc",
+      "source": "lop10/chuong05-cac-so-dac-trung-cua-mau-so-lieu-khong-ghep-nhom/bai12-so-gan-dung-va-sai-so.tex",
+      "bytes": 14749
+    },
+    {
+      "key": "ec70a898216306a4",
+      "source": "lop10/chuong05-cac-so-dac-trung-cua-mau-so-lieu-khong-ghep-nhom/bai13-cac-so-dac-trung-do-xu-the-trung-tam.tex",
+      "bytes": 67313
+    },
+    {
+      "key": "fd0098beebe3712a",
+      "source": "lop10/chuong05-cac-so-dac-trung-cua-mau-so-lieu-khong-ghep-nhom/bai13-cac-so-dac-trung-do-xu-the-trung-tam.tex",
+      "bytes": 41757
+    },
+    {
+      "key": "b83c7bd30d4921c7",
+      "source": "lop10/chuong05-cac-so-dac-trung-cua-mau-so-lieu-khong-ghep-nhom/bai14-cac-so-dac-trung-do-do-phan-tan.tex",
+      "bytes": 40815
+    },
+    {
+      "key": "770a027a79645c06",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai-tap-cuoi-chuong06.tex",
+      "bytes": 22782
+    },
+    {
+      "key": "d3a4145650d7717a",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai-tap-cuoi-chuong06.tex",
+      "bytes": 26404
+    },
+    {
+      "key": "36f00deb9598148f",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai15-ham-so.tex",
+      "bytes": 11866
+    },
+    {
+      "key": "d51cc4542422fac0",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai15-ham-so.tex",
+      "bytes": 50002
+    },
+    {
+      "key": "de417283c1f9a1af",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai15-ham-so.tex",
+      "bytes": 16611
+    },
+    {
+      "key": "ecac0687bac3bac3",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai15-ham-so.tex",
+      "bytes": 26217
+    },
+    {
+      "key": "07a383578a8a0533",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai16-ham-so-bac-hai.tex",
+      "bytes": 24231
+    },
+    {
+      "key": "2f61454ecc4bb1aa",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai16-ham-so-bac-hai.tex",
+      "bytes": 43643
+    },
+    {
+      "key": "3b38f58553009279",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai16-ham-so-bac-hai.tex",
+      "bytes": 16829
+    },
+    {
+      "key": "4ce2663906293d7d",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai16-ham-so-bac-hai.tex",
+      "bytes": 15755
+    },
+    {
+      "key": "6ab71a6b091dcbaf",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai16-ham-so-bac-hai.tex",
+      "bytes": 7926
+    },
+    {
+      "key": "72a32b8ce0e7e568",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai16-ham-so-bac-hai.tex",
+      "bytes": 25146
+    },
+    {
+      "key": "8e288e4383c1fbaf",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai16-ham-so-bac-hai.tex",
+      "bytes": 51133
+    },
+    {
+      "key": "93df15a3d2a71b87",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai16-ham-so-bac-hai.tex",
+      "bytes": 11292
+    },
+    {
+      "key": "aa724ed8db2bbe24",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai16-ham-so-bac-hai.tex",
+      "bytes": 55135
+    },
+    {
+      "key": "b98c8d3f4fde08b3",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai16-ham-so-bac-hai.tex",
+      "bytes": 25155
+    },
+    {
+      "key": "1da5b5c96be82fdd",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai17-dau-cua-tam-thuc-bac-hai.tex",
+      "bytes": 37419
+    },
+    {
+      "key": "3508bef418eb0630",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai17-dau-cua-tam-thuc-bac-hai.tex",
+      "bytes": 10146
+    },
+    {
+      "key": "7610f22062d831dc",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai17-dau-cua-tam-thuc-bac-hai.tex",
+      "bytes": 11102
+    },
+    {
+      "key": "a4f222d5085a41c9",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai17-dau-cua-tam-thuc-bac-hai.tex",
+      "bytes": 19742
+    },
+    {
+      "key": "d963d51cfe3e4bc0",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai17-dau-cua-tam-thuc-bac-hai.tex",
+      "bytes": 11085
+    },
+    {
+      "key": "f06d2a5f10eeb44b",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai17-dau-cua-tam-thuc-bac-hai.tex",
+      "bytes": 66041
+    },
+    {
+      "key": "9680520ccf7cc200",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai18-phuong-trinh-quy-ve-phuong-trinh-bac-hai.tex",
+      "bytes": 32846
+    },
+    {
+      "key": "a7ec84fde3b7b209",
+      "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai18-phuong-trinh-quy-ve-phuong-trinh-bac-hai.tex",
+      "bytes": 48310
     },
     {
       "key": "cf669f4bfff30907",
@@ -168,14 +448,14 @@
       "bytes": 19563
     },
     {
+      "key": "6ddeb0eb34ea4967",
+      "source": "lop11/chuong02-day-so-cap-so-cong-va-cap-so-nhan/bai-tap-cuoi-chuong02.tex",
+      "bytes": 51254
+    },
+    {
       "key": "abead4f9bcd3abed",
       "source": "lop11/chuong02-day-so-cap-so-cong-va-cap-so-nhan/bai-tap-cuoi-chuong02.tex",
       "bytes": 18052
-    },
-    {
-      "key": "f377c202f24aa686",
-      "source": "lop11/chuong02-day-so-cap-so-cong-va-cap-so-nhan/bai-tap-cuoi-chuong02.tex",
-      "bytes": 35658
     },
     {
       "key": "2117ec37e593b89b",
@@ -191,6 +471,1381 @@
       "key": "c825e2c195e31ffd",
       "source": "lop11/chuong02-day-so-cap-so-cong-va-cap-so-nhan/bai07-cap-so-nhan.tex",
       "bytes": 10829
+    },
+    {
+      "key": "ec2b367570001d01",
+      "source": "lop11/chuong03-cac-so-dac-trung-do-xu-the-trung-tam-cua-mau-so-lieu-ghep-nhom/bai08-mau-so-lieu-ghep-nhom.tex",
+      "bytes": 29239
+    },
+    {
+      "key": "e757c3d07ba2c48c",
+      "source": "lop11/chuong03-cac-so-dac-trung-do-xu-the-trung-tam-cua-mau-so-lieu-ghep-nhom/bai09-cac-so-dac-trung-do-xu-the-trung-tam.tex",
+      "bytes": 31615
+    },
+    {
+      "key": "212ab3bd8134b369",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-cuoi-chuong04.tex",
+      "bytes": 9413
+    },
+    {
+      "key": "3a388961e69e23b5",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-cuoi-chuong04.tex",
+      "bytes": 16999
+    },
+    {
+      "key": "43cd7520fc51c91c",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-cuoi-chuong04.tex",
+      "bytes": 7430
+    },
+    {
+      "key": "45e997b623228d2a",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-cuoi-chuong04.tex",
+      "bytes": 27387
+    },
+    {
+      "key": "6f8a356b90bad4b7",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-cuoi-chuong04.tex",
+      "bytes": 5230
+    },
+    {
+      "key": "6fee72bf99efcdf3",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-cuoi-chuong04.tex",
+      "bytes": 9294
+    },
+    {
+      "key": "7453995937d0793d",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-cuoi-chuong04.tex",
+      "bytes": 9216
+    },
+    {
+      "key": "968b42c9c48d17bd",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-cuoi-chuong04.tex",
+      "bytes": 15198
+    },
+    {
+      "key": "989e91b7c9a66253",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-cuoi-chuong04.tex",
+      "bytes": 6047
+    },
+    {
+      "key": "c3aa28f500623579",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-cuoi-chuong04.tex",
+      "bytes": 14563
+    },
+    {
+      "key": "cd0c46db1fa22ccf",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-cuoi-chuong04.tex",
+      "bytes": 11498
+    },
+    {
+      "key": "d59d96ac1e5455d0",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-cuoi-chuong04.tex",
+      "bytes": 13632
+    },
+    {
+      "key": "06b70fb214b3e5ce",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 7248
+    },
+    {
+      "key": "0d7985fbb2b4acb7",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 18404
+    },
+    {
+      "key": "0e6de1f6fa4afcda",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 10191
+    },
+    {
+      "key": "130268624872404e",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 7812
+    },
+    {
+      "key": "15ac9b91e59acb8d",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 8442
+    },
+    {
+      "key": "16d4ad6cc3f7adb8",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 6449
+    },
+    {
+      "key": "1abfd6973251faa3",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 5310
+    },
+    {
+      "key": "2a36177d19f18401",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 5315
+    },
+    {
+      "key": "309d51320804b7fe",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 7254
+    },
+    {
+      "key": "3a7c20a6d0d388aa",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 8096
+    },
+    {
+      "key": "3b27a9ace29a80f0",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 7225
+    },
+    {
+      "key": "3caab5a98dbd52d5",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 7254
+    },
+    {
+      "key": "40cad8458c3e81c9",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 6449
+    },
+    {
+      "key": "40f3c9a11a836a55",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 7582
+    },
+    {
+      "key": "43d739b4a20e3388",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 8627
+    },
+    {
+      "key": "44ac2dfd098f0039",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 5993
+    },
+    {
+      "key": "48c0cc1e9fc894fa",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 5311
+    },
+    {
+      "key": "52152c261557de0a",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 12298
+    },
+    {
+      "key": "5cabcb371135e6fb",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 9248
+    },
+    {
+      "key": "5f12132dbe0eefc9",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 7254
+    },
+    {
+      "key": "6d0a44496aaff10d",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 13024
+    },
+    {
+      "key": "6e8d35da1515360e",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 9585
+    },
+    {
+      "key": "6ffe35511fab2e8d",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 6675
+    },
+    {
+      "key": "71b8d29b2f050c0f",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 6336
+    },
+    {
+      "key": "72d037ee5f574f22",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 10129
+    },
+    {
+      "key": "7877022509cb6201",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 5996
+    },
+    {
+      "key": "7dcb534adcb4d3ee",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 9548
+    },
+    {
+      "key": "7f4e5391dda558d5",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 6214
+    },
+    {
+      "key": "8271377a1e052a56",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 10407
+    },
+    {
+      "key": "84a10677ef3ebf1b",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 9430
+    },
+    {
+      "key": "86e74ed8f22c4f2c",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 10567
+    },
+    {
+      "key": "8d4ee275c5243651",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 8782
+    },
+    {
+      "key": "92bfdcb5d3ddcec9",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 9458
+    },
+    {
+      "key": "9362a163b7d92177",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 7547
+    },
+    {
+      "key": "97205806093871c2",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 12048
+    },
+    {
+      "key": "9fe0d1421958414e",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 10306
+    },
+    {
+      "key": "a0723350a994193c",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 5653
+    },
+    {
+      "key": "a45befc84bc0313c",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 6380
+    },
+    {
+      "key": "b189b65903c282bd",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 6372
+    },
+    {
+      "key": "b19751f9c254988d",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 13918
+    },
+    {
+      "key": "b616431fe4f03e7b",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 9289
+    },
+    {
+      "key": "b805910f7e2479ab",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 7623
+    },
+    {
+      "key": "bd48e7ad99c99311",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 8696
+    },
+    {
+      "key": "c12dec7f90e29513",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 8388
+    },
+    {
+      "key": "c465e717874a28eb",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 7267
+    },
+    {
+      "key": "c7dececa3affbff6",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 8451
+    },
+    {
+      "key": "ccf52e7fc68321ab",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 7434
+    },
+    {
+      "key": "cf4e4f8346e54d0f",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 8430
+    },
+    {
+      "key": "d5852f22f007f686",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 12237
+    },
+    {
+      "key": "dd01f0717532d18d",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 7246
+    },
+    {
+      "key": "dd1cf329d68ca62d",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 10866
+    },
+    {
+      "key": "e0036cf3d2b95247",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 8369
+    },
+    {
+      "key": "e572dc6102b5ca85",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 7919
+    },
+    {
+      "key": "e848885e6f2f42f2",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 6013
+    },
+    {
+      "key": "e89f3dbc441b55d0",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 7490
+    },
+    {
+      "key": "ec0202623480f16e",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 9599
+    },
+    {
+      "key": "f4356112ef435716",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 15060
+    },
+    {
+      "key": "f7f63b0bbd8610ff",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 5352
+    },
+    {
+      "key": "f80cbbd222878cc6",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 5131
+    },
+    {
+      "key": "f915b3c48b600db8",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 14755
+    },
+    {
+      "key": "f969526810f176cc",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04-phan2.tex",
+      "bytes": 7591
+    },
+    {
+      "key": "023106df8561ad4b",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 9231
+    },
+    {
+      "key": "0360163ba3774a5f",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 5315
+    },
+    {
+      "key": "056256d2ba3a690e",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 12418
+    },
+    {
+      "key": "060f42dd68ce4bb9",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8320
+    },
+    {
+      "key": "0ba5c8b0c3ab5c3c",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6158
+    },
+    {
+      "key": "0fb630f2c00dc7fe",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8409
+    },
+    {
+      "key": "102025ec51515890",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8750
+    },
+    {
+      "key": "10f28e5e73e4b782",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 10044
+    },
+    {
+      "key": "144137fd4e7be869",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7277
+    },
+    {
+      "key": "17e6dc3b128f48d7",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 10230
+    },
+    {
+      "key": "190a3b1c4a4b4df8",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 9308
+    },
+    {
+      "key": "19b9a6dc41358960",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7201
+    },
+    {
+      "key": "1b18fc0763e462db",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8196
+    },
+    {
+      "key": "1b77e298eeeba54c",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 9108
+    },
+    {
+      "key": "1d7a40924de4e686",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8079
+    },
+    {
+      "key": "1e6fbf61e2a0375d",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7569
+    },
+    {
+      "key": "2001aca9d7bbe5a5",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 9042
+    },
+    {
+      "key": "200eb19b33e76897",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8379
+    },
+    {
+      "key": "28e520124e6780b6",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8359
+    },
+    {
+      "key": "2a1977e7df0bbbab",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8590
+    },
+    {
+      "key": "2d5f84ace11b8860",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6035
+    },
+    {
+      "key": "2fb999ce8b5b0a2a",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7490
+    },
+    {
+      "key": "30abffe5bf57f331",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8806
+    },
+    {
+      "key": "32181db8a394634c",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7519
+    },
+    {
+      "key": "33179db47f794cd8",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 5131
+    },
+    {
+      "key": "336185c0949db4bc",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6336
+    },
+    {
+      "key": "33f83ea0ac88613c",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7194
+    },
+    {
+      "key": "34af13e68334743a",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7201
+    },
+    {
+      "key": "36c23bbe7907e452",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7254
+    },
+    {
+      "key": "3d5038d831a8afbc",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 12255
+    },
+    {
+      "key": "3e01f7dd64aae719",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8949
+    },
+    {
+      "key": "4275dc21ca3a9e35",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6415
+    },
+    {
+      "key": "44317351321cf27d",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7250
+    },
+    {
+      "key": "4696db9a6da9686e",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6367
+    },
+    {
+      "key": "483dc22d505ee019",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6019
+    },
+    {
+      "key": "4a7a21aeab9f1682",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7545
+    },
+    {
+      "key": "4ac2695c58b69908",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 5996
+    },
+    {
+      "key": "4c72dcb0b265df54",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6932
+    },
+    {
+      "key": "4c98c824f820e8e8",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 9031
+    },
+    {
+      "key": "4e97c8096c11b7ad",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6415
+    },
+    {
+      "key": "50a1310f0a3fe7c3",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7250
+    },
+    {
+      "key": "52cc84a843ff8234",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 5997
+    },
+    {
+      "key": "53232e2f1cdc73c3",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7331
+    },
+    {
+      "key": "53256cf4e87157d8",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7288
+    },
+    {
+      "key": "5852ff3bc500b5af",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8361
+    },
+    {
+      "key": "5878335557b59911",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6449
+    },
+    {
+      "key": "59e56cbb04b194df",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7187
+    },
+    {
+      "key": "5a3f080ebe0d7c82",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7490
+    },
+    {
+      "key": "5cb0dab6d338584a",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8447
+    },
+    {
+      "key": "5f2d28dfa8dcbf63",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7152
+    },
+    {
+      "key": "61c02982356f5f46",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8315
+    },
+    {
+      "key": "630011bad531df0e",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 10435
+    },
+    {
+      "key": "633776eef89f4812",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7186
+    },
+    {
+      "key": "6511de0e4eee74e2",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8343
+    },
+    {
+      "key": "655f0a3317c4eebf",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7499
+    },
+    {
+      "key": "688f292cb5fc83d8",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7544
+    },
+    {
+      "key": "69023064f88b9628",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7255
+    },
+    {
+      "key": "6e579bd180c69cad",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 10044
+    },
+    {
+      "key": "70a67f58f265aebc",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6380
+    },
+    {
+      "key": "711f70dbacab151f",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7499
+    },
+    {
+      "key": "71ba6eb3c432f237",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7520
+    },
+    {
+      "key": "71c19ae376e328af",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6372
+    },
+    {
+      "key": "754d6deff3811863",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7274
+    },
+    {
+      "key": "7666b552e15c6d6e",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7499
+    },
+    {
+      "key": "790f733ec3daca22",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8971
+    },
+    {
+      "key": "7a88d364fa7dc958",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 12340
+    },
+    {
+      "key": "7fed4c51c391b2f5",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7320
+    },
+    {
+      "key": "85e60772df92eebe",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 5315
+    },
+    {
+      "key": "86bc6c30638b86ec",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7637
+    },
+    {
+      "key": "882a0fa7e087568b",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7187
+    },
+    {
+      "key": "88613e380d1c4dd4",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8782
+    },
+    {
+      "key": "896eac77e74ab6ab",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7290
+    },
+    {
+      "key": "8b9d098fe86acc5b",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7470
+    },
+    {
+      "key": "91ff633079480e44",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 5390
+    },
+    {
+      "key": "93f8123fe4a5325b",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6365
+    },
+    {
+      "key": "966a39b973bc2a9d",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7674
+    },
+    {
+      "key": "997f5278cc3f4c3c",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6393
+    },
+    {
+      "key": "9a5edf4d271509b9",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8563
+    },
+    {
+      "key": "9d04c31af062748e",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8411
+    },
+    {
+      "key": "9de88b918419c80d",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 9965
+    },
+    {
+      "key": "9f31d5f136c8eef5",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7288
+    },
+    {
+      "key": "a3af5442616824d6",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7541
+    },
+    {
+      "key": "a4bd1f14283f8598",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8320
+    },
+    {
+      "key": "a67c6314ae378a38",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8780
+    },
+    {
+      "key": "a6c56139a3c1788d",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 9618
+    },
+    {
+      "key": "a75dbd809927959c",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 11448
+    },
+    {
+      "key": "a833dde80733a934",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7982
+    },
+    {
+      "key": "abca360f2ad5bc4b",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 9146
+    },
+    {
+      "key": "ac64002a51928ae6",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 10477
+    },
+    {
+      "key": "ad96b2db153bf667",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8214
+    },
+    {
+      "key": "adff497c65e38e50",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7254
+    },
+    {
+      "key": "ae49e5d535ed46f9",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6500
+    },
+    {
+      "key": "b30feab5aaf2db99",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8469
+    },
+    {
+      "key": "b5d009183d97e6c4",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 9350
+    },
+    {
+      "key": "b951b98435cdce68",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7186
+    },
+    {
+      "key": "bb136a3e5f8a3aba",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7204
+    },
+    {
+      "key": "bbb93cd044d2bc54",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8424
+    },
+    {
+      "key": "c2ac2ff09d569264",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 9050
+    },
+    {
+      "key": "c3145135228b4111",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6386
+    },
+    {
+      "key": "c8ada546361615e2",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8897
+    },
+    {
+      "key": "c998c75fe8ffaaeb",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8417
+    },
+    {
+      "key": "c9be3852e5575666",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6011
+    },
+    {
+      "key": "cae3538d89ac8449",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8712
+    },
+    {
+      "key": "caede356a003b3ea",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 9623
+    },
+    {
+      "key": "cd490d8d7031fd59",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8961
+    },
+    {
+      "key": "d1594e40f288849c",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7056
+    },
+    {
+      "key": "d2b19f79b055b15d",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8447
+    },
+    {
+      "key": "d2cd923d3b4a99a9",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6011
+    },
+    {
+      "key": "d3c9560421c6e158",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7249
+    },
+    {
+      "key": "d65990941875f210",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7250
+    },
+    {
+      "key": "d6d17d31faa6a1ad",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 10126
+    },
+    {
+      "key": "d6f07c208d595c9c",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 11907
+    },
+    {
+      "key": "d7375280b4bce034",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 9632
+    },
+    {
+      "key": "d7a51a59a1c78815",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7186
+    },
+    {
+      "key": "d8a1c5ebbf610ebf",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6356
+    },
+    {
+      "key": "dcfb655265d68326",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6001
+    },
+    {
+      "key": "dd334b52cc6c2d6e",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 5591
+    },
+    {
+      "key": "dd33dcc5d1ca31d1",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6008
+    },
+    {
+      "key": "df925629d552060d",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8370
+    },
+    {
+      "key": "e13bb23d988a8951",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7224
+    },
+    {
+      "key": "e31eb55dab7184e1",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7328
+    },
+    {
+      "key": "e41fca5e8f128f02",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8475
+    },
+    {
+      "key": "e502209d989cdea1",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 5377
+    },
+    {
+      "key": "e60615dcce31c5b8",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6580
+    },
+    {
+      "key": "f1d1c9827a6093de",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 11163
+    },
+    {
+      "key": "f96c904c9bb2c0f8",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 6353
+    },
+    {
+      "key": "fa9884ac4e601220",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 7212
+    },
+    {
+      "key": "fba363d340ee58b7",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 9314
+    },
+    {
+      "key": "fc006d91bf4abb0d",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8426
+    },
+    {
+      "key": "ffbe01919b2e7095",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai-tap-tu-luan-chuong04.tex",
+      "bytes": 8346
+    },
+    {
+      "key": "10c7de14bdaf40b8",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai10-duong-thang-va-mat-phang-trong-khong-gian.tex",
+      "bytes": 14952
+    },
+    {
+      "key": "1d947f287478105c",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai10-duong-thang-va-mat-phang-trong-khong-gian.tex",
+      "bytes": 7947
+    },
+    {
+      "key": "1ea861303bd6f68c",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai10-duong-thang-va-mat-phang-trong-khong-gian.tex",
+      "bytes": 8388
+    },
+    {
+      "key": "27e4173439955758",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai10-duong-thang-va-mat-phang-trong-khong-gian.tex",
+      "bytes": 12300
+    },
+    {
+      "key": "488d2baba8bc62d7",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai10-duong-thang-va-mat-phang-trong-khong-gian.tex",
+      "bytes": 6590
+    },
+    {
+      "key": "5fdd59dae69c9106",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai10-duong-thang-va-mat-phang-trong-khong-gian.tex",
+      "bytes": 8613
+    },
+    {
+      "key": "758286b0e4e8d74c",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai10-duong-thang-va-mat-phang-trong-khong-gian.tex",
+      "bytes": 9058
+    },
+    {
+      "key": "814635b92d45a6d5",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai10-duong-thang-va-mat-phang-trong-khong-gian.tex",
+      "bytes": 8256
+    },
+    {
+      "key": "df480fbab11076a6",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai10-duong-thang-va-mat-phang-trong-khong-gian.tex",
+      "bytes": 15054
+    },
+    {
+      "key": "e0f40c357ad42781",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai10-duong-thang-va-mat-phang-trong-khong-gian.tex",
+      "bytes": 34608
+    },
+    {
+      "key": "e57bfd43b8696d67",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai10-duong-thang-va-mat-phang-trong-khong-gian.tex",
+      "bytes": 5682
+    },
+    {
+      "key": "ebb5f12711abb7a3",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai10-duong-thang-va-mat-phang-trong-khong-gian.tex",
+      "bytes": 9401
+    },
+    {
+      "key": "289724c6df8fd012",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai11-hai-duong-thang-song-song.tex",
+      "bytes": 6494
+    },
+    {
+      "key": "2ed79f6feaa785e3",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai11-hai-duong-thang-song-song.tex",
+      "bytes": 4377
+    },
+    {
+      "key": "332841c6e66f5f3a",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai11-hai-duong-thang-song-song.tex",
+      "bytes": 7754
+    },
+    {
+      "key": "5b2046304e7959b4",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai11-hai-duong-thang-song-song.tex",
+      "bytes": 6877
+    },
+    {
+      "key": "5edf8e4d64745761",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai11-hai-duong-thang-song-song.tex",
+      "bytes": 32203
+    },
+    {
+      "key": "8e932712a13aa416",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai11-hai-duong-thang-song-song.tex",
+      "bytes": 49114
+    },
+    {
+      "key": "aec610af37af1c3b",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai11-hai-duong-thang-song-song.tex",
+      "bytes": 7435
+    },
+    {
+      "key": "b8a7be5fc25d7073",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai11-hai-duong-thang-song-song.tex",
+      "bytes": 7648
+    },
+    {
+      "key": "dc43fa2abfaf2f16",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai11-hai-duong-thang-song-song.tex",
+      "bytes": 7944
+    },
+    {
+      "key": "ec938ed4bbb8fa28",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai11-hai-duong-thang-song-song.tex",
+      "bytes": 9201
+    },
+    {
+      "key": "f91cb4d2789ef10e",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai11-hai-duong-thang-song-song.tex",
+      "bytes": 13174
+    },
+    {
+      "key": "0a0d60970d61ffcb",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai12-duong-thang-va-mat-phang-song-song.tex",
+      "bytes": 8723
+    },
+    {
+      "key": "42b8ee7b4086ebdf",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai12-duong-thang-va-mat-phang-song-song.tex",
+      "bytes": 26366
+    },
+    {
+      "key": "87ed8c8141655d05",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai12-duong-thang-va-mat-phang-song-song.tex",
+      "bytes": 6822
+    },
+    {
+      "key": "8f9816c02f91693c",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai12-duong-thang-va-mat-phang-song-song.tex",
+      "bytes": 9051
+    },
+    {
+      "key": "9600eb1615371d42",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai12-duong-thang-va-mat-phang-song-song.tex",
+      "bytes": 6173
+    },
+    {
+      "key": "9671feb4c2371850",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai12-duong-thang-va-mat-phang-song-song.tex",
+      "bytes": 8207
+    },
+    {
+      "key": "a99db5d4a8bde508",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai12-duong-thang-va-mat-phang-song-song.tex",
+      "bytes": 8284
+    },
+    {
+      "key": "e06c03f6502ff4d2",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai12-duong-thang-va-mat-phang-song-song.tex",
+      "bytes": 9261
+    },
+    {
+      "key": "e2641b7776a42cfb",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai12-duong-thang-va-mat-phang-song-song.tex",
+      "bytes": 8735
+    },
+    {
+      "key": "fd5f37a409010ad8",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai12-duong-thang-va-mat-phang-song-song.tex",
+      "bytes": 11328
+    },
+    {
+      "key": "06ec797b1d351407",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai13-hai-mat-phang-song-song.tex",
+      "bytes": 6582
+    },
+    {
+      "key": "1033613156e074dd",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai13-hai-mat-phang-song-song.tex",
+      "bytes": 10660
+    },
+    {
+      "key": "239433485092a42c",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai13-hai-mat-phang-song-song.tex",
+      "bytes": 15195
+    },
+    {
+      "key": "3031a84cf7799c70",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai13-hai-mat-phang-song-song.tex",
+      "bytes": 11109
+    },
+    {
+      "key": "435eef079803e833",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai13-hai-mat-phang-song-song.tex",
+      "bytes": 8799
+    },
+    {
+      "key": "4eea116c5c668000",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai13-hai-mat-phang-song-song.tex",
+      "bytes": 8772
+    },
+    {
+      "key": "5b218b2deaef3a91",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai13-hai-mat-phang-song-song.tex",
+      "bytes": 15198
+    },
+    {
+      "key": "71dddfc5a84aeb69",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai13-hai-mat-phang-song-song.tex",
+      "bytes": 12710
+    },
+    {
+      "key": "7ece4caecd8a43da",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai13-hai-mat-phang-song-song.tex",
+      "bytes": 31451
+    },
+    {
+      "key": "8a3e99d9fe6f9b9d",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai13-hai-mat-phang-song-song.tex",
+      "bytes": 18564
+    },
+    {
+      "key": "adf9604833adef24",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai13-hai-mat-phang-song-song.tex",
+      "bytes": 10567
+    },
+    {
+      "key": "b4c1a1a7d90b4a7b",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai13-hai-mat-phang-song-song.tex",
+      "bytes": 8780
+    },
+    {
+      "key": "c3a82a9015f69374",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai13-hai-mat-phang-song-song.tex",
+      "bytes": 12356
+    },
+    {
+      "key": "d0ac971ffdea6f8b",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai13-hai-mat-phang-song-song.tex",
+      "bytes": 49902
+    },
+    {
+      "key": "0038f1ec91824460",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai14-phep-chieu-song-song.tex",
+      "bytes": 28546
+    },
+    {
+      "key": "4c724eb7847746eb",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai14-phep-chieu-song-song.tex",
+      "bytes": 26309
+    },
+    {
+      "key": "4d2eb77bcd04e1af",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai14-phep-chieu-song-song.tex",
+      "bytes": 9149
+    },
+    {
+      "key": "7cddc2946d171ef0",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai14-phep-chieu-song-song.tex",
+      "bytes": 7277
+    },
+    {
+      "key": "84c29964bbe08cd0",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai14-phep-chieu-song-song.tex",
+      "bytes": 8669
+    },
+    {
+      "key": "9a3cbe4cdad1c790",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai14-phep-chieu-song-song.tex",
+      "bytes": 12566
+    },
+    {
+      "key": "9de3427720ee7213",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai14-phep-chieu-song-song.tex",
+      "bytes": 48420
+    },
+    {
+      "key": "9fa01bbba46077d7",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai14-phep-chieu-song-song.tex",
+      "bytes": 87941
+    },
+    {
+      "key": "a4c077c68f7568ca",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai14-phep-chieu-song-song.tex",
+      "bytes": 12182
+    },
+    {
+      "key": "cfd22a97c77cec0b",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai14-phep-chieu-song-song.tex",
+      "bytes": 34117
+    },
+    {
+      "key": "e02931fffa2088db",
+      "source": "lop11/chuong04-quan-he-song-song-trong-khong-gian/bai14-phep-chieu-song-song.tex",
+      "bytes": 21691
+    },
+    {
+      "key": "1814ea65f499fb61",
+      "source": "lop11/chuong05-gioi-han-ham-so-lien-tuc/bai-tap-tu-luan-chuong05.tex",
+      "bytes": 23071
+    },
+    {
+      "key": "de95587f982f16bb",
+      "source": "lop11/chuong05-gioi-han-ham-so-lien-tuc/bai-tap-tu-luan-chuong05.tex",
+      "bytes": 7995
+    },
+    {
+      "key": "8b7632798ed45f6d",
+      "source": "lop11/chuong05-gioi-han-ham-so-lien-tuc/bai15-gioi-han-cua-day-so.tex",
+      "bytes": 20270
+    },
+    {
+      "key": "3adf15abaec7b867",
+      "source": "lop11/chuong05-gioi-han-ham-so-lien-tuc/bai16-gioi-han-cua-ham-so.tex",
+      "bytes": 13488
+    },
+    {
+      "key": "ec2738fe540a8092",
+      "source": "lop11/chuong05-gioi-han-ham-so-lien-tuc/bai17-ham-so-lien-tuc.tex",
+      "bytes": 15989
+    },
+    {
+      "key": "5b7ff868ed4e3aac",
+      "source": "lop11/chuong06-ham-so-mu-va-ham-so-logarit/bai20-ham-so-mu-va-ham-so-logarit.tex",
+      "bytes": 60413
+    },
+    {
+      "key": "6d5757af3dabb743",
+      "source": "lop11/chuong06-ham-so-mu-va-ham-so-logarit/bai20-ham-so-mu-va-ham-so-logarit.tex",
+      "bytes": 57458
+    },
+    {
+      "key": "76b4e848a8d4faf4",
+      "source": "lop11/chuong06-ham-so-mu-va-ham-so-logarit/bai20-ham-so-mu-va-ham-so-logarit.tex",
+      "bytes": 27718
+    },
+    {
+      "key": "9d605f1948d7accd",
+      "source": "lop11/chuong06-ham-so-mu-va-ham-so-logarit/bai20-ham-so-mu-va-ham-so-logarit.tex",
+      "bytes": 50329
+    },
+    {
+      "key": "ff589afc436c7a90",
+      "source": "lop11/chuong06-ham-so-mu-va-ham-so-logarit/bai20-ham-so-mu-va-ham-so-logarit.tex",
+      "bytes": 12281
+    },
+    {
+      "key": "6f07b01116a2fedd",
+      "source": "lop11/chuong06-ham-so-mu-va-ham-so-logarit/bai21-phuong-trinh-bat-phuong-trinh-mu-va-logarit.tex",
+      "bytes": 51513
+    },
+    {
+      "key": "a9d4a04ccf42ec90",
+      "source": "lop11/chuong06-ham-so-mu-va-ham-so-logarit/bai21-phuong-trinh-bat-phuong-trinh-mu-va-logarit.tex",
+      "bytes": 61037
     },
     {
       "key": "00fd5a5d500beb11",
@@ -273,6 +1928,16 @@
       "bytes": 23168
     },
     {
+      "key": "4d54c2008ae1bb24",
+      "source": "lop12/chuong01-ung-dung-dao-ham/bai04a-on-tap-gioi-han-cach-tinh-lim.tex",
+      "bytes": 9941
+    },
+    {
+      "key": "ddcba29cb79bfd68",
+      "source": "lop12/chuong01-ung-dung-dao-ham/bai04a-on-tap-gioi-han-cach-tinh-lim.tex",
+      "bytes": 29548
+    },
+    {
       "key": "0389ec33ec7034bf",
       "source": "lop12/chuong01-ung-dung-dao-ham/bai05-duong-tiem-can-cua-do-thi-ham-so.tex",
       "bytes": 17455
@@ -343,24 +2008,19 @@
       "bytes": 29646
     },
     {
-      "key": "24cc4080c38270bc",
+      "key": "354e49afed24bd73",
       "source": "lop12/chuong01-ung-dung-dao-ham/bai07-ung-dung-dao-ham-giai-bai-toan-thuc-te.tex",
-      "bytes": 14818
+      "bytes": 57068
     },
     {
       "key": "425e43c151a89abd",
       "source": "lop12/chuong01-ung-dung-dao-ham/bai07-ung-dung-dao-ham-giai-bai-toan-thuc-te.tex",
-      "bytes": 51436
+      "bytes": 51434
     },
     {
       "key": "6e814b9c9d12c010",
       "source": "lop12/chuong01-ung-dung-dao-ham/bai07-ung-dung-dao-ham-giai-bai-toan-thuc-te.tex",
       "bytes": 25529
-    },
-    {
-      "key": "972a5c808c5c18a4",
-      "source": "lop12/chuong01-ung-dung-dao-ham/bai07-ung-dung-dao-ham-giai-bai-toan-thuc-te.tex",
-      "bytes": 49475
     },
     {
       "key": "9d6624e8058a4dac",
@@ -371,6 +2031,11 @@
       "key": "acde57dc4fe4cd30",
       "source": "lop12/chuong01-ung-dung-dao-ham/bai07-ung-dung-dao-ham-giai-bai-toan-thuc-te.tex",
       "bytes": 23536
+    },
+    {
+      "key": "d8274c3faf0b4ecb",
+      "source": "lop12/chuong01-ung-dung-dao-ham/bai07-ung-dung-dao-ham-giai-bai-toan-thuc-te.tex",
+      "bytes": 29171
     },
     {
       "key": "e2dd41c0e4975fd4",
@@ -418,9 +2083,19 @@
       "bytes": 17845
     },
     {
+      "key": "3c6db8c57ba5fff9",
+      "source": "lop12/chuong02-vecto-va-he-truc-toa-do/bai02-he-truc-toa-do-trong-khong-gian.tex",
+      "bytes": 32814
+    },
+    {
       "key": "a7b4684109359035",
       "source": "lop12/chuong02-vecto-va-he-truc-toa-do/bai02-he-truc-toa-do-trong-khong-gian.tex",
       "bytes": 14149
+    },
+    {
+      "key": "d026acc7c1afeb1b",
+      "source": "lop12/chuong02-vecto-va-he-truc-toa-do/bai02-he-truc-toa-do-trong-khong-gian.tex",
+      "bytes": 43622
     },
     {
       "key": "4a9aaf3d73cbc401",
@@ -431,6 +2106,11 @@
       "key": "32c0f8230d08a9b7",
       "source": "lop12/chuong02-vecto-va-he-truc-toa-do/bai04-bai-tap-cuoi-chuong.tex",
       "bytes": 12122
+    },
+    {
+      "key": "32d1841a2bd8da6e",
+      "source": "lop12/chuong02-vecto-va-he-truc-toa-do/bai04-bai-tap-cuoi-chuong.tex",
+      "bytes": 16213
     },
     {
       "key": "696239861d236222",
@@ -448,24 +2128,289 @@
       "bytes": 110963
     },
     {
-      "key": "29f2c8f48a27a870",
-      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-a-hinh-hoc-thcs.tex",
-      "bytes": 38526
+      "key": "addac31bbf8f29ef",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai01-nguyen-ham.tex",
+      "bytes": 25069
     },
     {
-      "key": "37d1055a54225aa6",
-      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-a-hinh-hoc-thcs.tex",
-      "bytes": 3981
+      "key": "8ff12c9a573fe776",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai02-tich-phan.tex",
+      "bytes": 23531
     },
     {
-      "key": "3acc3667b06d91d3",
-      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-a-hinh-hoc-thcs.tex",
-      "bytes": 4062
+      "key": "9bb0d20bbb134507",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai02-tich-phan.tex",
+      "bytes": 28713
     },
     {
-      "key": "4bca539c7f4b1b50",
+      "key": "d91fd74e9ab56f1a",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai02-tich-phan.tex",
+      "bytes": 18629
+    },
+    {
+      "key": "fbedecd7801e1b03",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai02-tich-phan.tex",
+      "bytes": 23559
+    },
+    {
+      "key": "0712ad35e61baa81",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 32703
+    },
+    {
+      "key": "13d868f1e4c58b65",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 24100
+    },
+    {
+      "key": "187a433af26883be",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 18646
+    },
+    {
+      "key": "1e5857ddb9740e91",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 24842
+    },
+    {
+      "key": "1ebfee884736fcf4",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 28676
+    },
+    {
+      "key": "2fcd15ef1425bed3",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 19799
+    },
+    {
+      "key": "34131d42a5f87196",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 30995
+    },
+    {
+      "key": "3dd5727364a7b73f",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 9287
+    },
+    {
+      "key": "514f89270d432e23",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 17654
+    },
+    {
+      "key": "547478fa104ccde6",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 48465
+    },
+    {
+      "key": "5684bc3652f530b2",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 16186
+    },
+    {
+      "key": "57435c77cdfd980b",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 56559
+    },
+    {
+      "key": "63b72b94d4cd7048",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 48799
+    },
+    {
+      "key": "63f9119af626e48e",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 27167
+    },
+    {
+      "key": "6deeac9761983403",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 57438
+    },
+    {
+      "key": "6f4d03fb11400d6f",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 26446
+    },
+    {
+      "key": "8c116da56b62c979",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 46708
+    },
+    {
+      "key": "9291649f6959fbe3",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 27737
+    },
+    {
+      "key": "9bfbd4a83d8dc074",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 27108
+    },
+    {
+      "key": "b0916ffbe8851447",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 6814
+    },
+    {
+      "key": "b36c299fe9fbafa3",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 25517
+    },
+    {
+      "key": "ccd8f50853d7972c",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 17165
+    },
+    {
+      "key": "fa73a110b2969c54",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai03-ung-dung-hinh-hoc-cua-tich-phan.tex",
+      "bytes": 22943
+    },
+    {
+      "key": "556df4cf966e04eb",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai04-bai-tap-cuoi-chuong.tex",
+      "bytes": 17435
+    },
+    {
+      "key": "599014a68af79db2",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai04-bai-tap-cuoi-chuong.tex",
+      "bytes": 106232
+    },
+    {
+      "key": "8d2d7e266020581a",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai04-bai-tap-cuoi-chuong.tex",
+      "bytes": 27231
+    },
+    {
+      "key": "988fffe086bfc58c",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai04-bai-tap-cuoi-chuong.tex",
+      "bytes": 30089
+    },
+    {
+      "key": "cb32e1704bdc13d4",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai04-bai-tap-cuoi-chuong.tex",
+      "bytes": 25924
+    },
+    {
+      "key": "ddb38289118fafbd",
+      "source": "lop12/chuong04-nguyen-ham-va-tich-phan/bai04-bai-tap-cuoi-chuong.tex",
+      "bytes": 23931
+    },
+    {
+      "key": "050629b70490af5b",
+      "source": "lop12/chuong05-phuong-phap-toa-do-trong-khong-gian/bai01-phuong-trinh-mat-phang.tex",
+      "bytes": 10260
+    },
+    {
+      "key": "3435dbf9fc525a1d",
+      "source": "lop12/chuong05-phuong-phap-toa-do-trong-khong-gian/bai01-phuong-trinh-mat-phang.tex",
+      "bytes": 12104
+    },
+    {
+      "key": "3fec8db48aa4a340",
+      "source": "lop12/chuong05-phuong-phap-toa-do-trong-khong-gian/bai01-phuong-trinh-mat-phang.tex",
+      "bytes": 18741
+    },
+    {
+      "key": "821ae9b38088680f",
+      "source": "lop12/chuong05-phuong-phap-toa-do-trong-khong-gian/bai01-phuong-trinh-mat-phang.tex",
+      "bytes": 8631
+    },
+    {
+      "key": "e8404f0b4d96c17f",
+      "source": "lop12/chuong05-phuong-phap-toa-do-trong-khong-gian/bai01-phuong-trinh-mat-phang.tex",
+      "bytes": 33756
+    },
+    {
+      "key": "4841f15d971bf9e1",
+      "source": "lop12/chuong05-phuong-phap-toa-do-trong-khong-gian/bai02-phuong-trinh-duong-thang.tex",
+      "bytes": 23869
+    },
+    {
+      "key": "ea33f01d042fb511",
+      "source": "lop12/chuong05-phuong-phap-toa-do-trong-khong-gian/bai02-phuong-trinh-duong-thang.tex",
+      "bytes": 9996
+    },
+    {
+      "key": "1831930438247fa0",
+      "source": "lop12/chuong05-phuong-phap-toa-do-trong-khong-gian/bai03-cong-thuc-tinh-goc.tex",
+      "bytes": 8195
+    },
+    {
+      "key": "61c268c952de546d",
+      "source": "lop12/chuong05-phuong-phap-toa-do-trong-khong-gian/bai03-cong-thuc-tinh-goc.tex",
+      "bytes": 12035
+    },
+    {
+      "key": "918359dab2b17fe6",
+      "source": "lop12/chuong05-phuong-phap-toa-do-trong-khong-gian/bai03-cong-thuc-tinh-goc.tex",
+      "bytes": 9479
+    },
+    {
+      "key": "c2033634b9242f70",
+      "source": "lop12/chuong05-phuong-phap-toa-do-trong-khong-gian/bai04-phuong-trinh-mat-cau.tex",
+      "bytes": 46126
+    },
+    {
+      "key": "c3df6a9d2dfe6599",
+      "source": "lop12/chuong05-phuong-phap-toa-do-trong-khong-gian/bai04-phuong-trinh-mat-cau.tex",
+      "bytes": 17351
+    },
+    {
+      "key": "d1ce7bbe68b97952",
+      "source": "lop12/chuong05-phuong-phap-toa-do-trong-khong-gian/bai05-bai-tap-cuoi-chuong.tex",
+      "bytes": 95345
+    },
+    {
+      "key": "dbe05c6fd9870c33",
+      "source": "lop12/chuong06-xac-suat-co-dieu-kien/bai01-xac-suat-co-dieu-kien.tex",
+      "bytes": 6617
+    },
+    {
+      "key": "798b230b6d31ac8f",
+      "source": "lop12/chuong06-xac-suat-co-dieu-kien/bai02-xac-suat-toan-phan-va-bayes.tex",
+      "bytes": 7562
+    },
+    {
+      "key": "8d69acda6b2926e6",
+      "source": "lop12/chuong06-xac-suat-co-dieu-kien/bai02-xac-suat-toan-phan-va-bayes.tex",
+      "bytes": 45640
+    },
+    {
+      "key": "c9424e869834053a",
+      "source": "lop12/chuong06-xac-suat-co-dieu-kien/bai03-bai-tap-cuoi-chuong.tex",
+      "bytes": 109600
+    },
+    {
+      "key": "14d9fe240db5c670",
       "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-a-hinh-hoc-thcs.tex",
-      "bytes": 40882
+      "bytes": 5203
+    },
+    {
+      "key": "2cc8bb9db2facf79",
+      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-a-hinh-hoc-thcs.tex",
+      "bytes": 54007
+    },
+    {
+      "key": "3bb626b210ecad86",
+      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-a-hinh-hoc-thcs.tex",
+      "bytes": 5352
+    },
+    {
+      "key": "47e63f1770e172ab",
+      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-a-hinh-hoc-thcs.tex",
+      "bytes": 8446
+    },
+    {
+      "key": "72cc7492a98b8756",
+      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-a-hinh-hoc-thcs.tex",
+      "bytes": 3991
+    },
+    {
+      "key": "746662327c1d35ee",
+      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-a-hinh-hoc-thcs.tex",
+      "bytes": 37844
     },
     {
       "key": "7fc42bcdf2eeaa09",
@@ -473,14 +2418,14 @@
       "bytes": 4392
     },
     {
-      "key": "80dc3818b94b6d34",
+      "key": "94f6a3bec444a81a",
       "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-a-hinh-hoc-thcs.tex",
-      "bytes": 53920
+      "bytes": 4407
     },
     {
-      "key": "a676ee1f64274e8b",
+      "key": "96115acfcd6804cb",
       "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-a-hinh-hoc-thcs.tex",
-      "bytes": 3051
+      "bytes": 40092
     },
     {
       "key": "b24a290b169e7297",
@@ -493,19 +2438,14 @@
       "bytes": 19251
     },
     {
+      "key": "bb602d13679bdf0f",
+      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-a-hinh-hoc-thcs.tex",
+      "bytes": 4146
+    },
+    {
       "key": "e41e202d6903fc61",
       "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-a-hinh-hoc-thcs.tex",
       "bytes": 18034
-    },
-    {
-      "key": "e9af7ddb2999fb67",
-      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-a-hinh-hoc-thcs.tex",
-      "bytes": 5982
-    },
-    {
-      "key": "ee686e216a14b28d",
-      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-a-hinh-hoc-thcs.tex",
-      "bytes": 3849
     },
     {
       "key": "f782bc14dc0cf9d8",
@@ -513,49 +2453,104 @@
       "bytes": 7527
     },
     {
-      "key": "fdef90a860e6eff4",
-      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-a-hinh-hoc-thcs.tex",
-      "bytes": 9068
-    },
-    {
-      "key": "27e9160993be531d",
+      "key": "046d72173a8718fb",
       "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-b-dai-so-toi-uu-lop10.tex",
-      "bytes": 10026
+      "bytes": 25680
     },
     {
-      "key": "6bcfd27e7389dbb2",
+      "key": "17b1ee181b29753c",
       "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-b-dai-so-toi-uu-lop10.tex",
-      "bytes": 26071
+      "bytes": 10050
     },
     {
-      "key": "b335f69b0c016387",
+      "key": "29470f4a607f7626",
       "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-b-dai-so-toi-uu-lop10.tex",
-      "bytes": 28355
+      "bytes": 29375
     },
     {
-      "key": "d0d64673ab7a1eb7",
-      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-b-dai-so-toi-uu-lop10.tex",
-      "bytes": 79589
-    },
-    {
-      "key": "ff9de147c1d6ee43",
+      "key": "4553b5ff2dc9785b",
       "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-b-dai-so-toi-uu-lop10.tex",
       "bytes": 40272
     },
     {
-      "key": "45480e6e8346440a",
-      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-c-conic-lop10.tex",
-      "bytes": 19607
+      "key": "d1ab33eebd35475a",
+      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-b-dai-so-toi-uu-lop10.tex",
+      "bytes": 21630
     },
     {
-      "key": "dbf6064e8cf520d2",
+      "key": "6af3348016e60544",
       "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-c-conic-lop10.tex",
-      "bytes": 18201
+      "bytes": 18076
+    },
+    {
+      "key": "d4aa0f6af0a36856",
+      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-c-conic-lop10.tex",
+      "bytes": 19546
     },
     {
       "key": "e45a1d8fbcd31f73",
       "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-c-conic-lop10.tex",
       "bytes": 13334
+    },
+    {
+      "key": "cd02463a66a2fbb6",
+      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-d-dai-so-thcs.tex",
+      "bytes": 55095
+    },
+    {
+      "key": "4f726d87d145f023",
+      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-e-tap-hop-dau-tam-thuc.tex",
+      "bytes": 11837
+    },
+    {
+      "key": "6a0cca7ec609974a",
+      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-e-tap-hop-dau-tam-thuc.tex",
+      "bytes": 10529
+    },
+    {
+      "key": "760d0caadad682c6",
+      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-e-tap-hop-dau-tam-thuc.tex",
+      "bytes": 10781
+    },
+    {
+      "key": "9ec2bb10597c6c1c",
+      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-e-tap-hop-dau-tam-thuc.tex",
+      "bytes": 13591
+    },
+    {
+      "key": "ab9ccd7d38bdfe51",
+      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-e-tap-hop-dau-tam-thuc.tex",
+      "bytes": 10768
+    },
+    {
+      "key": "dd6decd0727be454",
+      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-e-tap-hop-dau-tam-thuc.tex",
+      "bytes": 7553
+    },
+    {
+      "key": "30f987d67c2d020a",
+      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-f-vecto-toa-do-phang.tex",
+      "bytes": 10133
+    },
+    {
+      "key": "273fc2aa66117ca6",
+      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-i-luong-giac.tex",
+      "bytes": 32856
+    },
+    {
+      "key": "fa9761fd3b0451c1",
+      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-i-luong-giac.tex",
+      "bytes": 14947
+    },
+    {
+      "key": "ddab8b2b3a061b37",
+      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-m-mu-logarit.tex",
+      "bytes": 26123
+    },
+    {
+      "key": "b9a4b2a1f25413a5",
+      "source": "lop12/phu-luc-kien-thuc-nen/phu-luc-n-khong-gian-lop11.tex",
+      "bytes": 10586
     }
   ]
 }

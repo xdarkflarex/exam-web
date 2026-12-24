@@ -67,6 +67,8 @@ function cleanupTableCell(cell: string) {
     .replace(/\\(?:toprule|midrule|bottomrule|hline)\b/g, '')
     .replace(/\\cline\{[^}]*\}/g, '')
     .replace(/\\displaystyle\b/g, '')
+    // Ô bảng Markdown không xuống dòng được; `;` tách hai ý mà không dính liền.
+    .replace(/([.;:,]?)\s*\\newline\b\s*/g, (_match, mark: string) => `${mark || ';'} `)
     .replace(/\\textbf\{([^{}]*)\}/g, '**$1**')
     .replace(/\\textit\{([^{}]*)\}/g, '*$1*')
     .replace(/\\quad|\\qquad/g, ' ')
@@ -106,11 +108,12 @@ function rowsToMarkdownTable(rows: string[][]) {
 /**
  * `\begin{tabular}` + đối số vị trí + khai báo cột.
  *
- * Khai báo cột chịu được một mức ngoặc lồng: `{|p{0.40\textwidth}|p{0.24\textwidth}|}`
- * là kiểu soạn có thật trong bộ bài, mẫu `\{[^{}]*\}` cũ trượt hoàn toàn.
+ * Khai báo cột chịu được hai mức ngoặc lồng: `{|p{0.40\textwidth}|p{0.24\textwidth}|}`
+ * và `{@{}p{0.48\linewidth}@{\hspace{0.02\linewidth}}p{0.48\linewidth}@{}}` đều là kiểu
+ * soạn có thật trong bộ bài, mẫu `\{[^{}]*\}` cũ trượt hoàn toàn.
  */
 export const TABULAR_ENV_REGEX =
-  /\\begin\{(tabular\*?|tabularx|longtable)\}(?:\[[^\]]*\])?(?:\{(?:[^{}]|\{[^{}]*\})*\}){1,3}([\s\S]*?)\\end\{\1\}/g
+  /\\begin\{(tabular\*?|tabularx|longtable)\}(?:\[[^\]]*\])?(?:\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}){1,3}([\s\S]*?)\\end\{\1\}/g
 
 function convertTabularToMarkdown(text: string) {
   return text.replace(

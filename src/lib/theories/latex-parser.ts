@@ -206,7 +206,7 @@ export function parseKnowledgeBlocks(tex: string): ParsedBlock[] {
     if (closeAt === -1) continue
 
     const externalId = (match[2] || '').trim() || `auto-${env}-${autoId++}`
-    const title = titleArg.value.trim()
+    const title = typographicDashes(titleArg.value.trim())
     let rawBody = tex.slice(titleArg.end, closeAt)
 
     // Trích cạnh từ body trước khi convert markdown
@@ -434,6 +434,69 @@ function flattenTablesWithFigures(text: string): string {
   })
 }
 
+/**
+ * Bỏ chú thích `% ...` của người soạn. Để lại thì học sinh đọc thấy nguyên dòng
+ * "% Tỉ lệ hộp được chọn để…" ngay trên hình.
+ *
+ * Chạy SAU khi giấu TikZ: khoá hình băm từ mã hình, kể cả chú thích bên trong, nên
+ * đụng vào đó là mọi hình mất SVG dựng sẵn. `\%` là dấu phần trăm thật, giữ nguyên.
+ */
+function stripLatexComments(text: string): string {
+  return text
+    .replace(/^[ \t]*%(?!%PROTECTED_).*(?:\r?\n|$)/gm, '')
+    .replace(
+      /%%PROTECTED_\d+%%|(?<!(?<!\\)(?:\\\\)*\\)%.*$/gm,
+      match => (match.startsWith('%%PROTECTED_') ? match : ''),
+    )
+}
+
+/**
+ * Bảng chỉ dùng để xếp các ý a), b), c), d) thành hai cột trên giấy: khai báo cột có
+ * `@{}`, không kẻ khung. Trên web mỗi ý thành một đoạn, vì dựng thành bảng Markdown
+ * thì hai ý đầu biến thành dòng tiêu đề.
+ */
+function unwrapLayoutTables(text: string): string {
+  return text.replace(new RegExp(TABULAR_ENV_REGEX.source, 'g'), (match, _env: string, body: string) => {
+    const spec = match.slice(0, match.length - body.length)
+    if (!spec.includes('@{') || spec.includes('|') || /\\hline\b/.test(body)) return match
+    const cells = splitLatexTableBody(replaceCommand(body, 'multicolumn', 3, args => args[2])).flat()
+    return '\n\n' + cells.filter(Boolean).join('\n\n') + '\n\n'
+  })
+}
+
+/** Gỡ ngoặc của nhóm chỉ để đổi cỡ/màu chữ: `{\small\color{TextGray}...}` → `...`. */
+function unwrapStyleGroups(text: string): string {
+  const open =
+    /\{\s*(?=\\(?:tiny|scriptsize|footnotesize|small|normalsize|large|Large|LARGE|huge|Huge|color|bfseries|itshape)\b)/g
+  let out = ''
+  let cursor = 0
+  let match
+  while ((match = open.exec(text)) !== null) {
+    if (/[a-zA-Z}\]\\]/.test(text[match.index - 1] ?? '')) continue // đối số của một lệnh
+    const group = readBalancedArg(text, match.index)
+    if (!group) continue
+    out += text.slice(cursor, match.index) + unwrapStyleGroups(group.value)
+    cursor = group.end
+    open.lastIndex = group.end
+  }
+  return out + text.slice(cursor)
+}
+
+/** `\item[Bài 39.]`: nhãn tự đặt THAY cho số thứ tự, nên thành đoạn riêng, không đánh số. */
+function replaceItemLabels(body: string): string {
+  return body.replace(/\\item\s*\[([^\]]*)\]\s*/g, '\n\n$1 ')
+}
+
+/** `--` và `---` của LaTeX là gạch nối dài. Chừa công thức, dòng kẻ và hàng `| --- |` của bảng. */
+function typographicDashes(text: string): string {
+  return text
+    .split('\n')
+    .map(line => (/^[\s|:-]*$/.test(line)
+      ? line
+      : line.replace(/\$[^$]*\$|-{2,3}/g, part => ({ '--': '–', '---': '—' })[part] ?? part)))
+    .join('\n')
+}
+
 /** Lặp một phép thay cho tới khi không còn đổi (dùng cho môi trường lồng nhau). */
 function replaceUntilStable(
   src: string,
@@ -477,6 +540,9 @@ export function latexToMarkdown(latex: string): string {
     }
   )
 
+  md = stripLatexComments(md)
+  md = unwrapLayoutTables(md)
+
   // Bảng có hình bên trong: trải thành từng dòng (ô bảng Markdown không chứa
   // nổi khối ```tikz). Phải chạy trước khi đổi các bảng còn lại.
   md = flattenTablesWithFigures(md)
@@ -484,9 +550,17 @@ export function latexToMarkdown(latex: string): string {
   md = normalizeLatexTablesForMarkdown(md)
 
   // Bảo vệ display math: \[...\] → $$...$$  (gồm cả \boxed{...} nhiều dòng)
+  // `\\[2mm]` là ngắt dòng có giãn cách, không phải `\[` mở công thức.
   md = md.replace(
-    /\\\[([\s\S]*?)\\\]/g,
+    /(?<!(?<!\\)(?:\\\\)*\\)\\\[([\s\S]*?)\\\]/g,
     (_match, inner) => protect(`\n\n$$\n${sanitizeMathBody(inner).trim()}\n$$\n\n`)
+  )
+
+  // `\(...\)` cũng là công thức trong dòng. Markdown nuốt mất dấu `\` nên đổi sang `$`.
+  md = md.replace(
+    /(?<!(?<!\\)(?:\\\\)*\\)\\\(([\s\S]*?)\\\)/g,
+    (match, inner: string) =>
+      inner.includes('\n\n') ? match : protect(`$${inner.replace(/\s*\n\s*/g, ' ').trim()}$`)
   )
 
   /*
@@ -528,6 +602,15 @@ export function latexToMarkdown(latex: string): string {
   md = md.replace(/\\subsubsection\*?\{([^}]+)\}/g, '\n### $1\n')
 
   // ---- Bước 2: Text formatting ----
+  md = unwrapStyleGroups(md)
+  md = replaceCommand(md, 'mbox', 1, ([text]) => text)
+  md = replaceCommand(md, 'textsuperscript', 1, ([text]) => protect(`$^{${text}}$`))
+  // Hai phím viết dính nhau thì `****` làm hỏng chữ đậm, nên chèn dấu cách.
+  md = md.replace(/\}(?=\\phim\{)/g, '} ')
+  md = replaceCommand(md, 'phim', 1, ([text]) => `**[${text}]**`)
+  md = replaceCommand(md, 'manhinh', 1, ([text]) => `**${text}**`)
+  // Hai cặp ``...'' trong một đoạn thì Markdown đọc phần ở giữa thành khung mã.
+  md = md.replace(/``([^`]*?)''/g, '“$1”')
   md = replaceCommand(md, 'textbf', 1, ([text]) => `**${text}**`)
   md = replaceCommand(md, 'textit', 1, ([text]) => `*${text}*`)
   md = replaceCommand(md, 'texttt', 1, ([text]) => `\`${text}\``)
@@ -550,6 +633,7 @@ export function latexToMarkdown(latex: string): string {
     /\\begin\{enumerate\}(?:\[[^\]]*\])?((?:(?!\\begin\{enumerate\})[\s\S])*?)\\end\{enumerate\}/g,
     (_match: string, body: string) => {
       let n = 0
+      body = replaceItemLabels(body)
       return '\n' + body.replace(/\\item\s*/g, () => `\n${++n}. `) + '\n'
     }
   )
@@ -558,7 +642,8 @@ export function latexToMarkdown(latex: string): string {
   md = replaceUntilStable(
     md,
     /\\begin\{itemize\}(?:\[[^\]]*\])?((?:(?!\\begin\{itemize\})[\s\S])*?)\\end\{itemize\}/g,
-    (_match: string, body: string) => '\n' + body.replace(/\\item\s*/g, '\n- ') + '\n'
+    (_match: string, body: string) =>
+      '\n' + replaceItemLabels(body).replace(/\\item\s*/g, '\n- ') + '\n'
   )
 
   // \item còn sót ngoài mọi môi trường danh sách
@@ -574,6 +659,8 @@ export function latexToMarkdown(latex: string): string {
   md = md.replace(/\\vspace\{[^}]*\}/g, '\n')
   md = md.replace(/\\hspace\{[^}]*\}/g, ' ')
   md = md.replace(/\\noindent/g, '')
+  md = md.replace(/\\nopagebreak(?:\[\d\])?/g, '')
+  md = md.replace(/[ \t]*\\newline\b[ \t]*\n?/g, '  \n')
   md = md.replace(/\\par\b/g, '\n\n')
   md = md.replace(/\\clearpage/g, '\n\n---\n\n')
   md = md.replace(/\\newpage/g, '\n\n---\n\n')
@@ -593,6 +680,10 @@ export function latexToMarkdown(latex: string): string {
   md = md.replace(/\\;/g, ' ')
   md = md.replace(/\\quad/g, '  ')
   md = md.replace(/\\qquad/g, '    ')
+  md = md.replace(/\\enspace\b/g, ' ')
+  md = md.replace(/\\ /g, ' ')
+  md = md.replace(/\\l?dots\b/g, '…')
+  md = typographicDashes(md)
   md = md.replace(/\\&/g, '&')
   md = md.replace(/\\%/g, '%')
   md = md.replace(/\\\$/g, '\\$')

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { findTheoryForLesson, lessonTitleKey, sgkCategoryOfDir, sgkLessonLabels, type SgkTreeRow } from './sgk-tree.ts'
+import { findTheoryForLesson, lessonTitleKey, plainLessonTitle, sgkCategoryOfDir, sgkLessonLabels, type SgkTreeRow } from './sgk-tree.ts'
 
 const row = (theory_id: string, section_id: string, section_name: string, title: string) =>
   ({ theory_id, section_id, section_name, title }) as SgkTreeRow
@@ -19,6 +19,13 @@ test('mục một bài dùng tên trong sách, mục nhiều bài giữ số bà
 test('khoá tên bỏ qua số bài, hoa thường và kiểu đặt dấu', () => {
   assert.equal(lessonTitleKey('Bài 7. Hệ trục toạ độ  trong không gian'), lessonTitleKey('HỆ TRỤC TỌA ĐỘ TRONG KHÔNG GIAN'))
   assert.notEqual(lessonTitleKey('Hàm số bậc hai'), lessonTitleKey('Hàm số'))
+})
+
+test('tên bài từ LaTeX thành văn bản thuần và khớp được khung trong sách', () => {
+  const title = plainLessonTitle('GIÁ TRỊ LƯỢNG GIÁC CỦA MỘT GÓC TỪ $0^\\circ$ ĐẾN $180^\\circ$')
+  assert.equal(title, 'GIÁ TRỊ LƯỢNG GIÁC CỦA MỘT GÓC TỪ 0° ĐẾN 180°')
+  assert.equal(lessonTitleKey(title), lessonTitleKey('Bài 5. Giá trị lượng giác của một góc từ 0° đến 180°'))
+  assert.equal(plainLessonTitle('THỐNG KÊ LỚP 10--11'), 'THỐNG KÊ LỚP 10–11')
 })
 
 test('tìm bài: đúng chương trước, rồi tới bài duy nhất trong lớp', () => {

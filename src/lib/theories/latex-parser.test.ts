@@ -229,3 +229,86 @@ test('môi trường toán đứng NGOÀI math vẫn được bọc thành displ
   assert.ok(md.includes('$$'), md)
   assert.ok(md.includes(String.raw`\begin{aligned}`), md)
 })
+
+test('chú thích % của người soạn không ra web, còn dấu phần trăm và mã hình giữ nguyên', () => {
+  const md = latexToMarkdown(
+    [
+      String.raw`Tăng $5\%$, tức 5\% mỗi năm. % nhớ kiểm lại`,
+      '% Tỉ lệ hộp chọn cho dễ nhìn',
+      String.raw`\begin{tikzpicture}`,
+      '  % chú thích trong hình',
+      String.raw`\draw (0,0)--(1,1);`,
+      String.raw`\end{tikzpicture}`,
+      'Hết.',
+    ].join('\n'),
+  )
+
+  assert.ok(!md.includes('nhớ kiểm lại') && !md.includes('Tỉ lệ hộp'), md)
+  assert.ok(md.includes(String.raw`$5\%$, tức 5% mỗi năm.`), md)
+  // Khoá hình băm cả chú thích bên trong: mất dòng này là mất SVG dựng sẵn.
+  assert.ok(md.includes('% chú thích trong hình'), md)
+  assert.ok(md.includes('Hết.'), md)
+})
+
+test('mục có nhãn riêng thì bỏ số thứ tự, ngoặc vuông và ngoặc nhóm', () => {
+  const md = latexToMarkdown(
+    [
+      String.raw`\begin{enumerate}[leftmargin=4em]`,
+      String.raw`\item[\textbf{Bài 39.}] {\color{Accent}$\bigstar$}\ Tính.`,
+      '',
+      String.raw`{\small\color{TextGray}\textit{Nguồn: đề A.}}`,
+      String.raw`\item[\textbf{Bài 40.}] Tìm.`,
+      String.raw`\end{enumerate}`,
+    ].join('\n'),
+  )
+
+  assert.ok(md.includes(String.raw`**Bài 39.** $\bigstar$ Tính.`), md)
+  assert.ok(md.includes('\n*Nguồn: đề A.*'), md)
+  assert.ok(md.includes('\n\n**Bài 40.** Tìm.'), md)
+  assert.ok(!md.includes('[**') && !md.includes('{') && !md.includes('1. '), md)
+})
+
+test('bảng chỉ để xếp ý a) b) c) thành từng đoạn, bảng kẻ khung vẫn là bảng', () => {
+  const layout = latexToMarkdown(
+    [
+      String.raw`\begin{tabular}{@{}p{0.48\linewidth}@{\hspace{0.02\linewidth}}p{0.48\linewidth}@{}}`,
+      String.raw`\multicolumn{2}{@{}l@{}}{a) $\frac{1}{2}$}\\[2ex]`,
+      String.raw`b) $y$ & c) $z$`,
+      String.raw`\end{tabular}`,
+    ].join('\n'),
+  )
+  assert.equal(layout.trim(), 'a) $\\frac{1}{2}$\n\nb) $y$\n\nc) $z$')
+
+  const ruled = latexToMarkdown(
+    String.raw`\begin{tabular}{|c|c|}\hline A & B\\ \hline 1 & 2\newline 3\\ \hline\end{tabular}`,
+  )
+  assert.ok(ruled.includes('| 1 | 2; 3 |'), ruled)
+})
+
+test('ngắt dòng có giãn cách trong công thức không bị đọc thành dấu mở công thức', () => {
+  const md = latexToMarkdown(
+    [
+      String.raw`Cho $f=\begin{cases}1\\[2mm] 2\end{cases}$.`,
+      String.raw`\[`,
+      'x=1.',
+      String.raw`\]`,
+      String.raw`Và \(a`,
+      String.raw`=b\).`,
+    ].join('\n'),
+  )
+
+  assert.ok(md.includes(String.raw`$f=\begin{cases}1\\[2mm] 2\end{cases}$`), md)
+  assert.ok(md.includes('$$\nx=1.\n$$'), md)
+  assert.ok(md.includes('Và $a =b$.'), md)
+})
+
+test('phím máy tính, mbox, dấu nháy kép và gạch nối ra chữ đọc được', () => {
+  const md = latexToMarkdown(
+    String.raw`Bấm \phim{SHIFT}\phim{sin}, \mbox{a) $1$;} ` + "``Nguồn'' và ``đề'' 2025--2026 --- hết.",
+  )
+
+  assert.equal(md, 'Bấm **[SHIFT]** **[sin]**, a) $1$; “Nguồn” và “đề” 2025–2026 — hết.')
+
+  const table = latexToMarkdown(String.raw`\begin{tabular}{|c|c|}\hline A & B\\ \hline 1--2 & 3\\ \hline\end{tabular}`)
+  assert.ok(table.includes('| --- | --- |') && table.includes('| 1–2 | 3 |'), table)
+})

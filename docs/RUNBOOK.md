@@ -1908,7 +1908,18 @@ Script đọc `preamble.tex` + `tri-thuc.sty` để lấy màu, `\usetikzlibrary
   đúng những file `.svg` đó rồi chạy lại, script chỉ dựng cái thiếu.
 - **Sửa hình trong `.tex` thì phải chạy lại**, nếu không web vẫn hiện hình cũ.
 - Xem lại toàn bộ hình đã dựng: mở `/tikz/_preview.html`.
-- Trạng thái 2026-09-07: **111/111 hình dựng thành công**, 0 hình trắng.
+- Trạng thái 2026-12-24: **510/510 hình trong LaTeX có SVG**, 0 hình trắng. Thư mục có
+  529 file: 19 file dôi ra là hình của bản đang chạy trên web, **đừng xoá** cho tới khi
+  nhập lại bài lý thuyết.
+
+### Vật thật cho bài toán thực tế
+
+`preamble.tex` của kho LaTeX có bộ vật mẫu vẽ bằng `.. controls ..`: `tau bien`, `nguoi`,
+`cay`, `hai dang`, `may bay`, `khinh khi cau`… Gọi bằng `\pic[scale=0.6] at (3,2) {cay};`.
+
+- `scale` của `tikzpicture` **không** nhân vào vật: `scale` của `\pic` là cỡ thật (cm).
+- Khoá hình chỉ băm mã của `tikzpicture`. **Sửa vật mẫu trong `preamble.tex` thì khoá
+  không đổi**, script sẽ bỏ qua: phải xoá SVG của các hình có `\pic` rồi dựng lại.
 
 ### Đường đi của một hình
 
@@ -1924,7 +1935,9 @@ Khoá băm từ chính mã nguồn hình (`src/lib/theories/tikz-figure-key.ts`,
 hai vòng). Script và component dùng chung hàm đó nên không cần biết nhau: sửa hình
 trong `.tex` là ra khoá mới, chạy lại script là có SVG mới, web tự nhặt.
 
-### Hai cái bẫy đã tốn thời gian, cả hai đều hỏng IM LẶNG
+### Bốn cái bẫy đã tốn thời gian
+
+Ba cái đầu hỏng IM LẶNG.
 
 **1. `loading="lazy"` làm hình kẹt ở "Đang tải hình…" (đã sửa 2026-09-04).**
 `TikzRenderer` ẩn `<img>` cho tới khi `onLoad` bắn, mà trình duyệt được phép hoãn
@@ -1950,6 +1963,15 @@ Tái hiện bằng bốn dòng LaTeX:
 Script nay tự xử lý: SVG nào chứa `opacity='0'` thì dựng lại bằng `pdftocairo`, và
 nếu **mọi** nét đều trong suốt thì **không ghi file**, báo lỗi. Vẫn để dvisvgm làm
 chính vì `--exact-bbox` cắt sát hơn.
+
+**3. `varwidth` trần cắt mép phải hình rộng (đã sửa 2026-12-24).**
+`standalone` với `varwidth` không tham số giới hạn bề rộng ở 345pt; hình rộng hơn bị cắt
+đúng phần dôi, SVG vẫn hợp lệ. Dấu hiệu: nhiều file cùng `width` 349,6–349,8. Script nay
+dùng `varwidth=60cm`; 38 hình đã dựng lại.
+
+**4. dvisvgm treo vô hạn khi chạy song song (đã chặn 2026-12-24).**
+Một tiến trình đứng yên 12 phút, CPU 0, cả lô chờ theo. Script nay tắt sau 60 giây và thử
+lại một lần.
 
 ### Cách kiểm hình trắng
 
@@ -1986,6 +2008,19 @@ Bối cảnh đầy đủ và lý do không dùng TikZJax: [`LATEX_PARSER_DEBUG.
 ```powershell
 npm.cmd run theories:import -- --chapters "D:/ToanTHPT/LATEX/HethongtrithucToanTHPT"
 ```
+
+**Đưa SVG lên web trước, ghi database sau.** Ghi trước thì bài trỏ tới hình chưa có.
+
+Tên bài trong LaTeX lệch tên trong sách thì khai ở bảng `FRAME_TITLE` của script (4 bài),
+đừng để nó tạo bài thứ hai cạnh khung trống. Chạy thử 2026-12-24: 92 bài, **15 tạo mới, 77
+cập nhật**; 15 bài mới là phụ lục và bài tự luận ngoài khung SGK.
+
+Bộ chuyển LaTeX bỏ qua lệnh nó không biết và để nguyên chữ lệnh trong bài. Ngày 2026-12-24
+quét 92 bài thấy 1553 dòng như vậy (chú thích `%`, `\newline`, `\mbox`, `\phim`, bảng xếp ý
+a) b) c)…), nay còn 0. Dùng lệnh LaTeX mới trong bài thì soát lại nội dung trước khi `--ghi`.
+
+`--ghi` thay toàn bộ khối tri thức của từng bài. Script tự dừng nếu có câu hỏi hoặc mục tiêu
+bài tập gắn tới tận khối, vì khoá ngoại sẽ xoá chúng theo.
 
 Mặc định chạy thử, thêm `--ghi` mới ghi. Bài mới vào ở **dạng nháp**
 (`is_published = false`) — xuất bản là quyết định của giáo viên. Bài đã có thì chỉ

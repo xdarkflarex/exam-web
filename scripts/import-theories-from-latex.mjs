@@ -39,7 +39,7 @@ const TEX_ROOT = process.env.TEX_ROOT || 'D:/ToanTHPT/LATEX/HethongtrithucToanTH
 const WRITE = process.argv.includes('--ghi')
 
 const { parseTexFile } = await import(`file:///${APP}/src/lib/theories/latex-parser.ts`)
-const { findTheoryForLesson, sgkCategoryOfDir } = await import(`file:///${APP}/src/lib/theories/sgk-tree.ts`)
+const { calmCaps, findTheoryForLesson, plainLessonTitle, sgkCategoryOfDir } = await import(`file:///${APP}/src/lib/theories/sgk-tree.ts`)
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL
 const key = process.env.SUPABASE_SERVICE_KEY
@@ -89,7 +89,7 @@ for (const main of ['filechinh-lop10.tex', 'filechinh-lop11.tex', 'filechinh-lop
     lessons.push({
       rel,
       categoryId: relToCategory(rel),
-      title: parsed.title,
+      title: plainLessonTitle(parsed.title),
       slug: parsed.slug,
       contentMd: parsed.contentMd,
       blocks: parsed.blocks || [],
@@ -134,10 +134,35 @@ const positionBySection = new Map(
   giữ nguyên các câu hỏi đã gắn.
 */
 
+/**
+ * Bài có tên trong LaTeX khác hẳn tên khung SGK, nên phải chỉ tay khung nào. Chỉ dùng
+ * khi không tìm thấy theo tên: nhập xong lần đầu thì khung mang tên LaTeX và tự khớp.
+ */
+const FRAME_TITLE = {
+  'lop11/chuong03-cac-so-dac-trung-do-xu-the-trung-tam-cua-mau-so-lieu-ghep-nhom/bai09-cac-so-dac-trung-do-xu-the-trung-tam':
+    'Bài 9. Các số đặc trưng đo xu thế trung tâm',
+  'lop12/chuong04-nguyen-ham-va-tich-phan/bai04-bai-tap-cuoi-chuong': 'Bài tập cuối chương IV',
+  'lop12/chuong05-phuong-phap-toa-do-trong-khong-gian/bai05-bai-tap-cuoi-chuong': 'Bài tập cuối chương V',
+  'lop12/chuong06-xac-suat-co-dieu-kien/bai03-bai-tap-cuoi-chuong': 'Bài tập cuối chương VI',
+}
+
 /** Id ổn định cho section mới: chương + tên file, nên chạy lại luôn ra cùng id. */
 function newSectionId(l) {
   const base = l.rel.slice(l.rel.lastIndexOf('/') + 1)
   return `${l.categoryId}--${base}`.slice(0, 120)
+}
+
+/** Tên hiện trên cây: các mục khác viết chữ thường, nên bài thêm cũng vậy. */
+function newSectionName(title) {
+  return calmCaps(title)
+    .replace(/(?<=chương )[ivx]+/g, roman => roman.toUpperCase())
+    .replace(/thcs/g, 'THCS')
+}
+
+/** Chương có khung sách đánh số bài 1, 2, … và để 900 cho bài cuối chương: bài thêm xếp sau. */
+function newSectionOrder(l, indexInChapter) {
+  const framed = sections.some(s => s.category_id === l.categoryId && s.order_index >= 900)
+  return framed ? 901 + indexInChapter : indexInChapter
 }
 
 // ---------------------------------------------------------------------------
@@ -145,15 +170,23 @@ function newSectionId(l) {
 // ---------------------------------------------------------------------------
 const plan = []
 const orderByCategory = new Map()
+const lessonOfTheory = new Map()
 for (const l of lessons) {
   const n = orderByCategory.get(l.categoryId) ?? 0
   orderByCategory.set(l.categoryId, n + 1)
 
-  const theory = findTheoryForLesson(theories, positionBySection, {
+  const find = title => findTheoryForLesson(theories, positionBySection, {
     categoryId: l.categoryId,
     topicId: topicByCategory.get(l.categoryId) ?? null,
-    title: l.title,
+    title,
   })
+  const theory = find(l.title) ?? (FRAME_TITLE[l.rel] && find(FRAME_TITLE[l.rel]))
+  if (theory) {
+    // Hai file cùng vào một bài thì bài sau ghi đè bài trước mà không ai biết.
+    const other = lessonOfTheory.get(theory.id)
+    if (other) throw new Error(`${other} và ${l.rel} cùng khớp vào bài ${theory.id}`)
+    lessonOfTheory.set(theory.id, l.rel)
+  }
   plan.push({
     ...l,
     orderIndex: n,
@@ -171,7 +204,7 @@ let lastCat = ''
 for (const p of plan) {
   if (p.categoryId !== lastCat) { console.log(`  [${p.categoryId}]`); lastCat = p.categoryId }
   const marks = [
-    p.sectionExists ? '' : 'section mới',
+    p.sectionExists ? '' : `mục mới "${newSectionName(p.title)}" thứ ${newSectionOrder(p, p.orderIndex)}`,
     `${p.blocks.length} khối`,
     p.tikzCount ? `${p.tikzCount} hình` : '',
   ].filter(Boolean).join(', ')
@@ -188,6 +221,16 @@ if (!WRITE) {
 // ---------------------------------------------------------------------------
 // 4. Ghi
 // ---------------------------------------------------------------------------
+/*
+  Bước ghi thay toàn bộ khối của từng bài, mà các bảng dưới đây tham chiếu khối bằng
+  ON DELETE CASCADE: có dòng nào gắn tới tận khối thì nó biến mất theo, không báo gì.
+  Ngày 2026-12-24 cả ba bảng đều chỉ gắn tới bài (0 dòng gắn khối) nên an toàn.
+*/
+for (const table of ['question_knowledge_links', 'homework_knowledge_targets', 'assignment_knowledge_targets']) {
+  const linked = await rest(`${table}?select=id&knowledge_block_id=not.is.null&limit=1`)
+  if (linked.length) throw new Error(`${table} có dòng gắn tới khối tri thức; nhập lại sẽ xoá mất. Dừng, chưa ghi gì.`)
+}
+
 let created = 0, updated = 0, blocksWritten = 0
 for (const p of plan) {
   if (!p.sectionExists) {
@@ -198,9 +241,9 @@ for (const p of plan) {
         id: p.sectionId,
         category_id: p.categoryId,
         topic_id: topicByCategory.get(p.categoryId) ?? null,
-        name: p.title,
+        name: newSectionName(p.title),
         description: null,
-        order_index: p.orderIndex,
+        order_index: newSectionOrder(p, p.orderIndex),
       }),
     })
   }

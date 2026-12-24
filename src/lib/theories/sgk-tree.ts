@@ -39,7 +39,7 @@ export function isLowConfidence(link: { source: string; confidence?: number | nu
 }
 
 /** "TÍNH ĐƠN ĐIỆU CỦA HÀM SỐ" -> "Tính đơn điệu của hàm số". Chuỗi có chữ thường thì giữ nguyên. */
-function calmCaps(title: string): string {
+export function calmCaps(title: string): string {
   if (title !== title.toLocaleUpperCase('vi')) return title
   const lower = title.toLocaleLowerCase('vi')
   return lower.charAt(0).toLocaleUpperCase('vi') + lower.slice(1)
@@ -67,6 +67,14 @@ const TONE_PLACEMENT: Array<[RegExp, string]> = [
   [/oà/g, 'òa'], [/oá/g, 'óa'], [/oả/g, 'ỏa'], [/oã/g, 'õa'], [/oạ/g, 'ọa'],
   [/uỳ/g, 'ùy'], [/uý/g, 'úy'], [/uỷ/g, 'ủy'], [/uỹ/g, 'ũy'], [/uỵ/g, 'ụy'],
 ]
+
+/**
+ * Tên trong `\LessonBox` là mã LaTeX, còn trên web tên bài là văn bản thuần,
+ * không qua MathJax: "$0^\circ$" -> "0°", "LỚP 10--11" -> "LỚP 10–11".
+ */
+export function plainLessonTitle(title: string): string {
+  return title.replace(/\$(\d+)\^\{?\\circ\}?\$/g, '$1°').replace(/--/g, '–')
+}
 
 /**
  * Khoá so tên bài: bỏ số bài, hoa thường, khoảng trắng và kiểu đặt dấu.
