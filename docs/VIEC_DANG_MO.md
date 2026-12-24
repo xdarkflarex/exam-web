@@ -67,8 +67,9 @@ Database (`20261225`, `20261226`) đã nạp, code đưa vào `main` cùng ngày
 mục "Mode đánh giá". Còn lại: thử bằng một tài khoản gói Cơ bản thật (`RUNBOOK.md` mục
 8septvicies, bước 4).
 
-Bảng xếp hạng cho gói Cơ bản: chủ dự án đã chốt bật (2026-12-24). Chưa bật, vì phải nạp
-`20261227` trước để khách không đọc được họ tên học sinh (`RUNBOOK.md` mục 8novemvicies).
+Bảng xếp hạng đã bật cho gói Cơ bản (2026-12-24, sau khi nạp `20261227` chặn khách). Học
+sinh không lớp, gồm cả người tự đăng ký, thấy họ tên và điểm của nhau; chủ dự án có thể chọn
+giới hạn bảng cho học sinh có lớp.
 
 ## A0. Mười một học sinh chưa được xếp lớp
 
