@@ -374,11 +374,16 @@ function replaceCommand(
   return out
 }
 
-/** Lệnh chỉ có nghĩa với LaTeX thật; để lại trong math thì MathJax báo lỗi. */
+/**
+ * Lệnh chỉ có nghĩa với LaTeX thật; để lại trong math thì MathJax báo lỗi. Riêng lệnh
+ * nằm trong `\text{...}` còn tệ hơn: MathJax không báo gì mà in nguyên `\phim{2}`.
+ */
 function sanitizeMathBody(inner: string): string {
   return inner
     .replace(/\\renewcommand\s*\{[^}]*\}\s*\{[^}]*\}/g, '')
     .replace(/\\setlength\s*\{[^}]*\}\s*\{[^}]*\}/g, '')
+    .replace(/\\phim\{((?:[^{}]|\{[^{}]*\})*)\}/g, '[$1]')
+    .replace(/\\manhinh\{((?:[^{}]|\{[^{}]*\})*)\}/g, '$1')
 }
 
 /**

@@ -46,14 +46,24 @@ vào một dòng nào, đếm lại theo `RUNBOOK.md` mục 0.
 |---|---|
 | Câu hỏi trong ngân hàng | 1621 · đã phân loại 1511 · **chưa 110** |
 | Câu nhắc tới hình mà chưa có hình | **176** / 312 câu có nhắc hình |
-| Bài lý thuyết | 29 · đã xuất bản **29** · nháp 0 |
-| Hình TikZ | 111 dựng sẵn · **0 hình trắng** (2026-12-24: 510 hình trong LaTeX, đủ SVG, chưa nhập bài) |
-| Công thức trong bài lý thuyết | 3927 · **0 lỗi** |
+| Bài lý thuyết | 2026-12-24: **92** bài có nội dung · đã xuất bản **29** · nháp 63 · khung còn trống 34 |
+| Hình TikZ | 2026-12-24: 510 hình, đủ SVG trên web · **0 hình trắng** |
+| Công thức trong bài lý thuyết | 2026-12-24: 21461 · **0 lỗi** |
 | Hồ sơ học sinh | 30 · khớp lớp 16 · lệch 1 · **chưa xếp lớp 13** |
 
 ---
 
 # Phần A — việc đang mở
+
+## A000. 63 bài lý thuyết nháp chờ duyệt — đã nhập 2026-12-24
+
+92 bài từ kho LaTeX đã vào database; 29 bài đang xuất bản được cập nhật nội dung, 63 bài là
+nháp. Cần giáo viên: đọc lướt rồi xuất bản ở `/admin/theories`, hoặc
+`npm run theories:publish -- --ghi` để xuất bản cả loạt (script tự bỏ qua 34 khung trống).
+Còn 34 bài phải soạn: lớp 10 có 14, lớp 11 có 16, lớp 12 có 4.
+
+Bản trước khi nhập (bài, mục, khối) nằm ở `.theories-published-truoc-nhap-2026-12-24.json`
+trên máy thầy, không lên git.
 
 ## A00. Cây SGK gắn câu hỏi — đã lên site 2026-12-23, chờ thử bằng tài khoản thật
 

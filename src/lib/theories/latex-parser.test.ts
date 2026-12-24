@@ -311,4 +311,7 @@ test('phím máy tính, mbox, dấu nháy kép và gạch nối ra chữ đọc 
 
   const table = latexToMarkdown(String.raw`\begin{tabular}{|c|c|}\hline A & B\\ \hline 1--2 & 3\\ \hline\end{tabular}`)
   assert.ok(table.includes('| --- | --- |') && table.includes('| 1–2 | 3 |'), table)
+
+  const inMath = latexToMarkdown(String.raw`\[ x & \text{\phim{2} \phim{$\times10^x$}} \]`)
+  assert.ok(inMath.includes(String.raw`\text{[2] [$\times10^x$]}`), inMath)
 })

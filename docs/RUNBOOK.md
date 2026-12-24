@@ -1888,7 +1888,7 @@ Nếu `tsc` báo lỗi trong `.next/dev/types/**`, dừng dev server, xóa đún
 - Không deploy pilot essay/hardening trước khi preflight, RLS/trigger/RPC negative tests và teacher-review smoke pass. `20260722` đã live nên practice và homework chấm ở RPC server; JWT negative test vẫn còn thiếu.
 - Nếu commit có chạm đường tính điểm: `20260806` đã áp chưa, postflight `must_be_zero=0` chưa, và phép thử 3/4 ý một câu Đúng/Sai ra 0,5 chưa. Xem [`SCORING.md`](SCORING.md).
 - Không deploy `.env`, `.ai-cache`, `.next`, tool index hoặc dữ liệu học sinh.
-- **Có** deploy `public/tikz/` (110 SVG, 3,0 MB). Thiếu là mọi hình lý thuyết rơi xuống khung dự phòng.
+- **Có** deploy `public/tikz/` (529 SVG, 11 MB). Thiếu là mọi hình lý thuyết rơi xuống khung dự phòng.
 - Smoke landing, login, một route student, một route admin và các API bảo mật sau deploy.
 
 ## 12. Hình TikZ của bài lý thuyết
@@ -1910,7 +1910,7 @@ Script đọc `preamble.tex` + `tri-thuc.sty` để lấy màu, `\usetikzlibrary
 - Xem lại toàn bộ hình đã dựng: mở `/tikz/_preview.html`.
 - Trạng thái 2026-12-24: **510/510 hình trong LaTeX có SVG**, 0 hình trắng. Thư mục có
   529 file: 19 file dôi ra là hình của bản đang chạy trên web, **đừng xoá** cho tới khi
-  nhập lại bài lý thuyết.
+  nhập lại bài lý thuyết. (Đã nhập lại cùng ngày: 19 file này dọn được, chưa dọn.)
 
 ### Vật thật cho bài toán thực tế
 
@@ -2046,7 +2046,10 @@ Quét bằng regex **không** thay thế được: đã thử tìm môi trườn
 sách, `$$` lẻ cặp — sạch trơn, trong khi `/learn` vẫn hiện chữ đỏ. Lỗi MathJax phần
 lớn là lỗi **ngữ pháp** (thiếu `}`, `&` sai số cột, `\left` không có `\right`).
 
-Trạng thái 2026-09-07: 3927 công thức trong 29 bài, **0 lỗi**.
+Trạng thái 2026-12-24: 21461 công thức trong 92 bài, **0 lỗi**.
+
+Phép kiểm này không thấy lệnh lạ nằm trong `\text{...}`: MathJax không báo lỗi mà in nguyên
+chữ lệnh. Đã gặp với `\phim` trong bảng công thức của hai bài giới hạn.
 
 ### Xuất bản
 
