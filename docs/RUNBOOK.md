@@ -30,8 +30,8 @@ khi cả bốn đã live.
 | `20261222` tự luận trong bài tập | đã nạp 2026-12-22 | postflight 7/7 = 0; 14 hàm khớp md5 với bản repo; `to_regprocedure('public.grade_homework_essay(text, text, numeric, text)')` khác NULL; chưa thử bằng tài khoản học sinh thử trên site; mục 8quatervicies |
 | `20261223` khoá bảng mã OTP admin | đã nạp 2026-12-23 | RLS bật, `anon`/`authenticated` không còn quyền nào, `anon` đọc bảng bị từ chối 42501, `service_role` vẫn đọc được; chưa gửi thử mã thật qua email; mục 8quinvicies |
 | `20261224` cây SGK gắn câu hỏi | đã nạp 2026-12-23 | postflight 7/7 = 0; 4991/4994 câu có bài, 160 liên kết gắn tay còn nguyên; khung, bản đồ, quy tắc, liên kết khớp md5 với máy thử; quyền theo vai trò đã thử trên Primary; code lên site cùng ngày; chưa thử màn hình bằng tài khoản thật; mục 8sexvicies |
-| `20261225` chế độ theo từng lượt làm | **chưa nạp** (viết 2026-12-23) | mục 8septvicies; sau khi nạp: `to_regprocedure('public.start_exam_attempt(text, text)')` khác NULL, postflight mọi `chan_*` = 0. Nạp TRƯỚC khi gộp code |
-| `20261226` khoá 5 bảng lưu trữ cũ | **chưa nạp** (viết 2026-12-23) | mục 8octovicies; sau khi nạp: 5 bảng có `pg_class.relrowsecurity` = true |
+| `20261225` chế độ theo từng lượt làm | đã nạp 2026-12-24 | postflight 7/7 = 0; 66 lượt cũ (40 thi thử, 26 ôn tập) giữ nguyên dấu vân tay; luồng làm bài đã thử theo vai trò trên Primary trong khối tự huỷ; chưa thử màn hình bằng tài khoản thật; mục 8septvicies |
+| `20261226` khoá 5 bảng lưu trữ cũ | đã nạp 2026-12-24 | postflight = 0; không còn bảng `public` nào chưa bật RLS; mục 8octovicies |
 | `20261210` đề Công khai / Riêng | đã nạp 2026-12-10 | postflight đạt; phép thử bằng anon key 9/9 (2026-12-11); `to_regprocedure('public.student_can_open_exam(boolean)')` khác NULL. Nạp xong mọi đề là Riêng: mở Công khai ở `/admin/exams` |
 
 ### Cách kiểm, và cái bẫy của từng cách
@@ -1762,7 +1762,17 @@ và `/learn` cùng `/admin/knowledge-links` bằng trình duyệt qua PostgREST 
 
 ## 8septvicies. Nạp `20261225_attempt_mode.sql` — chọn Thi thử hay Ôn tập khi vào đề
 
-**CHƯA NẠP** (viết 2026-12-23). Luật ở `AGENTS.md`, mục "Mode đánh giá".
+**ĐÃ NẠP 2026-12-24** lúc 7 giờ sáng, không ai đang làm bài. Luật ở `AGENTS.md`, mục "Mode
+đánh giá". Preflight và postflight mọi `chan_*` = 0; dấu vân tay 66 lượt cũ trùng trước và sau.
+
+Nạp qua connector Supabase bằng một khối `DO`: gửi phần khác biệt, database ghép với thân
+hàm đang có thành đúng file trong repo, so md5 rồi mới chạy. Vì vậy dòng trong
+`supabase_migrations` chứa khối đó, không chứa nguyên văn file.
+
+**Thử trên Primary 2026-12-24** (vai học sinh gói Cơ bản, khối tự huỷ): chọn được hai chế
+độ; lời gọi một tham số của code cũ vẫn chạy; đang dở Ôn tập mà xin Thi thử thì nhận lại
+lượt cũ; đáp án chỉ mở sau khi nộp; nộp sai chế độ, lượt thứ 3 và đề Riêng đều bị từ chối.
+**Còn lại:** thử màn hình bằng tài khoản thật ở bước 4.
 
 ### Đổi ngay lúc chạy — đọc trước
 
@@ -1797,7 +1807,7 @@ production, gọi các RPC thật qua một cầu nối PostgREST tự viết.
 
 ## 8octovicies. Nạp `20261226_lock_archive_tables.sql` — khoá 5 bảng lưu trữ cũ
 
-**CHƯA NẠP** (viết 2026-12-23). Bật RLS, thu quyền của `anon` và `authenticated`; không xoá
+**ĐÃ NẠP 2026-12-24**, postflight mọi `chan_*` = 0. Bật RLS, thu quyền của `anon` và `authenticated`; không xoá
 bảng hay dòng nào, `service_role` giữ nguyên quyền. Độc lập với `20261225` và với code.
 
 1. **Preflight** — [`../supabase/preflight/20261226_lock_archive_tables_preflight.sql`](../supabase/preflight/20261226_lock_archive_tables_preflight.sql).

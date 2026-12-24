@@ -59,15 +59,13 @@ vào một dòng nào, đếm lại theo `RUNBOOK.md` mục 0.
 
 Database (`20261224`) và code đều đã lên. Còn lại: thử bằng một tài khoản học sinh và một
 tài khoản admin (`RUNBOOK.md` mục 8sexvicies, bước 4). Cần giáo viên: đối chiếu tên bài với
-sách in, xem 85 câu "cần xem lại" và 3 câu chưa có bài. Việc phụ: bật RLS cho 5 bảng cũ
-(`SECURITY_AND_AUDIT.md`, mục "5 bảng cũ chưa bật RLS").
+sách in, xem 85 câu "cần xem lại" và 3 câu chưa có bài.
 
-## A01. Gộp Thi thử và Ôn tập, chọn chế độ trước khi vào đề — code xong, chưa nạp, chưa lên site
+## A01. Gộp Thi thử và Ôn tập, chọn chế độ trước khi vào đề — đã lên 2026-12-24, chờ thử bằng tài khoản thật
 
-Chủ dự án chốt 2026-12-23. Luật: `AGENTS.md`, mục "Mode đánh giá". Còn lại, theo thứ tự:
-
-1. Chủ dự án duyệt, nạp `20261225` rồi `20261226` (`RUNBOOK.md` mục 8septvicies, 8octovicies).
-2. Gộp code vào `main`, thử bằng một tài khoản gói Cơ bản thật.
+Database (`20261225`, `20261226`) đã nạp, code đưa vào `main` cùng ngày. Luật: `AGENTS.md`,
+mục "Mode đánh giá". Còn lại: thử bằng một tài khoản gói Cơ bản thật (`RUNBOOK.md` mục
+8septvicies, bước 4).
 
 Chờ chủ dự án quyết: gói Cơ bản có được xem bảng xếp hạng không. Hiện không; bật ở
 `/admin/access`, mục "Bảng xếp hạng". Điểm Thi thử của các em vẫn được tính trên bảng.
