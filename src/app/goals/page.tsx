@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { logger } from '@/lib/logger'
 import { countByDay, currentStreak } from '@/lib/analytics/activity-streak'
+import PageLoader from '@/components/fragma/PageLoader'
 import { StudentHeader } from '@/components/student'
 import { 
   Target, Plus, Trash2, CheckCircle, Clock,
@@ -341,9 +342,7 @@ export default function GoalsPage() {
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <div className="w-8 h-8 border-2 border-teal-600 border-t-transparent rounded-full animate-spin"></div>
-          </div>
+          <PageLoader label="Đang tải mục tiêu..." className="py-20" />
         ) : goals.length === 0 ? (
           <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-8 sm:p-12 text-center">
             <Target className="w-16 h-16 mx-auto mb-4 text-slate-300 dark:text-slate-600" />

@@ -26,12 +26,14 @@ khi cả bốn đã live.
 | `20260920` RLS góp ý + nhật ký chống gian lận | **chưa nạp** (viết 2026-09-20) | checklist áp ở mục 8novendecies; sau khi nạp: `to_regprocedure('public.owns_exam_attempt(text)')` khác NULL, và `pg_class.relrowsecurity` của `question_feedbacks` = true |
 | `20261027` phân loại đề ở trang chủ | đã nạp 2026-12-10 | postflight 12/12 = 0; `has_column_privilege('anon', 'public.exams', 'grade', 'SELECT')` = true |
 | `20261211` đề Công khai là đề thi thử | đã nạp 2026-12-11 | khối tự kiểm cuối migration đạt; phép thử bằng anon key 10/10: đúng 30 đề trường, cả 30 là thi thử 90 phút; mục 8duovicies |
-| `20261213` link làm bài cho khách | **chưa nạp** (viết 2026-12-13) | mục 8trevicies; sau khi nạp: `to_regprocedure('public.claim_guest_link(text, text)')` khác NULL, postflight mọi `chan_*` = 0 |
+| `20261213` link làm bài cho khách | đã nạp 2026-12-14 | mục 8trevicies; sau khi nạp: `to_regprocedure('public.claim_guest_link(text, text)')` khác NULL, postflight mọi `chan_*` = 0 |
 | `20261222` tự luận trong bài tập | đã nạp 2026-12-22 | postflight 7/7 = 0; 14 hàm khớp md5 với bản repo; `to_regprocedure('public.grade_homework_essay(text, text, numeric, text)')` khác NULL; chưa thử bằng tài khoản học sinh thử trên site; mục 8quatervicies |
 | `20261223` khoá bảng mã OTP admin | đã nạp 2026-12-23 | RLS bật, `anon`/`authenticated` không còn quyền nào, `anon` đọc bảng bị từ chối 42501, `service_role` vẫn đọc được; chưa gửi thử mã thật qua email; mục 8quinvicies |
 | `20261224` cây SGK gắn câu hỏi | đã nạp 2026-12-23 | postflight 7/7 = 0; 4991/4994 câu có bài, 160 liên kết gắn tay còn nguyên; khung, bản đồ, quy tắc, liên kết khớp md5 với máy thử; quyền theo vai trò đã thử trên Primary; code lên site cùng ngày; chưa thử màn hình bằng tài khoản thật; mục 8sexvicies |
 | `20261225` chế độ theo từng lượt làm | đã nạp 2026-12-24 | postflight 7/7 = 0; 66 lượt cũ (40 thi thử, 26 ôn tập) giữ nguyên dấu vân tay; luồng làm bài đã thử theo vai trò trên Primary trong khối tự huỷ; chưa thử màn hình bằng tài khoản thật; mục 8septvicies |
 | `20261226` khoá 5 bảng lưu trữ cũ | đã nạp 2026-12-24 | postflight = 0; không còn bảng `public` nào chưa bật RLS; mục 8octovicies |
+| `20261227` khoá đáp án của khách, quyền theo lớp | **chưa nạp** (viết 2026-12-24) | mục 8novovicies; sau khi nạp: `to_regprocedure('public.claim_guest_result(text, text)')` khác NULL |
+| `20261228` tự luyện theo bài | **chưa nạp** (viết 2026-12-24) | mục 8novovicies; sau khi nạp: `to_regclass('public.lesson_practice_results')` khác NULL |
 | `20261210` đề Công khai / Riêng | đã nạp 2026-12-10 | postflight đạt; phép thử bằng anon key 9/9 (2026-12-11); `to_regprocedure('public.student_can_open_exam(boolean)')` khác NULL. Nạp xong mọi đề là Riêng: mở Công khai ở `/admin/exams` |
 
 ### Cách kiểm, và cái bẫy của từng cách
@@ -1815,6 +1817,43 @@ bảng hay dòng nào, `service_role` giữ nguyên quyền. Độc lập với 
 3. **Postflight** — [`../supabase/preflight/20261226_lock_archive_tables_postflight.sql`](../supabase/preflight/20261226_lock_archive_tables_postflight.sql). Mọi `chan_*` **= 0**.
 
 **Rollback:** [`../supabase/rollback/20261226_lock_archive_tables_rollback.sql`](../supabase/rollback/20261226_lock_archive_tables_rollback.sql) (mở lại quyền cho mọi người, chỉ dùng khi có thứ thật sự cần).
+
+## 8novovicies. Nạp `20261227` và `20261228` — bốn nhóm quyền, tự luyện theo bài
+
+**CHƯA NẠP.** Bảng bốn nhóm ở `FEATURES.md`, mục Học sinh.
+
+### Đổi ngay lúc chạy — đọc trước
+
+- `20261227`: khách tự vào đề Công khai không còn xem được đáp án và lời giải, kể cả bài đã
+  nộp trước đó. Học sinh đang thuộc lớp mà gói thường mở được đề Riêng và Phân tích.
+- `20261228`: chỉ thêm một bảng và bốn hàm, chưa ai gọi tới khi code lên.
+- Không sửa điểm, lượt làm, câu hỏi, đề hay gói tài khoản.
+- **Migration TRƯỚC, code SAU.** Code cũ chạy được với migration mới. Code mới chạy được khi
+  chưa nạp: không hiện khối đăng ký, không hiện thẻ tự luyện, quyền lùi về gói trong hồ sơ.
+
+### Thứ tự
+
+1. [`20261227 preflight`](../supabase/preflight/20261227_account_gate_and_class_access_preflight.sql): mọi `chan_*` **= 0**, ghi lại `ghi_lai_*`.
+2. [`20261227 migration`](../supabase/migrations/20261227_account_gate_and_class_access.sql), rồi [`postflight`](../supabase/preflight/20261227_account_gate_and_class_access_postflight.sql): mọi `chan_*` **= 0**.
+3. [`20261228 preflight`](../supabase/preflight/20261228_lesson_practice_preflight.sql) → [`migration`](../supabase/migrations/20261228_lesson_practice.sql) → [`postflight`](../supabase/preflight/20261228_lesson_practice_postflight.sql).
+4. Thử bằng anon key thật qua PostgREST như ghi ở đầu postflight `20261227`.
+5. Đưa code lên, rồi thử trên site: làm một đề Công khai không đăng nhập, đăng ký từ trang kết quả, xem bài trong lịch sử; tự luyện một bài; mở Cây tri thức trong một bài tập.
+
+**Rollback:** revert code, chạy rollback `20261228` rồi mới tới `20261227`. Rollback `20261228`
+xoá kết quả tự luyện; rollback `20261227` giữ các bài đã chuyển sang tài khoản.
+
+**Đã kiểm 2026-12-24** trên Postgres trong bộ nhớ (PGlite) với hàm lấy từ repo và vai trò
+anon/authenticated: 62/62, gồm nạp, hoàn tác, nạp lại và bốn file kiểm. **Chưa kiểm:**
+PostgREST và đăng nhập thật (bước 4, 5).
+
+### Đo khách thành tài khoản
+
+```sql
+SELECT count(*) FILTER (WHERE attempt_id IS NOT NULL) AS khach_lam_bai,
+       count(claim_requested_at) AS bam_dang_ky,
+       count(account_claimed_at) AS thanh_tai_khoan
+FROM guest_exam_links WHERE kind = 'self';
+```
 
 ## 9. Database troubleshooting
 

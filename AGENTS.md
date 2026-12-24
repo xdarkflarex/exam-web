@@ -225,8 +225,18 @@ Chủ dự án chốt giữ cả hai (2026-09-04, 2026-12-23).
   - Chi phí AI của khách: bài khách tự vào phải xin lượt qua `guest_ai_claim_slot`
     (`src/lib/guest/ai-slot.ts`) trước OCR/chấm; lượt cron chung bỏ qua bài của
     khách (`fetchQueue`). Bỏ một trong hai là hạn mức thành vô nghĩa.
+  - Bài khách tự vào (`kind = 'self'`): đáp án và lời giải cần tài khoản thật
+    (`20261227`). Khoá nằm ở `exam_attempt_bundle_internal`, không ở giao diện; link
+    giáo viên gửi vẫn hiện đủ. Chuyển bài sang tài khoản chỉ qua `claim_guest_result`
+    với `claim_code`; mã chỉ phiên khách đã làm bài lấy được, không đưa vào URL.
   - Danh sách học sinh ở trang quản trị lọc `is_guest = false`; bảng xếp hạng bỏ
     khách ở SQL. Truy vấn danh sách học sinh mới phải lọc tương tự.
+- **Quyền Đầy đủ (`20261227`)** = gói `full` HOẶC đang thuộc một lớp có thật, tính ở
+  `student_is_full_internal`. Client hỏi `my_access_is_full()` (`getMyEffectiveTier`),
+  không tự suy từ `profiles.access_tier`. Đăng ký tài khoản không bao giờ gắn lớp.
+- **Tự luyện (`20261228`)** không bốc câu đang nằm trong đề Riêng hay bài tập, không
+  trả lời giải, không ghi vào bảng điểm. Khung Cây tri thức không gắn ở thi thử và phần
+  kiểm tra tính điểm.
 
 ## 5. Secret và dữ liệu
 

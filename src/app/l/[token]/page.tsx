@@ -6,7 +6,9 @@
  * Một link đi hết vòng đời của một bài làm:
  *   unused       → form họ tên; bấm bắt đầu là nhận link (`claim_guest_link`).
  *   in_progress  → đúng máy đã nhận: làm bài (ExamRunner). Máy khác: báo đang làm.
- *   submitted    → chế độ xem kết quả, ai có link cũng xem được.
+ *   submitted    → chế độ xem kết quả, ai có link cũng xem được. Khách tự vào đề Công
+ *                  khai thấy điểm và câu đúng, sai; đáp án cần tài khoản (20261227).
+ *                  Đăng ký xong quay lại đây thì bài chuyển vào tài khoản.
  *   expired / revoked / view_expired / closed / not_found → thông báo.
  *
  * Rạch ròi khách và tài khoản: đang đăng nhập tài khoản thật thì không nhận link
@@ -22,9 +24,12 @@ import { LogOut } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import ExamRunner from '@/components/ExamRunner'
 import AttemptResultView, { type ResultViewer } from '@/components/result/AttemptResultView'
+import AccountGate from '@/components/guest/AccountGate'
 import GuestStartForm from '@/components/guest/GuestStartForm'
 import { GuestLoading, GuestNotice, examMetaLine } from '@/components/guest/GuestNotice'
+import { navigateWithFullReload } from '@/lib/auth/full-reload'
 import { getExamQuestionsForStudent, getGuestLinkResultBundle } from '@/lib/exam/questions'
+import { clearGuestReturn, readGuestReturn } from '@/lib/guest/claim'
 import {
   describeClosedGuestLink,
   describeGuestLinkError,
@@ -39,7 +44,7 @@ type SessionKind = 'none' | 'guest' | 'account'
 type View =
   | { kind: 'loading' }
   | { kind: 'error'; message: string }
-  | { kind: 'link'; link: GuestLinkState; session: SessionKind }
+  | { kind: 'link'; link: GuestLinkState; session: SessionKind; notice: string | null }
   | {
       kind: 'exam'
       attemptId: string
@@ -113,7 +118,38 @@ export default function GuestLinkPage() {
         return
       }
 
-      setView({ kind: 'link', link, session })
+      let notice: string | null = null
+      // Vừa đăng ký hoặc đăng nhập từ chính trang này: nhận bài vào tài khoản. Không nhận
+      // được (hết lượt, quá hạn...) thì vẫn xem đáp án bằng link như thường.
+      if (link.state === 'submitted' && session === 'account') {
+        const saved = readGuestReturn()
+        if (saved?.token === token) {
+          if (!saved.code) {
+            clearGuestReturn()
+          } else {
+            const { data: claim, error: claimError } = await supabase.rpc('claim_guest_result', {
+              p_token: token,
+              p_code: saved.code,
+            })
+            if (claimError) console.error('[guest] claim_guest_result:', claimError.message)
+            // Lỗi không có mã là lỗi mạng: giữ mã nhận bài để lần tải lại thử tiếp.
+            if (!claimError || claimError.code) clearGuestReturn()
+            const result = claim as { claimed?: boolean; attempt_id?: string; reason?: string } | null
+            if (result?.claimed && result.attempt_id) {
+              navigateWithFullReload(`/result/${result.attempt_id}`, { replace: true })
+              return
+            }
+            notice =
+              result?.reason === 'MAX_ATTEMPTS'
+                ? 'Tài khoản này đã dùng hết lượt làm đề nên bài vừa rồi không lưu vào lịch sử. Bạn vẫn xem được đáp án và lời giải ở đây.'
+                : claimError && !claimError.code
+                  ? 'Chưa lưu được bài vào tài khoản vì lỗi mạng. Tải lại trang để thử lại.'
+                  : 'Bài này không lưu được vào lịch sử của tài khoản. Bạn vẫn xem được đáp án và lời giải ở đây.'
+          }
+        }
+      }
+
+      setView({ kind: 'link', link, session, notice })
     } catch {
       setView({ kind: 'error', message: 'Lỗi kết nối. Kiểm tra mạng rồi tải lại trang.' })
     }
@@ -168,7 +204,7 @@ export default function GuestLinkPage() {
     )
   }
 
-  const { link, session } = view
+  const { link, session, notice } = view
 
   const closed = describeClosedGuestLink(link.state)
   if (closed) {
@@ -176,7 +212,18 @@ export default function GuestLinkPage() {
   }
 
   if (link.state === 'submitted') {
-    const viewer: ResultViewer = { kind: 'link', studentName: link.guestName }
+    const viewer: ResultViewer = {
+      kind: 'link',
+      studentName: link.guestName,
+      notice,
+      accountGate: (
+        <AccountGate
+          token={token}
+          guestName={link.isOwner ? link.guestName : null}
+          canClaim={session === 'guest' && link.isOwner}
+        />
+      ),
+    }
     // Khoá tải là token: trang xem bằng link không biết (và không cần) mã bài làm.
     return <AttemptResultView attemptId={token} loadBundle={loadResult} viewer={viewer} />
   }

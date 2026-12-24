@@ -4,21 +4,21 @@
  * Student Signup Page
  * 
  * Allows students to create new accounts with email/password.
- * After successful signup, users are redirected to login page.
+ * Đăng ký xong là đăng nhập luôn, về trang đang mở dở (`next`) hoặc dashboard.
  * 
  * SECURITY:
  * - Role is hardcoded as 'student' (no user input)
  * - Password validation on client and server
  * - Email format validation
- * - No auto-login after signup
  */
 
 import { Suspense, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { User, Mail, Lock, Eye, EyeOff, School, Users, CheckCircle } from 'lucide-react'
+import { useSearchParams } from 'next/navigation'
+import { User, Mail, Lock, Eye, EyeOff, School, CheckCircle } from 'lucide-react'
 import Link from 'next/link'
 import MinhMathLogo from '@/components/MinhMathLogo'
 import TurnstileWidget, { CAPTCHA_REQUIRED } from '@/components/TurnstileWidget'
+import { navigateWithFullReload } from '@/lib/auth/full-reload'
 import { NEXT_PARAM, sanitizeNextPath, withNextParam } from '@/lib/auth/next-path'
 
 // Password strength checker
@@ -65,8 +65,6 @@ function SignupWithNext() {
  *   đã lọc. Được chuyển tiếp sang trang đăng nhập để đăng nhập xong vào thẳng đề.
  */
 function SignupForm({ nextPath }: { nextPath: string | null }) {
-  const router = useRouter()
-
   // Form state
   const [formData, setFormData] = useState({
     email: '',
@@ -74,7 +72,6 @@ function SignupForm({ nextPath }: { nextPath: string | null }) {
     confirmPassword: '',
     fullName: '',
     school: '',
-    grade: '',
   })
 
   // UI state
@@ -162,9 +159,6 @@ function SignupForm({ nextPath }: { nextPath: string | null }) {
           password: formData.password,
           fullName: formData.fullName.trim(),
           school: formData.school.trim() || null,
-          // Gửi KHỐI (10/11/12), không gửi `class_id`. Server tra ra khoá lớp
-          // thật — xem chú thích ở `src/app/api/auth/signup/route.ts`.
-          grade: formData.grade ? Number(formData.grade) : null,
           captchaToken: token,
         }),
       })
@@ -177,8 +171,9 @@ function SignupForm({ nextPath }: { nextPath: string | null }) {
         return
       }
 
-      // Success - redirect to login with success message (giữ `next`)
-      router.push(withNextParam('/login?signup=success', nextPath))
+      // Phiên mới đã nằm trong cookie: `/login` thấy và đưa thẳng về `next`. Tải lại trang
+      // vì trạng thái đăng nhập vừa đổi (src/lib/auth/full-reload.ts).
+      navigateWithFullReload(withNextParam('/login?signup=success', nextPath))
     } catch (error) {
       setServerError('Không thể kết nối đến máy chủ. Vui lòng thử lại.')
       setIsLoading(false)
@@ -358,38 +353,6 @@ function SignupForm({ nextPath }: { nextPath: string | null }) {
                 placeholder="VD: THPT Nguyễn Du"
                 className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-teal-500 dark:focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 dark:focus:ring-teal-400/20 outline-none transition-all"
               />
-            </div>
-
-            {/* Lớp — CHỌN, không gõ.
-
-                Ô chữ tự do trước đây ghi thẳng thứ người dùng gõ vào
-                `profiles.class_id`, trong khi cột đó là khoá trỏ tới
-                `classes.id`. Không có FOREIGN KEY nào chặn nên "10a1", "9/1",
-                "12" đều lọt, và học sinh đó không thuộc lớp nào cả — bài tập
-                giao theo lớp không bao giờ tới được họ.
-
-                Danh sách cố định 10/11/12 chứ không tải từ `classes`: trang này
-                chạy bằng vai trò `anon`, mà `anon` không có quyền đọc bảng
-                `classes` (`20260722`). Khối là thứ học sinh tự biết; ghép khối
-                sang lớp cụ thể là việc của server. */}
-            <div>
-              <label className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                <Users className="w-4 h-4" />
-                Lớp <span className="text-slate-400 text-xs">(không bắt buộc)</span>
-              </label>
-              <select
-                value={formData.grade}
-                onChange={(e) => handleChange('grade', e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-teal-500 dark:focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 dark:focus:ring-teal-400/20 outline-none transition-all"
-              >
-                <option value="">Chưa chọn</option>
-                <option value="10">Lớp 10</option>
-                <option value="11">Lớp 11</option>
-                <option value="12">Lớp 12</option>
-              </select>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Thầy cô sẽ xếp em vào lớp cụ thể sau.
-              </p>
             </div>
 
             <TurnstileWidget action="signup" onToken={setCaptchaToken} resetSignal={captchaReset} />

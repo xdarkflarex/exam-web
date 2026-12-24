@@ -30,11 +30,23 @@ Access tier của học sinh:
 | Hoàn thiện hồ sơ | `/complete-profile` | Chỉ user đã auth nhưng chưa có profile |
 | Đổi mật khẩu bắt buộc | `/change-password` | Dùng cho tài khoản được admin tạo từ đơn đăng ký |
 | Link làm bài cho khách | `/l/<token>` | Không cần tài khoản: nhập họ tên, làm bài, nộp xong link thành trang xem kết quả (ai có link cũng xem được). Link của giáo viên cho cả đề Riêng; `20261213`, RUNBOOK mục 8trevicies |
-| Khách tự vào đề Công khai | `/l/new?exam=<id>`; lối vào ở `/login` khi `next` là một đề | Chỉ đề thi thử Công khai, theo giới hạn lượt của đề; kết quả xem được 3 ngày. Chấm AI có hạn mức: 2 bài mỗi khách, 5 bài mỗi IP mỗi 24 giờ, 100 bài mỗi 24 giờ cả site; tối đa 3 ảnh mỗi câu |
+| Khách tự vào đề Công khai | `/l/new?exam=<id>`; lối vào ở `/login` khi `next` là một đề | Chỉ đề thi thử Công khai, theo giới hạn lượt của đề; kết quả xem được 3 ngày. Từ `20261227`: khách thấy điểm và câu đúng/sai, **đáp án và lời giải cần tài khoản**; đăng ký ngay tại trang kết quả (Google, email hoặc đăng nhập) thì quay về đúng bài và bài chuyển vào tài khoản. Chấm AI có hạn mức: 2 bài mỗi khách, 5 bài mỗi IP mỗi 24 giờ, 100 bài mỗi 24 giờ cả site; tối đa 3 ảnh mỗi câu |
 
 ## Học sinh
 
 ### Dashboard và hồ sơ
+
+Bốn nhóm quyền (thầy chốt 2026-12-24, `20261227` + `20261228`; nhóm sau có mọi thứ của nhóm trước):
+
+| | Không tài khoản | Tài khoản thường | Đầy đủ | Đang thuộc lớp |
+|---|---|---|---|---|
+| Đề Công khai | Thi thử | Thi thử, Ôn tập | như trước | như trước |
+| Sau khi nộp | Điểm, câu đúng/sai | Thêm đáp án, lời giải | như trước | như trước |
+| Lý thuyết, tự luyện theo bài | Không | Có; câu lấy từ đề Công khai | Thêm câu trong ngân hàng | như Đầy đủ |
+| Phân tích năng lực, đề Riêng | Không (đề Riêng: chỉ qua link giáo viên) | Không | Có | Có |
+| Bài tập thầy giao | Không | Không | Không | Có |
+
+"Đang thuộc lớp" nghĩa là `profiles.class_id` trỏ tới một lớp có thật. Rời lớp là về gói cũ; `access_tier` không đổi.
 
 - `/student`: workspace “Hôm nay”, ưu tiên attempt đang làm, bài còn hạn và
   phản hồi đã được công bố; không hiển thị điểm tự luận đang chờ duyệt như 0.
@@ -85,6 +97,8 @@ Access tier của học sinh:
 
 ### Kiến thức và động lực học
 
+- `/learn/practice/[theoryId]` (tự luyện, `20261228`): tối đa 10 câu mỗi lần, máy chấm, hiện đáp án nhưng không hiện lời giải, không vào bảng điểm, chỉ lưu lần gần nhất. Thẻ mời nằm cuối bài lý thuyết, chỉ hiện khi bài có từ 5 câu. Câu đang nằm trong đề Riêng hoặc bài tập không bao giờ được bốc.
+- Khung **Cây tri thức**: nút trên thanh đầu của bài tập và trang tự luyện, mở lý thuyết ngay trên trang (máy tính: cửa sổ kéo được; điện thoại: khung kéo từ đáy). Tự chỉ ra bài của câu đang làm. Không có ở thi thử, ôn tập theo đề và phần kiểm tra tính điểm của bài tập.
 - `/learn`: toàn bộ khung sách giáo khoa (lớp → chương → bài), kể cả bài chưa có bài giảng; lý thuyết, knowledge block, mức nắm vững và homework liên quan. Xem `SGK_TREE.md`.
 - `/learn/map` và `/learn/theories/[id]`: route tương thích, redirect về `/learn` với query phù hợp.
 - `/bookmarks`, `/badges`, `/goals`, `/leaderboard`: bookmark câu hỏi, huy hiệu, mục tiêu và xếp hạng.

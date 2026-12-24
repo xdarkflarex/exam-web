@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { getFeatureFlags, hasFeatureAccess } from '@/lib/auth/access'
+import { getFeatureFlags, getMyEffectiveTier, hasFeatureAccess } from '@/lib/auth/access'
 import { 
   ArrowLeft, 
   Play, 
@@ -140,7 +140,7 @@ export default function ExamPreparePage() {
       }
 
       setBlock(null)
-      setCanSeeRanking(hasFeatureAccess(tierRow?.access_tier, 'simulation', flags))
+      setCanSeeRanking(hasFeatureAccess(await getMyEffectiveTier(tierRow?.access_tier), 'simulation', flags))
       setExam(preparation.exam)
       setAttemptCount(preparation.attempt_count || 0)
       setBestScore(typeof preparation.best_score === 'number' ? preparation.best_score : null)

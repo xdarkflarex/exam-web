@@ -126,7 +126,7 @@ export default function ExamEntryChooser() {
             <span>
               <span className="block font-semibold text-slate-900 dark:text-slate-50">Làm ngay, không cần tài khoản</span>
               <span className="mt-1 block text-sm text-slate-600 dark:text-slate-300">
-                Chỉ nhập họ tên. Xem kết quả bằng link riêng của bài làm, trong 3 ngày.
+                Chỉ nhập họ tên. Nộp xong thấy điểm và câu nào đúng, sai; đáp án và lời giải cần tài khoản.
               </span>
             </span>
           </Link>

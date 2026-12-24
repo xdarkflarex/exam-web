@@ -17,7 +17,7 @@ import {
   RefreshCcw,
   Timer,
 } from 'lucide-react'
-import { getFeatureFlags, hasFeatureAccess } from '@/lib/auth/access'
+import { getFeatureFlags, getMyEffectiveTier, hasFeatureAccess } from '@/lib/auth/access'
 import { attemptPath, readAttemptMode, type AttemptMode } from '@/lib/exam/attempt-mode'
 import { createClient } from '@/lib/supabase/client'
 import { getStudentHomeworkAssignments } from '@/lib/homework/actions'
@@ -207,9 +207,10 @@ export default function StudentPage() {
       setUserName(profile?.full_name || 'Học sinh')
       setUserId(user.id)
       const snapshotNow = Date.now()
+      const tier = await getMyEffectiveTier(profile?.access_tier)
       const access: TodayFeatureAccess = {
-        homework: hasFeatureAccess(profile?.access_tier, 'homework', flags),
-        history: hasFeatureAccess(profile?.access_tier, 'history', flags),
+        homework: hasFeatureAccess(tier, 'homework', flags),
+        history: hasFeatureAccess(tier, 'history', flags),
       }
       setFeatureAccess(access)
       setHasClass(Boolean(profile?.class_id))

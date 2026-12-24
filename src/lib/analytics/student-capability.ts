@@ -1,5 +1,6 @@
 'use client'
 
+import { getMyEffectiveTier } from '@/lib/auth/access'
 import { createClient } from '@/lib/supabase/client'
 import { getStudentHomeworkAssignments } from '@/lib/homework/actions'
 import {
@@ -197,6 +198,7 @@ function toCapabilityStats(
     .sort((a, b) => a.accuracy - b.accuracy || b.total - a.total)
 }
 
+/** Chỉ gọi cho chính học sinh đang đăng nhập: gói có hiệu lực hỏi theo phiên hiện tại. */
 export async function getStudentCapabilitySummary(studentId: string): Promise<StudentCapabilitySummary> {
   const supabase = createClient()
   const { data: profile } = await supabase
@@ -206,7 +208,7 @@ export async function getStudentCapabilitySummary(studentId: string): Promise<St
     .maybeSingle()
 
   const classId = profile?.class_id || null
-  const accessTier = profile?.access_tier || 'basic'
+  const accessTier = await getMyEffectiveTier(profile?.access_tier)
   const assignments = (await getStudentHomeworkAssignments(studentId, classId)) as HomeworkAssignmentRow[]
   const assignmentIds = assignments.map((row) => row.id)
   const homeworkIds = [...new Set(assignments.map((row) => row.homework_id))]

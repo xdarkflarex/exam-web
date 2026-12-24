@@ -24,7 +24,7 @@ import { useTheme } from '@/contexts/ThemeContext'
 import MinhMathLogo from '@/components/MinhMathLogo'
 import '@/components/fragma/fragma.css'
 import { canSeeHomework } from '@/lib/homework/visibility'
-import { getFeatureFlags, hasFeatureAccess, FeatureFlags, FeatureKey, DEFAULT_FEATURE_FLAGS } from '@/lib/auth/access'
+import { getFeatureFlags, getMyEffectiveTier, hasFeatureAccess, FeatureFlags, FeatureKey, DEFAULT_FEATURE_FLAGS } from '@/lib/auth/access'
 
 // feature: null => luôn hiển thị
 // primary: có mặt trên bottom nav mobile. Tối đa 4 mục — xem chú thích ở bottom nav.
@@ -118,7 +118,7 @@ export default function StudentSidebar() {
         name: profile?.full_name || 'Học sinh',
         email: user.email || ''
       })
-      setAccessTier(profile?.access_tier || 'basic')
+      setAccessTier(await getMyEffectiveTier(profile?.access_tier))
       setHomeworkVisible(await canSeeHomework(user.id, profile?.class_id ?? null))
     }
   }

@@ -55,6 +55,14 @@ vào một dòng nào, đếm lại theo `RUNBOOK.md` mục 0.
 
 # Phần A — việc đang mở
 
+## A0000. Bốn nhóm quyền, tự luyện, Cây tri thức — chờ nạp `20261227`, `20261228`
+
+Code và migration viết xong 2026-12-24, thử ở máy đạt. Còn lại: nạp theo RUNBOOK mục
+8novovicies, đưa code lên, thử bằng tài khoản học sinh thật.
+
+Cần giáo viên: xếp lớp cho các em gói Đầy đủ đang dạy mà chưa có lớp, và xếp lại một tài
+khoản đang gắn với lớp không còn tồn tại (lớp ma không cho quyền).
+
 ## A000. Còn 34 bài lý thuyết phải soạn — 92 bài đã xuất bản 2026-12-24
 
 92 bài từ kho LaTeX đã vào database và đều đang xuất bản. 63 bài mới được chấm độ khó theo các

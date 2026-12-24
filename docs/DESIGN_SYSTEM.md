@@ -151,6 +151,8 @@ Nguồn: [Fragma UI](https://github.com/minh-kendo25/Fragma-UI), giấy phép MI
 | `fragma/PageLoader` | Trục số có đoạn sáng lướt qua, kèm một câu nói đang chờ gì | Màn chờ toàn trang: vào bài thi, bài tập, ôn tập, `/learn`, bảng xếp hạng, khu quản trị |
 | `fragma/PageSkeleton` | Khung chờ mang đúng hình của trang sắp hiện | Hôm nay, Bài tập, Lịch sử, Phân tích, Thi thử, Ôn tập |
 | `fragma/SlidingTabs` | Nhóm chọn một, nền teal trượt sang mục mới (radio thật, dùng được bằng phím mũi tên) | Tab Lịch sử, Phân tích; bộ lọc Thi thử, Ôn tập; chọn lớp `/learn`; chế độ của Công cụ |
+| `fragma/QuestionTrack` | Dải số câu: chưa làm, đã làm, đúng, sai (câu sai có vân chéo, không chỉ dựa vào màu); bấm để tới câu | Bài tập, tự luyện |
+| `.fg-sheet`, `.fg-branch` (`theories/KnowledgePanel`) | Khung nổi: điện thoại kéo từ đáy, máy tính là cửa sổ kéo được; nhánh cây xổ ra. Lớp 60, dưới máy tính cầm tay (70) | Cây tri thức ở bài tập và tự luyện |
 | `fragma/CopyButton` | Nút sao chép có xác nhận | Link phát đề, link khách |
 | `fragma/BoardMessage` | Thông báo toàn trang viết trên bảng | `not-found.tsx`, `error.tsx` |
 | `fragma/PulseChart` | Biểu đồ cột chọn được từng cột bằng chuột, chạm hoặc phím mũi tên; luôn kèm bảng số | Tổng quan, Thống kê (nền bảng cho MỘT biểu đồ chính, còn lại nền thẻ) |

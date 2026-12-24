@@ -33,6 +33,8 @@ export default function AdminAccessPage() {
   const [search, setSearch] = useState('')
   const [onlyMine, setOnlyMine] = useState(false)
   const [myClassIds, setMyClassIds] = useState<string[]>([])
+  /** Mọi lớp đang có. Học sinh thuộc một lớp là có quyền Đầy đủ (20261227). */
+  const [classIds, setClassIds] = useState<Set<string>>(new Set())
   const [updatingId, setUpdatingId] = useState<string | null>(null)
   const [bulkWorking, setBulkWorking] = useState(false)
 
@@ -61,9 +63,9 @@ export default function AdminAccessPage() {
       if (user) {
         const { data: classes } = await supabase
           .from('classes')
-          .select('id')
-          .eq('teacher_id', user.id)
-        setMyClassIds((classes || []).map(c => c.id))
+          .select('id, teacher_id')
+        setClassIds(new Set((classes || []).map(c => c.id)))
+        setMyClassIds((classes || []).filter(c => c.teacher_id === user.id).map(c => c.id))
       }
 
       const { data, error } = await supabase
@@ -180,7 +182,7 @@ export default function AdminAccessPage() {
             <h2 className="font-semibold text-slate-800 dark:text-slate-100">Tính năng cho HS thường (basic)</h2>
           </div>
           <p className="text-sm text-slate-500 dark:text-slate-400 mb-2">
-            HS có access tier <span className="font-medium">full</span> luôn dùng được mọi tính năng, không bị ảnh hưởng bởi các công tắc dưới đây.
+            HS gói <span className="font-medium">Đầy đủ</span> hoặc đang thuộc một lớp luôn dùng được mọi tính năng, không bị ảnh hưởng bởi các công tắc dưới đây.
           </p>
           {/* 20261210: quyền làm đề đi theo từng đề (Công khai / Riêng), không theo gói.
               20261225: hai công tắc Ôn tập / Thi thử không còn ẩn hiện menu nữa — mục Đề
@@ -188,7 +190,7 @@ export default function AdminAccessPage() {
           <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
             Mục <span className="font-medium">Đề thi</span> không có công tắc: mọi học sinh đều thấy và làm được đề{' '}
             <span className="font-medium">Công khai</span>; đề <span className="font-medium">Riêng</span> chỉ dành cho
-            HS full. Chọn Công khai / Riêng ở trang xuất bản từng đề hoặc ở danh sách đề. Mục{' '}
+            HS gói Đầy đủ và HS trong lớp. Chọn Công khai / Riêng ở trang xuất bản từng đề hoặc ở danh sách đề. Mục{' '}
             <span className="font-medium">Bài tập về nhà</span> còn ẩn với em không thuộc lớp nào và chưa được giao bài.
           </p>
 
@@ -275,6 +277,7 @@ export default function AdminAccessPage() {
               {filtered.map(s => {
                 const isFull = s.access_tier === 'full'
                 const mine = !!(s.class_id && myClassIds.includes(s.class_id))
+                const byClass = !isFull && !!s.class_id && classIds.has(s.class_id)
                 return (
                   <div key={s.id} className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-900/40">
                     <div className="w-9 h-9 rounded-full bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center text-white text-sm font-medium flex-shrink-0">
@@ -288,12 +291,12 @@ export default function AdminAccessPage() {
                       <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{s.email}</p>
                     </div>
                     <span className={`text-xs px-2 py-0.5 rounded-full flex items-center gap-1 ${
-                      isFull
+                      isFull || byClass
                         ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400'
                         : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
                     }`}>
-                      {isFull ? <Crown className="w-3 h-3" /> : <GraduationCap className="w-3 h-3" />}
-                      {isFull ? 'Full' : 'Basic'}
+                      {isFull || byClass ? <Crown className="w-3 h-3" /> : <GraduationCap className="w-3 h-3" />}
+                      {isFull ? 'Đầy đủ' : byClass ? 'Đầy đủ theo lớp' : 'Thường'}
                     </span>
                     <button
                       onClick={() => setTier(s.id, isFull ? 'basic' : 'full')}
@@ -301,7 +304,7 @@ export default function AdminAccessPage() {
                       className="px-3 py-1.5 text-xs font-medium rounded-lg bg-teal-600 text-white hover:bg-teal-700 transition-colors disabled:opacity-50 flex items-center gap-1.5 flex-shrink-0"
                     >
                       {updatingId === s.id && <Loader2 className="w-3 h-3 animate-spin" />}
-                      {isFull ? 'Chuyển Basic' : 'Cấp Full'}
+                      {isFull ? 'Chuyển về thường' : 'Cấp Đầy đủ'}
                     </button>
                   </div>
                 )

@@ -36,6 +36,7 @@ import {
   Palette,
 } from 'lucide-react'
 import { useTheme } from '@/contexts/ThemeContext'
+import PageLoader from '@/components/fragma/PageLoader'
 import PageHero from '@/components/student/PageHero'
 import TurnstileWidget, { CAPTCHA_REQUIRED } from '@/components/TurnstileWidget'
 import { CAPTCHA_ERROR_MESSAGE, isCaptchaError, withCaptchaToken } from '@/lib/auth/captcha'
@@ -245,11 +246,8 @@ export default function StudentSettingsPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center">
-        <div className="text-center" role="status" aria-live="polite">
-          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-4 border-teal-500 border-t-transparent" />
-          <p className="text-slate-500 dark:text-slate-400">Đang tải cài đặt...</p>
-        </div>
+      <main>
+        <PageLoader label="Đang tải cài đặt..." />
       </main>
     )
   }

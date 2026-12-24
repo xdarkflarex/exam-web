@@ -63,7 +63,8 @@ Hardening 20260722 đã thêm `questions.created_by`. Backfill chỉ gán owner 
 | `anti_cheat_logs` | Tín hiệu tab/fullscreen/copy phía client |
 | `exam_assignments` | Assignment legacy trên exam domain |
 | `essay_grading_reviews` | Audit mỗi lần giáo viên chốt/cập nhật điểm tự luận; chỉ xuất hiện sau migration pilot |
-| `guest_exam_links` | Link làm bài cho khách (`20261213`): `token` (uuid ngẫu nhiên, 32 hex), `kind` `teacher` / `self`, người nhận (`bound_user_id`), bài làm (`attempt_id`), hạn nhận, thu hồi. RLS bật; chỉ admin SELECT; mọi ghi qua RPC |
+| `guest_exam_links` | Link làm bài cho khách (`20261213`): `token` (uuid ngẫu nhiên, 32 hex), `kind` `teacher` / `self`, người nhận (`bound_user_id`), bài làm (`attempt_id`), hạn nhận, thu hồi. `20261227` thêm `claim_code` (mã một lần để chuyển bài sang tài khoản), `claim_requested_at`, `account_claimed_at` (đo tỷ lệ khách thành tài khoản). RLS bật; chỉ admin SELECT; mọi ghi qua RPC |
+| `lesson_practice_results` | Kết quả tự luyện lần gần nhất, một dòng mỗi học sinh mỗi bài (`20261228`). Không vai trò client nào đọc hay ghi thẳng; đi qua `get_lesson_practice_summary`, `check_lesson_practice` |
 | `guest_ai_usage` | Lượt AI đã cấp cho bài của khách tự vào, một dòng mỗi bài; `ip_hash` là HMAC. Không vai trò client nào đọc; chỉ `guest_ai_claim_slot` ghi |
 
 `exams.exam_mode` là LOẠI ĐỀ, `exam_attempts.attempt_mode` là CHẾ ĐỘ của lượt. Đề `simulation` có lượt ở cả hai chế độ; đề `practice` chỉ có lượt `practice`. Mọi query về lượt làm phải lọc theo `attempt_mode`.

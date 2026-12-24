@@ -77,6 +77,9 @@ docs/                  tài liệu chuẩn
 | Practice | `src/app/practice/**`, `src/components/PracticeRunner.tsx`; danh sách chung `/student/exams` ở `src/components/student/AssessmentListPage.tsx`; chế độ của lượt (đọc, định tuyến, điều kiện mở Ôn tập) ở `src/lib/exam/attempt-mode.ts` (có test) (nút "Xem lại" → `/result/<lượt nộp gần nhất>`); trang xem lại `src/app/result/[attemptId]/page.tsx`, dựng từ `src/lib/attempts/attemptView.ts` (có test); ô "Lời giải" tách theo phần/bước bằng `src/lib/attempts/solutionLayout.ts` (có test), vẽ ở `src/components/result/SolutionContent.tsx` (`SolutionPanel` dùng chung với `HomeworkRunner`) |
 | Homework | `src/app/homework/**`, `src/components/HomeworkRunner.tsx`, `src/lib/homework/actions.ts`; tự luận: `src/components/homework/`, `src/lib/homework/essay.ts`, `src/app/api/homework/essay-upload/route.ts` |
 | Knowledge | `src/app/learn/page.tsx`, `src/lib/theories/sgk-tree.ts`, `src/components/admin/LessonSelect.tsx`, `src/components/theories/LearningPath.tsx`, `src/types/skill-tree.ts`, `src/lib/theories/actions.ts` |
+| Tự luyện theo bài | `src/app/learn/practice/**`, `src/components/theories/LessonPracticeCard.tsx`, `src/lib/theories/lesson-practice.ts` (có test); bốc câu và chấm ở RPC `20261228` |
+| Khung Cây tri thức | `src/components/theories/KnowledgePanel.tsx`, `src/lib/theories/knowledge-lookup.ts` (có test); gắn ở `HomeworkRunner` và trang tự luyện |
+| Khách thành tài khoản | `src/components/guest/AccountGate.tsx`, `src/lib/guest/claim.ts` (có test), `/l/tiep-tuc`, nhận bài ở `src/app/l/[token]/page.tsx`; khoá đáp án ở `exam_attempt_bundle_internal` |
 | Analytics học sinh | `src/lib/analytics/student-capability.ts`, trang `/student/analytics` |
 | Thống kê lớp | `/admin/analytics` (`src/components/admin/stats/**`); định nghĩa chỉ số và toàn bộ phép tính ở `src/lib/analytics/class-stats.ts` (thuần, có test), đọc dữ liệu ở `class-stats-data.ts`, cột xuất file ở `class-stats-export.ts`. Trang Tổng quan (`WeekPulse`) và `/admin/reports` dùng lại đúng các hàm này: sửa định nghĩa ở một chỗ |
 | Đọc quá 1000 dòng | `src/lib/analytics/fetch-all.ts` (`fetchAll` phân trang, `mapLimit`, `chunk`). Truy vấn thống kê mới phải đi qua đây |
@@ -131,6 +134,7 @@ Route group `(auth)` và `(student)` không xuất hiện trong URL.
 
 ```text
 /learn
+/learn/practice/[theoryId]        tự luyện theo bài (20261228), có máy tính cầm tay ảo
 /learn/map                        redirect compatibility
 /learn/theories/[id]              redirect compatibility
 /practice                         chuyển hướng về /student/exams?loai=on-tap

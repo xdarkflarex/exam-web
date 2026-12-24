@@ -1,11 +1,12 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Loader2, CheckCircle2, XCircle, ArrowLeft, BookOpen, Clock, MessageSquare, Sparkles, ListFilter, Bookmark, BookmarkCheck, NotebookPen } from 'lucide-react'
+import { CheckCircle2, XCircle, ArrowLeft, BookOpen, Clock, MessageSquare, Sparkles, ListFilter, Bookmark, BookmarkCheck, NotebookPen, LockKeyhole } from 'lucide-react'
 import MathContent, { MathProvider } from '@/components/MathContent'
+import PageLoader from '@/components/fragma/PageLoader'
 import QuestionImage from '@/components/QuestionImage'
 import FeedbackModal from '@/components/FeedbackModal'
 import EssayAnswerImages from '@/components/EssayAnswerImages'
@@ -46,6 +47,7 @@ interface ExamAttempt {
   start_time: string
   result_released: boolean
   answer_key_revealed: boolean
+  answers_need_account?: boolean
 }
 
 /**
@@ -62,6 +64,10 @@ export type ResultViewer =
       kind: 'link'
       /** Tên khách đã nhập, hiện dưới tên đề. */
       studentName: string | null
+      /** Khối mời tạo tài khoản, chỉ hiện khi RPC báo đáp án cần tài khoản (20261227). */
+      accountGate?: ReactNode
+      /** Lời báo ngay dưới điểm, ví dụ bài không chuyển được vào tài khoản. */
+      notice?: string | null
     }
 
 interface AttemptResultViewProps {
@@ -355,6 +361,13 @@ export default function AttemptResultView({ attemptId, loadBundle, viewer }: Att
   }
 
   const isPractice = attemptMode === 'practice'
+  /*
+    Hai mức công bố (20261227). `answer_key_revealed`: có đáp án và lời giải.
+    `answersNeedAccount`: khách thấy điểm và câu nào đúng, sai, còn đáp án cần tài khoản;
+    RPC không gửi đáp án xuống, nên màn này không có gì để lộ.
+  */
+  const answersNeedAccount = attempt?.answers_need_account === true
+  const marksVisible = attempt?.answer_key_revealed === true || answersNeedAccount
 
   const renderQuestionResult = (question: AttemptQuestionView, index: number) => {
     const isEssay = question.questionType === 'essay'
@@ -466,7 +479,9 @@ export default function AttemptResultView({ attemptId, loadBundle, viewer }: Att
                         Tạm tính: <strong>{question.score ?? 0}/{question.maxScore ?? 0} điểm</strong>. Điểm này có thể thay đổi sau khi giáo viên kiểm tra.
                       </p>
                     ) : (
-                      <p className="mt-1">Điểm chi tiết chưa được công bố.</p>
+                      <p className="mt-1">
+                        {answersNeedAccount ? 'Tạo tài khoản để xem điểm chi tiết và nhận xét.' : 'Điểm chi tiết chưa được công bố.'}
+                      </p>
                     )}
                     {revealed && question.gradingFeedback && (
                       <p className="mt-2">Nhận xét của AI: {question.gradingFeedback}</p>
@@ -478,7 +493,9 @@ export default function AttemptResultView({ attemptId, loadBundle, viewer }: Att
                 ) : question.gradingStatus === 'pending_review' ? (
                   'Đã ghi nhận bài tự luận. Giáo viên đang duyệt gợi ý chấm của AI.'
                 ) : (
-                  'Bài tự luận đã được ghi nhận; chi tiết chấm chưa được công bố.'
+                  answersNeedAccount
+                    ? 'Bài tự luận đã được ghi nhận. Tạo tài khoản để xem lời giải và chi tiết chấm.'
+                    : 'Bài tự luận đã được ghi nhận; chi tiết chấm chưa được công bố.'
                 )}
               </div>
             </div>
@@ -487,7 +504,7 @@ export default function AttemptResultView({ attemptId, loadBundle, viewer }: Att
       )
     }
 
-    if (!attempt?.answer_key_revealed) {
+    if (!marksVisible) {
       return (
         <div key={question.questionId} id={`cau-${index + 1}`} className="bento-tile mb-4 scroll-mt-24 p-6">
           <div className="mb-2 text-sm font-medium text-slate-500">Câu {index + 1} • {questionTypeLabel}</div>
@@ -563,6 +580,16 @@ export default function AttemptResultView({ attemptId, loadBundle, viewer }: Att
                 </div>
               )}
 
+              {answersNeedAccount && (
+                <a
+                  href="#mo-dap-an"
+                  className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300"
+                >
+                  <LockKeyhole className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Tạo tài khoản để xem đáp án và lời giải câu này
+                </a>
+              )}
+
               {question.explanation && (
                 <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20">
                   <div className="text-sm font-medium text-amber-600 dark:text-amber-400 mb-1">Giải thích:</div>
@@ -619,12 +646,7 @@ export default function AttemptResultView({ attemptId, loadBundle, viewer }: Att
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-8 h-8 animate-spin text-teal-600" />
-          <p className="text-slate-500 dark:text-slate-400">Đang tải kết quả...</p>
-        </div>
-      </div>
+      <PageLoader label="Đang tải kết quả..." />
     )
   }
 
@@ -773,7 +795,7 @@ export default function AttemptResultView({ attemptId, loadBundle, viewer }: Att
 
               {/* Vòng chỉ vẽ khi đáp án đã công bố. Chưa công bố mà vẫn vẽ tỉ lệ
                   đúng là để lộ kết quả đi vòng qua chính sách của đề. */}
-              {attempt?.answer_key_revealed && objectiveQuestions.length > 0 && (
+              {marksVisible && objectiveQuestions.length > 0 && (
                 <div className="shrink-0 text-center">
                   <ProgressRing
                     value={Math.round((objectiveCorrect / objectiveQuestions.length) * 100)}
@@ -804,12 +826,19 @@ export default function AttemptResultView({ attemptId, loadBundle, viewer }: Att
             )}
           </div>
 
+          {answersNeedAccount && viewer.kind === 'link' && viewer.accountGate}
+          {viewer.kind === 'link' && viewer.notice && (
+            <p role="status" className="mb-8 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-100">
+              {viewer.notice}
+            </p>
+          )}
+
           {/* Bản đồ câu: trả lời "mình sai câu nào" trong một lần nhìn, thay vì
               bắt cuộn hết 22 câu rồi tự nhớ. */}
           <div className="bento-tile mb-8 p-5 sm:p-6">
             <ResultQuestionMap
               questions={questions}
-              revealed={attempt?.answer_key_revealed === true}
+              revealed={marksVisible}
               practice={isPractice}
               onJump={jumpToQuestion}
             />
@@ -822,7 +851,7 @@ export default function AttemptResultView({ attemptId, loadBundle, viewer }: Att
             </h2>
             {/* Lọc chỉ hiện khi có câu sai VÀ đáp án đã công bố — nút lọc "câu
                 sai" lúc chưa công bố sẽ tự nó tiết lộ có bao nhiêu câu sai. */}
-            {attempt?.answer_key_revealed && wrongCount > 0 && (
+            {marksVisible && wrongCount > 0 && (
               <button
                 type="button"
                 onClick={() => setOnlyWrong((value) => !value)}

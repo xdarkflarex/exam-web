@@ -140,7 +140,7 @@ export default function GuestStartForm({
       </button>
 
       <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-        Đồng hồ bắt đầu chạy ngay khi bấm. Khách không cần tài khoản; kết quả xem lại bằng chính link này.
+        Đồng hồ bắt đầu chạy ngay khi bấm. Kết quả xem lại bằng chính link này.
       </p>
     </form>
   )

@@ -17,6 +17,7 @@ import MathContent, { MathProvider } from '@/components/MathContent'
 import { getMasteryStatusLabel, isMasteryAchieved, type MasteryStat } from '@/lib/analytics/knowledge-mastery'
 import { loadTheoryMastery, type TheoryAssignmentInfo, type TheoryProgress } from '@/lib/analytics/theory-mastery-data'
 import LearningPath from '@/components/theories/LearningPath'
+import LessonPracticeCard from '@/components/theories/LessonPracticeCard'
 import TheoryStages from '@/components/theories/TheoryStages'
 import PageLoader from '@/components/fragma/PageLoader'
 import SlidingTabs from '@/components/fragma/SlidingTabs'
@@ -642,6 +643,7 @@ function LearnPageContent() {
                     {/* Khối lý thuyết đọc theo khâu học (ĐỊNH NGHĨA → … → BÀI TẬP),
                         xem docs/DESIGN_OVERHAUL_2026-08-09.md mục 3b. */}
                     <TheoryStages blocks={blocks} />
+                    <LessonPracticeCard theoryId={selectedTheory.id} />
                   </div>
                 )}
                 <div className="mt-5 border-t border-slate-200 pt-4 dark:border-white/10">

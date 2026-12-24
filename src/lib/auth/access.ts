@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/client'
 
 /**
  * Các tính năng có thể bật/tắt cho nhóm học sinh 'basic'.
- * HS 'full' (access_tier='full') luôn có toàn quyền.
+ * HS 'full' (access_tier='full', hoặc đang thuộc một lớp) luôn có toàn quyền.
  */
 export type FeatureKey =
   | 'simulation'
@@ -49,6 +49,20 @@ export async function getFeatureFlags(): Promise<FeatureFlags> {
     return { ...DEFAULT_FEATURE_FLAGS, ...(data.value as Partial<FeatureFlags>) }
   }
   return { ...DEFAULT_FEATURE_FLAGS }
+}
+
+/**
+ * Gói có hiệu lực của chính học sinh đang đăng nhập (20261227): 'full' nếu được cấp gói Đầy
+ * đủ HOẶC đang thuộc một lớp. Học sinh không đọc được bảng `classes`, và `class_id` có thể
+ * trỏ tới lớp đã xoá, nên phải hỏi database thay vì tự suy từ hồ sơ.
+ *
+ * Hỏi không được (mất mạng, chưa nạp migration) thì dùng gói ghi trong hồ sơ: chỉ ẩn bớt
+ * mục trên giao diện, quyền thật vẫn do database quyết.
+ */
+export async function getMyEffectiveTier(storedTier: string | null | undefined): Promise<'full' | 'basic'> {
+  if (storedTier === 'full') return 'full'
+  const { data, error } = await createClient().rpc('my_access_is_full')
+  return !error && data === true ? 'full' : 'basic'
 }
 
 /** Lưu feature flags (admin). */

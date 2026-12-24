@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { Loader2 } from 'lucide-react'
+import PageLoader from '@/components/fragma/PageLoader'
 
 /** Khung thông báo một màn hình cho các trang khách (`/l/*`). */
 export function GuestNotice({
@@ -40,12 +40,7 @@ export function GuestNotice({
 
 export function GuestLoading({ label = 'Đang tải...' }: { label?: string }) {
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div className="flex flex-col items-center gap-4">
-        <Loader2 className="h-8 w-8 animate-spin text-teal-600" aria-hidden="true" />
-        <p className="text-slate-500 dark:text-slate-400">{label}</p>
-      </div>
-    </div>
+    <PageLoader label={label} />
   )
 }
 

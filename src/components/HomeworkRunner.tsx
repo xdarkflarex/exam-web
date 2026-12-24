@@ -9,6 +9,9 @@ import {
 } from 'lucide-react'
 import MathContent, { MathProvider } from './MathContent'
 import QuestionImage from './QuestionImage'
+import CalculatorToggle from './fx580/CalculatorToggle'
+import QuestionTrack, { type TrackStep } from './fragma/QuestionTrack'
+import KnowledgePanel, { KnowledgeToggle } from './theories/KnowledgePanel'
 import { SolutionPanel } from './result/SolutionContent'
 import { solutionImageUrls } from '@/lib/attempts/attemptView'
 import HomeworkEssayEditor, { type HomeworkEssayEditorHandle } from './homework/HomeworkEssayEditor'
@@ -154,6 +157,7 @@ export default function HomeworkRunner({
   const [showSessionDone, setShowSessionDone] = useState(false)
   const [exiting, setExiting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [treeOpen, setTreeOpen] = useState(false)
   const essayRef = useRef<HomeworkEssayEditorHandle | null>(null)
 
   const currentQuestion = currentSession[questionPtr]
@@ -294,6 +298,16 @@ export default function HomeworkRunner({
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  /** Tới một câu trong phần này từ dải câu hỏi. Câu tự luận đang soạn được lưu trước. */
+  const handleSelectQuestion = async (questionId: string) => {
+    const pointer = currentSession.findIndex(question => question.id === questionId)
+    if (saving || pointer < 0 || (pointer === questionPtr && !showSessionDone)) return
+    setSaving(true)
+    const ok = await flushEssay()
+    setSaving(false)
+    if (ok) jumpTo({ session: sessionIndex, pointer })
+  }
+
   const handleNext = async () => {
     if (saving) return
     setSaving(true)
@@ -388,11 +402,30 @@ export default function HomeworkRunner({
   /* Cộng dồn độ dài các đoạn trước, không nhân `sessionSize`: đoạn kiểm tra có
      số câu riêng nên phép nhân sẽ cho số câu sai ngay khi phần luyện không chia
      hết cho `sessionSize`. */
-  const globalQuestionNumber = sessions
+  const questionsBefore = sessions
     .slice(0, sessionIndex)
-    .reduce((sum, session) => sum + session.length, 0) + questionPtr + 1
+    .reduce((sum, session) => sum + session.length, 0)
+  const globalQuestionNumber = questionsBefore + questionPtr + 1
 
   const isTestSession = sessionIndex === testSessionIndex
+  /* Phần kiểm tra tính điểm và không hiện đáp án, nên không cho tra lý thuyết khi đang làm. */
+  const canLookUp = !isTestSession || locked
+  /* Câu không phải tự luận phải làm xong mới sang câu sau, nên câu nằm sau câu bắt buộc chưa
+     làm thì chưa bấm tới được. Bài đã nộp thì xem câu nào cũng được. */
+  const firstBlocking = locked
+    ? -1
+    : currentSession.findIndex(question => question.question_type !== 'essay' && !answers[question.id]?.shownFeedback)
+  const trackSteps = currentSession.map((question, index): TrackStep => {
+    const answer = answers[question.id]
+    return {
+      id: question.id,
+      number: questionsBefore + index + 1,
+      state: typeof answer?.isCorrect === 'boolean'
+        ? answer.isCorrect ? 'right' : 'wrong'
+        : answer?.shownFeedback ? 'done' : 'todo',
+      locked: firstBlocking >= 0 && index > firstBlocking,
+    }
+  })
   const sessionLabel = isTestSession
     ? 'Bài kiểm tra'
     : `Phần ${sessionIndex + 1}/${totalSessions}`
@@ -402,11 +435,11 @@ export default function HomeworkRunner({
       <div className="min-h-screen bg-slate-100 dark:bg-slate-900 pb-28 sm:pb-10">
         {/* Header */}
         <div className="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 px-4 sm:px-6 py-3">
-          <div className="max-w-3xl mx-auto flex items-center justify-between gap-4">
-            <div className="min-w-0">
-              <h1 className="font-bold text-slate-800 dark:text-white text-sm sm:text-base line-clamp-1 flex items-center gap-2">
-                <ClipboardList className="w-5 h-5 text-teal-600 dark:text-teal-400 flex-shrink-0" />
-                {examTitle}
+          <div className="max-w-3xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+            <div className="min-w-0 flex-1">
+              <h1 className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-white sm:text-base">
+                <ClipboardList className="hidden h-5 w-5 flex-shrink-0 text-teal-600 dark:text-teal-400 sm:block" aria-hidden="true" />
+                <span className="truncate">{examTitle}</span>
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {sessionLabel} · {locked ? 'Đã nộp' : 'Đã làm'} {answeredCount}/{questionData.length} câu
@@ -423,24 +456,31 @@ export default function HomeworkRunner({
                 </p>
               )}
             </div>
+            {canLookUp && (
+              <>
+                <span className="md:hidden"><KnowledgeToggle compact open={treeOpen} onToggle={() => setTreeOpen(value => !value)} /></span>
+                <span className="hidden md:block"><KnowledgeToggle open={treeOpen} onToggle={() => setTreeOpen(value => !value)} /></span>
+              </>
+            )}
+            <span className="md:hidden"><CalculatorToggle compact /></span>
+            <span className="hidden md:block"><CalculatorToggle /></span>
             <button
               onClick={handleExit}
               disabled={exiting}
               aria-label={locked ? 'Thoát' : 'Lưu và thoát'}
-              className="flex-shrink-0 flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="flex-shrink-0 flex min-h-11 items-center gap-1.5 px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               {exiting ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
               <span className="hidden sm:inline">{locked ? 'Thoát' : 'Lưu & thoát'}</span>
             </button>
           </div>
-          {/* Progress bar trong session */}
-          <div className="max-w-3xl mx-auto mt-2">
-            <div className="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-teal-500 transition-all"
-                style={{ width: `${((questionPtr + (revealed ? 1 : 0)) / currentSession.length) * 100}%` }}
-              />
-            </div>
+          <div className="max-w-3xl mx-auto mt-1">
+            <QuestionTrack
+              label="Các câu trong phần này"
+              steps={trackSteps}
+              currentId={showSessionDone ? null : currentQuestion?.id}
+              onSelect={(id) => void handleSelectQuestion(id)}
+            />
           </div>
         </div>
 
@@ -538,9 +578,6 @@ export default function HomeworkRunner({
                 <span className="px-2.5 py-1 rounded-full bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-400 text-xs font-bold">
                   Câu {globalQuestionNumber}
                 </span>
-                <span className="text-xs text-slate-400">
-                  {questionPtr + 1}/{currentSession.length} trong phần này
-                </span>
                 {isEssay && (
                   <span className="ml-auto rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 dark:bg-slate-700 dark:text-slate-300">
                     Tự luận{typeof currentQuestion.max_score === 'number' && ` · ${formatPoints(currentQuestion.max_score)} điểm`}
@@ -599,7 +636,8 @@ export default function HomeworkRunner({
                           <button
                             onClick={() => setTF(currentQuestion.id, opt.order_index, true)}
                             disabled={revealed}
-                            className={`px-3 py-1 rounded text-sm font-medium transition-all ${
+                            aria-pressed={val === true}
+                            className={`min-h-11 px-5 rounded-lg text-sm font-medium transition-all ${
                               val === true
                                 ? 'bg-green-500 text-white'
                                 : 'bg-white dark:bg-slate-600 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-500'
@@ -610,7 +648,8 @@ export default function HomeworkRunner({
                           <button
                             onClick={() => setTF(currentQuestion.id, opt.order_index, false)}
                             disabled={revealed}
-                            className={`px-3 py-1 rounded text-sm font-medium transition-all ${
+                            aria-pressed={val === false}
+                            className={`min-h-11 px-5 rounded-lg text-sm font-medium transition-all ${
                               val === false
                                 ? 'bg-red-500 text-white'
                                 : 'bg-white dark:bg-slate-600 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-500'
@@ -736,6 +775,9 @@ export default function HomeworkRunner({
           ) : null}
         </div>
       </div>
+      {canLookUp && (
+        <KnowledgePanel open={treeOpen} onClose={() => setTreeOpen(false)} questionId={currentQuestion?.id} />
+      )}
     </MathProvider>
   )
 }

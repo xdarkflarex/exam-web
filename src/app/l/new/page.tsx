@@ -149,7 +149,8 @@ function GuestSelfStartContent() {
         note={
           <>
             Không cần tài khoản. Sau khi bắt đầu, trang chuyển sang một link riêng của bài làm:{' '}
-            <strong>lưu link đó lại</strong> để xem kết quả. Kết quả của khách xem được trong 3 ngày.
+            <strong>lưu link đó lại</strong> để xem kết quả trong 3 ngày. Nộp xong thấy ngay điểm và
+            câu nào đúng, sai; đáp án và lời giải cần tài khoản miễn phí.
           </>
         }
         onStart={handleStart}

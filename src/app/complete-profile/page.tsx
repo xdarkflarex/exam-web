@@ -26,6 +26,7 @@ import { useRouter } from 'next/navigation'
 import { navigateWithFullReload } from '@/lib/auth/full-reload'
 import { createClient } from '@/lib/supabase/client'
 import { User, CheckCircle, School, Lock, Eye, EyeOff, Info, GraduationCap } from 'lucide-react'
+import PageLoader from '@/components/fragma/PageLoader'
 import { logger } from '@/lib/logger'
 import { nextPathFromSearch, resolvePostLoginPath, withNextParam } from '@/lib/auth/next-path'
 
@@ -237,12 +238,7 @@ export default function CompleteProfilePage() {
   // Show loading while checking auth
   if (isCheckingAuth) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-900">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-8 h-8 border-3 border-teal-600 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-slate-600 dark:text-slate-400">Đang kiểm tra...</p>
-        </div>
-      </div>
+      <PageLoader label="Đang kiểm tra..." className="min-h-screen bg-slate-100 dark:bg-slate-900" />
     )
   }
 

@@ -507,7 +507,8 @@ function buildStudentOverviews(input: {
       classId: profile.class_id,
       className: classRow?.name || null,
       grade: profile.grade || classRow?.grade || null,
-      accessTier: profile.access_tier || 'basic',
+      // Thuộc một lớp là có quyền Đầy đủ (20261227).
+      accessTier: profile.access_tier === 'full' || classRow ? 'full' : 'basic',
       createdAt: profile.created_at,
       simulation: {
         completed: simulationScores.length,
@@ -1016,7 +1017,8 @@ export async function fetchStudentPerformanceDetail(
       classId: profile.class_id,
       className: classRow?.name || null,
       grade: profile.grade || classRow?.grade || null,
-      accessTier: profile.access_tier || 'basic',
+      // Thuộc một lớp là có quyền Đầy đủ (20261227).
+      accessTier: profile.access_tier === 'full' || classRow ? 'full' : 'basic',
       createdAt: profile.created_at,
     },
     attempts,

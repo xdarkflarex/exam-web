@@ -31,6 +31,8 @@ interface ExamAttemptQuestionBundleAttempt {
   submit_time: string | null
   result_released: boolean
   answer_key_revealed: boolean
+  /** Đề cho xem đáp án, nhưng người xem chưa có tài khoản (20261227). RPC cũ không có khoá này. */
+  answers_need_account?: boolean
 }
 
 export interface ExamAttemptStudentAnswerRow {

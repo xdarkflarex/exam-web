@@ -14,7 +14,8 @@ import { CAPTCHA_ERROR_MESSAGE, isCaptchaError, readCaptchaToken, withCaptchaTok
  * - Email uniqueness: do Supabase Auth báo, SAU bước kiểm Turnstile (không tự
  *   đọc `profiles` trước — xem ghi chú ở thân hàm)
  * - Password validation
- * - No auto-login after signup
+ * - Supabase tự xác nhận email: đăng ký xong là có phiên (cookie đặt trong route này)
+ * - Không bao giờ gắn lớp: xếp lớp là việc của giáo viên
  * 
  * ERROR HANDLING:
  * - Explicit handling for all error cases
@@ -36,7 +37,7 @@ export async function POST(request: NextRequest) {
       )
     }
     
-    const { email, password, fullName, school, grade } = body
+    const { email, password, fullName, school } = body
     // Token Turnstile từ trình duyệt; Supabase Auth mới là nơi kiểm (src/lib/auth/captcha.ts).
     const captchaToken = readCaptchaToken(body?.captchaToken)
 
@@ -234,40 +235,11 @@ export async function POST(request: NextRequest) {
     }
 
     // ============================================
-    // LỚP: ĐỔI TỪ Ô CHỮ TỰ DO SANG KHOÁ THẬT
+    // KHÔNG GẮN LỚP LÚC ĐĂNG KÝ
     // ============================================
-    //
-    // Trước đây form đăng ký là một ô chữ tự do ("VD: 12A1") và giá trị gõ vào
-    // được ghi thẳng vào `profiles.class_id`. Nhưng `class_id` là KHOÁ trỏ tới
-    // `classes.id` — mà `classes.id` có dạng `class_1781517811246`. Không có
-    // FOREIGN KEY nào chặn, nên database nhận tuốt: `"10a1"`, `"9/1"`, `"12"`.
-    // Học sinh đó không thuộc lớp nào cả, dù nhìn hồ sơ thì tưởng có.
-    //
-    // Hậu quả im lặng: bài tập giao theo lớp không tới được họ
-    // (`homework_assignment_recipients` khớp theo `class_id`), họ không xuất
-    // hiện trong bộ lọc lớp ở trang quản trị, và số học sinh của lớp đếm thiếu.
-    //
-    // Giờ client gửi 10/11/12, server tra ra `classes.id` thật. Client KHÔNG
-    // được gửi `class_id` nữa: nhận khoá từ client là mở lại đúng cái cửa vừa
-    // đóng, chỉ khác là lần này giá trị rác đến từ người biết mình đang làm gì.
-    const gradeNumber = Number(grade)
-    let resolvedClassId: string | null = null
-    if ([10, 11, 12].includes(gradeNumber)) {
-      // Nhiều lớp cùng khối thì lấy lớp tạo sớm nhất, cho kết quả ỔN ĐỊNH giữa
-      // các lần đăng ký. Giáo viên chuyển học sinh sang lớp đúng ở
-      // `/admin/classes` — việc đó vốn đã phải làm bằng tay.
-      const { data: classRow } = await supabase
-        .from('classes')
-        .select('id')
-        .eq('grade', gradeNumber)
-        .order('created_at', { ascending: true })
-        .limit(1)
-        .maybeSingle()
-      resolvedClassId = classRow?.id ?? null
-    }
-    // Khối chưa có lớp nào thì `class_id` để NULL. KHÔNG tự tạo lớp ở đây: tạo
-    // lớp là việc của giáo viên, và để một luồng đăng ký công khai sinh ra bản
-    // ghi lớp là cho người lạ ghi vào bảng quản trị.
+    // Thuộc một lớp là có quyền Đầy đủ (`20261227`), nên chỉ giáo viên được xếp lớp, ở
+    // `/admin/classes`. Trước đây route này tra `class_id` từ khối học sinh chọn; trigger
+    // `protect_profile_security_fields` vẫn luôn xoá giá trị đó, nên bỏ đi không mất gì.
 
     // ============================================
     // CREATE PROFILE RECORD
@@ -281,7 +253,6 @@ export async function POST(request: NextRequest) {
         role: 'student', // HARDCODED - no user input for role
         full_name: trimmedFullName,
         school: school?.trim() || null,
-        class_id: resolvedClassId,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       })
@@ -321,6 +292,12 @@ export async function POST(request: NextRequest) {
     // ============================================
     // SUCCESS RESPONSE
     // ============================================
+    // Supabase tự xác nhận email nên `signUp` đã mở phiên mới. Mốc hoạt động còn sót của
+    // phiên trước trên máy này sẽ làm phiên mới bị coi là treo; đăng ký ngay ở trang kết quả
+    // của khách không đi qua `/signup`, nơi middleware dọn hộ.
+    cookieStore.delete('session_last_active_at')
+    cookieStore.delete('session_start_at')
+
     return NextResponse.json({
       success: true,
       message: 'Tài khoản đã được tạo thành công. Vui lòng đăng nhập.',
