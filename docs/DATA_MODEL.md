@@ -201,6 +201,7 @@ RPC được source gọi:
 | `20261224_sgk_knowledge_tree.sql` | Khung SGK đủ 3 lớp, gắn câu ngân hàng vào từng bài, trigger tự xếp, ẩn cây cũ khỏi học sinh, khoá quyền ghi bài giảng và liên kết. Đã nạp 2026-12-23 — RUNBOOK mục 8sexvicies |
 | `20261225_attempt_mode.sql` | Cột `exam_attempts.attempt_mode`, `available_attempt_modes()`, `start_exam_attempt(text, text)`; định nghĩa lại các RPC chuẩn bị, lấy đề, nộp, xếp hạng theo chế độ của lượt. Đã nạp 2026-12-24 — RUNBOOK mục 8septvicies |
 | `20261226_lock_archive_tables.sql` | Bật RLS và thu quyền client ở 5 bảng lưu trữ cũ, không xoá gì. Đã nạp 2026-12-24 — RUNBOOK mục 8octovicies |
+| `20261227_leaderboard_no_guests.sql` | `get_simulation_leaderboard` từ chối khách không tài khoản, kể cả khi gói `basic` được mở bảng. **Chưa nạp** — RUNBOOK mục 8novemvicies |
 
 Chuỗi này tham chiếu các bảng nền và function như `update_updated_at_column()` nhưng không tự tạo đầy đủ. Snapshot lại thiếu các bảng homework/essay mới và còn object đã drop.
 

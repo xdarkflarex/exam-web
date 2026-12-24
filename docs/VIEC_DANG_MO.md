@@ -67,8 +67,8 @@ Database (`20261225`, `20261226`) đã nạp, code đưa vào `main` cùng ngày
 mục "Mode đánh giá". Còn lại: thử bằng một tài khoản gói Cơ bản thật (`RUNBOOK.md` mục
 8septvicies, bước 4).
 
-Chờ chủ dự án quyết: gói Cơ bản có được xem bảng xếp hạng không. Hiện không; bật ở
-`/admin/access`, mục "Bảng xếp hạng". Điểm Thi thử của các em vẫn được tính trên bảng.
+Bảng xếp hạng cho gói Cơ bản: chủ dự án đã chốt bật (2026-12-24). Chưa bật, vì phải nạp
+`20261227` trước để khách không đọc được họ tên học sinh (`RUNBOOK.md` mục 8novemvicies).
 
 ## A0. Mười một học sinh chưa được xếp lớp
 

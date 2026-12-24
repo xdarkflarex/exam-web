@@ -147,6 +147,7 @@ Bằng chứng:
 - `assignment_knowledge_targets` và mastery migration có policy `FOR ALL USING (true)` cho authenticated/public role tùy file.
 - **ĐÃ VÁ 2026-12-23 (`20261224`):** `theories`, `knowledge_blocks`, hai bảng cạnh, `question_theories` và `question_knowledge_links` từng có policy "Allow all": theo catalog, ai có anon key cũng sửa, xoá được bài giảng. Nay chỉ staff ghi, học sinh chỉ đọc bài đã xuất bản, anon chỉ đếm được số bài. Đã thử ghi theo vai trò ngay trên Primary: anon bị từ chối, học sinh sửa 0 dòng.
 - **ĐÃ VÁ 2026-12-24 (`20261226`):** 5 bảng lưu trữ cũ (`homework_legacy_migration_audit` và bốn bảng `*_archive_20260621`) từng chưa bật RLS, anon đọc và sửa được. Nay bật RLS, anon và học sinh không còn quyền nào. Không còn bảng `public` nào chưa bật RLS.
+- **CHỜ NẠP (`20261227`), hiện chưa lộ:** hồ sơ khách mang gói `basic`, nên bật "Bảng xếp hạng" cho gói này là mở luôn cho khách, kèm họ tên học sinh. Công tắc đang tắt; giữ tắt tới khi nạp xong.
 
 Tác động:
 
