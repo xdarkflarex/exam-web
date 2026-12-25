@@ -190,6 +190,47 @@ const DO_KHO = {
   'sgk-l12-pl--phu-luc-m-mu-logarit': 3,
   'sgk-l12-pl--phu-luc-n-khong-gian-lop11': 3,
   'sgk-l12-pl--phu-luc-p-the-tich': 2,
+
+  // ---- Đợt 2026-12-25: 27 bài chương VII, VIII, IX lớp 10 và 11 ----
+
+  // Lớp 10 chương 7 — toạ độ phẳng. Đường tròn khó hơn vì phải phối hợp khoảng cách và tiếp tuyến.
+  'sgk-l10-c07--bai19-phuong-trinh-duong-thang': 3,
+  'sgk-l10-c07--bai20-vi-tri-tuong-doi-goc-khoang-cach': 3,
+  'sgk-l10-c07--bai21-duong-tron': 4,
+  'sgk-l10-c07--bai22-ba-duong-conic': 3,
+  'sgk-l10-c07--bai-tap-cuoi-chuong': 5,
+
+  // Lớp 10 chương 8 — tổ hợp: chỗ khó là chọn đúng công thức và không đếm trùng.
+  'sgk-l10-c08--bai23-quy-tac-dem': 3,
+  'sgk-l10-c08--bai24-hoan-vi-chinh-hop-to-hop': 4,
+  'sgk-l10-c08--bai25-nhi-thuc-newton': 3,
+  'sgk-l10-c08--bai-tap-cuoi-chuong': 5,
+
+  // Lớp 10 chương 9 — xác suất cổ điển, chỉ gồm hai bài nên bài cuối chương nhẹ hơn.
+  'sgk-l10-c09--bai26-bien-co-va-xac-suat-co-dien': 3,
+  'sgk-l10-c09--bai27-thuc-hanh-tinh-xac-suat': 3,
+  'sgk-l10-c09--bai-tap-cuoi-chuong': 4,
+
+  // Lớp 11 chương 7 — quan hệ vuông góc. Khoảng cách nặng nhất: phải tự dựng hình chiếu.
+  'sgk-l11-c07--bai22-hai-duong-thang-vuong-goc': 3,
+  'sgk-l11-c07--bai23-duong-thang-vuong-goc-mat-phang': 4,
+  'sgk-l11-c07--bai24-phep-chieu-vuong-goc': 4,
+  'sgk-l11-c07--bai25-hai-mat-phang-vuong-goc': 4,
+  'sgk-l11-c07--bai26-khoang-cach': 5,
+  'sgk-l11-c07--bai27-the-tich': 4,
+  'sgk-l11-c07--bai-tap-cuoi-chuong': 5,
+
+  // Lớp 11 chương 8 — quy tắc cộng, nhân xác suất: phải nhận ra xung khắc hay độc lập.
+  'sgk-l11-c08--bai28-bien-co-hop-giao-doc-lap': 3,
+  'sgk-l11-c08--bai29-cong-thuc-cong-xac-suat': 3,
+  'sgk-l11-c08--bai30-cong-thuc-nhan-xac-suat': 3,
+  'sgk-l11-c08--bai-tap-cuoi-chuong': 4,
+
+  // Lớp 11 chương 9 — đạo hàm. Quy tắc tính gồm nhiều công thức, thêm hàm hợp và tiếp tuyến.
+  'sgk-l11-c09--bai31-dinh-nghia-va-y-nghia-cua-dao-ham': 3,
+  'sgk-l11-c09--bai32-cac-quy-tac-tinh-dao-ham': 4,
+  'sgk-l11-c09--bai33-dao-ham-cap-hai': 3,
+  'sgk-l11-c09--bai-tap-cuoi-chuong': 5,
 }
 
 /* Bỏ khung bài SGK chưa soạn (id `outline-*`, migration 20261224): chúng cũng là

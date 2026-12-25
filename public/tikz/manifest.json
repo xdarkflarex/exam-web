@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T06:51:16.203Z",
+  "generatedAt": "2026-12-25T03:42:08.235Z",
   "chaptersDir": "D:\\ToanTHPT\\LATEX\\HethongtrithucToanTHPT\\chapters",
   "figures": [
     {
@@ -396,6 +396,136 @@
       "key": "a7ec84fde3b7b209",
       "source": "lop10/chuong06-ham-so-do-thi-va-ung-dung/bai18-phuong-trinh-quy-ve-phuong-trinh-bac-hai.tex",
       "bytes": 48310
+    },
+    {
+      "key": "6d32874b6223e21f",
+      "source": "lop10/chuong07-phuong-phap-toa-do-trong-mat-phang/bai-tap-cuoi-chuong07.tex",
+      "bytes": 7811
+    },
+    {
+      "key": "135e091dfedd1d49",
+      "source": "lop10/chuong07-phuong-phap-toa-do-trong-mat-phang/bai19-phuong-trinh-duong-thang.tex",
+      "bytes": 13831
+    },
+    {
+      "key": "6ae09072e6c7ec86",
+      "source": "lop10/chuong07-phuong-phap-toa-do-trong-mat-phang/bai19-phuong-trinh-duong-thang.tex",
+      "bytes": 4198
+    },
+    {
+      "key": "9c610a27a8f71023",
+      "source": "lop10/chuong07-phuong-phap-toa-do-trong-mat-phang/bai19-phuong-trinh-duong-thang.tex",
+      "bytes": 15769
+    },
+    {
+      "key": "c04a62adc65baa99",
+      "source": "lop10/chuong07-phuong-phap-toa-do-trong-mat-phang/bai19-phuong-trinh-duong-thang.tex",
+      "bytes": 10520
+    },
+    {
+      "key": "1cd13f7f195aa683",
+      "source": "lop10/chuong07-phuong-phap-toa-do-trong-mat-phang/bai20-vi-tri-tuong-doi-goc-va-khoang-cach.tex",
+      "bytes": 9694
+    },
+    {
+      "key": "36ae6d9e86193d8a",
+      "source": "lop10/chuong07-phuong-phap-toa-do-trong-mat-phang/bai20-vi-tri-tuong-doi-goc-va-khoang-cach.tex",
+      "bytes": 7902
+    },
+    {
+      "key": "c813d5d6dcc68c6a",
+      "source": "lop10/chuong07-phuong-phap-toa-do-trong-mat-phang/bai20-vi-tri-tuong-doi-goc-va-khoang-cach.tex",
+      "bytes": 11735
+    },
+    {
+      "key": "fe304ad1aeb69085",
+      "source": "lop10/chuong07-phuong-phap-toa-do-trong-mat-phang/bai20-vi-tri-tuong-doi-goc-va-khoang-cach.tex",
+      "bytes": 2939
+    },
+    {
+      "key": "20dc5b0b37d9853f",
+      "source": "lop10/chuong07-phuong-phap-toa-do-trong-mat-phang/bai21-duong-tron-trong-mat-phang-toa-do.tex",
+      "bytes": 13953
+    },
+    {
+      "key": "5158022c9c245f58",
+      "source": "lop10/chuong07-phuong-phap-toa-do-trong-mat-phang/bai21-duong-tron-trong-mat-phang-toa-do.tex",
+      "bytes": 8477
+    },
+    {
+      "key": "eee35b4ff844634b",
+      "source": "lop10/chuong07-phuong-phap-toa-do-trong-mat-phang/bai21-duong-tron-trong-mat-phang-toa-do.tex",
+      "bytes": 7048
+    },
+    {
+      "key": "f843ea6a595fec0e",
+      "source": "lop10/chuong07-phuong-phap-toa-do-trong-mat-phang/bai21-duong-tron-trong-mat-phang-toa-do.tex",
+      "bytes": 3257
+    },
+    {
+      "key": "49aee88ef6a16cca",
+      "source": "lop10/chuong07-phuong-phap-toa-do-trong-mat-phang/bai22-ba-duong-conic.tex",
+      "bytes": 11706
+    },
+    {
+      "key": "4af67091c1c88fdd",
+      "source": "lop10/chuong07-phuong-phap-toa-do-trong-mat-phang/bai22-ba-duong-conic.tex",
+      "bytes": 13075
+    },
+    {
+      "key": "75e68b6cb6a5fb48",
+      "source": "lop10/chuong07-phuong-phap-toa-do-trong-mat-phang/bai22-ba-duong-conic.tex",
+      "bytes": 15752
+    },
+    {
+      "key": "7d578b0c40d14440",
+      "source": "lop10/chuong07-phuong-phap-toa-do-trong-mat-phang/bai22-ba-duong-conic.tex",
+      "bytes": 14083
+    },
+    {
+      "key": "c3538e44d43ab2d8",
+      "source": "lop10/chuong07-phuong-phap-toa-do-trong-mat-phang/bai22-ba-duong-conic.tex",
+      "bytes": 12561
+    },
+    {
+      "key": "b0ff777e9a0061f2",
+      "source": "lop10/chuong08-dai-so-to-hop/bai23-quy-tac-dem.tex",
+      "bytes": 90324
+    },
+    {
+      "key": "ece5c8fed9f27a2a",
+      "source": "lop10/chuong08-dai-so-to-hop/bai23-quy-tac-dem.tex",
+      "bytes": 5129
+    },
+    {
+      "key": "9fa1c2d1631a864d",
+      "source": "lop10/chuong08-dai-so-to-hop/bai24-hoan-vi-chinh-hop-va-to-hop.tex",
+      "bytes": 6095
+    },
+    {
+      "key": "d7e48a8bee10a70f",
+      "source": "lop10/chuong08-dai-so-to-hop/bai25-nhi-thuc-newton.tex",
+      "bytes": 36540
+    },
+    {
+      "key": "8b5785240cfaab20",
+      "source": "lop10/chuong09-tinh-xac-suat-theo-dinh-nghia-co-dien/bai26-bien-co-va-dinh-nghia-co-dien-cua-xac-suat.tex",
+      "bytes": 8839
+    },
+    {
+      "key": "abf9284d67f18251",
+      "source": "lop10/chuong09-tinh-xac-suat-theo-dinh-nghia-co-dien/bai26-bien-co-va-dinh-nghia-co-dien-cua-xac-suat.tex",
+      "bytes": 12796
+    },
+    {
+      "key": "ae66b750d6732f9c",
+      "source": "lop10/chuong09-tinh-xac-suat-theo-dinh-nghia-co-dien/bai26-bien-co-va-dinh-nghia-co-dien-cua-xac-suat.tex",
+      "bytes": 41018
+    },
+    {
+      "key": "e82acba61318131a",
+      "source": "lop10/chuong09-tinh-xac-suat-theo-dinh-nghia-co-dien/bai27-thuc-hanh-tinh-xac-suat.tex",
+      "bytes": 24253
     },
     {
       "key": "cf669f4bfff30907",
@@ -1846,6 +1976,446 @@
       "key": "a9d4a04ccf42ec90",
       "source": "lop11/chuong06-ham-so-mu-va-ham-so-logarit/bai21-phuong-trinh-bat-phuong-trinh-mu-va-logarit.tex",
       "bytes": 61037
+    },
+    {
+      "key": "438f76b4ff276ac0",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai-tap-cuoi-chuong07.tex",
+      "bytes": 8891
+    },
+    {
+      "key": "4ed25312e20aa84e",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai-tap-cuoi-chuong07.tex",
+      "bytes": 4731
+    },
+    {
+      "key": "7f7321a626640cba",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai-tap-cuoi-chuong07.tex",
+      "bytes": 5649
+    },
+    {
+      "key": "840f50a1b5b3c57d",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai-tap-cuoi-chuong07.tex",
+      "bytes": 7700
+    },
+    {
+      "key": "8aba4875cfca1a89",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai-tap-cuoi-chuong07.tex",
+      "bytes": 8044
+    },
+    {
+      "key": "a16fc46f3819b4b3",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai-tap-cuoi-chuong07.tex",
+      "bytes": 1024
+    },
+    {
+      "key": "a317fa0c10af23d0",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai-tap-cuoi-chuong07.tex",
+      "bytes": 8350
+    },
+    {
+      "key": "aee2c6aa8734d3e6",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai-tap-cuoi-chuong07.tex",
+      "bytes": 8823
+    },
+    {
+      "key": "cd6b92eda187b5f9",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai-tap-cuoi-chuong07.tex",
+      "bytes": 6646
+    },
+    {
+      "key": "05ea84880e38e29c",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai22-hai-duong-thang-vuong-goc.tex",
+      "bytes": 9823
+    },
+    {
+      "key": "1145179c872e1038",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai22-hai-duong-thang-vuong-goc.tex",
+      "bytes": 7571
+    },
+    {
+      "key": "1fee275158f0e185",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai22-hai-duong-thang-vuong-goc.tex",
+      "bytes": 5628
+    },
+    {
+      "key": "72a3db528125b41e",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai22-hai-duong-thang-vuong-goc.tex",
+      "bytes": 7506
+    },
+    {
+      "key": "7ddba98dd16b61e1",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai22-hai-duong-thang-vuong-goc.tex",
+      "bytes": 6041
+    },
+    {
+      "key": "991c86b62f7740c2",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai22-hai-duong-thang-vuong-goc.tex",
+      "bytes": 5513
+    },
+    {
+      "key": "ae862c5f9b97d293",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai22-hai-duong-thang-vuong-goc.tex",
+      "bytes": 9730
+    },
+    {
+      "key": "e5fc9f48db2910ec",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai22-hai-duong-thang-vuong-goc.tex",
+      "bytes": 10126
+    },
+    {
+      "key": "eed23b5b8a617dcf",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai22-hai-duong-thang-vuong-goc.tex",
+      "bytes": 7890
+    },
+    {
+      "key": "ef929965b12138a1",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai22-hai-duong-thang-vuong-goc.tex",
+      "bytes": 9758
+    },
+    {
+      "key": "34f9a4c64abc4d32",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai23-duong-thang-vuong-goc-voi-mat-phang.tex",
+      "bytes": 13739
+    },
+    {
+      "key": "42b5dddf8bf83b7b",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai23-duong-thang-vuong-goc-voi-mat-phang.tex",
+      "bytes": 7461
+    },
+    {
+      "key": "51885eacbb1f3d40",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai23-duong-thang-vuong-goc-voi-mat-phang.tex",
+      "bytes": 5824
+    },
+    {
+      "key": "546262393d215f15",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai23-duong-thang-vuong-goc-voi-mat-phang.tex",
+      "bytes": 6952
+    },
+    {
+      "key": "5f2e58bc26608c58",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai23-duong-thang-vuong-goc-voi-mat-phang.tex",
+      "bytes": 6228
+    },
+    {
+      "key": "615df70805e5059c",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai23-duong-thang-vuong-goc-voi-mat-phang.tex",
+      "bytes": 7782
+    },
+    {
+      "key": "7fa1ae1e2dd8d082",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai23-duong-thang-vuong-goc-voi-mat-phang.tex",
+      "bytes": 5837
+    },
+    {
+      "key": "92a70d5e76dfd34a",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai23-duong-thang-vuong-goc-voi-mat-phang.tex",
+      "bytes": 8720
+    },
+    {
+      "key": "b2de376ef5937cd2",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai23-duong-thang-vuong-goc-voi-mat-phang.tex",
+      "bytes": 8154
+    },
+    {
+      "key": "dd907910766c490c",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai23-duong-thang-vuong-goc-voi-mat-phang.tex",
+      "bytes": 7353
+    },
+    {
+      "key": "f8a73829068ab155",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai23-duong-thang-vuong-goc-voi-mat-phang.tex",
+      "bytes": 9833
+    },
+    {
+      "key": "04629252068d69a6",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai24-phep-chieu-vuong-goc-goc-giua-duong-thang-va-mat-phang.tex",
+      "bytes": 6106
+    },
+    {
+      "key": "07aa394c60f01e10",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai24-phep-chieu-vuong-goc-goc-giua-duong-thang-va-mat-phang.tex",
+      "bytes": 7559
+    },
+    {
+      "key": "227c51c0ab3ce98c",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai24-phep-chieu-vuong-goc-goc-giua-duong-thang-va-mat-phang.tex",
+      "bytes": 9618
+    },
+    {
+      "key": "27cd28776a22a63b",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai24-phep-chieu-vuong-goc-goc-giua-duong-thang-va-mat-phang.tex",
+      "bytes": 5297
+    },
+    {
+      "key": "4fdde8a90ed752e5",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai24-phep-chieu-vuong-goc-goc-giua-duong-thang-va-mat-phang.tex",
+      "bytes": 7308
+    },
+    {
+      "key": "85a4fffc402799b0",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai24-phep-chieu-vuong-goc-goc-giua-duong-thang-va-mat-phang.tex",
+      "bytes": 10164
+    },
+    {
+      "key": "892143698f2d0525",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai24-phep-chieu-vuong-goc-goc-giua-duong-thang-va-mat-phang.tex",
+      "bytes": 9755
+    },
+    {
+      "key": "9bf4c024f6179c20",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai24-phep-chieu-vuong-goc-goc-giua-duong-thang-va-mat-phang.tex",
+      "bytes": 5815
+    },
+    {
+      "key": "e28300af97a55753",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai24-phep-chieu-vuong-goc-goc-giua-duong-thang-va-mat-phang.tex",
+      "bytes": 6330
+    },
+    {
+      "key": "e9af6e61bf0ceefd",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai24-phep-chieu-vuong-goc-goc-giua-duong-thang-va-mat-phang.tex",
+      "bytes": 11280
+    },
+    {
+      "key": "f1df6bfa720c2c7e",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai24-phep-chieu-vuong-goc-goc-giua-duong-thang-va-mat-phang.tex",
+      "bytes": 7919
+    },
+    {
+      "key": "19701d81e8544895",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai25-hai-mat-phang-vuong-goc.tex",
+      "bytes": 20200
+    },
+    {
+      "key": "1d9d8156cef62e6a",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai25-hai-mat-phang-vuong-goc.tex",
+      "bytes": 8839
+    },
+    {
+      "key": "2df2141aa0155e3e",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai25-hai-mat-phang-vuong-goc.tex",
+      "bytes": 8605
+    },
+    {
+      "key": "4426fb658a63ec91",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai25-hai-mat-phang-vuong-goc.tex",
+      "bytes": 5849
+    },
+    {
+      "key": "45497cdfa6cfd92b",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai25-hai-mat-phang-vuong-goc.tex",
+      "bytes": 9147
+    },
+    {
+      "key": "4e9c469fd15e90b3",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai25-hai-mat-phang-vuong-goc.tex",
+      "bytes": 5646
+    },
+    {
+      "key": "788fe8ac8de5d9b0",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai25-hai-mat-phang-vuong-goc.tex",
+      "bytes": 5221
+    },
+    {
+      "key": "a18a424ab84439e6",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai25-hai-mat-phang-vuong-goc.tex",
+      "bytes": 6444
+    },
+    {
+      "key": "a62a4bcf1eded353",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai25-hai-mat-phang-vuong-goc.tex",
+      "bytes": 7029
+    },
+    {
+      "key": "b66977f9c57ee15d",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai25-hai-mat-phang-vuong-goc.tex",
+      "bytes": 9678
+    },
+    {
+      "key": "b7ebaac2bbf41a2e",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai25-hai-mat-phang-vuong-goc.tex",
+      "bytes": 7889
+    },
+    {
+      "key": "c2b2adf0aa097c0c",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai25-hai-mat-phang-vuong-goc.tex",
+      "bytes": 8448
+    },
+    {
+      "key": "fe06de61d5b2b32d",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai25-hai-mat-phang-vuong-goc.tex",
+      "bytes": 13805
+    },
+    {
+      "key": "01c15120f2086bd4",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai26-khoang-cach.tex",
+      "bytes": 9958
+    },
+    {
+      "key": "0cb9f012f5f3bce6",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai26-khoang-cach.tex",
+      "bytes": 10749
+    },
+    {
+      "key": "0e508642dcf5cc7e",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai26-khoang-cach.tex",
+      "bytes": 9328
+    },
+    {
+      "key": "374175863fe8cf72",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai26-khoang-cach.tex",
+      "bytes": 8286
+    },
+    {
+      "key": "708c9ff4da31cfd0",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai26-khoang-cach.tex",
+      "bytes": 7639
+    },
+    {
+      "key": "b2a1444d36514de9",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai26-khoang-cach.tex",
+      "bytes": 8223
+    },
+    {
+      "key": "b50bffcc4445ebc8",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai26-khoang-cach.tex",
+      "bytes": 9171
+    },
+    {
+      "key": "bdf5c15ebdfda112",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai26-khoang-cach.tex",
+      "bytes": 8154
+    },
+    {
+      "key": "c6f03e58ca283e8c",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai26-khoang-cach.tex",
+      "bytes": 10967
+    },
+    {
+      "key": "d4f15ec6626f5d6a",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai26-khoang-cach.tex",
+      "bytes": 6225
+    },
+    {
+      "key": "eb4a992a5191d4e6",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai26-khoang-cach.tex",
+      "bytes": 8627
+    },
+    {
+      "key": "0d5780b99ea9bbd5",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai27-the-tich.tex",
+      "bytes": 7154
+    },
+    {
+      "key": "49e7a152ad326786",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai27-the-tich.tex",
+      "bytes": 8448
+    },
+    {
+      "key": "500a9efcb6c8bd90",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai27-the-tich.tex",
+      "bytes": 6801
+    },
+    {
+      "key": "5b6db2a3beb94947",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai27-the-tich.tex",
+      "bytes": 6179
+    },
+    {
+      "key": "5d43a688913e590c",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai27-the-tich.tex",
+      "bytes": 6883
+    },
+    {
+      "key": "632df7b2bfd55f7e",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai27-the-tich.tex",
+      "bytes": 6789
+    },
+    {
+      "key": "716e099faf5eda13",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai27-the-tich.tex",
+      "bytes": 6996
+    },
+    {
+      "key": "73d0d0126658431e",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai27-the-tich.tex",
+      "bytes": 12326
+    },
+    {
+      "key": "778c94bd536350a1",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai27-the-tich.tex",
+      "bytes": 7271
+    },
+    {
+      "key": "859799dfcb965243",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai27-the-tich.tex",
+      "bytes": 4035
+    },
+    {
+      "key": "8992f5775e81830b",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai27-the-tich.tex",
+      "bytes": 6197
+    },
+    {
+      "key": "a502fa067c367afa",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai27-the-tich.tex",
+      "bytes": 8985
+    },
+    {
+      "key": "a84867c19c459bc5",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai27-the-tich.tex",
+      "bytes": 5277
+    },
+    {
+      "key": "cab9113951b48cf5",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai27-the-tich.tex",
+      "bytes": 11810
+    },
+    {
+      "key": "eb07cd157f0cf6e1",
+      "source": "lop11/chuong07-quan-he-vuong-goc-trong-khong-gian/bai27-the-tich.tex",
+      "bytes": 6997
+    },
+    {
+      "key": "4133051e709467c2",
+      "source": "lop11/chuong08-cac-quy-tac-tinh-xac-suat/bai28-bien-co-hop-bien-co-giao-bien-co-doc-lap.tex",
+      "bytes": 19098
+    },
+    {
+      "key": "ec44c11577eb36d1",
+      "source": "lop11/chuong08-cac-quy-tac-tinh-xac-suat/bai28-bien-co-hop-bien-co-giao-bien-co-doc-lap.tex",
+      "bytes": 7946
+    },
+    {
+      "key": "88c9a8d9daf7e71d",
+      "source": "lop11/chuong08-cac-quy-tac-tinh-xac-suat/bai29-cong-thuc-cong-xac-suat.tex",
+      "bytes": 3890
+    },
+    {
+      "key": "810cd2965068bbba",
+      "source": "lop11/chuong08-cac-quy-tac-tinh-xac-suat/bai30-cong-thuc-nhan-xac-suat.tex",
+      "bytes": 91318
+    },
+    {
+      "key": "e77d44f7ae1f312b",
+      "source": "lop11/chuong08-cac-quy-tac-tinh-xac-suat/bai30-cong-thuc-nhan-xac-suat.tex",
+      "bytes": 17007
+    },
+    {
+      "key": "21c8f63bcb7a2fa7",
+      "source": "lop11/chuong09-dao-ham/bai31-dinh-nghia-va-y-nghia-cua-dao-ham.tex",
+      "bytes": 14273
+    },
+    {
+      "key": "e8b1e692c7e72e6e",
+      "source": "lop11/chuong09-dao-ham/bai31-dinh-nghia-va-y-nghia-cua-dao-ham.tex",
+      "bytes": 12135
+    },
+    {
+      "key": "f20e68c4c95d6928",
+      "source": "lop11/chuong09-dao-ham/bai33-dao-ham-cap-hai.tex",
+      "bytes": 42422
     },
     {
       "key": "00fd5a5d500beb11",

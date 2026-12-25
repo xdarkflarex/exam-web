@@ -33,6 +33,23 @@ function restore(text: string, store: string[]) {
   )
 }
 
+/**
+ * Môi trường công thức nằm trong ô bảng. `\\` và `&` ở đây là của công thức, không phải
+ * dấu xuống hàng hay ngăn ô của bảng: hệ `cases` trong một ô từng bị chẻ thành hai hàng.
+ *
+ * Mã giấu mang tên riêng: ô bảng có thể đang chứa sẵn `%%PROTECTED_n%%` của nơi gọi (hình
+ * TikZ, khối mã), dùng chung tên thì lúc khôi phục sẽ lấy nhầm công thức thay cho hình.
+ */
+const MATH_ENV_IN_CELL = /\\begin\{(cases|aligned|array|[pbvBV]?matrix)\}[\s\S]*?\\end\{\1\}/g
+
+function splitLatexGrid(body: string): string[][] {
+  const mathBlocks: string[] = []
+  const hidden = body.replace(MATH_ENV_IN_CELL, match => `%%MATHCELL_${mathBlocks.push(match) - 1}%%`)
+  return splitLatexRows(hidden).map(row => row
+    .split(/(?<!\\)&/g)
+    .map(cell => cell.replace(/%%MATHCELL_(\d+)%%/g, (_match, index: string) => mathBlocks[Number(index)])))
+}
+
 function splitLatexRows(body: string) {
   return body
     .replace(/\\(?:toprule|midrule|bottomrule|hline)\b/g, '\n')
@@ -42,12 +59,6 @@ function splitLatexRows(body: string) {
     .filter(Boolean)
 }
 
-function splitLatexCells(row: string) {
-  return row
-    .split(/(?<!\\)&/g)
-    .map(cell => cleanupTableCell(cell))
-}
-
 /**
  * Tách thân một môi trường bảng thành lưới ô, KHÔNG dọn dẹp gì thêm.
  *
@@ -55,8 +66,8 @@ function splitLatexCells(row: string) {
  * trong ô) — bên gọi tự quyết định trình bày.
  */
 export function splitLatexTableBody(body: string): string[][] {
-  return splitLatexRows(body)
-    .map(row => row.split(/(?<!\\)&/g).map(cell => cell.trim()))
+  return splitLatexGrid(body)
+    .map(row => row.map(cell => cell.trim()))
     .filter(row => row.some(Boolean))
 }
 
@@ -119,7 +130,7 @@ function convertTabularToMarkdown(text: string) {
   return text.replace(
     new RegExp(TABULAR_ENV_REGEX.source, 'g'),
     (_match, _env, body) => {
-      const rows = splitLatexRows(body).map(splitLatexCells).filter(row => row.some(Boolean))
+      const rows = splitLatexGrid(body).map(row => row.map(cleanupTableCell)).filter(row => row.some(Boolean))
       return rowsToMarkdownTable(rows)
     },
   )

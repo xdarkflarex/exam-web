@@ -24,6 +24,9 @@
  *
  * Mặc định CHẠY THỬ, không ghi gì. Phải có `--ghi` mới đụng vào database.
  *
+ * Bài giống hệt bản trên web thì bỏ qua: ghi lại một bài là xoá hết khối rồi chèn lại,
+ * học sinh mở đúng lúc đó sẽ thấy bài trống.
+ *
  * `is_published` KHÔNG bị script đụng tới: bài đã có giữ nguyên trạng thái đang
  * xuất bản, bài mới vào ở dạng nháp. Đẩy 25 bài chưa ai đọc lại thẳng ra cho học
  * sinh là quyết định của giáo viên, không phải của một script đồng bộ.
@@ -115,7 +118,13 @@ for (const l of lessons) {
   if (!topicByCategory.has(l.categoryId)) throw new Error(`${l.rel}: chương ${l.categoryId} không có trong cây SGK.`)
 }
 const sections = await rest('sections?select=id,category_id,name,order_index')
-const theories = await rest('theories?select=id,section_id,title,is_published')
+const theories = await rest('theories?select=id,section_id,title,is_published,content_md')
+const blocksByTheory = new Map()
+for (let from = 0; ; from += 1000) {
+  const rows = await rest(`knowledge_blocks?select=theory_id,block_type,title,body_md,external_id&order=theory_id,order_index,id&limit=1000&offset=${from}`)
+  for (const b of rows) blocksByTheory.set(b.theory_id, [...(blocksByTheory.get(b.theory_id) ?? []), b])
+  if (rows.length < 1000) break
+}
 const positionBySection = new Map(
   sections.map(s => [s.id, { category_id: s.category_id, topic_id: topicByCategory.get(s.category_id) ?? null }]),
 )
@@ -168,6 +177,23 @@ function newSectionOrder(l, indexInChapter) {
 // ---------------------------------------------------------------------------
 // 3. Lên kế hoạch
 // ---------------------------------------------------------------------------
+/** Dòng sẽ ghi vào `knowledge_blocks`; cũng là thứ đem so với bản trên web. */
+function blockRows(l) {
+  return l.blocks.map(b => ({
+    block_type: b.blockType,
+    title: b.title || null,
+    body_md: b.bodyMd || null,
+    external_id: b.externalId || null,
+  }))
+}
+
+function isUnchanged(theory, l) {
+  const pick = b => [b.block_type, b.title, b.body_md, b.external_id]
+  return theory.title === l.title
+    && (theory.content_md ?? '') === (l.contentMd ?? '')
+    && JSON.stringify((blocksByTheory.get(theory.id) ?? []).map(pick)) === JSON.stringify(blockRows(l).map(pick))
+}
+
 const plan = []
 const orderByCategory = new Map()
 const lessonOfTheory = new Map()
@@ -193,7 +219,7 @@ for (const l of lessons) {
     sectionId: theory?.section_id ?? newSectionId(l),
     sectionExists: !!theory,
     theoryId: theory?.id,
-    action: theory ? 'CẬP NHẬT' : 'TẠO MỚI',
+    action: !theory ? 'TẠO MỚI' : isUnchanged(theory, l) ? 'GIỮ NGUYÊN' : 'CẬP NHẬT',
   })
 }
 
@@ -208,10 +234,10 @@ for (const p of plan) {
     `${p.blocks.length} khối`,
     p.tikzCount ? `${p.tikzCount} hình` : '',
   ].filter(Boolean).join(', ')
-  console.log(`    ${p.action.padEnd(9)} ${p.title.slice(0, 52).padEnd(54)} ${marks}`)
+  console.log(`    ${p.action.padEnd(10)} ${p.title.slice(0, 52).padEnd(54)} ${marks}`)
 }
-const nNew = plan.filter(p => p.action === 'TẠO MỚI').length
-console.log(`\nTổng: ${nNew} tạo mới, ${plan.length - nNew} cập nhật.`)
+const count = action => plan.filter(p => p.action === action).length
+console.log(`\nTổng: ${count('TẠO MỚI')} tạo mới, ${count('CẬP NHẬT')} cập nhật, ${count('GIỮ NGUYÊN')} giữ nguyên.`)
 
 if (!WRITE) {
   console.log('\nChạy thử — chưa ghi gì. Thêm --ghi để thực hiện.')
@@ -233,6 +259,7 @@ for (const table of ['question_knowledge_links', 'homework_knowledge_targets', '
 
 let created = 0, updated = 0, blocksWritten = 0
 for (const p of plan) {
+  if (p.action === 'GIỮ NGUYÊN') continue
   if (!p.sectionExists) {
     await rest('sections', {
       method: 'POST',
@@ -283,14 +310,7 @@ for (const p of plan) {
   if (p.blocks.length) {
     await rest('knowledge_blocks', {
       method: 'POST',
-      body: JSON.stringify(p.blocks.map((b, i) => ({
-        theory_id: theoryId,
-        block_type: b.blockType,
-        title: b.title || null,
-        body_md: b.bodyMd || null,
-        order_index: i,
-        external_id: b.externalId || null,
-      }))),
+      body: JSON.stringify(blockRows(p).map((row, i) => ({ theory_id: theoryId, ...row, order_index: i }))),
     })
     blocksWritten += p.blocks.length
   }

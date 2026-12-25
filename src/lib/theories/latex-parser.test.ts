@@ -315,3 +315,37 @@ test('phím máy tính, mbox, dấu nháy kép và gạch nối ra chữ đọc 
   const inMath = latexToMarkdown(String.raw`\[ x & \text{\phim{2} \phim{$\times10^x$}} \]`)
   assert.ok(inMath.includes(String.raw`\text{[2] [$\times10^x$]}`), inMath)
 })
+
+test('hệ phương trình trong ô bảng giữ nguyên, không chẻ bảng thành hai hàng', () => {
+  const md = latexToMarkdown(
+    [
+      String.raw`\begin{tabular}{|l|c|c|}\hline`,
+      String.raw`& \textbf{Tổng quát} & \textbf{Tham số}\\ \hline`,
+      String.raw`Công thức & $ax+by=0$ & $\begin{cases}x=x_0+at\\ y=y_0+bt\end{cases}$ ($t$ là tham số)\\ \hline`,
+      String.raw`Ma trận & $\begin{pmatrix}1 & 2\\ 3 & 4\end{pmatrix}$ & hết\\ \hline`,
+      String.raw`\end{tabular}`,
+    ].join('\n'),
+  )
+
+  assert.ok(md.includes(String.raw`| Công thức | $ax+by=0$ | $\begin{cases}x=x_0+at\\ y=y_0+bt\end{cases}$ ($t$ là tham số) |`), md)
+  assert.ok(md.includes(String.raw`| Ma trận | $\begin{pmatrix}1 & 2\\ 3 & 4\end{pmatrix}$ | hết |`), md)
+  assert.equal(md.split('\n').filter(line => line.startsWith('|')).length, 4, md)
+})
+
+test('bảng vừa có hình vừa có hệ phương trình không lẫn hình với công thức', () => {
+  const md = latexToMarkdown(
+    [
+      String.raw`\begin{tabular}{|c|c|}\hline Hệ & Hình\\ \hline`,
+      String.raw`$\begin{cases}x=1\\ y=2\end{cases}$ & \begin{tikzpicture}\draw (0,0)--(1,1);\end{tikzpicture}\\ \hline`,
+      String.raw`\end{tabular}`,
+    ].join('\n'),
+  )
+
+  assert.ok(md.includes(String.raw`$\begin{cases}x=1\\ y=2\end{cases}$`), md)
+  assert.ok(md.includes('```tikz\n\\begin{tikzpicture}'), md)
+  assert.ok(!/%%(?:PROTECTED|MATHCELL)_/.test(md), md)
+})
+
+test('phím vẽ bằng fbox ra chữ đọc được', () => {
+  assert.equal(latexToMarkdown(String.raw`bấm $10$ \ \fbox{\small nPr} \ $3$`), 'bấm $10$  **[nPr]**  $3$')
+})

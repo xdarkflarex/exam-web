@@ -609,6 +609,9 @@ export function latexToMarkdown(latex: string): string {
   // ---- Bước 2: Text formatting ----
   md = unwrapStyleGroups(md)
   md = replaceCommand(md, 'mbox', 1, ([text]) => text)
+  // Bộ bài dùng \fbox vẽ phím máy tính (nPr, nCr), nên hiện như \phim.
+  md = replaceCommand(md, 'fbox', 1, ([text]) =>
+    `**[${text.replace(/\\(?:tiny|scriptsize|footnotesize|small)\b/g, '').trim()}]**`)
   md = replaceCommand(md, 'textsuperscript', 1, ([text]) => protect(`$^{${text}}$`))
   // Hai phím viết dính nhau thì `****` làm hỏng chữ đậm, nên chèn dấu cách.
   md = md.replace(/\}(?=\\phim\{)/g, '} ')
