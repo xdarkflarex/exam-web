@@ -2139,6 +2139,10 @@ Trạng thái 2026-12-25: 27195 công thức trong 119 bài có nội dung, **0 
 Phép kiểm này không thấy lệnh lạ nằm trong `\text{...}`: MathJax không báo lỗi mà in nguyên
 chữ lệnh. Đã gặp với `\phim` trong bảng công thức của hai bài giới hạn.
 
+Nó cũng không chạy qua `MathContent.tsx`, nên lỗi ở bước chuẩn hoá trước khi hiển thị thì lọt: ngày
+2026-12-25 có 20 hình bị bảng công thức thế chỗ mà phép kiểm vẫn báo 0 lỗi. Đổi bộ chuyển hoặc
+`latex-normalize.ts` thì mở thử một bài có cả hình lẫn bảng công thức.
+
 ### Xuất bản
 
 ```powershell

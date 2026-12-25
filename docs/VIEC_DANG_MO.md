@@ -83,9 +83,10 @@ bản `.theories-published-2026-12-25T04-29-39-765Z.json`.
 Bảy khung chưa có file LaTeX: bài tập cuối chương I và II lớp 10, cuối chương I lớp 11, cuối
 chương I lớp 12, và ba chuyên đề lớp 12 (biến ngẫu nhiên rời rạc, bài toán tối ưu, tài chính).
 
-Lỗi hiển thị còn treo: `enumerate[label=\alph*)]` ra web thành `1. 2. 3.` trong khi lời giải ghi
-a) b) c). Khoảng 390 chỗ trong toàn kho, bài đang mở cũng bị. Sửa ở `latex-parser.ts` rồi nhập
-lại thì nhiều bài đang mở sẽ được ghi lại, nên phải hỏi thầy trước.
+Cùng ngày đã sửa nhãn a) b) c), A. B. C., số bài và số câu bị đổi thành 1. 2. 3., rồi nhập lại 65
+bài: so từng khối thì chỉ nhãn đầu dòng khác. Bản trước khi sửa:
+`.theories-published-truoc-sua-nhan-2026-12-25.json`. Cũng sửa lỗi hiển thị làm mất 20 hình của 9
+bài (khối vừa có hình vừa có bảng công thức).
 
 ### Đợt 2026-12-24
 
