@@ -46,7 +46,7 @@ vào một dòng nào, đếm lại theo `RUNBOOK.md` mục 0.
 |---|---|
 | Câu hỏi trong ngân hàng | 1621 · đã phân loại 1511 · **chưa 110** |
 | Câu nhắc tới hình mà chưa có hình | **176** / 312 câu có nhắc hình |
-| Bài lý thuyết | 2026-12-25: **119** bài có nội dung · đã xuất bản **92** · nháp 27 · khung còn trống 7 |
+| Bài lý thuyết | 2026-12-25: **119** bài có nội dung · đã xuất bản **119** · nháp 0 · khung còn trống 7 |
 | Hình TikZ | 2026-12-25: 626 lượt hình trong bài, đủ SVG trên web · **0 hình trắng** |
 | Công thức trong bài lý thuyết | 2026-12-25: 27195 · **0 lỗi** |
 | Hồ sơ học sinh | 30 · khớp lớp 16 · lệch 1 · **chưa xếp lớp 13** |
@@ -73,11 +73,12 @@ khách (email và Google), tự luyện một bài, mở Cây tri thức trong m
 Cần giáo viên: xếp lớp cho các em gói Đầy đủ đang dạy mà chưa có lớp, và xếp lại một tài
 khoản đang gắn với lớp không còn tồn tại (lớp ma không cho quyền).
 
-## A000. 27 bài lý thuyết chờ xuất bản, 7 bài phải soạn — nhập 2026-12-25
+## A000. Còn 7 bài lý thuyết phải soạn — 119 bài đã xuất bản 2026-12-25
 
-Chương VII, VIII, IX lớp 10 và lớp 11 (27 bài, 425 khối) đã vào database ở dạng **nháp**. Độ
-khó đã ghi sẵn trong bảng `DO_KHO`; thầy đồng ý thì chạy `npm.cmd run theories:publish -- --ghi`.
-Bản trước khi nhập: `.theories-published-truoc-nhap-2026-12-25.json` trên máy thầy.
+Chương VII, VIII, IX lớp 10 và lớp 11 (27 bài, 425 khối) đã vào database và xuất bản cùng
+ngày, độ khó theo bảng `DO_KHO`. Cần giáo viên: đọc lướt 27 bài này. Trên máy thầy, không lên git:
+bản trước khi nhập `.theories-published-truoc-nhap-2026-12-25.json`, trạng thái trước khi xuất
+bản `.theories-published-2026-12-25T04-29-39-765Z.json`.
 
 Bảy khung chưa có file LaTeX: bài tập cuối chương I và II lớp 10, cuối chương I lớp 11, cuối
 chương I lớp 12, và ba chuyên đề lớp 12 (biến ngẫu nhiên rời rạc, bài toán tối ưu, tài chính).
