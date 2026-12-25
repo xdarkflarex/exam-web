@@ -2098,6 +2098,11 @@ Tên bài trong LaTeX lệch tên trong sách thì khai ở bảng `FRAME_TITLE`
 đừng để nó tạo bài thứ hai cạnh khung trống. Chạy thử 2026-12-24: 92 bài, **15 tạo mới, 77
 cập nhật**; 15 bài mới là phụ lục và bài tự luận ngoài khung SGK.
 
+Bài giống hệt bản trên web (tên, nội dung, từng khối) thì script báo **GIỮ NGUYÊN** và không
+ghi. Bài cũ mà hiện "CẬP NHẬT" nghĩa là file `.tex` hoặc bộ chuyển đã đổi, hoặc có người sửa
+trên web; xem lại trước khi `--ghi`, vì bản trên web sẽ bị thay. Đợt 2026-12-25: 119 bài,
+**0 tạo mới, 27 cập nhật, 92 giữ nguyên**.
+
 Bộ chuyển LaTeX bỏ qua lệnh nó không biết và để nguyên chữ lệnh trong bài. Ngày 2026-12-24
 quét 92 bài thấy 1553 dòng như vậy (chú thích `%`, `\newline`, `\mbox`, `\phim`, bảng xếp ý
 a) b) c)…), nay còn 0. Dùng lệnh LaTeX mới trong bài thì soát lại nội dung trước khi `--ghi`.
@@ -2129,7 +2134,7 @@ Quét bằng regex **không** thay thế được: đã thử tìm môi trườn
 sách, `$$` lẻ cặp — sạch trơn, trong khi `/learn` vẫn hiện chữ đỏ. Lỗi MathJax phần
 lớn là lỗi **ngữ pháp** (thiếu `}`, `&` sai số cột, `\left` không có `\right`).
 
-Trạng thái 2026-12-24: 21461 công thức trong 92 bài, **0 lỗi**.
+Trạng thái 2026-12-25: 27195 công thức trong 119 bài có nội dung, **0 lỗi**.
 
 Phép kiểm này không thấy lệnh lạ nằm trong `\text{...}`: MathJax không báo lỗi mà in nguyên
 chữ lệnh. Đã gặp với `\phim` trong bảng công thức của hai bài giới hạn.

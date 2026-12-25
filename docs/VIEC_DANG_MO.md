@@ -46,9 +46,9 @@ vào một dòng nào, đếm lại theo `RUNBOOK.md` mục 0.
 |---|---|
 | Câu hỏi trong ngân hàng | 1621 · đã phân loại 1511 · **chưa 110** |
 | Câu nhắc tới hình mà chưa có hình | **176** / 312 câu có nhắc hình |
-| Bài lý thuyết | 2026-12-24: **92** bài có nội dung · đã xuất bản **29** · nháp 63 · khung còn trống 34 |
-| Hình TikZ | 2026-12-24: 510 hình, đủ SVG trên web · **0 hình trắng** |
-| Công thức trong bài lý thuyết | 2026-12-24: 21461 · **0 lỗi** |
+| Bài lý thuyết | 2026-12-25: **119** bài có nội dung · đã xuất bản **92** · nháp 27 · khung còn trống 7 |
+| Hình TikZ | 2026-12-25: 626 lượt hình trong bài, đủ SVG trên web · **0 hình trắng** |
+| Công thức trong bài lý thuyết | 2026-12-25: 27195 · **0 lỗi** |
 | Hồ sơ học sinh | 30 · khớp lớp 16 · lệch 1 · **chưa xếp lớp 13** |
 
 ---
@@ -73,12 +73,24 @@ khách (email và Google), tự luyện một bài, mở Cây tri thức trong m
 Cần giáo viên: xếp lớp cho các em gói Đầy đủ đang dạy mà chưa có lớp, và xếp lại một tài
 khoản đang gắn với lớp không còn tồn tại (lớp ma không cho quyền).
 
-## A000. Còn 34 bài lý thuyết phải soạn — 92 bài đã xuất bản 2026-12-24
+## A000. 27 bài lý thuyết chờ xuất bản, 7 bài phải soạn — nhập 2026-12-25
+
+Chương VII, VIII, IX lớp 10 và lớp 11 (27 bài, 425 khối) đã vào database ở dạng **nháp**. Độ
+khó đã ghi sẵn trong bảng `DO_KHO`; thầy đồng ý thì chạy `npm.cmd run theories:publish -- --ghi`.
+Bản trước khi nhập: `.theories-published-truoc-nhap-2026-12-25.json` trên máy thầy.
+
+Bảy khung chưa có file LaTeX: bài tập cuối chương I và II lớp 10, cuối chương I lớp 11, cuối
+chương I lớp 12, và ba chuyên đề lớp 12 (biến ngẫu nhiên rời rạc, bài toán tối ưu, tài chính).
+
+Lỗi hiển thị còn treo: `enumerate[label=\alph*)]` ra web thành `1. 2. 3.` trong khi lời giải ghi
+a) b) c). Khoảng 390 chỗ trong toàn kho, bài đang mở cũng bị. Sửa ở `latex-parser.ts` rồi nhập
+lại thì nhiều bài đang mở sẽ được ghi lại, nên phải hỏi thầy trước.
+
+### Đợt 2026-12-24
 
 92 bài từ kho LaTeX đã vào database và đều đang xuất bản. 63 bài mới được chấm độ khó theo các
 dạng bài có trong từng bài (bảng `DO_KHO` trong `scripts/publish-theories.mjs`); 29 bài cũ giữ
 nguyên sao. Độ khó chỉ là ghi chú ở `/admin/theories`, sai thì sửa ở trang soạn bài.
-Còn 34 bài phải soạn: lớp 10 có 14, lớp 11 có 16, lớp 12 có 4.
 
 Cần giáo viên: đọc lướt 63 bài mới, vì chúng lên web trước khi có người đọc hết. Muốn ẩn một bài
 thì chuyển về "Bản nháp" ở trang soạn bài. Trạng thái trước khi xuất bản nằm ở
