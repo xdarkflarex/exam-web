@@ -349,3 +349,52 @@ test('bảng vừa có hình vừa có hệ phương trình không lẫn hình v
 test('phím vẽ bằng fbox ra chữ đọc được', () => {
   assert.equal(latexToMarkdown(String.raw`bấm $10$ \ \fbox{\small nPr} \ $3$`), 'bấm $10$  **[nPr]**  $3$')
 })
+
+test('nhãn a) b) c) và A. B. C. của enumerate giữ nguyên chữ, không thành số', () => {
+  const md = latexToMarkdown(
+    [
+      String.raw`\begin{enumerate}[label=\alph*),itemsep=0pt,topsep=2pt]`,
+      String.raw`\item Tính $u_1$.`,
+      String.raw`\item Tính $u_2$.`,
+      String.raw`\end{enumerate}`,
+      'Hết.',
+    ].join('\n'),
+  )
+  assert.match(md, /a\) Tính \$u_1\$\.\s*\n\nb\) Tính \$u_2\$\.\s*\n\nHết\./)
+  assert.ok(!/^\d+\. /m.test(md), md)
+
+  const choices = latexToMarkdown(
+    String.raw`\begin{enumerate}[label=\textbf{\Alph*.},leftmargin=2em]\item Một \item Hai\end{enumerate}`,
+  )
+  assert.match(choices, /\*\*A\.\*\* Một\s*\n\n\*\*B\.\*\* Hai/)
+})
+
+test('ý a) b) nằm trong câu đánh số không làm lệch số câu sau', () => {
+  const md = latexToMarkdown(
+    [
+      String.raw`\begin{enumerate}[label=\textbf{Câu \arabic*.},leftmargin=4em]`,
+      String.raw`\item Cho $f$.`,
+      String.raw`\begin{enumerate}[label=\alph*)]\item Ý một. \item Ý hai.\end{enumerate}`,
+      String.raw`\item Cho $g$.`,
+      String.raw`\end{enumerate}`,
+    ].join('\n'),
+  )
+  assert.match(md, /1\. Cho \$f\$\.\s*\n\na\) Ý một\.\s*\n\nb\) Ý hai\.\s*\n\n2\. Cho \$g\$\./)
+})
+
+test('danh sách có resume đếm tiếp số câu của danh sách trước', () => {
+  const md = latexToMarkdown(
+    [
+      String.raw`\begin{enumerate}[label=\textbf{Câu \arabic*.}]\item Một.`,
+      String.raw`\begin{itemize}\item gạch\end{itemize}`,
+      String.raw`\item Hai.\end{enumerate}`,
+      'Phần II.',
+      String.raw`\begin{enumerate}[label=\textbf{Câu \arabic*.},resume]\item Ba.`,
+      String.raw`\begin{enumerate}[label=\alph*)]\item ý.\end{enumerate}\end{enumerate}`,
+      'Phần III.',
+      String.raw`\begin{enumerate}[label=\textbf{Câu \arabic*.},resume]\item Bốn.\end{enumerate}`,
+      String.raw`\begin{enumerate}\item Lại từ đầu.\end{enumerate}`,
+    ].join('\n'),
+  )
+  assert.deepEqual(md.match(/^\d+\. .*$/gm)?.map(line => line.trim()), ['1. Một.', '2. Hai.', '3. Ba.', '4. Bốn.', '1. Lại từ đầu.'])
+})

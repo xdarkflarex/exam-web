@@ -136,18 +136,15 @@ function convertTabularToMarkdown(text: string) {
   )
 }
 
-function stripUnsafeRuleCommands(text: string) {
-  const protectedBlocks: string[] = []
-  let value = text
-
-  value = protect(value, /\\begin\{array\}[\s\S]*?\\end\{array\}/g, protectedBlocks)
-  value = protect(value, /\\begin\{aligned\}[\s\S]*?\\end\{aligned\}/g, protectedBlocks)
-
-  value = value
+/**
+ * Gỡ `\hline` đứng ngoài bảng. `store` phải là CHÍNH kho của nơi gọi: dùng kho riêng thì mã giấu
+ * lại đếm từ 0, trùng với mã của khối hình đã giấu trước đó, và lúc khôi phục công thức thế
+ * chỗ cho hình. Ngày 2026-12-25 đo được 20 hình của 9 bài mất vì lỗi này.
+ */
+function stripUnsafeRuleCommands(text: string, store: string[]) {
+  return protect(text, /\\begin\{(array|aligned)\}[\s\S]*?\\end\{\1\}/g, store)
     .replace(/\\(?:toprule|midrule|bottomrule|hline)\b/g, '')
     .replace(/\\cline\{[^}]*\}/g, '')
-
-  return restore(value, protectedBlocks)
 }
 
 export function normalizeLatexTablesForMarkdown(input: string) {
@@ -158,7 +155,7 @@ export function normalizeLatexTablesForMarkdown(input: string) {
 
   value = protect(value, /```[\s\S]*?```/g, protectedBlocks)
   value = convertTabularToMarkdown(value)
-  value = stripUnsafeRuleCommands(value)
+  value = stripUnsafeRuleCommands(value, protectedBlocks)
 
   return restore(value, protectedBlocks)
 }

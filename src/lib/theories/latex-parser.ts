@@ -487,6 +487,46 @@ function unwrapStyleGroups(text: string): string {
   return out + text.slice(cursor)
 }
 
+/**
+ * Nhãn chữ của `\begin{enumerate}[label=\alph*)]`: trả về hàm cho nhãn thứ n (đếm từ 0).
+ * Danh sách Markdown chỉ đánh số được, nên nhãn chữ phải viết thẳng ra; để thành `1. 2. 3.`
+ * thì lời giải ghi "b)" không khớp ý nào trong đề. Nhãn số trả về null, giữ danh sách số.
+ */
+function letterLabel(options: string): ((n: number) => string) | null {
+  const match = /label=(\**)\\(alph|Alph)\*([.)]?)(\**)/.exec(options)
+  if (!match) return null
+  const [, open, kind, mark, close] = match
+  const first = kind === 'alph' ? 97 : 65
+  return n => `${open}${String.fromCharCode(first + n)}${mark}${close}`
+}
+
+/**
+ * `resume` nối tiếp số của danh sách trước cùng cấp. Đổi thành `start=n` ngay từ đầu, vì các
+ * danh sách được xử lý từ trong ra ngoài chứ không theo thứ tự trong bài.
+ */
+function resolveResumedLists(text: string): string {
+  const open: { kind: string; count: number }[] = []
+  const lastCount: number[] = []
+  return text.replace(
+    /\\(begin|end)\{(enumerate|itemize)\}(\[[^\]]*\])?|\\item\b(?!\s*\[)/g,
+    (match, edge?: string, kind = '', options = '') => {
+      if (!edge) {
+        const list = open.at(-1)
+        if (list) list.count++
+        return match
+      }
+      if (edge === 'end') {
+        const list = open.pop()
+        if (list?.kind === 'enumerate') lastCount[open.length] = list.count
+        return match
+      }
+      const resumed = /\bresume\b/.test(options) ? lastCount[open.length] ?? 0 : 0
+      open.push({ kind, count: resumed })
+      return resumed ? match.replace(/\bresume\b/, `start=${resumed + 1}`) : match
+    },
+  )
+}
+
 /** `\item[Bài 39.]`: nhãn tự đặt THAY cho số thứ tự, nên thành đoạn riêng, không đánh số. */
 function replaceItemLabels(body: string): string {
   return body.replace(/\\item\s*\[([^\]]*)\]\s*/g, '\n\n$1 ')
@@ -506,7 +546,7 @@ function typographicDashes(text: string): string {
 function replaceUntilStable(
   src: string,
   regex: RegExp,
-  replacer: (match: string, body: string) => string,
+  replacer: (match: string, ...groups: string[]) => string,
 ): string {
   let current = src
   for (let guard = 0; guard < 20; guard++) {
@@ -635,23 +675,24 @@ export function latexToMarkdown(latex: string): string {
   )
 
   // ---- Bước 3: Lists ----
-  // enumerate → danh sách đánh số. Xử lý từ trong ra ngoài để chịu được lồng nhau.
+  // enumerate → danh sách đánh số, itemize → gạch đầu dòng. Luôn xử lý danh sách trong cùng
+  // trước, KỂ CẢ khi hai loại lồng nhau: làm hết enumerate trước thì gạch đầu dòng bên trong
+  // bị đếm thành ý của danh sách ngoài, lệch số mọi ý phía sau.
+  md = resolveResumedLists(md)
   md = replaceUntilStable(
     md,
-    /\\begin\{enumerate\}(?:\[[^\]]*\])?((?:(?!\\begin\{enumerate\})[\s\S])*?)\\end\{enumerate\}/g,
-    (_match: string, body: string) => {
-      let n = 0
-      body = replaceItemLabels(body)
+    /\\begin\{(enumerate|itemize)\}((?:\[[^\]]*\])?(?:(?!\\begin\{(?:enumerate|itemize)\})[\s\S])*?)\\end\{\1\}/g,
+    (_match, kind, inner) => {
+      const options = /^\[[^\]]*\]/.exec(inner)?.[0] ?? ''
+      const body = replaceItemLabels(inner.slice(options.length))
+      if (kind === 'itemize') return '\n' + body.replace(/\\item\s*/g, '\n- ') + '\n'
+
+      let n = Number(/\bstart=(\d+)/.exec(options)?.[1] ?? 1) - 1
+      const letter = letterLabel(options)
+      // Mỗi ý nhãn chữ là một đoạn riêng, dòng trống ở cuối để đoạn sau không dính vào ý cuối.
+      if (letter) return '\n' + body.replace(/\\item\s*/g, () => `\n\n${letter(n++)} `) + '\n\n'
       return '\n' + body.replace(/\\item\s*/g, () => `\n${++n}. `) + '\n'
     }
-  )
-
-  // itemize → gạch đầu dòng
-  md = replaceUntilStable(
-    md,
-    /\\begin\{itemize\}(?:\[[^\]]*\])?((?:(?!\\begin\{itemize\})[\s\S])*?)\\end\{itemize\}/g,
-    (_match: string, body: string) =>
-      '\n' + replaceItemLabels(body).replace(/\\item\s*/g, '\n- ') + '\n'
   )
 
   // \item còn sót ngoài mọi môi trường danh sách
