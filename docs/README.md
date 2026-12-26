@@ -18,6 +18,7 @@ Bộ này thay thế các wiki/checklist/plan cũ. Mục tiêu là một nguồn
    - [`ESSAY_GRADING.md`](ESSAY_GRADING.md) cho pilot tự luận simulation, copy/paste AI và giáo viên duyệt
    - [`CLASSIFICATION_RULES.md`](CLASSIFICATION_RULES.md): bộ luật phân loại câu hỏi dùng chung cho `exam-web` và `question-bank`, kèm thang lớp suy ra từ kiến thức. **Đọc trước khi chạm lớp luật hoặc chạy phân loại hàng loạt**
    - [`SGK_TREE.md`](SGK_TREE.md): cây kiến thức theo sách giáo khoa, cách câu hỏi được gắn vào bài, số câu từng bài
+   - [`DUPLICATE_SCAN_PLAN.md`](DUPLICATE_SCAN_PLAN.md): số đo câu trùng và thiết kế hệ thống quét định kỳ (chưa thi công)
    - [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md)
    - [`DESIGN_TODO.md`](DESIGN_TODO.md): việc design còn lại, có số đo tương phản và 4 bất biến theme không được phá
    - [`STUDENT_SKILL_TREE_REDESIGN.md`](STUDENT_SKILL_TREE_REDESIGN.md): kế hoạch thiết kế lại cây kỹ năng và trang học sinh (chưa thi công)

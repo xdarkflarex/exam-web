@@ -1,0 +1,221 @@
+# Quét câu hỏi trùng: kết quả nghiên cứu và thiết kế
+
+Trạng thái ngày 2026-12-27: **nghiên cứu xong, chưa xây gì trong app.** Chưa có migration, route hay màn hình nào.
+
+Mọi số đo dưới đây chạy trên **bản sao kho question-bank trên máy** lúc 05:22 ngày 2026-12-25 (5.321 câu; tới 27/12 kho trên máy chưa đổi). Chưa đọc Primary, nên số trên web có thể lệch một ít.
+
+Bản chạy thử và 688 cặp đã đọc tay nằm ở [`duplicate-scan-prototype/`](duplicate-scan-prototype/README.md).
+
+## 1. Kết luận
+
+1. **Kho có khoảng 333 câu thừa, tức 6,3 %**, gom thành 276 nhóm. Phần lớn chỗ "phình" là câu mới thật: riêng 22–25/12 thêm 2.011 câu, trong đó 174 câu thừa.
+2. **Công cụ đang có chỉ bắt được khoảng 1/5 số cặp trùng.** `src/lib/questions/duplicates.ts` chỉ so phần đề, bỏ qua phương án, đáp án và hình.
+3. **So chữ đơn thuần không dùng được cho đề Toán.** Hai câu giống nhau 98 % vẫn có thể hỏi hai thứ khác nhau ("tứ phân vị thứ nhất" và "thứ ba"), còn hai câu là một bài lại có khi chỉ giống 12 % chữ.
+4. **Cách đề xuất** so theo đáp án đúng, bộ phương án, công thức, số và hình; chữ chỉ là phụ. Quét cả kho mất 3–10 giây trên máy của thầy, không gọi AI nên không tốn tiền model.
+5. **Hệ thống gồm ba lớp**: chặn lúc nhập, quét định kỳ mỗi đêm, và màn duyệt để gộp hàng loạt. Gộp là ẩn khỏi chỗ chọn câu và hoàn tác được, **không bao giờ xoá**.
+
+## 2. Số đo
+
+### 2.1. Câu thừa theo đợt nhập
+
+| Đợt thêm vào kho | Số câu | Câu thừa | Tỉ lệ |
+| --- | ---: | ---: | ---: |
+| Trước tháng 11 | 2.418 | 136 | 5,6 % |
+| Tháng 11 đến 21/12 | 892 | 23 | 2,6 % |
+| 22–25/12 | 2.011 | 174 | 8,7 % |
+
+Trong 174 câu của đợt cuối, 155 câu trùng với câu đã có từ trước. Một bước chặn lúc nhập sẽ giữ được số này ở ngoài kho.
+
+Nguyên nhân gốc: `question-bank/src/services/question-id-generator.ts` sinh id theo số thứ tự hoặc thời gian, nên nhập lại cùng một file luôn tạo câu mới. Không đường nhập nào kiểm trùng.
+
+### 2.2. Kết quả quét: 477 cặp
+
+| Loại | Số cặp | Nghĩa | Cách xử lý |
+| --- | ---: | --- | --- |
+| Trùng | 189 | Cùng đề, cùng phương án, cùng đáp án | Gộp hàng loạt |
+| Viết khác | 216 | Cùng một bài nhưng viết khác | Đọc lướt rồi gộp |
+| Lệch đáp án | 9 | Cùng đề nhưng đáp án ghi khác nhau | Xem trước tiên |
+| Phải nhìn hình | 32 | Chữ giống nhau, máy không đọc được hình | Xem từng cặp |
+| Trùng một phần | 23 | Câu Đúng/Sai chung ít nhất nửa số ý | Chỉ để biết |
+| Khác dạng | 8 | Một bài ở hai dạng, như trắc nghiệm và trả lời ngắn | Chỉ để biết |
+
+Mỗi cặp còn được dò **chỗ lệch**: con số, công thức, từ mang nghĩa (lớn nhất/nhỏ nhất) hoặc phương án. Trong 405 cặp "Trùng" và "Viết khác", 238 cặp không lệch gì ngoài lời văn; 167 cặp còn lại có chỗ lệch để tô sẵn cho thầy nhìn.
+
+Có 275/276 nhóm mà mọi cặp trong nhóm đều trùng trực tiếp với nhau, nên gộp theo nhóm là an toàn.
+
+**Cùng dạng, khác số không phải trùng.** Có 698 câu có "anh em" cùng lời văn nhưng khác số hoặc khác hình. Chúng phải được giữ; chỉ nên cảnh báo khi hai câu như vậy nằm chung một đề.
+
+### 2.3. So các cách làm
+
+Chấm trên cả kho với 441 cặp trùng đã biết. Mỗi cột là số cặp thầy phải đọc để bắt được từng mức.
+
+| Cách so | Bắt 80 % | Bắt 90 % | Bắt 95 % |
+| --- | ---: | ---: | ---: |
+| `pg_trgm`, đề thô | 8.065 | 16.534 | 39.928 |
+| `pg_trgm`, đề và phương án thô | 4.095 | 7.360 | 17.599 |
+| `pg_trgm`, đề đã chuẩn hoá | 2.934 | 7.257 | 21.741 |
+| Cụm 8 ký tự, đề thô (kiểu script nhập đề) | 4.633 | 11.897 | 37.871 |
+| Cụm 5 ký tự, đề đã chuẩn hoá | 2.217 | 5.166 | 14.106 |
+| SimHash 64 bit, đề và phương án đã chuẩn hoá | 1.554 | 3.367 | 13.116 |
+| MinHash 128, đề và phương án đã chuẩn hoá | 620 | 1.230 | 2.668 |
+| Cụm 5 ký tự, đề và phương án đã chuẩn hoá | 598 | 1.113 | 2.319 |
+| TF-IDF cosine, đề và phương án đã chuẩn hoá | 638 | 1.099 | 1.529 |
+
+Luật đề xuất: **405 cặp bắt 89,6 %; 469 cặp bắt 99,1 %**, không cặp nào trong số đã đọc là sai hẳn.
+
+Các công cụ và ý tưởng đang có, chấm trên cùng tập:
+
+| Công cụ | Số cặp báo | Bắt được |
+| --- | ---: | ---: |
+| `src/lib/questions/duplicates.ts` | 239 | 19,3 % |
+| Vân tay nội dung và đáp án (ý cũ ở A11), bộ chuẩn hoá hiện tại | 43 | 9,8 % |
+| Vân tay như trên, bộ chuẩn hoá mới | 180 | 40,8 % |
+| Script dò trùng lúc nhập đề (cụm 8 ký tự, ngưỡng 0,72) | 311 | 24,7 % |
+
+### 2.4. Thử biến thể
+
+Lấy ngẫu nhiên 1.200 câu thật cho mỗi phép thử, tự động sửa một chỗ rồi xem luật xếp loại thế nào.
+
+| Sửa gì | Kết quả |
+| --- | --- |
+| Đổi nguồn đề ở đầu câu | 1.200/1.200 ra "Trùng" |
+| Đảo thứ tự phương án | 1.200/1.200 ra "Trùng" |
+| Đổi cách viết LaTeX và chính tả | 1.198 ra "Trùng", 1 "Trùng một phần", 1 sót |
+| Gõ sai ba chữ cái | bắt được 1.136 (94,7 %) |
+| Cả bốn kiểu trên cùng lúc | bắt được 1.144 (95,3 %) |
+| Chỉ đánh sai đáp án | 1.200/1.200 ra "Lệch đáp án" |
+| Đổi một số, một dấu hoặc một từ trái nghĩa, giữ đáp án | 0/3.600 ra "Trùng"; 2.156 ra "Viết khác", tất cả đều có cờ chỗ lệch |
+| Đổi số hoặc từ trái nghĩa, đổi cả đáp án (câu khác thật) | 0/2.400 ra "Trùng" hoặc "Viết khác" |
+
+Dòng áp chót là trường hợp **một bản bị OCR đọc sai**. Kho hiện chưa có cặp nào như vậy: 22 cặp lệch số đều do một bên ghi thêm điều kiện hoặc số liệu. Nhưng màn duyệt phải tô chỗ lệch, nếu không gộp hàng loạt có thể giữ nhầm bản sai.
+
+### 2.5. Tin được đến đâu
+
+- **Các tỉ lệ 89,6 % và 99,1 % là lạc quan.** Luật được chỉnh trên chính tập nhãn này, và nhiều cặp đúng do chính quy trình này tìm ra.
+- **Phép thử độc lập:** 88 câu mà lúc nhập đề đã có người đọc và bỏ vì trùng. Lần chạy đầu, khi luật chưa thấy chúng, bắt 73/88 (83 %). Sau khi sửa luật là 86/88.
+- **Còn sót khoảng một chục cặp**, ước từ hai mẫu đọc tay các cặp đáng ngờ không được báo. Bốn cặp sót đã biết mặt là loại viết lại bằng lời khác hoặc biến đổi đại số (`2x+y−1<0` và `2x+y<1`).
+- **Loại "Viết khác" nên coi là đúng khoảng 95 % với câu mới**, vì vậy không được tự gộp.
+- Chưa thử embedding trên kho này; nhận định ở mục 3 lấy từ tài liệu.
+
+## 3. Tài liệu nói gì
+
+- **Phương án và đáp án quan trọng hơn lời đề.** [Albano và cộng sự](https://ceur-ws.org/Vol-3643/paper4.pdf) làm trên 798 câu trắc nghiệm và thấy đưa cả bộ phương án vào cho kết quả đúng nhất, nhất là khi nhiều câu có lời đề giống hệt. [QDup](https://arxiv.org/abs/2301.05150) chỉ coi hai câu là trùng khi đáp án đúng cũng tương đương.
+- **Người quyết định, máy gợi ý.** Cả hai công trình trên đều dừng ở bước đưa cặp đáng ngờ cho người có chuyên môn. QDup còn tách riêng câu trùng với câu liên quan, giống cách tách "trùng" với "cùng dạng khác số" ở đây.
+- **`pg_trgm` bỏ ký tự không phải chữ và số, không phân biệt hoa thường** ([tài liệu PostgreSQL](https://www.postgresql.org/docs/current/pgtrgm.html)). Vì vậy `x^2 - 1` và `x^2 + 1` ra cùng một bộ, `F(x)` và `f(x)` cũng vậy.
+- **Embedding yếu ở đúng chỗ đề Toán cần.** [HEROS](https://arxiv.org/abs/2306.05083) ghi nhận các bộ mã hoá câu không giám sát gần như không nhạy với phủ định. [ALIGN-SIM](https://aclanthology.org/2024.findings-emnlp.436/) thử 13 bộ và không bộ nào đạt cả năm tiêu chí, trong đó có thay từ trái nghĩa. [ResearchMath-14K](https://arxiv.org/abs/2605.28003) đặt ngưỡng tới 0,9 sau khi đọc tay các cặp sát ngưỡng, vì đoạn bối cảnh chung làm nhiều câu khác nhau trông giống nhau.
+- **Tìm cặp ứng viên không cần so gần đúng.** [PPJoin](https://archives.iw3c2.org/www2008/papers/pdf/p131-xiaoA.pdf) lọc theo tiền tố mà không bỏ sót cặp nào trên ngưỡng. Kiểm trên 1.065 câu: 69 cặp, bằng đúng cách so từng đôi một.
+
+## 4. Cách nhận diện
+
+1. **Chuẩn hoá mà không đổi nghĩa toán.** Bỏ nguồn đề ở đầu câu (56 % số câu có), gộp các cách viết `\vec` và `\overrightarrow`, `\dfrac` và `\frac`, `{,}` và `.`, "toạ" và "tọa". Giữ hoa thường, ngoặc vuông và dấu giá trị tuyệt đối trong công thức.
+2. **Lấy cặp ứng viên từ năm đường:** lời đề; lời đề và phương án; bộ phương án giống nhau; cùng đáp án và cùng bộ số; cùng một đáp án đặc thù. Từ khoảng 14 triệu cặp còn 5.865 cặp.
+3. **Xếp loại** theo đáp án, độ chồng của phương án, công thức, số có dấu, hình và các từ mang nghĩa (lớn nhất/nhỏ nhất, đồng biến/nghịch biến, thứ nhất/thứ ba). Bảng biến thiên viết bằng `tkz-tab` được đọc như dữ liệu.
+4. **Dò chỗ lệch** giữa hai câu đã được báo, để tô trên màn duyệt.
+5. **Tự kiểm bộ chuẩn hoá:** trong một câu, hai phương án khác nhau không bao giờ được ra cùng một khoá. Phép thử này từng lộ 72 cặp bị gộp nhầm, như `[-3;3]` với `(-3;3)`; nay còn 0. Phải giữ nó làm kiểm thử thường trực.
+
+Ngưỡng chính xác nằm trong `rules.mjs` của bản chạy thử.
+
+## 5. Thiết kế hệ thống
+
+### 5.1. Một thư viện dùng chung
+
+Hiện có ba bộ dò trùng với ba cách chuẩn hoá: exam-web, script nhập đề và `do_cau_trung.py`. Thay bằng **một thư viện TypeScript trong `src/lib/questions/`**, chép sang question-bank bằng cơ chế của `scripts/classify-rules-sync.mjs`. Các cặp đã gán nhãn và phép thử biến thể trở thành kiểm thử hồi quy.
+
+Không sửa `normalize.ts` tại chỗ: `audit-rules.ts` và phần phân loại đang dùng nó.
+
+### 5.2. Lớp 1: chặn lúc nhập
+
+Đặt trong `importComposedQuestions` của question-bank, vì ExamComposer và script nhập đề đều đi qua đó. Câu mới được so với kho trên máy trước khi ghi:
+
+- "Trùng": mặc định bỏ qua, hiện id câu đã có, thầy bấm để vẫn nhập.
+- "Viết khác", "Lệch đáp án", "Phải nhìn hình": hiện hai câu cạnh nhau để chọn.
+
+Năm chỗ khác gọi thẳng `createQuestion` (`BatchQuestionImport`, `BulkQuestionAdd`, `QuestionForm`, `QuestionFormNew`, `batch-tikz-import`) dùng chung hàm kiểm đó. Chỗ nào chưa nối thì lớp 2 vẫn bắt được.
+
+### 5.3. Lớp 2: quét mỗi đêm
+
+- Route `POST` tự xác thực bằng `CRON_SECRET`, theo mẫu `src/app/api/essay-ai/grade-queue/route.ts`.
+- **Quét lại cả kho mỗi lần.** Việc này chỉ mất vài giây, và tránh bỏ sót khi `answers` đổi mà `questions.updated_at` không đổi. Đọc phải phân trang vì PostgREST cắt ở 1.000 dòng.
+- Chỉ ghi cặp mới, hoặc cặp có nội dung đã đổi so với lần quyết định trước.
+- Có nút "Quét ngay" trên màn duyệt.
+
+Lịch chạy khai trong `vercel.json` (repo chưa có file này):
+
+```json
+{
+  "schedules": {
+    "quet-cau-trung": {
+      "schedule": "0 3 * * *",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "path": "/api/admin/questions/duplicates/scan",
+      "requestMethod": "POST"
+    }
+  }
+}
+```
+
+Theo tài liệu Vercel đọc ngày 2026-12-26 ([cấu hình](https://vercel.com/docs/schedules/configuration), [giới hạn](https://vercel.com/docs/schedules/limits), [khái niệm](https://vercel.com/docs/schedules/concepts), [chuyển từ cron](https://vercel.com/docs/schedules/migrate-from-cron-jobs)):
+
+- Gói Hobby cho chạy tối đa 15 phút một lần, lệch giờ tới 15 phút; mỗi đêm một lần là dư.
+- Vercel gửi `Authorization: Bearer <CRON_SECRET>` khi biến này được đặt.
+- Lượt lỗi **không** được chạy lại, và một lượt có thể bị gửi hai lần. Route phải chạy lại được mà không sinh dòng thừa.
+
+Cần kiểm khi làm: tài liệu không nêu đích danh `Asia/Ho_Chi_Minh`, và thời gian quét trên Vercel chưa đo.
+
+### 5.4. Lớp 3: màn duyệt
+
+Trang `/admin/questions/duplicates`, xếp theo thứ tự việc cần làm:
+
+1. **Lệch đáp án** lên đầu, vì có thể là đáp án sai đang phát cho học sinh.
+2. **Trùng và Viết khác, không có chỗ lệch** (238 cặp hiện nay): chọn tất cả, "đang chọn N/M", nút gộp ghi rõ số câu bị ảnh hưởng.
+3. **Trùng và Viết khác, có chỗ lệch** (167 cặp): hai câu cạnh nhau, tô đúng chỗ lệch, mặc định không tích.
+4. **Phải nhìn hình:** hiện hai hình cạnh nhau.
+
+Câu được gợi ý giữ lại là câu có lời giải, có hình, và đang được dùng nhiều hơn. "Không phải trùng" được nhớ theo cặp và theo nội dung, nên chỉ hỏi lại khi một trong hai câu đã sửa.
+
+### 5.5. Gộp là đánh dấu, không xoá
+
+Thêm `questions.merged_into` trỏ về câu giữ lại. Câu đã gộp biến khỏi chỗ chọn câu nhưng **vẫn nằm nguyên trong đề cũ, bài cũ và lịch sử làm bài**. Bỏ đánh dấu là hoàn tác.
+
+Không xoá cứng vì:
+
+- `homework_questions`, `homework_answers` và nhiều bảng khác xoá dây chuyền theo `questions`, tức mất bài làm của học sinh.
+- `forceFullPushToSupabase` của question-bank đẩy lại toàn bộ câu trên máy, nên câu đã xoá sẽ sống lại. Cột đánh dấu không nằm trong gói đẩy nên không bị ghi đè.
+
+### 5.6. Dữ liệu
+
+| Bảng hoặc cột | Nội dung |
+| --- | --- |
+| `question_duplicate_runs` | Mỗi lượt quét: nguồn (định kỳ/tay), phiên bản luật, số câu, số cặp, số cặp mới, trạng thái, lỗi |
+| `question_duplicate_pairs` | Khoá là cặp id đã sắp thứ tự; loại, lý do, chỗ lệch, mã băm nội dung hai câu, phiên bản luật, trạng thái (chờ duyệt, đã gộp, không phải trùng), người và lúc quyết định |
+| `questions.merged_into`, `merged_at` | Câu giữ lại; chỉ một tầng, câu đích không được là câu đã gộp |
+
+Hai bảng mới theo mẫu `20260830_question_audit.sql`: bật RLS, không policy, `REVOKE ALL` trước rồi chỉ `GRANT` cho `service_role`, kèm file rollback. Gộp và hoàn tác đi qua RPC, gọi từ route có `requireAdmin`.
+
+### 5.7. Những chỗ phải lọc câu đã gộp
+
+- **Chọn câu:** `admin/exams/create`, `admin/homework/create`, `admin/questions`, `admin/questions/sources`, `admin/knowledge-links/[theoryId]`, `src/lib/theories/actions.ts`.
+- **RPC:** `lesson_practice_pool_internal` (20261228) và phần đếm câu của `20261224_sgk_knowledge_tree.sql`.
+- **Không lọc** ở nơi hiển thị đề cũ, bài cũ và thống kê.
+
+**Rủi ro thấy khi đọc mã `lesson_practice_pool_internal` (chưa chạy thử):** hàm loại câu đang nằm trong đề Riêng theo đúng id. Nếu kho còn một bản trùng nằm ngoài đề Riêng, phần tự luyện vẫn có thể đưa bản đó ra và chấm, tức lộ đáp án. Chưa đo có bao nhiêu câu như vậy. Khi làm, điều kiện này phải xét cả nhóm trùng.
+
+## 6. Thứ tự làm
+
+1. **Thư viện và kiểm thử**, thay ruột `npm run questions:duplicates`. Chưa đụng cơ sở dữ liệu.
+2. **Migration, route quét và màn duyệt.** Phải hỏi thầy trước khi nạp migration.
+3. **Dọn 477 cặp hiện có** trên màn duyệt.
+4. **Chặn lúc nhập** trong question-bank. Nên xong trước đợt nhập đề lớn kế tiếp.
+5. **Bật lịch chạy đêm**, sau khi đã đo thời gian quét trên Vercel.
+
+## 7. Câu cần xem lại đáp án
+
+Phát hiện nhờ so các bản trùng với nhau. **Chưa sửa câu nào.**
+
+| Câu | Vấn đề |
+| --- | --- |
+| `TK.TKRR.CSĐT.CSĐT.TH.005` | Đáp án lệch với chính lời giải |
+| `TK.TKRR.CSĐT.CTSĐ.TH.005` | Đáp án lệch với chính lời giải (làm tròn) |
+| `TK.TKRR.CSĐT.CSĐT.TH.027` | Hỏi độ lệch chuẩn nhưng ghi phương sai; dòng cuối lời giải cũng sai |
+| `Q_1782824775698_ZRAR2WM` | Một ý về đạo hàm bị đánh dấu ngược |
+| `Q_1782835387944_JMYQQJM` và `Q_1798133503295_DBHC46F` | Cùng đề, hai cách hiểu phần giảm giá; cần thầy quyết |
