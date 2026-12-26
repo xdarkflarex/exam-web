@@ -83,6 +83,7 @@ const DO_KHO = {
   'sgk-l12-c01--bai06-khao-sat-su-bien-thien-va-ve-do-thi-ham-so': 5,
   // Bài toán thực tế: mô hình hoá nhiều bước, chỗ học sinh mất điểm nhiều nhất.
   'sgk-l12-c01--bai07-ung-dung-dao-ham-giai-bai-toan-thuc-te': 5,
+  'sgk-l12-c01--bai-tap-cuoi-chuong': 5,
 
   // Lớp 12 chương 2 — vectơ và toạ độ trong không gian.
   'sgk-l12-c02--bai01-vecto-trong-khong-gian': 4,
@@ -103,6 +104,12 @@ const DO_KHO = {
   'sgk-l12-pl--phu-luc-c-conic-lop10': 3,
 
   // ---- Đợt 2026-12-24: 63 bài, chấm theo các dạng bài có trong từng bài ----
+
+  // Bài cuối chương soạn 2026-12-26. Quy hoạch tuyến tính và lượng giác nặng như bài khó
+  // nhất cùng chương; mệnh đề và tập hợp thì nhẹ, chỉ Ven ba tập hợp và tham số là khó.
+  'sgk-l10-c01--bai-tap-cuoi-chuong': 3,
+  'sgk-l10-c02--bai-tap-cuoi-chuong': 5,
+  'sgk-l11-c01--bai-tap-cuoi-chuong': 5,
 
   // Lớp 10 chương 3 — hệ thức lượng. Giải tam giác phải tự chọn định lí và có đo đạc thực tế.
   'sgk-l10-c03--bai05-gia-tri-luong-giac-0-180': 3,

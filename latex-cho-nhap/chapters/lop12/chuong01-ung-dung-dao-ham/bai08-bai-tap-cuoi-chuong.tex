@@ -1,0 +1,506 @@
+\LessonBox[lop12-c1-cuoi-chuong]{BÀI TẬP CUỐI CHƯƠNG I}
+
+\begin{chuy}[lop12-c1-cc-chu-nguon]{Phạm vi và cách dùng}
+Phần này ôn tập toàn bộ Chương I \textit{Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số} (SGK Toán 12
+-- Kết nối tri thức với cuộc sống): tính đơn điệu, cực trị, giá trị lớn nhất và nhỏ nhất, tiệm cận, khảo
+sát hàm số và bài toán thực tế. Phần A, B, C xếp theo ba dạng câu hỏi của đề thi tốt nghiệp: nhiều lựa
+chọn, đúng sai, trả lời ngắn. Mỗi bài có lời giải chi tiết. Nên tự làm trước, sau đó mới đối chiếu.
+\end{chuy}
+
+\begin{congthuc}[lop12-c1-cc-ct-tong-ket]{Tổng kết: gặp câu hỏi nào thì làm gì?}
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|p{0.27\linewidth}|p{0.63\linewidth}|}
+\hline
+\textbf{Câu hỏi} & \textbf{Cách làm} \\ \hline
+Đồng biến, nghịch biến & Tính $y'$, lập bảng biến thiên. Kết luận trên \textbf{từng} khoảng, không nối các khoảng bằng dấu $\cup$ \\ \hline
+Cực trị & $y'$ đổi dấu từ $+$ sang $-$: cực đại; từ $-$ sang $+$: cực tiểu; không đổi dấu (nghiệm bội chẵn): không có cực trị \\ \hline
+Giá trị lớn nhất, nhỏ nhất trên đoạn $[a;b]$ & So sánh $f(a)$, $f(b)$ và giá trị của $f$ tại các nghiệm của $f'$ nằm trong $(a;b)$ \\ \hline
+Giá trị lớn nhất, nhỏ nhất trên khoảng & Lập bảng biến thiên trên khoảng đó, nhớ tính giới hạn ở hai đầu \\ \hline
+Tiệm cận đứng $x=x_0$ & Có giới hạn một bên tại $x_0$ bằng $+\infty$ hoặc $-\infty$ \\ \hline
+Tiệm cận ngang $y=y_0$ & $\lim\limits_{x\to+\infty}y=y_0$ hoặc $\lim\limits_{x\to-\infty}y=y_0$ \\ \hline
+Tiệm cận xiên & Chia tử cho mẫu: $y=ax+b+\dfrac{r}{x-x_0}$ thì tiệm cận xiên là $y=ax+b$ ($a\ne0$) \\ \hline
+Số nghiệm của $f(x)=m$ & Số giao điểm của đồ thị $y=f(x)$ với đường thẳng $y=m$ \\ \hline
+Tâm đối xứng của đồ thị & Hàm bậc ba: điểm có hoành độ $x=-\dfrac b{3a}$. Hàm phân thức: giao điểm hai tiệm cận \\ \hline
+Bài toán thực tế & Chọn biến và điều kiện của biến, lập hàm số, tìm giá trị lớn nhất hoặc nhỏ nhất, trả lời kèm đơn vị \\ \hline
+\end{tabular}
+\end{center}
+\end{congthuc}
+
+\begin{baitap}[lop12-c1-cc-bt-trac-nghiem]{Phần A: trắc nghiệm nhiều lựa chọn}
+\begin{enumerate}[leftmargin=2.3em]
+\item Hàm số $y=x^3-3x^2+1$ nghịch biến trên khoảng nào sau đây?
+\choice{$(0;2)$}{$(-\infty;0)$}{$(2;+\infty)$}{$(-1;1)$}
+\item Cho hàm số $y=\dfrac{2x-1}{x+1}$. Khẳng định nào sau đây đúng?
+\choice{Hàm số nghịch biến trên các khoảng $(-\infty;-1)$ và $(-1;+\infty)$.}{Hàm số nghịch biến trên $\mathbb R$.}{Hàm số đồng biến trên các khoảng $(-\infty;-1)$ và $(-1;+\infty)$.}{Hàm số đồng biến trên $\mathbb R$.}
+\item Hàm số $f(x)$ có đạo hàm $f'(x)=x(x-1)^2(x+2)$ với mọi $x\in\mathbb R$. Số điểm cực trị của $f(x)$ là
+\choice{$3$}{$2$}{$1$}{$4$}
+\item Giá trị cực đại của hàm số $y=x^3-3x+2$ bằng
+\choice{$-1$}{$0$}{$1$}{$4$}
+\item Giá trị lớn nhất của hàm số $y=x^3-3x+1$ trên đoạn $[0;2]$ bằng
+\choice{$1$}{$3$}{$-1$}{$2$}
+\item Giá trị nhỏ nhất của hàm số $y=x+\dfrac4x$ trên khoảng $(0;+\infty)$ bằng
+\choice{$2$}{$5$}{$4$}{$0$}
+\item Tiệm cận ngang của đồ thị hàm số $y=\dfrac{3x+2}{1-x}$ là đường thẳng
+\choice{$y=3$}{$x=1$}{$y=2$}{$y=-3$}
+\item Tiệm cận xiên của đồ thị hàm số $y=\dfrac{x^2+2x-1}{x-1}$ là đường thẳng
+\choice{$y=x+3$}{$y=x+2$}{$y=x$}{$y=x-1$}
+\item Đường cong trong hình bên dưới là đồ thị của hàm số nào?
+
+\begin{center}
+\begin{tikzpicture}[x=0.95cm,y=0.72cm,>=Stealth,font=\small]
+  \draw[->,thick] (-2.7,0)--(2.9,0) node[below] {$x$};
+  \draw[->,thick] (0,-4.1)--(0,2.6) node[left] {$y$};
+  \draw[dashed,TextGray] (1,0)--(1,1)--(0,1) (-1,0)--(-1,-3)--(0,-3);
+  \draw[Accent,very thick,domain=-2.1:2.05,samples=100,smooth] plot (\x,{-\x*\x*\x+3*\x-1});
+  \fill[Accent] (1,1) circle (1.9pt) (-1,-3) circle (1.9pt) (0,-1) circle (1.9pt);
+  \node[below] at (1,0) {$1$};
+  \node[above] at (-1,0) {$-1$};
+  \node[left] at (0,1) {$1$};
+  \node[right] at (0,-3) {$-3$};
+  \node[right] at (0,-1.1) {$-1$};
+  \node[above left] at (0,0) {$O$};
+\end{tikzpicture}
+\end{center}
+\choice{$y=x^3-3x-1$}{$y=-x^3+3x+1$}{$y=-x^3+3x-1$}{$y=\dfrac{x-1}{x+1}$}
+\item Tất cả các giá trị của $m$ để phương trình $x^3-3x=m$ có ba nghiệm phân biệt là
+\choice{$-2\le m\le2$}{$-2<m<2$}{$m>2$}{$m<-2$}
+\item Đồ thị hàm số $y=\dfrac{x-2}{x^2-4}$ có tất cả bao nhiêu đường tiệm cận?
+\choice{$2$}{$3$}{$1$}{$0$}
+\item Một vật chuyển động theo quy luật $s(t)=-t^3+9t^2+21t$ ($t$ tính bằng giây, $s$ tính bằng mét). Trong
+$7$ giây đầu, vận tốc lớn nhất của vật bằng
+\choice{$21$ m/s}{$18$ m/s}{$3$ m/s}{$48$ m/s}
+\end{enumerate}
+
+\textbf{Đáp án và lời giải.}
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|c|c|c|}
+\hline
+1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 \\ \hline
+A & C & B & D & B & C & D & A & C & B & A & D \\ \hline
+\end{tabular}
+\end{center}
+
+\begin{enumerate}[leftmargin=2.3em]
+\item $y'=3x^2-6x=3x(x-2)<0\Leftrightarrow0<x<2$. Chọn A.
+\item $y'=\dfrac3{(x+1)^2}>0$ với mọi $x\ne-1$. Chọn C. (D sai vì hàm số không xác định tại $x=-1$.)
+\item $f'(x)$ đổi dấu khi qua $x=0$ và $x=-2$; không đổi dấu khi qua $x=1$ (nghiệm bội hai). Chọn B.
+\item $y'=3x^2-3$, đổi dấu từ $+$ sang $-$ khi qua $x=-1$; $y(-1)=4$. Chọn D. (A là nhầm điểm cực đại với
+giá trị cực đại.)
+\item $y'=0\Leftrightarrow x=1$ (vì $x\in(0;2)$); $y(0)=1$, $y(1)=-1$, $y(2)=3$. Chọn B.
+\item $y'=1-\dfrac4{x^2}=0\Leftrightarrow x=2$ (vì $x>0$); $y$ giảm trên $(0;2)$, tăng trên $(2;+\infty)$ nên
+nhỏ nhất bằng $y(2)=4$. Chọn C. (A là nhầm với giá trị của $x$.)
+\item $\lim\limits_{x\to\pm\infty}\dfrac{3x+2}{1-x}=\dfrac3{-1}=-3$. Chọn D.
+\item $\dfrac{x^2+2x-1}{x-1}=x+3+\dfrac2{x-1}$. Chọn A.
+\item Nhánh bên phải đi xuống nên hệ số của $x^3$ âm; đồ thị cắt trục $Oy$ tại $(0;-1)$. Chọn C.
+\item Hàm số $y=x^3-3x$ có giá trị cực đại $2$, giá trị cực tiểu $-2$. Đường thẳng $y=m$ cắt đồ thị tại ba
+điểm khi $-2<m<2$. Chọn B. (Tại $m=\pm2$ chỉ có hai nghiệm.)
+\item Với $x\ne\pm2$ thì $y=\dfrac1{x+2}$: tiệm cận đứng $x=-2$, tiệm cận ngang $y=0$. Chọn A. (B là tính cả
+$x=2$, nhưng $\lim\limits_{x\to2}y=\dfrac14$ hữu hạn.)
+\item $v(t)=s'(t)=-3t^2+18t+21$; $v'(t)=-6t+18=0\Leftrightarrow t=3$; $v(0)=21$, $v(3)=48$, $v(7)=0$. Chọn D.
+\end{enumerate}
+\end{baitap}
+
+\begin{baitap}[lop12-c1-cc-bt-dung-sai]{Phần B: đúng hay sai?}
+\textbf{Câu 1.} Cho hàm số $f(x)=x^3-3x^2-9x+5$. Mỗi khẳng định sau đúng hay sai?
+
+\begin{enumerate}[label=\alph*)]
+\item $f'(x)=3x^2-6x-9$.
+\item Hàm số đồng biến trên khoảng $(-1;3)$.
+\item Giá trị cực đại của hàm số bằng $10$.
+\item Giá trị nhỏ nhất của hàm số trên đoạn $[0;4]$ bằng $-22$.
+\end{enumerate}
+
+\textbf{Câu 2.} Cho hàm số $y=\dfrac{x^2-x+1}{x-1}$. Mỗi khẳng định sau đúng hay sai?
+
+\begin{enumerate}[label=\alph*)]
+\item Đồ thị hàm số có tiệm cận đứng $x=1$.
+\item Đồ thị hàm số có tiệm cận xiên $y=x-1$.
+\item Hàm số đạt cực trị tại $x=0$ và $x=2$.
+\item Giá trị cực đại của hàm số lớn hơn giá trị cực tiểu.
+\end{enumerate}
+
+\textbf{Câu 3.} Một xưởng làm $x$ sản phẩm mỗi ngày ($1\le x\le100$) với tổng chi phí
+$C(x)=x^2+20x+900$ (nghìn đồng). Mỗi sản phẩm bán được $100$ nghìn đồng và làm ra bao nhiêu cũng bán hết. Mỗi
+khẳng định sau đúng hay sai?
+
+\begin{enumerate}[label=\alph*)]
+\item Lợi nhuận mỗi ngày là $P(x)=-x^2+80x-900$ (nghìn đồng).
+\item Lợi nhuận lớn nhất khi xưởng làm $50$ sản phẩm mỗi ngày.
+\item Lợi nhuận lớn nhất mỗi ngày là $700$ nghìn đồng.
+\item Chi phí trung bình cho một sản phẩm thấp nhất khi xưởng làm $30$ sản phẩm mỗi ngày.
+\end{enumerate}
+
+\textbf{Lời giải.}
+
+\textbf{Câu 1.} a) \textbf{Đúng}. \quad
+b) \textbf{Sai}: $f'(x)=3(x+1)(x-3)<0$ với $-1<x<3$ nên hàm số nghịch biến trên $(-1;3)$. \quad
+c) \textbf{Đúng}: $f(-1)=10$. \quad
+d) \textbf{Đúng}: $f(0)=5$, $f(3)=-22$, $f(4)=-15$.
+
+\textbf{Câu 2.} Ta có $y=x+\dfrac1{x-1}$ và $y'=1-\dfrac1{(x-1)^2}$. \quad
+a) \textbf{Đúng}. \quad
+b) \textbf{Sai}: tiệm cận xiên là $y=x$. \quad
+c) \textbf{Đúng}: $y'=0\Leftrightarrow x=0$ hoặc $x=2$, và $y'$ đổi dấu khi qua hai điểm này. \quad
+d) \textbf{Sai}: giá trị cực đại $y(0)=-1$ nhỏ hơn giá trị cực tiểu $y(2)=3$.
+
+\textbf{Câu 3.} a) \textbf{Đúng}: $P(x)=100x-C(x)=-x^2+80x-900$. \quad
+b) \textbf{Sai}: $P'(x)=-2x+80=0\Leftrightarrow x=40$. \quad
+c) \textbf{Đúng}: $P(40)=700$. \quad
+d) \textbf{Đúng}: $M(x)=\dfrac{C(x)}x=x+20+\dfrac{900}x$, $M'(x)=1-\dfrac{900}{x^2}=0\Leftrightarrow x=30$;
+$M$ giảm trên $[1;30]$, tăng trên $[30;100]$.
+\end{baitap}
+
+\begin{baitap}[lop12-c1-cc-bt-tra-loi-ngan]{Phần C: trả lời ngắn}
+\textbf{Câu 1.} Có bao nhiêu số nguyên $m$ để hàm số $y=x^3+mx^2+3x-2$ đồng biến trên $\mathbb R$?
+
+\textbf{Câu 2.} Tính khoảng cách giữa hai điểm cực trị của đồ thị hàm số $y=x^3-6x^2+9x+1$ (làm tròn đến
+hàng phần mười).
+
+\textbf{Câu 3.} Từ một tấm bìa hình vuông cạnh $18$ cm, người ta cắt bỏ bốn hình vuông bằng nhau cạnh $x$ (cm)
+ở bốn góc rồi gấp lên thành một chiếc hộp không nắp. Thể tích lớn nhất của chiếc hộp là bao nhiêu
+$\mathrm{cm^3}$?
+
+\begin{center}
+\begin{tikzpicture}[x=0.24cm,y=0.24cm,>=Stealth,font=\small]
+  \fill[Accent!14] (3,0)--(15,0)--(15,3)--(18,3)--(18,15)--(15,15)--(15,18)--(3,18)--(3,15)--(0,15)--(0,3)--(3,3)--cycle;
+  \draw[Accent,very thick] (3,0)--(15,0)--(15,3)--(18,3)--(18,15)--(15,15)--(15,18)--(3,18)--(3,15)--(0,15)--(0,3)--(3,3)--cycle;
+  \draw[dashed,TextGray] (3,0)--(0,0)--(0,3) (15,0)--(18,0)--(18,3) (18,15)--(18,18)--(15,18) (3,18)--(0,18)--(0,15);
+  \draw[dashed,KChuY,thick] (3,3) rectangle (15,15);
+  \draw[<->] (0,-1.6)--(3,-1.6);
+  \node[below] at (1.5,-1.7) {$x$};
+  \draw[<->] (3,-1.6)--(15,-1.6);
+  \node[below] at (9,-1.7) {$18-2x$};
+  \draw[<->] (19.6,0)--(19.6,18);
+  \node[right] at (19.7,9) {$18$ cm};
+  \node at (9,9) {đáy hộp};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Câu 4.} Đồ thị hàm số $y=\dfrac{ax+b}{x-c}$ có tiệm cận đứng $x=2$, tiệm cận ngang $y=3$ và cắt trục
+tung tại điểm có tung độ $-1$. Tính $a+b+c$.
+
+\textbf{Lời giải.}
+
+\textbf{Câu 1.} $y'=3x^2+2mx+3\ge0$ với mọi $x\Leftrightarrow\Delta'=m^2-9\le0\Leftrightarrow-3\le m\le3$. Có
+$\boxed{7}$ số nguyên. (Khi $m=\pm3$, $y'=0$ chỉ tại một điểm nên hàm số vẫn đồng biến trên $\mathbb R$.)
+
+\textbf{Câu 2.} $y'=3x^2-12x+9=0\Leftrightarrow x=1$ hoặc $x=3$. Hai điểm cực trị $A(1;5)$, $B(3;1)$, nên
+$AB=\sqrt{2^2+(-4)^2}=2\sqrt5\approx\boxed{4{,}5}$.
+
+\textbf{Câu 3.} Đáy hộp là hình vuông cạnh $18-2x$, chiều cao $x$ với $0<x<9$:
+\[
+\begin{aligned}
+V(x)&=x(18-2x)^2,\\
+V'(x)&=(18-2x)(18-6x).
+\end{aligned}
+\]
+Trên $(0;9)$: $V'(x)=0\Leftrightarrow x=3$; $V'$ đổi dấu từ $+$ sang $-$ nên $V$ lớn nhất tại $x=3$:
+$V(3)=3\cdot12^2=\boxed{432}$.
+
+\textbf{Câu 4.} Tiệm cận đứng $x=c$ nên $c=2$; tiệm cận ngang $y=a$ nên $a=3$. Đồ thị qua $(0;-1)$:
+$\dfrac b{-2}=-1\Leftrightarrow b=2$. Vậy $a+b+c=\boxed{7}$.
+\end{baitap}
+
+\begin{baitap}[lop12-c1-cc-bt-tl-1]{Phần D -- Bài 1: khảo sát hàm bậc ba, biện luận số nghiệm}
+\textbf{Đề bài.} Cho hàm số $y=x^3-3x^2+4$.
+
+\begin{enumerate}[label=\alph*)]
+\item Khảo sát sự biến thiên và vẽ đồ thị $(C)$ của hàm số.
+\item Dựa vào đồ thị, biện luận theo $m$ số nghiệm của phương trình $x^3-3x^2+4=m$.
+\end{enumerate}
+
+\textbf{Lời giải.}
+
+\begin{enumerate}[label=\alph*)]
+\item Tập xác định: $\mathbb R$. Ta có $y'=3x^2-6x=3x(x-2)$; $y'=0\Leftrightarrow x=0$ hoặc $x=2$.
+
+Giới hạn: $\lim\limits_{x\to-\infty}y=-\infty$, $\lim\limits_{x\to+\infty}y=+\infty$. Bảng biến thiên:
+
+\begin{center}
+\begin{tikzpicture}
+\tkzTabInit[lgt=1.6,espcl=2.6]
+{$x$/0.9,$y'$/0.9,$y$/1.9}
+{$-\infty$,$0$,$2$,$+\infty$}
+\tkzTabLine{,+,z,-,z,+,}
+\tkzTabVar{-/$-\infty$,+/$4$,-/$0$,+/$+\infty$}
+\end{tikzpicture}
+\end{center}
+
+Hàm số đồng biến trên $(-\infty;0)$ và $(2;+\infty)$, nghịch biến trên $(0;2)$; đạt cực đại tại $x=0$, giá
+trị cực đại bằng $4$; đạt cực tiểu tại $x=2$, giá trị cực tiểu bằng $0$.
+
+$y''=6x-6=0\Leftrightarrow x=1$, $y(1)=2$: tâm đối xứng của đồ thị là $I(1;2)$. Đồ thị đi qua $(-1;0)$ và
+$(3;4)$.
+
+\begin{center}
+\begin{tikzpicture}[x=1.05cm,y=0.7cm,>=Stealth,font=\small]
+  \draw[->,thick] (-2.4,0)--(4.6,0) node[below] {$x$};
+  \draw[->,thick] (0,-3)--(0,6.5) node[left] {$y$};
+  \draw[dashed,TextGray] (3,0)--(3,4)--(0,4) (1,0)--(1,2);
+  \draw[KPhuongPhap,thick] (-2,2)--(4.1,2) node[right] {$y=m$};
+  \draw[Accent,very thick,domain=-1.25:3.2,samples=110,smooth] plot (\x,{\x*\x*\x-3*\x*\x+4});
+  \fill[KPhuongPhap] (-0.732,2) circle (2pt) (2.732,2) circle (2pt);
+  \fill[Accent] (0,4) circle (2pt) (2,0) circle (2pt) (-1,0) circle (2pt) (3,4) circle (2pt);
+  \fill[KChuY] (1,2) circle (2pt);
+  \node[KChuY,above right] at (1,2) {$I$};
+  \node[above left] at (0,4) {$4$};
+  \node[above left] at (-1,0) {$-1$};
+  \node[below] at (1,0) {$1$};
+  \node[below] at (2,0) {$2$};
+  \node[below] at (3,0) {$3$};
+  \node[below left] at (0,0) {$O$};
+  \node[Accent,right] at (3.2,5.7) {$(C)$};
+\end{tikzpicture}
+\end{center}
+\item Số nghiệm bằng số giao điểm của $(C)$ với đường thẳng $y=m$:
+
+\begin{itemize}[leftmargin=2em]
+\item $m<0$ hoặc $m>4$: một nghiệm;
+\item $m=0$ hoặc $m=4$: hai nghiệm;
+\item $0<m<4$: ba nghiệm.
+\end{itemize}
+\end{enumerate}
+\end{baitap}
+
+\begin{baitap}[lop12-c1-cc-bt-tl-2]{Phần D -- Bài 2: khảo sát hàm phân thức, tương giao với đường thẳng}
+\textbf{Đề bài.} Cho hàm số $y=\dfrac{2x-4}{x-1}$ có đồ thị $(H)$.
+
+\begin{enumerate}[label=\alph*)]
+\item Khảo sát sự biến thiên và vẽ $(H)$.
+\item Chứng minh rằng với mọi $m$, đường thẳng $d$: $y=-x+m$ luôn cắt $(H)$ tại hai điểm phân biệt.
+\end{enumerate}
+
+\textbf{Lời giải.}
+
+\begin{enumerate}[label=\alph*)]
+\item Tập xác định: $\mathbb R\setminus\{1\}$. Ta có
+\[
+y=2-\frac2{x-1},\qquad y'=\frac2{(x-1)^2}.
+\]
+Vì $y'>0$ với mọi $x\ne1$ nên
+hàm số đồng biến trên $(-\infty;1)$ và $(1;+\infty)$, không có cực trị.
+
+$\lim\limits_{x\to1^-}y=+\infty$, $\lim\limits_{x\to1^+}y=-\infty$: tiệm cận đứng $x=1$.
+$\lim\limits_{x\to\pm\infty}y=2$: tiệm cận ngang $y=2$.
+
+\begin{center}
+\begin{tikzpicture}
+\tkzTabInit[lgt=1.6,espcl=3.4]
+{$x$/0.9,$y'$/0.9,$y$/1.9}
+{$-\infty$,$1$,$+\infty$}
+\tkzTabLine{,+,d,+,}
+\tkzTabVar{-/$2$,+D-/$+\infty$/$-\infty$,+/$2$}
+\end{tikzpicture}
+\end{center}
+
+$(H)$ cắt $Ox$ tại $(2;0)$, cắt $Oy$ tại $(0;4)$ và có tâm đối xứng $I(1;2)$.
+
+\begin{center}
+\begin{tikzpicture}[x=0.75cm,y=0.6cm,>=Stealth,font=\small]
+  \draw[->,thick] (-4,0)--(6.3,0) node[below] {$x$};
+  \draw[->,thick] (0,-3.6)--(0,7.8) node[left] {$y$};
+  \draw[dashed,KChuY,thick] (1,-3.4)--(1,7.4);
+  \draw[dashed,KChuY,thick] (-3.8,2)--(5.9,2);
+  \draw[Accent,very thick,domain=-3.7:0.61,samples=90,smooth] plot (\x,{2-2/(\x-1)});
+  \draw[Accent,very thick,domain=1.39:5.7,samples=90,smooth] plot (\x,{2-2/(\x-1)});
+  \fill[Accent] (2,0) circle (2pt) (0,4) circle (2pt);
+  \fill[KChuY] (1,2) circle (2pt);
+  \node[KChuY,below left] at (1,2) {$I$};
+  \node[KChuY,right] at (1,6.9) {$x=1$};
+  \node[KChuY,above] at (4.9,2) {$y=2$};
+  \node[below right] at (2,0) {$2$};
+  \node[left] at (0,4.1) {$4$};
+  \node[below left] at (0,0) {$O$};
+\end{tikzpicture}
+\end{center}
+\item Phương trình hoành độ giao điểm, với $x\ne1$:
+\[
+\begin{aligned}
+&\frac{2x-4}{x-1}=-x+m\\
+\Leftrightarrow\ &2x-4=(-x+m)(x-1)\\
+\Leftrightarrow\ &x^2+(1-m)x+m-4=0.\quad(*)
+\end{aligned}
+\]
+Ta có $\Delta=(1-m)^2-4(m-4)=m^2-6m+17=(m-3)^2+8>0$ với mọi $m$. Thay $x=1$ vào vế trái của $(*)$ được
+$1+1-m+m-4=-2\ne0$, nên $x=1$ không là nghiệm. Vậy $(*)$ luôn có hai nghiệm phân biệt khác $1$, tức $d$ luôn
+cắt $(H)$ tại hai điểm phân biệt.
+\end{enumerate}
+\end{baitap}
+
+\begin{baitap}[lop12-c1-cc-bt-tl-3]{Phần D -- Bài 3: giá trị lớn nhất, giá trị nhỏ nhất}
+\textbf{Đề bài.} Tìm giá trị lớn nhất, giá trị nhỏ nhất (nếu có) của hàm số:
+
+\begin{enumerate}[label=\alph*)]
+\item $f(x)=x^4-2x^2+3$ trên đoạn $[0;2]$;
+\item $g(x)=x+\dfrac9{x-1}$ trên khoảng $(1;+\infty)$.
+\end{enumerate}
+
+\textbf{Lời giải.}
+
+\begin{enumerate}[label=\alph*)]
+\item $f'(x)=4x^3-4x=4x(x-1)(x+1)$. Trên $(0;2)$: $f'(x)=0\Leftrightarrow x=1$. Ta có $f(0)=3$, $f(1)=2$,
+$f(2)=11$. Vậy giá trị lớn nhất bằng $11$ (tại $x=2$), giá trị nhỏ nhất bằng $2$ (tại $x=1$).
+\item $g'(x)=1-\dfrac9{(x-1)^2}$. Trên $(1;+\infty)$: $g'(x)=0\Leftrightarrow x-1=3\Leftrightarrow x=4$.
+
+\begin{center}
+\begin{tikzpicture}
+\tkzTabInit[lgt=1.6,espcl=3]
+{$x$/0.9,$g'(x)$/0.9,$g(x)$/1.9}
+{$1$,$4$,$+\infty$}
+\tkzTabLine{d,-,z,+,}
+\tkzTabVar{D+/$+\infty$,-/$7$,+/$+\infty$}
+\end{tikzpicture}
+\end{center}
+
+Vậy giá trị nhỏ nhất bằng $7$ (tại $x=4$); hàm số không có giá trị lớn nhất trên $(1;+\infty)$.
+\end{enumerate}
+\end{baitap}
+
+\begin{baitap}[lop12-c1-cc-bt-tl-4]{Phần D -- Bài 4: tìm tham số để hàm số đạt cực đại}
+\textbf{Đề bài.} Tìm $m$ để hàm số $y=\dfrac{x^3}3-mx^2+(m^2-4)x+3$ đạt cực đại tại $x=3$.
+
+\textbf{Lời giải.} Ta có
+\[
+\begin{aligned}
+y'&=x^2-2mx+m^2-4\\
+&=(x-m)^2-4\\
+&=(x-m+2)(x-m-2).
+\end{aligned}
+\]
+$y'=0$ có hai nghiệm $x_1=m-2$ và $x_2=m+2$ với $x_1<x_2$. Vì hệ số của $x^2$ dương nên $y'$ đổi dấu từ $+$
+sang $-$ khi qua $x_1$, từ $-$ sang $+$ khi qua $x_2$. Hàm số đạt cực đại tại $x_1=m-2$.
+
+Yêu cầu bài toán: $m-2=3\Leftrightarrow m=5$.
+
+\textit{Lỗi thường gặp:} chỉ giải $y'(3)=0$ được $m=1$ hoặc $m=5$ rồi nhận cả hai. Với $m=1$ thì $x=3$ là
+điểm cực \textbf{tiểu}, phải loại.
+\end{baitap}
+
+\begin{baitap}[lop12-c1-cc-bt-tl-5]{Phần D -- Bài 5: rào vườn với chi phí thấp nhất}
+\textbf{Đề bài.} Bác An rào một mảnh vườn hình chữ nhật rộng $180\ \mathrm{m^2}$, một cạnh dựa vào bức tường có
+sẵn nên không phải rào. Hai cạnh vuông góc với tường dùng loại rào giá $40$ nghìn đồng/m, cạnh song song với
+tường dùng loại rào giá $100$ nghìn đồng/m. Tìm kích thước mảnh vườn để tiền rào ít nhất. (Coi như bức tường
+đủ dài.)
+
+\begin{center}
+\begin{tikzpicture}[x=0.3cm,y=0.3cm,>=Stealth,font=\small]
+  \fill[TextGray!30] (-3,15) rectangle (15,16.4);
+  \draw[TextGray,thick] (-3,15)--(15,15);
+  \node at (6,15.7) {tường};
+  \fill[KPhuongPhap!18] (0,0) rectangle (12,15);
+  \draw[Accent,very thick] (0,15)--(0,0) (12,0)--(12,15);
+  \draw[KChuY,very thick] (0,0)--(12,0);
+  \node[Accent,left] at (0,7.5) {$x$};
+  \node[Accent,right] at (12,7.5) {$x$};
+  \node[KChuY,below] at (6,-0.1) {$\frac{180}x$};
+  \node at (6,7.5) {$180\ \mathrm{m^2}$};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Lời giải.} Gọi $x$ (m) là độ dài mỗi cạnh vuông góc với tường, $x>0$. Cạnh song song với tường dài
+$\dfrac{180}x$ (m). Tiền rào (nghìn đồng):
+\[
+\begin{aligned}
+T(x)&=2x\cdot40+\frac{180}x\cdot100\\
+&=80x+\frac{18000}x,\\
+T'(x)&=80-\frac{18000}{x^2}.
+\end{aligned}
+\]
+$T'(x)=0\Leftrightarrow x^2=225\Leftrightarrow x=15$ (vì $x>0$).
+
+\begin{center}
+\begin{tikzpicture}
+\tkzTabInit[lgt=1.6,espcl=3]
+{$x$/0.9,$T'(x)$/0.9,$T(x)$/1.9}
+{$0$,$15$,$+\infty$}
+\tkzTabLine{d,-,z,+,}
+\tkzTabVar{D+/$+\infty$,-/$2400$,+/$+\infty$}
+\end{tikzpicture}
+\end{center}
+
+Vậy tiền rào ít nhất là $2{,}4$ triệu đồng, khi hai cạnh vuông góc với tường dài $15$ m và cạnh song song với
+tường dài $180:15=12$ m.
+\end{baitap}
+
+\begin{baitap}[lop12-c1-cc-bt-tl-6]{Phần D -- Bài 6: nồng độ thuốc trong máu}
+\textbf{Đề bài.} Sau khi uống một liều thuốc $t$ giờ, nồng độ thuốc trong máu của một bệnh nhân được mô hình
+hóa bởi $C(t)=\dfrac{6t}{t^2+4}$ (mg/L), $t\ge0$.
+
+\begin{enumerate}[label=\alph*)]
+\item Nồng độ thuốc cao nhất là bao nhiêu, vào lúc nào?
+\item Thuốc có tác dụng khi nồng độ không dưới $1{,}2$ mg/L. Thuốc có tác dụng trong bao lâu?
+\item Tính $\lim\limits_{t\to+\infty}C(t)$ và nêu ý nghĩa.
+\end{enumerate}
+
+\textbf{Lời giải.}
+
+\begin{enumerate}[label=\alph*)]
+\item
+\[
+C'(t)=\frac{6(t^2+4)-6t\cdot2t}{(t^2+4)^2}=\frac{6(4-t^2)}{(t^2+4)^2}.
+\]
+Vì $t\ge0$ nên $C'(t)=0\Leftrightarrow t=2$.
+
+\begin{center}
+\begin{tikzpicture}
+\tkzTabInit[lgt=1.6,espcl=3]
+{$t$/0.9,$C'(t)$/0.9,$C(t)$/1.9}
+{$0$,$2$,$+\infty$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$0$,+/$1{,}5$,-/$0$}
+\end{tikzpicture}
+\end{center}
+
+Nồng độ cao nhất là $1{,}5$ mg/L, sau khi uống $2$ giờ.
+\item Vì $t^2+4>0$ nên
+\[
+\begin{aligned}
+\frac{6t}{t^2+4}\ge1{,}2&\Leftrightarrow6t\ge1{,}2t^2+4{,}8\\
+&\Leftrightarrow t^2-5t+4\le0\\
+&\Leftrightarrow1\le t\le4.
+\end{aligned}
+\]
+Thuốc có tác dụng từ giờ thứ $1$ đến giờ thứ $4$, tức trong $3$ giờ.
+\item $\lim\limits_{t\to+\infty}\dfrac{6t}{t^2+4}=0$: về lâu dài, thuốc được đào thải gần hết khỏi máu. Đường
+thẳng $C=0$ là tiệm cận ngang của đồ thị.
+\end{enumerate}
+\end{baitap}
+
+\begin{baitap}[lop12-c1-cc-bt-tu-luyen]{Phần E: bài tập tự luyện có đáp số}
+\begin{enumerate}[leftmargin=2.3em]
+\item Tìm các khoảng nghịch biến của hàm số $y=x^4-2x^2$.
+
+\textit{Đáp số:} $(-\infty;-1)$ và $(0;1)$.
+\item Tìm các điểm cực trị của đồ thị hàm số $y=\dfrac{x^2+3}{x-1}$.
+
+\textit{Đáp số:} điểm cực đại $(-1;-2)$, điểm cực tiểu $(3;6)$.
+\item Tìm giá trị lớn nhất, giá trị nhỏ nhất của hàm số $y=\dfrac{2x+1}{x+2}$ trên đoạn $[0;4]$.
+
+\textit{Đáp số:} lớn nhất $\dfrac32$, nhỏ nhất $\dfrac12$.
+\item Tìm giá trị lớn nhất, giá trị nhỏ nhất của hàm số $y=x+\sqrt{4-x^2}$.
+
+\textit{Đáp số:} lớn nhất $2\sqrt2$ (tại $x=\sqrt2$), nhỏ nhất $-2$ (tại $x=-2$).
+\item Tìm các đường tiệm cận của đồ thị hàm số $y=\dfrac{2x^2-3x+2}{x-1}$.
+
+\textit{Đáp số:} tiệm cận đứng $x=1$, tiệm cận xiên $y=2x-1$.
+\item Tìm các đường tiệm cận của đồ thị hàm số $y=\dfrac{x^2-3x+2}{x^2-1}$.
+
+\textit{Đáp số:} tiệm cận đứng $x=-1$, tiệm cận ngang $y=1$.
+\item Tìm $m$ để hàm số $y=x^3-3x^2+mx$ có hai điểm cực trị.
+
+\textit{Đáp số:} $m<3$.
+\item Tìm $m$ để phương trình $x^3-12x+m=0$ có ba nghiệm phân biệt.
+
+\textit{Đáp số:} $-16<m<16$.
+\item Một vật chuyển động theo quy luật $s(t)=-\dfrac{t^3}3+4t^2+9t$ ($t$ tính bằng giây, $s$ tính bằng mét,
+$0\le t\le9$). Tìm vận tốc lớn nhất của vật.
+
+\textit{Đáp số:} $25$ m/s, tại $t=4$ giây.
+\item Một cửa hàng nhập áo với giá $100$ nghìn đồng/chiếc. Nếu mỗi ngày bán $x$ chiếc thì giá bán mỗi chiếc là
+$300-2x$ (nghìn đồng). Mỗi ngày nên bán bao nhiêu chiếc để lãi nhiều nhất, lãi bao nhiêu?
+
+\textit{Đáp số:} $50$ chiếc, lãi $5$ triệu đồng.
+\end{enumerate}
+\end{baitap}

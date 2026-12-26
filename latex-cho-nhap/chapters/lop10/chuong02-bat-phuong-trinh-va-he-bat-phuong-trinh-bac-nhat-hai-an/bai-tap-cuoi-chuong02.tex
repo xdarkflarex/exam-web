@@ -1,0 +1,434 @@
+\LessonBox[lop10-chuong02-cuoi-chuong]{BÀI TẬP CUỐI CHƯƠNG II}
+
+\begin{chuy}[lop10-chuong02-chu-nguon]{Phạm vi và cách dùng}
+Phần này ôn tập toàn bộ Chương II \textit{Bất phương trình và hệ bất phương trình bậc nhất hai ẩn}
+(SGK Toán 10 -- Kết nối tri thức với cuộc sống): kiểm tra nghiệm, biểu diễn miền nghiệm, đọc hệ từ hình
+vẽ và giải bài toán thực tế tìm phương án tốt nhất. Mỗi bài có lời giải chi tiết. Nên tự làm trước, sau
+đó mới đối chiếu lời giải. Trong các hình, phần tô màu là miền nghiệm.
+\end{chuy}
+
+\begin{congthuc}[lop10-chuong02-ct-tong-ket]{Tổng kết: gặp câu hỏi nào thì làm gì?}
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|p{0.27\linewidth}|p{0.63\linewidth}|}
+\hline
+\textbf{Câu hỏi} & \textbf{Cách làm} \\ \hline
+Nhận dạng & Có dạng $ax+by\le c$ (hoặc $<$, $\ge$, $>$) với $a$, $b$ không đồng thời bằng $0$; không có $x^2$, $xy$, $\dfrac1x$ \\ \hline
+Cặp số có là nghiệm không? & Thay vào. Với hệ thì phải đúng ở \textbf{mọi} bất phương trình \\ \hline
+Vẽ miền nghiệm & Vẽ đường thẳng $ax+by=c$; thử một điểm không nằm trên đường thẳng đó (thường là $O$); tô phía thỏa mãn \\ \hline
+Nét liền hay nét đứt? & Có dấu bằng ($\le$, $\ge$): nét liền. Không có dấu bằng ($<$, $>$): nét đứt \\ \hline
+Đọc hệ từ hình vẽ & Viết phương trình từng đường biên, rồi thử một điểm nằm trong miền để chọn chiều \\ \hline
+Tìm giá trị lớn nhất, nhỏ nhất của $F=ax+by$ & Miền nghiệm là đa giác thì tính $F$ tại từng đỉnh rồi so sánh \\ \hline
+Bài toán thực tế & Đặt ẩn, lập hệ (nhớ $x\ge0$, $y\ge0$), vẽ miền, tính $F$ tại các đỉnh, trả lời kèm đơn vị \\ \hline
+\end{tabular}
+\end{center}
+\end{congthuc}
+
+\begin{baitap}[lop10-chuong02-bt-trac-nghiem]{Phần A: trắc nghiệm có lời giải}
+\begin{enumerate}[leftmargin=2.3em]
+\item Bất phương trình nào sau đây là bất phương trình bậc nhất hai ẩn?
+\choice{$2x^2+3y>0$}{$x+\dfrac1y\le2$}{$3x-2y\ge5$}{$xy<4$}
+\item Cặp số nào sau đây là nghiệm của bất phương trình $2x-3y<4$?
+\choice{$(2;0)$}{$(5;1)$}{$(1;-1)$}{$(0;1)$}
+\item Điểm nào sau đây \textbf{không} thuộc miền nghiệm của bất phương trình $x+2y\ge4$?
+\choice{$(4;0)$}{$(1;1)$}{$(0;3)$}{$(2;2)$}
+\item Miền nghiệm của bất phương trình $x-2y>0$ là nửa mặt phẳng có bờ $x-2y=0$ và
+\choice{chứa điểm $(1;0)$, không kể bờ}{chứa điểm $(1;0)$, kể cả bờ}{chứa điểm $(0;1)$, không kể bờ}{chứa điểm $(0;1)$, kể cả bờ}
+\item Hệ nào sau đây là hệ bất phương trình bậc nhất hai ẩn?
+\choice{$\begin{cases}x+y>2\\x^2-y\le1\end{cases}$}{$\begin{cases}2x-y\le3\\x\ge0\end{cases}$}{$\begin{cases}x+\dfrac1y>1\\y>0\end{cases}$}{$\begin{cases}xy>1\\x-y<0\end{cases}$}
+\item Điểm nào sau đây thuộc miền nghiệm của hệ $\begin{cases}x+y\le5\\x-2y<2\\x\ge0\end{cases}$?
+\choice{$(0;6)$}{$(4;0)$}{$(-1;2)$}{$(2;1)$}
+\item Miền tam giác $OAB$ (kể cả các cạnh) với $O(0;0)$, $A(3;0)$, $B(0;3)$ là miền nghiệm của hệ nào?
+\choice{$\begin{cases}x\ge0\\y\ge0\\x+y\ge3\end{cases}$}{$\begin{cases}x\ge0\\y\ge0\\x+y<3\end{cases}$}{$\begin{cases}x\ge0\\y\ge0\\x+y\le3\end{cases}$}{$\begin{cases}x\le0\\y\le0\\x+y\le3\end{cases}$}
+\item Nửa mặt phẳng bờ $3x+4y=12$ (kể cả bờ) \textbf{không} chứa gốc tọa độ $O$ là miền nghiệm của
+\choice{$3x+4y\ge12$}{$3x+4y\le12$}{$3x+4y>12$}{$4x+3y\ge12$}
+\item Miền nghiệm của một hệ là tứ giác có các đỉnh $O(0;0)$, $A(4;0)$, $B(3;2)$, $C(0;3)$. Giá trị lớn
+nhất của $F=3x+2y$ trên miền đó là
+\choice{$12$}{$13$}{$6$}{$17$}
+\item Miền nghiệm của một hệ là tam giác có các đỉnh $(1;1)$, $(4;1)$, $(2;5)$. Giá trị nhỏ nhất của
+$F=x-2y$ trên miền đó là
+\choice{$-1$}{$2$}{$-9$}{$-8$}
+\item Bút giá $5$ nghìn đồng, vở giá $8$ nghìn đồng. Lan có $60$ nghìn đồng, mua $x$ cây bút và $y$ quyển
+vở. Điều kiện để Lan đủ tiền là
+\choice{$5x+8y<60$}{$8x+5y\le60$}{$5x+8y\le60$}{$5x+8y\ge60$}
+\item Tất cả các giá trị của $m$ để điểm $(1;2)$ thuộc miền nghiệm của bất phương trình $mx+y\ge5$ là
+\choice{$m\ge3$}{$m>3$}{$m\le3$}{$m\ge7$}
+\end{enumerate}
+
+\textbf{Đáp án và lời giải.}
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|c|c|c|}
+\hline
+1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 \\ \hline
+C & D & B & A & B & D & C & A & B & D & C & A \\ \hline
+\end{tabular}
+\end{center}
+
+\begin{enumerate}[leftmargin=2.3em]
+\item A có $x^2$, B có $\dfrac1y$, D có $xy$. Chọn C.
+\item $2\cdot0-3\cdot1=-3<4$. Chọn D. (A cho $4<4$, sai.)
+\item $1+2\cdot1=3<4$. Chọn B. (A cho $4\ge4$, đúng nên điểm đó thuộc miền nghiệm.)
+\item $(1;0)$ cho $1>0$, đúng; dấu $>$ nên không lấy bờ. Chọn A.
+\item Cả hai bất phương trình của B đều là bậc nhất ($x\ge0$ là $x+0y\ge0$). Chọn B.
+\item $(2;1)$: $3\le5$, $0<2$, $2\ge0$ đều đúng. Chọn D. (A sai ở bất phương trình thứ nhất, B ở bất
+phương trình thứ hai, C ở bất phương trình thứ ba.)
+\item Điểm $(1;1)$ ở trong tam giác thỏa $x\ge0$, $y\ge0$, $x+y\le3$; lấy cả cạnh nên dùng dấu $\le$. Chọn C.
+\item $O$ cho $0\ge12$, sai, đúng với yêu cầu không chứa $O$. Chọn A.
+\item $F$ tại $O$, $A$, $B$, $C$ lần lượt là $0$; $12$; $13$; $6$. Chọn B.
+\item $F$ tại ba đỉnh lần lượt là $-1$; $2$; $-8$. Chọn D.
+\item Tổng tiền $5x+8y$ (nghìn đồng) không vượt quá $60$. Chọn C. (A bỏ sót trường hợp tiêu vừa hết tiền.)
+\item $m\cdot1+2\ge5\iff m\ge3$. Chọn A.
+\end{enumerate}
+\end{baitap}
+
+\begin{baitap}[lop10-chuong02-bt-dung-sai]{Phần B: đúng hay sai?}
+\textbf{Câu 1.} Cho bất phương trình $2x-y\le4$. Mỗi khẳng định sau đúng hay sai?
+
+\begin{enumerate}[label=\alph*)]
+\item Cặp số $(1;3)$ là một nghiệm của bất phương trình.
+\item Đường thẳng $2x-y=4$ cắt trục $Oy$ tại điểm $(0;4)$.
+\item Miền nghiệm của bất phương trình chứa gốc tọa độ $O$.
+\item Bất phương trình chỉ có hữu hạn nghiệm.
+\end{enumerate}
+
+\textbf{Câu 2.} Cho hệ bất phương trình $\begin{cases}x\ge0\\y\ge0\\x+2y\le8\\x+y\le5\end{cases}$. Mỗi khẳng
+định sau đúng hay sai?
+
+\begin{enumerate}[label=\alph*)]
+\item Điểm $(3;2)$ thuộc miền nghiệm của hệ.
+\item Miền nghiệm của hệ là một hình tam giác.
+\item Điểm $(2;3)$ là một đỉnh của miền nghiệm.
+\item Giá trị lớn nhất của $F=2x+3y$ trên miền nghiệm bằng $13$.
+\end{enumerate}
+
+\textbf{Câu 3.} Một xe tải nhỏ chở được tối đa $900$ kg. Mỗi thùng nước nặng $15$ kg, mỗi bao gạo nặng
+$25$ kg. Gọi $x$, $y$ lần lượt là số thùng nước và số bao gạo xe chở. Mỗi khẳng định sau đúng hay sai?
+
+\begin{enumerate}[label=\alph*)]
+\item Điều kiện để xe không quá tải là $3x+5y\le180$.
+\item Xe chở được cùng lúc $30$ thùng nước và $20$ bao gạo.
+\item Nếu đã chở $35$ thùng nước thì xe chở thêm được nhiều nhất $15$ bao gạo.
+\item Nếu không chở gạo thì xe chở được nhiều nhất $50$ thùng nước.
+\end{enumerate}
+
+\textbf{Lời giải.}
+
+\textbf{Câu 1.} a) \textbf{Đúng}: $2-3=-1\le4$. \quad
+b) \textbf{Sai}: $x=0$ thì $y=-4$, giao điểm là $(0;-4)$. \quad
+c) \textbf{Đúng}: $0\le4$. \quad
+d) \textbf{Sai}: miền nghiệm là cả một nửa mặt phẳng nên có vô số nghiệm.
+
+\textbf{Câu 2.} a) \textbf{Đúng}: $3+4=7\le8$ và $3+2=5\le5$. \quad
+b) \textbf{Sai}: miền nghiệm là tứ giác có các đỉnh $(0;0)$, $(5;0)$, $(2;3)$, $(0;4)$. \quad
+c) \textbf{Đúng}: $x+2y=8$ và $x+y=5$ cắt nhau tại $(2;3)$. \quad
+d) \textbf{Đúng}: $F$ tại bốn đỉnh lần lượt là $0$; $10$; $13$; $12$.
+
+\textbf{Câu 3.} a) \textbf{Đúng}: $15x+25y\le900\iff3x+5y\le180$. \quad
+b) \textbf{Sai}: $15\cdot30+25\cdot20=950>900$. \quad
+c) \textbf{Đúng}: còn chở được $900-15\cdot35=375$ kg, tức $375:25=15$ bao. \quad
+d) \textbf{Sai}: $900:15=60$ thùng.
+\end{baitap}
+
+\begin{baitap}[lop10-chuong02-bt-tl-1]{Phần C -- Bài 1: miền nghiệm của một bất phương trình}
+\textbf{Đề bài.} Biểu diễn miền nghiệm của bất phương trình $x-2y<4$ trên mặt phẳng tọa độ.
+
+\textbf{Lời giải.} Đường biên $d$: $x-2y=4$ đi qua $(4;0)$ và $(0;-2)$. Thử điểm $O(0;0)$: $0<4$, đúng, nên
+miền nghiệm là nửa mặt phẳng chứa $O$. Bất phương trình không có dấu bằng nên không lấy bờ, vẽ $d$ bằng
+\textbf{nét đứt}.
+
+\begin{center}
+\begin{tikzpicture}[x=0.72cm,y=0.72cm,>=Stealth,font=\small]
+  \fill[Accent!16] (-2.4,-3.2)--(-2.4,2.9)--(6.6,2.9)--(6.6,1.3)--cycle;
+  \draw[->,thick] (-2.7,0)--(7.1,0) node[below] {$x$};
+  \draw[->,thick] (0,-3.5)--(0,3.3) node[left] {$y$};
+  \draw[KChuY,very thick,dashed] (-2.4,-3.2)--(6.6,1.3);
+  \fill[Primary] (4,0) circle (1.8pt);
+  \fill[Primary] (0,-2) circle (1.8pt);
+  \node[below right] at (4,0) {$4$};
+  \node[below right] at (0,-2) {$-2$};
+  \node[above left] at (0,0) {$O$};
+  \node[KChuY,below right] at (5.1,0.62) {$d$};
+  \node[Accent] at (2.7,1.7) {$x-2y<4$};
+\end{tikzpicture}
+\end{center}
+\end{baitap}
+
+\begin{baitap}[lop10-chuong02-bt-tl-2]{Phần C -- Bài 2: miền nghiệm của hệ, giá trị lớn nhất và nhỏ nhất}
+\textbf{Đề bài.} Cho hệ bất phương trình
+\[
+\left\{
+\begin{aligned}
+x&\ge1\\
+y&\ge0\\
+x-y&\le2\\
+x+y&\le6.
+\end{aligned}
+\right.
+\]
+
+\begin{enumerate}[label=\alph*)]
+\item Biểu diễn miền nghiệm của hệ.
+\item Tìm giá trị lớn nhất và giá trị nhỏ nhất của $F=2x-3y$ trên miền nghiệm đó.
+\end{enumerate}
+
+\textbf{Lời giải.}
+
+\begin{enumerate}[label=\alph*)]
+\item Vẽ các đường thẳng $x=1$, $y=0$, $x-y=2$, $x+y=6$. Điểm $(2;1)$ thỏa cả bốn bất phương trình nên
+miền nghiệm là miền tứ giác $ABCD$ chứa điểm đó, kể cả các cạnh, với
+$A(1;0)$, $B(2;0)$, $C(4;2)$, $D(1;5)$.
+
+\begin{center}
+\begin{tikzpicture}[x=0.8cm,y=0.8cm,>=Stealth,font=\small]
+  \fill[Accent!16] (1,0)--(2,0)--(4,2)--(1,5)--cycle;
+  \draw[->,thick] (-1.1,0)--(7.2,0) node[below] {$x$};
+  \draw[->,thick] (0,-1.3)--(0,6.7) node[left] {$y$};
+  \draw[KPhuongPhap,thick] (1,-1.1)--(1,6.4) node[above] {$x=1$};
+  \draw[KChuY,thick] (0.9,-1.1)--(6,4) node[right] {$x-y=2$};
+  \draw[Accent,thick] (-0.3,6.3)--(6.7,-0.7) node[right] {$x+y=6$};
+  \draw[Primary,very thick] (1,0)--(2,0)--(4,2)--(1,5)--cycle;
+  \foreach \p in {(1,0),(2,0),(4,2),(1,5)} {\fill[Primary] \p circle (1.9pt);}
+  \node[below left] at (1,0) {$A$};
+  \node[below right] at (2,0) {$B$};
+  \node[right=2pt] at (4,2) {$C$};
+  \node[right=2pt] at (1,5.1) {$D$};
+  \node[below left] at (0,0) {$O$};
+\end{tikzpicture}
+\end{center}
+\item Tính $F=2x-3y$ tại các đỉnh:
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+Đỉnh & $A(1;0)$ & $B(2;0)$ & $C(4;2)$ & $D(1;5)$ \\ \hline
+$F=2x-3y$ & $2$ & $4$ & $2$ & $-13$ \\ \hline
+\end{tabular}
+\end{center}
+
+Vậy $F$ lớn nhất bằng $4$ khi $(x;y)=(2;0)$ và nhỏ nhất bằng $-13$ khi $(x;y)=(1;5)$.
+\end{enumerate}
+\end{baitap}
+
+\begin{baitap}[lop10-chuong02-bt-tl-3]{Phần C -- Bài 3: đọc hệ bất phương trình từ hình vẽ}
+\textbf{Đề bài.} Miền tam giác được tô màu trong hình (kể cả các cạnh) là miền nghiệm của hệ bất phương
+trình nào?
+
+\begin{center}
+\begin{tikzpicture}[x=0.95cm,y=0.95cm,>=Stealth,font=\small]
+  \fill[Accent!16] (-1,0)--(3,0)--(1,2)--cycle;
+  \draw[->,thick] (-2.6,0)--(4.6,0) node[below] {$x$};
+  \draw[->,thick] (0,-1.3)--(0,3.8) node[left] {$y$};
+  \draw[KChuY,very thick] (-2,-1)--(2.4,3.4) node[right] {$d_1$};
+  \draw[KPhuongPhap,very thick] (-0.4,3.4)--(4,-1) node[right] {$d_2$};
+  \foreach \p in {(-1,0),(3,0),(1,2),(0,1),(0,3)} {\fill[Primary] \p circle (1.8pt);}
+  \node[above left] at (-1,0) {$-1$};
+  \node[above right] at (3,0) {$3$};
+  \node[below right] at (0,1) {$1$};
+  \node[left=2pt] at (0,3) {$3$};
+  \node[below left] at (0,0) {$O$};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Lời giải.} Đường thẳng $d_1$ đi qua $(-1;0)$ và $(0;1)$ nên có phương trình $y=x+1$, tức
+$x-y=-1$. Đường thẳng $d_2$ đi qua $(3;0)$ và $(0;3)$ nên có phương trình $x+y=3$. Cạnh còn lại nằm trên
+trục $Ox$: $y=0$.
+
+Lấy điểm $(1;1)$ nằm trong miền tô màu để chọn chiều: $x-y=0\ge-1$; $x+y=2\le3$; $y=1\ge0$.
+Các cạnh đều được lấy nên hệ cần tìm là
+$\begin{cases}x-y\ge-1\\x+y\le3\\y\ge0.\end{cases}$
+\end{baitap}
+
+\begin{baitap}[lop10-chuong02-bt-tl-4]{Phần C -- Bài 4: làm bánh để lãi nhiều nhất}
+\textbf{Đề bài.} Một tiệm làm hai loại hộp bánh. Mỗi hộp loại I cần $0{,}4$ kg bột và $0{,}1$ kg đường,
+lãi $40$ nghìn đồng. Mỗi hộp loại II cần $0{,}2$ kg bột và $0{,}2$ kg đường, lãi $50$ nghìn đồng. Tiệm có
+$8$ kg bột và $5$ kg đường. Hỏi nên làm bao nhiêu hộp mỗi loại để tổng tiền lãi lớn nhất, biết làm ra bao
+nhiêu cũng bán hết?
+
+\textbf{Lời giải.} Gọi $x$, $y$ lần lượt là số hộp loại I và loại II, $x\ge0$, $y\ge0$. Lượng bột và lượng
+đường không vượt quá số đang có:
+\[
+\left\{
+\begin{aligned}
+0{,}4x+0{,}2y&\le8\\
+0{,}1x+0{,}2y&\le5
+\end{aligned}
+\right.
+\iff
+\left\{
+\begin{aligned}
+2x+y&\le40\\
+x+2y&\le50.
+\end{aligned}
+\right.
+\]
+Tiền lãi (nghìn đồng): $F=40x+50y$.
+
+\begin{center}
+\begin{tikzpicture}[x=0.13cm,y=0.13cm,>=Stealth,font=\small]
+  \fill[Accent!16] (0,0)--(20,0)--(10,20)--(0,25)--cycle;
+  \draw[->,thick] (-5,0)--(58,0) node[below] {$x$};
+  \draw[->,thick] (0,-5)--(0,46) node[left] {$y$};
+  \draw[KChuY,thick] (-1.5,43)--(22,-4);
+  \draw[KPhuongPhap,thick] (0,25)--(54,-2);
+  \node[KChuY,right] at (2.4,37) {$2x+y=40$};
+  \node[KPhuongPhap,above right] at (30,10) {$x+2y=50$};
+  \draw[Primary,very thick] (0,0)--(20,0)--(10,20)--(0,25)--cycle;
+  \foreach \p in {(20,0),(10,20),(0,25)} {\fill[Primary] \p circle (1.9pt);}
+  \draw[dashed,TextGray] (10,0)--(10,20)--(0,20);
+  \node[below] at (10,0) {$10$};
+  \node[below left] at (20.5,0) {$20$};
+  \node[left] at (0,20) {$20$};
+  \node[left] at (0,25) {$25$};
+  \node[above right=1pt] at (10,20) {$A$};
+  \node[below left] at (0,0) {$O$};
+\end{tikzpicture}
+\end{center}
+
+Miền nghiệm là tứ giác có các đỉnh $(0;0)$, $(20;0)$, $A(10;20)$, $(0;25)$.
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+Đỉnh & $(0;0)$ & $(20;0)$ & $(10;20)$ & $(0;25)$ \\ \hline
+$F$ (nghìn đồng) & $0$ & $800$ & $1400$ & $1250$ \\ \hline
+\end{tabular}
+\end{center}
+
+Vậy nên làm $10$ hộp loại I và $20$ hộp loại II, tiền lãi lớn nhất là $1{,}4$ triệu đồng.
+\end{baitap}
+
+\begin{baitap}[lop10-chuong02-bt-tl-5]{Phần C -- Bài 5: mua phân bón với chi phí thấp nhất}
+\textbf{Đề bài.} Một vườn rau cần ít nhất $12$ kg đạm và $8$ kg lân. Mỗi bao phân loại A có $3$ kg đạm,
+$1$ kg lân, giá $100$ nghìn đồng. Mỗi bao loại B có $2$ kg đạm, $2$ kg lân, giá $90$ nghìn đồng. Cửa hàng
+chỉ còn $6$ bao loại A và $7$ bao loại B. Hỏi nên mua bao nhiêu bao mỗi loại để tốn ít tiền nhất?
+
+\textbf{Lời giải.} Gọi $x$, $y$ lần lượt là số bao loại A và loại B. Điều kiện:
+\[
+\left\{
+\begin{aligned}
+0\le x&\le6\\
+0\le y&\le7\\
+3x+2y&\ge12\\
+x+2y&\ge8.
+\end{aligned}
+\right.
+\]
+Chi phí (nghìn đồng): $F=100x+90y$.
+
+\begin{center}
+\begin{tikzpicture}[x=0.8cm,y=0.8cm,>=Stealth,font=\small]
+  \fill[Accent!16] (2,3)--(6,1)--(6,7)--(0,7)--(0,6)--cycle;
+  \draw[->,thick] (-0.9,0)--(9.4,0) node[below] {$x$};
+  \draw[->,thick] (0,-0.9)--(0,8.4) node[left] {$y$};
+  \draw[KChuY,thick] (-0.5,6.75)--(4.5,-0.75);
+  \draw[KPhuongPhap,thick] (-0.7,4.35)--(9,-0.5);
+  \draw[TextGray,thick] (6,-0.5)--(6,8) (-0.6,7)--(7.6,7);
+  \node[KChuY] at (1.5,1.15) {$3x+2y=12$};
+  \node[KPhuongPhap,above right] at (6.5,0.7) {$x+2y=8$};
+  \node[TextGray,right] at (6,7.7) {$x=6$};
+  \node[TextGray,below] at (7.1,7) {$y=7$};
+  \draw[Primary,very thick] (2,3)--(6,1)--(6,7)--(0,7)--(0,6)--cycle;
+  \foreach \p in {(2,3),(6,1),(6,7),(0,7),(0,6)} {\fill[Primary] \p circle (1.9pt);}
+  \node[KChuY,above right] at (2,3) {$(2;3)$};
+  \node[above left] at (0,7) {$7$};
+  \node[left=2pt] at (0,5.95) {$6$};
+  \node[below left] at (0,0) {$O$};
+\end{tikzpicture}
+\end{center}
+
+Miền nghiệm là ngũ giác. Tính $F$ tại các đỉnh:
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+Đỉnh & $(2;3)$ & $(6;1)$ & $(6;7)$ & $(0;7)$ & $(0;6)$ \\ \hline
+$F$ (nghìn đồng) & $470$ & $690$ & $1230$ & $630$ & $540$ \\ \hline
+\end{tabular}
+\end{center}
+
+Vậy nên mua $2$ bao loại A và $3$ bao loại B, hết $470$ nghìn đồng.
+\end{baitap}
+
+\begin{baitap}[lop10-chuong02-bt-tl-6]{Phần C -- Bài 6 (nâng cao): đếm nghiệm nguyên}
+\textbf{Đề bài.} Cho hệ $\begin{cases}x\ge0\\y\ge0\\2x+3y\le12.\end{cases}$
+
+\begin{enumerate}[label=\alph*)]
+\item Tính diện tích miền nghiệm của hệ.
+\item Hệ có bao nhiêu nghiệm $(x;y)$ với $x$, $y$ đều là số nguyên?
+\end{enumerate}
+
+\textbf{Lời giải.} Đường thẳng $2x+3y=12$ cắt hai trục tại $A(6;0)$ và $B(0;4)$. Miền nghiệm là miền tam
+giác $OAB$, kể cả các cạnh.
+
+\begin{center}
+\begin{tikzpicture}[x=0.85cm,y=0.85cm,>=Stealth,font=\small]
+  \fill[Accent!16] (0,0)--(6,0)--(0,4)--cycle;
+  \draw[->,thick] (-0.9,0)--(7.4,0) node[below] {$x$};
+  \draw[->,thick] (0,-0.9)--(0,5) node[left] {$y$};
+  \draw[Accent,very thick] (-0.75,4.5)--(6.9,-0.6);
+  \foreach \x in {0,1,...,6} {\fill[KChuY] (\x,0) circle (2.1pt);}
+  \foreach \x in {0,1,...,4} {\fill[KChuY] (\x,1) circle (2.1pt);}
+  \foreach \x in {0,1,2,3} {\fill[KChuY] (\x,2) circle (2.1pt);}
+  \foreach \x in {0,1} {\fill[KChuY] (\x,3) circle (2.1pt);}
+  \fill[KChuY] (0,4) circle (2.1pt);
+  \node[above right] at (6,0) {$A$};
+  \node[above right] at (0,4) {$B$};
+  \node[below] at (6,-0.1) {$6$};
+  \node[left=2pt] at (0,3.9) {$4$};
+  \node[below left] at (0,0) {$O$};
+  \node[Accent,above right] at (3.3,1.8) {$2x+3y=12$};
+\end{tikzpicture}
+\end{center}
+
+\begin{enumerate}[label=\alph*)]
+\item $S=\dfrac12\cdot OA\cdot OB=\dfrac12\cdot6\cdot4=12$ (đơn vị diện tích).
+\item Đếm theo từng giá trị của $y$:
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+$y$ & Điều kiện của $x$ & Số giá trị $x$ \\ \hline
+$0$ & $0\le x\le6$ & $7$ \\ \hline
+$1$ & $0\le x\le4{,}5$ & $5$ \\ \hline
+$2$ & $0\le x\le3$ & $4$ \\ \hline
+$3$ & $0\le x\le1{,}5$ & $2$ \\ \hline
+$4$ & $x=0$ & $1$ \\ \hline
+\end{tabular}
+\end{center}
+
+Tổng cộng có $7+5+4+2+1=19$ nghiệm nguyên.
+\end{enumerate}
+\end{baitap}
+
+\begin{baitap}[lop10-chuong02-bt-tu-luyen]{Phần D: bài tập tự luyện có đáp số}
+\begin{enumerate}[leftmargin=2.3em]
+\item Trong các cặp số $(1;1)$, $(0;-3)$, $(-1;0)$, cặp nào là nghiệm của bất phương trình $3x-y\ge2$?
+
+\textit{Đáp số:} $(1;1)$ và $(0;-3)$.
+\item Viết bất phương trình có miền nghiệm là nửa mặt phẳng chứa $O$ (kể cả bờ), bờ là đường thẳng đi qua
+$A(2;0)$ và $B(0;-4)$.
+
+\textit{Đáp số:} $2x-y\le4$.
+\item Tìm $m$ để cặp số $(2;m)$ là nghiệm của bất phương trình $3x-2y>1$.
+
+\textit{Đáp số:} $m<\dfrac52$.
+\item Tìm các đỉnh của miền nghiệm của hệ $\begin{cases}0\le x\le4\\y\ge0\\x+2y\le8.\end{cases}$
+
+\textit{Đáp số:} $(0;0)$, $(4;0)$, $(4;2)$, $(0;4)$.
+\item Tìm giá trị lớn nhất của $F=3x+4y$ trên miền nghiệm của hệ ở câu 4.
+
+\textit{Đáp số:} $20$, khi $(x;y)=(4;2)$.
+\item Miền nghiệm của hệ $\begin{cases}x+y\ge3\\x+y\le1\end{cases}$ gồm những điểm nào?
+
+\textit{Đáp số:} không có điểm nào, hệ vô nghiệm.
+\item Một xưởng mộc đóng bàn và ghế. Mỗi chiếc bàn cần $2$ giờ mộc và $1$ giờ sơn, lãi $300$ nghìn đồng.
+Mỗi chiếc ghế cần $1$ giờ mộc và $1$ giờ sơn, lãi $200$ nghìn đồng. Mỗi tuần xưởng có $40$ giờ mộc và
+$25$ giờ sơn. Mỗi tuần nên đóng bao nhiêu chiếc mỗi loại để lãi nhiều nhất?
+
+\textit{Đáp số:} $15$ bàn và $10$ ghế, lãi $6{,}5$ triệu đồng.
+\item Có bao nhiêu cặp số nguyên dương $(x;y)$ thỏa mãn $x+y\le5$?
+
+\textit{Đáp số:} $10$.
+\end{enumerate}
+\end{baitap}
