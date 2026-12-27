@@ -1908,11 +1908,14 @@ làm bài. Preflight và postflight mọi `chan_*` = 0, đủ 6.812 câu. Thiế
 
 Nạp qua connector Supabase vì mạng không có IPv6: file được chuyển từng phần vào schema tạm
 `nap_20261230`, so md5 với file trong repo rồi chạy nguyên văn trong một giao dịch. Vì vậy dòng
-trong `supabase_migrations` chỉ chứa lệnh gọi; nội dung thật là file trong repo.
+trong `supabase_migrations` chỉ chứa lệnh gọi; nội dung thật là file trong repo. Schema tạm **còn
+trên Primary** vì lệnh xoá phải có thầy bấm xác nhận; nó chỉ chứa chữ của các file SQL này, khách
+và học sinh không đọc được. Xoá bằng `DROP TABLE nap_20261230.tep; DROP SCHEMA nap_20261230;`.
 
 **Diễn tập trên Primary** cùng ngày, trong một khối tự huỷ: nạp mất 0,3 giây; quét, gộp, hoàn tác
 và "Không phải trùng" chạy đúng bằng vai `service_role`; file rollback đưa ba hàm và view về đúng
-bản cũ.
+bản cũ. Sau khi nạp, đo thêm ở cỡ thật, cũng tự huỷ: ghi 851 cặp mất 0,5 giây, đọc hàng chờ 1,1
+giây (2,7 MB), gộp 425 câu 0,3 giây. Mỗi lệnh gọi qua PostgREST có hạn 8 giây.
 
 **Trigger có trên Primary mà repo không có:** `update_questions_updated_at` đổi
 `questions.updated_at` ở mọi lần ghi, nên gộp và hoàn tác cũng đổi giờ này. Đã đọc mã hai app:
