@@ -86,8 +86,8 @@ tài chính).
 ### Bốn bài tập cuối chương — soạn nháp 2026-12-26, chờ giáo viên đọc và nhập
 
 Cuối chương I và II lớp 10, chương I lớp 11, chương I lớp 12: 45 khối, 21 hình. File ở
-`latex-cho-nhap/chapters/`, xếp đúng cấu trúc kho LaTeX; SVG đã có trong `public/tikz`. Đáp số đã
-đối chiếu bằng máy, nhưng chưa giáo viên nào đọc. Chưa có trong database.
+`latex-cho-nhap/chapters/`, xếp đúng cấu trúc kho LaTeX; SVG đã lên site 2026-12-27. Đáp số đã đối
+chiếu bằng máy, nhưng chưa giáo viên nào đọc. Chưa có trong database.
 
 1. Đọc và sửa file trong `latex-cho-nhap/`. Sửa mã hình thì phải dựng lại SVG (bước 4).
 2. Chép thư mục `latex-cho-nhap/chapters` đè lên `chapters` của kho LaTeX (chỉ thêm bốn file mới).
@@ -96,8 +96,9 @@ Cuối chương I và II lớp 10, chương I lớp 11, chương I lớp 12: 45 
    - `filechinh-lop10.tex`: `\input{chapters/lop10/chuong02-bat-phuong-trinh-va-he-bat-phuong-trinh-bac-nhat-hai-an/bai-tap-cuoi-chuong02}`
    - `filechinh-lop11.tex`: `\input{chapters/lop11/chuong01-ham-so-luong-giac-va-phuong-trinh-luong-giac/bai-tap-cuoi-chuong01}`
    - `filechinh-lop12.tex`: `\input{chapters/lop12/chuong01-ung-dung-dao-ham/bai08-bai-tap-cuoi-chuong}`
-4. Đưa SVG lên site trước, rồi nhập và xuất bản theo RUNBOOK mục 12 và 13. Chạy thử phải báo đúng
-   bốn bài này là "CẬP NHẬT"; báo "TẠO MỚI" là tên không khớp khung, dừng lại.
+4. Nếu có sửa mã hình thì đưa SVG mới lên site trước (RUNBOOK mục 12). Rồi nhập và xuất bản theo
+   mục 13. Chạy thử phải báo đúng bốn bài này là "CẬP NHẬT"; báo "TẠO MỚI" là tên không khớp
+   khung, dừng lại.
 5. Xong thì xoá `latex-cho-nhap/`: kho LaTeX là nguồn duy nhất.
 
 Cùng ngày đã sửa nhãn a) b) c), A. B. C., số bài và số câu bị đổi thành 1. 2. 3., rồi nhập lại 65

@@ -1,12 +1,13 @@
 'use client'
 
-import { useMemo, type ReactNode } from 'react'
+import { Children, isValidElement, useMemo, type ReactNode } from 'react'
 import { MathJax, MathJaxContext } from 'better-react-mathjax'
 import ReactMarkdown from 'react-markdown'
 import type { Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import dynamic from 'next/dynamic'
 import { normalizeLatexTablesForMarkdown } from '@/lib/theories/latex-normalize'
+import { breakChoiceLines } from '@/lib/markdown/choice-breaks'
 import { hasHtmlMarkup, hasMarkdownSyntax } from '@/lib/markdown/content-kind'
 import { protectMathForMarkdown } from '@/lib/markdown/protect-math'
 
@@ -69,6 +70,17 @@ export function MathProvider({ children }: { children: ReactNode }) {
 
 // Custom code renderer that handles tikz blocks
 const markdownComponents: Components = {
+  /*
+    ReactMarkdown bọc mọi khối ``` trong <pre>, và `prose` tô <pre> nền xám đen có đệm.
+    Hình TikZ không phải mã nên phải bỏ lớp bọc đó, nếu không mỗi hình nằm giữa một ô đen.
+  */
+  pre({ children }) {
+    const block = Children.toArray(children)[0]
+    if (isValidElement<{ className?: string }>(block) && /\blanguage-tikz\b/.test(block.props.className ?? '')) {
+      return <>{children}</>
+    }
+    return <pre>{children}</pre>
+  },
   code({ className, children, ...props }) {
     const match = /language-(\w+)/.exec(className || '')
     const language = match ? match[1] : ''
@@ -131,12 +143,13 @@ export default function MathContent({ content, className = '', format = 'auto' }
   return (
     <MathJax className={className} dynamic>
       {isMarkdown ? (
-        <div className="prose prose-sm dark:prose-invert max-w-none prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0.5 prose-headings:my-2 prose-pre:my-2 prose-blockquote:my-2">
+        /* `pl-8`: lề mặc định của prose-sm chỉ vừa số một chữ số, khung cuộn cắt mất đầu số 10, 11, 12. */
+        <div className="prose prose-sm dark:prose-invert max-w-none prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-ol:pl-8 prose-li:my-0.5 prose-headings:my-2 prose-pre:my-2 prose-blockquote:my-2">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={markdownComponents}
           >
-            {protectMathForMarkdown(normalizedContent)}
+            {protectMathForMarkdown(breakChoiceLines(normalizedContent))}
           </ReactMarkdown>
         </div>
       ) : hasHtml ? (
