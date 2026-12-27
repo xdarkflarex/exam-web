@@ -35,6 +35,7 @@ khi cả bốn đã live.
 | `20261227` khoá đáp án của khách, quyền theo lớp | đã nạp 2026-12-24 | postflight mọi `chan_*` = 0, dấu vân tay lượt làm không đổi; luồng khách → tài khoản thử trên Primary trong giao dịch tự huỷ 9/9; mục 8novovicies; `to_regprocedure('public.claim_guest_result(text, text)')` khác NULL |
 | `20261228` tự luyện theo bài | đã nạp 2026-12-24 | postflight mọi `chan_*` = 0; anon key và bốn nhóm quyền 20/20; mục 8novovicies; `to_regclass('public.lesson_practice_results')` khác NULL |
 | `20261229` học sinh tự xoá tài khoản | **chưa nạp** (viết 2026-12-24) | mục 8tricies; sau khi nạp: `to_regprocedure('public.delete_student_account_data(uuid)')` khác NULL, postflight mọi dòng = 0 |
+| `20261230` duyệt câu trùng | đã nạp 2026-12-27 | postflight mọi `chan_*` = 0; nội dung 6.812 câu và câu tự luyện của 119 bài khớp dấu vân tay trước và sau; khoá công khai bị từ chối 42501 ở hai bảng và bốn hàm mới; mục 8untricies; `to_regclass('public.question_duplicate_pairs')` khác NULL |
 | `20261210` đề Công khai / Riêng | đã nạp 2026-12-10 | postflight đạt; phép thử bằng anon key 9/9 (2026-12-11); `to_regprocedure('public.student_can_open_exam(boolean)')` khác NULL. Nạp xong mọi đề là Riêng: mở Công khai ở `/admin/exams` |
 
 ### Cách kiểm, và cái bẫy của từng cách
@@ -100,7 +101,7 @@ Không dùng `npm install` chỉ để chạy project nếu không chủ ý cậ
 | `ESSAY_AI_CONFIDENCE_MIN`, `ESSAY_AI_MONTHLY_COST_CAP` | Ngưỡng auto-chốt và trần chi phí | Không; thiếu thì fail-closed |
 | `ESSAY_AI_MAX_ATTEMPTS_PER_EXAM_PER_DAY` | Mỗi người, mỗi đề tối đa bao nhiêu lượt được AI chấm tự luận trong một ngày giờ VN (`src/lib/essay-ai/daily-exam-limit.ts`) | Không; trống = 1 (thầy chốt 2026-12-14), `0` = bỏ giới hạn |
 | `ESSAY_AI_OVERRIDE_MIN_COMPARED`, `ESSAY_AI_OVERRIDE_MAX_CHANGED_RATE`, `ESSAY_AI_OVERRIDE_MAX_SERIOUS_RATE` | Ngưỡng của kill-switch tự động theo mức chấm đè | Không; thiếu hoặc sai định dạng thì dùng mặc định thận trọng (20 / 0.3 / 0.05) |
-| `CRON_SECRET` | Bearer token cho `POST /api/essay-ai/grade-queue` | Có, nếu muốn chạy worker; thiếu thì route trả 503 |
+| `CRON_SECRET` | Bearer token cho `POST /api/essay-ai/grade-queue`, `POST /api/essay-ai/uploads-ttl` và lịch quét câu trùng `POST /api/admin/questions/duplicates/scan` | Có, nếu muốn chạy worker hay lịch quét; thiếu thì gọi bằng token trả 503 |
 | `GUEST_AI_MAX_PER_GUEST`, `GUEST_AI_MAX_PER_IP_PER_DAY`, `GUEST_AI_MAX_PER_DAY` | Hạn mức AI cho khách tự vào đề Công khai, đếm theo bài làm (`src/lib/guest/quota.ts`) | Không; mặc định 2 / 5 / 100. `0` là không cấp lượt AI nào cho khách; giá trị sai dùng mặc định |
 
 Không đặt Gemini/DeepSeek/OpenAI key vào biến `NEXT_PUBLIC_*`. Tiền tố đó nhúng giá trị vào bundle trình duyệt, tức là công khai key. Key nào từng chạy với tiền tố đó thì coi như đã lộ — **revoke và cấp lại**, đổi tên biến là không đủ.
@@ -202,10 +203,9 @@ phải thêm `--ghi`):
 Baseline **đo lại 2026-09-07**:
 
 - Typecheck: **pass**, 0 lỗi.
-- Test: **888/888 pass**, đo lại 2026-12-27 (`node --experimental-strip-types --test "src/**/*.test.ts"`, ~7 giây).
-- Lint: **fail — 68 error, 124 warning trên 59 file.** Con số cũ trong tài liệu
-  (113 error / 192 warning / 85 file, đo 2026-07-19) đã lạc hậu; nợ lint đang
-  giảm chứ không tăng.
+- Test: **901/901 pass**, đo lại 2026-12-27 (`node --experimental-strip-types --test "src/**/*.test.ts"`, ~7 giây).
+- Lint: **fail — 56 error, 112 warning trên 67 file**, đo lại 2026-12-27 (2026-09-07 là
+  68 error, 124 warning). Nợ lint đang giảm chứ không tăng.
 - Production build pass; Next.js 16 cảnh báo nên chuyển convention `middleware`
   sang `proxy` trong một thay đổi auth được kiểm thử riêng.
 - Vẫn **không có CI**. Mọi phép kiểm là do người chạy tay, nên nhớ ghi lại số đo
@@ -1899,6 +1899,51 @@ database thật.
 
 Rollback: [`20261229_student_account_deletion_rollback.sql`](../supabase/rollback/20261229_student_account_deletion_rollback.sql).
 Gỡ hàm thì không ai xoá được tài khoản; tài khoản đã xoá không khôi phục được.
+
+## 8untricies. Nạp `20261230_question_duplicates.sql` — duyệt câu trùng
+
+**ĐÃ NẠP 2026-12-27** lúc 14 giờ 25 (`supabase_migrations` ghi `20261227072511`), không ai đang
+làm bài. Preflight và postflight mọi `chan_*` = 0, đủ 6.812 câu. Thiết kế và số đo ở
+[`DUPLICATE_SCAN_PLAN.md`](DUPLICATE_SCAN_PLAN.md) mục 5.
+
+Nạp qua connector Supabase vì mạng không có IPv6: file được chuyển từng phần vào schema tạm
+`nap_20261230`, so md5 với file trong repo rồi chạy nguyên văn trong một giao dịch. Vì vậy dòng
+trong `supabase_migrations` chỉ chứa lệnh gọi; nội dung thật là file trong repo.
+
+**Diễn tập trên Primary** cùng ngày, trong một khối tự huỷ: nạp mất 0,3 giây; quét, gộp, hoàn tác
+và "Không phải trùng" chạy đúng bằng vai `service_role`; file rollback đưa ba hàm và view về đúng
+bản cũ.
+
+**Trigger có trên Primary mà repo không có:** `update_questions_updated_at` đổi
+`questions.updated_at` ở mọi lần ghi, nên gộp và hoàn tác cũng đổi giờ này. Đã đọc mã hai app:
+web chỉ hiện nó, `question-bank` (`smart-sync.ts`, `supabase-pull.ts`) không so nó khi đẩy hay kéo.
+
+### Đổi ngay lúc chạy — đọc trước
+
+- Thêm hai cột vào `questions` và hai bảng mới, tất cả đều trống. Không sửa câu hỏi, đề hay điểm nào.
+- Thay ba hàm và một view để chúng bỏ qua câu đã gộp. Chưa gộp câu nào thì số đếm không đổi.
+- Tự luyện không còn đưa ra bản trùng của câu nằm trong đề Riêng hay bài tập. Phần này dựa
+  vào kết quả quét nên **chỉ có tác dụng sau lượt quét đầu tiên**.
+- **Migration TRƯỚC, code SAU.** Code cũ chạy bình thường trên database mới. Code mới trên
+  database cũ thì hỏng mọi trang chọn câu, vì chúng lọc theo cột chưa có.
+
+### Thứ tự
+
+1. [`Preflight`](../supabase/preflight/20261230_question_duplicates_preflight.sql): mọi `chan_*` **= 0**, ghi lại `ghi_lai_so_cau`.
+2. [`Migration`](../supabase/migrations/20261230_question_duplicates.sql). Báo `TIEN_KIEM` là hàm trên database không phải bản repo: dừng, không sửa số trong file cho qua.
+3. [`Postflight`](../supabase/preflight/20261230_question_duplicates_postflight.sql): mọi `chan_*` **= 0**, `ghi_lai_so_cau` bằng bước 1. Chạy **trước khi gộp câu nào**, vì nó kiểm là chưa có câu đã gộp.
+4. Đưa code lên, mở `/admin/questions/duplicates`, bấm "Quét ngay". Thời gian quét nằm ở cột
+   `duration_ms` của `question_duplicate_runs`; route có tối đa 300 giây.
+5. Thử trên site: gộp một cặp, mở thẻ "Đã xử lý", bấm "Hoàn tác".
+
+**Rollback:** revert code trước, rồi chạy [`rollback`](../supabase/rollback/20261230_question_duplicates_rollback.sql).
+Mọi câu đã gộp hiện lại như cũ và mất các quyết định "không phải trùng". Không câu hỏi hay
+bài làm nào bị xoá.
+
+**Đã kiểm trong máy 2026-12-27:** migration trên PGlite 59/59; trang và route chạy với Supabase
+giả nạp bản sao kho 5.321 câu: quét 4–5 giây, gộp loạt 178 câu rồi hoàn tác, sửa câu, "Không phải
+trùng", 21/21 ca qua HTTP. **Trên PostgREST thật** mới kiểm bằng khoá công khai: hai khoá ngoại mà
+thẻ "Đã xử lý" dùng để nối câu đều nhận đúng tên.
 
 ## 9. Database troubleshooting
 

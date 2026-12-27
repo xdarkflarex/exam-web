@@ -370,7 +370,7 @@ export async function getQuestionKnowledgeLinks(questionId: string) {
   return data
 }
 
-/** Lấy các câu hỏi đã map cho một theory (kèm option lọc theo block) */
+/** Lấy các câu hỏi đã map cho một theory (kèm option lọc theo block), trừ câu đã gộp. */
 export async function getKnowledgeLinksForTheory(
   theoryId: string,
   knowledgeBlockId?: string | null
@@ -378,7 +378,8 @@ export async function getKnowledgeLinksForTheory(
   const supabase = createClient()
   let query = supabase
     .from('question_knowledge_links')
-    .select('*')
+    .select('*, questions!inner(id)')
+    .is('questions.merged_into', null)
     .eq('theory_id', theoryId)
 
   if (knowledgeBlockId === null) {
@@ -494,6 +495,7 @@ export async function getUnplacedQuestions(limit = 20) {
   const { data, error, count } = await supabase
     .from('questions')
     .select('id, content, question_knowledge_links!left(id)', { count: 'exact' })
+    .is('merged_into', null)
     .eq('question_knowledge_links.link_type', 'primary')
     .is('question_knowledge_links', null)
     .order('id')

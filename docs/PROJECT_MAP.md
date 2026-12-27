@@ -88,7 +88,7 @@ docs/                  tài liệu chuẩn
 | Đăng nhập | `src/app/(auth)/login/` (`page.tsx` dựng theo request, `LoginClient.tsx`), `src/components/LoginView.tsx`, khung ở `src/components/auth/`, lời báo ở `src/lib/auth/login-messages.ts` (có test) |
 | Bước hai của admin | `/admin/verify-otp`, `src/app/api/admin/{send,verify}-otp/route.ts`, luật ở `src/lib/auth/admin-2fa.ts` (có test), email ở `otp-email.ts`, kiểm ở `src/middleware.ts` |
 | Question bank | `src/app/admin/questions/**`, `src/components/admin/QuestionEditor.tsx` |
-| Quét câu trùng | `docs/DUPLICATE_SCAN_PLAN.md`, `src/lib/questions/duplicates/scan.ts` (có test), dữ liệu kiểm ở `fixtures/question-duplicates/`; lệnh `questions:duplicates` và `questions:duplicates:check` |
+| Quét câu trùng | Thiết kế `docs/DUPLICATE_SCAN_PLAN.md`. Luật so câu: `src/lib/questions/duplicates/scan.ts` (thuần, có test), dữ liệu kiểm ở `fixtures/question-duplicates/`, lệnh `questions:duplicates` và `questions:duplicates:check`. Màn duyệt: `src/app/admin/questions/duplicates/`, `src/components/admin/duplicates/`, `src/lib/questions/duplicate-review.ts` (thuần, có test); đọc ghi database ở `duplicate-scan-server.ts` và RPC `20261230` |
 | Database evolution | `supabase/migrations/**`, sau đó đối chiếu `database/SUPABASE_SCHEMA.sql` |
 
 ## Route catalog
@@ -188,6 +188,7 @@ Route group `(auth)` và `(student)` không xuất hiện trong URL.
 /admin/posts/calendar
 /admin/posts/[id]/edit
 /admin/questions
+/admin/questions/duplicates      duyệt câu trùng (20261230)
 /admin/questions/essay/new
 /admin/questions/sources
 /admin/reports
@@ -213,6 +214,9 @@ Admin API:
 /api/admin/verify-otp             POST
 /api/admin/create-account         POST, hai payload: { enrollmentId } duyệt đơn có sẵn,
                                   hoặc { manual: {...} } admin tự nhập (tạo luôn dòng đơn 'enrolled')
+/api/admin/questions/duplicates        GET danh sách chờ duyệt, ?view=done danh sách đã xử lý;
+                                       POST { action: 'merge' | 'dismiss' | 'restore', ... }
+/api/admin/questions/duplicates/scan   POST, phiên admin hoặc Bearer CRON_SECRET
 ```
 
 ## Quyền route thực tế trong middleware

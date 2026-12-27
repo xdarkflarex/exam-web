@@ -148,6 +148,7 @@ export default function TheoryKnowledgeLinksPage() {
         supabase
           .from('questions')
           .select(QUESTION_COLUMNS)
+          .is('merged_into', null)
           .order('created_at', { ascending: false })
           .limit(500),
       ])

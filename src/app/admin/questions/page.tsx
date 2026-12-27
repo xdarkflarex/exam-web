@@ -243,8 +243,9 @@ export default function AdminQuestionsPage() {
 
         // Lọc theo đúng một câu. Đứng trước mọi bộ lọc khác vì nó là bộ lọc
         // hẹp nhất — và vì người tới từ trang rà soát muốn thấy đúng câu đó,
-        // không phải "câu đó nếu nó lọt qua các bộ lọc đang bật".
-        if (focusQuestionId) query = query.eq('id', focusQuestionId)
+        // không phải "câu đó nếu nó lọt qua các bộ lọc đang bật". Vì vậy câu đã
+        // gộp chỉ ẩn khỏi danh sách, mở theo mã vẫn ra.
+        query = focusQuestionId ? query.eq('id', focusQuestionId) : query.is('merged_into', null)
 
         if (debouncedSearch) {
           // `%` và `_` là ký tự đại diện của LIKE. Người dùng gõ chúng để tìm

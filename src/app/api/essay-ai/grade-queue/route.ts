@@ -1,5 +1,5 @@
-import { timingSafeEqual } from 'crypto'
 import { NextResponse, type NextRequest } from 'next/server'
+import { checkCronSecret } from '@/lib/auth/cron-secret'
 import { ProviderError } from '@/lib/essay-ai/contracts'
 import { runGradingBatch, type BatchReport } from '@/lib/essay-ai/worker'
 
@@ -47,41 +47,17 @@ function json(body: ApiResponse, status = 200) {
   })
 }
 
-/**
- * So sánh secret không rò rỉ thông tin qua thời gian chạy.
- *
- * `===` trên chuỗi thoát ngay ở ký tự khác đầu tiên, nên thời gian phản hồi
- * tiết lộ dần từng ký tự. `timingSafeEqual` yêu cầu hai buffer cùng độ dài nên
- * phải kiểm độ dài trước — bản thân độ dài vẫn rò rỉ, nhưng đó là mức chấp
- * nhận được với một secret đủ dài do người vận hành sinh ra.
- */
-function secretMatches(provided: string, expected: string): boolean {
-  const a = Buffer.from(provided, 'utf8')
-  const b = Buffer.from(expected, 'utf8')
-  if (a.length !== b.length) return false
-  return timingSafeEqual(a, b)
-}
-
-function readBearer(header: string | null): string | null {
-  if (!header) return null
-  const match = /^Bearer\s+(.+)$/i.exec(header.trim())
-  return match ? match[1].trim() : null
-}
-
 export async function POST(request: NextRequest) {
   // Trình duyệt của học sinh không có lý do gì gọi endpoint này.
   if (request.headers.get('sec-fetch-site') === 'cross-site') {
     return json({ error: 'Yêu cầu không hợp lệ.', code: 'CROSS_SITE_REQUEST' }, 403)
   }
 
-  const expected = process.env.CRON_SECRET?.trim()
-  if (!expected) {
-    // Fail-closed: thiếu cấu hình thì khoá endpoint, không mở.
+  const secret = checkCronSecret(request.headers.get('authorization'), process.env.CRON_SECRET)
+  if (secret === 'not_configured') {
     return json({ error: 'Hệ thống chưa sẵn sàng.', code: 'SERVER_CONFIG_ERROR' }, 503)
   }
-
-  const provided = readBearer(request.headers.get('authorization'))
-  if (!provided || !secretMatches(provided, expected)) {
+  if (secret !== 'ok') {
     return json({ error: 'Không có quyền.', code: 'UNAUTHORIZED' }, 401)
   }
 
