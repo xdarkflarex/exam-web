@@ -255,7 +255,8 @@ cùng đợt nhập ngày 27/12.
 - **Xong:** thư viện so câu, lệnh `questions:duplicates`, migration `20261230` (nạp
   2026-12-27, `RUNBOOK.md` mục 8untricies), route quét, màn duyệt
   `/admin/questions/duplicates`, lọc câu đã gộp.
-- **Chưa làm:** dọn 776 cặp hiện có, chặn lúc nhập ở question-bank, lịch chạy đêm.
+- **Chưa làm:** dọn 776 cặp hiện có, chặn lúc nhập ở question-bank, lịch chạy đêm, xoá schema
+  tạm `nap_20261230` trên Primary (lệnh ở `RUNBOOK.md` mục 8untricies).
 
 Ba điều khác với bản chốt cũ của mục này:
 
