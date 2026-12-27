@@ -35,7 +35,7 @@ khi cả bốn đã live.
 | `20261227` khoá đáp án của khách, quyền theo lớp | đã nạp 2026-12-24 | postflight mọi `chan_*` = 0, dấu vân tay lượt làm không đổi; luồng khách → tài khoản thử trên Primary trong giao dịch tự huỷ 9/9; mục 8novovicies; `to_regprocedure('public.claim_guest_result(text, text)')` khác NULL |
 | `20261228` tự luyện theo bài | đã nạp 2026-12-24 | postflight mọi `chan_*` = 0; anon key và bốn nhóm quyền 20/20; mục 8novovicies; `to_regclass('public.lesson_practice_results')` khác NULL |
 | `20261229` học sinh tự xoá tài khoản | **chưa nạp** (viết 2026-12-24) | mục 8tricies; sau khi nạp: `to_regprocedure('public.delete_student_account_data(uuid)')` khác NULL, postflight mọi dòng = 0 |
-| `20261230` duyệt câu trùng | **chưa nạp** (viết 2026-12-27) | mục 8untricies; sau khi nạp: `to_regclass('public.question_duplicate_pairs')` khác NULL, postflight mọi `chan_*` = 0. Code lọc theo cột mới nên **chỉ đẩy sau khi nạp** |
+| `20261230` duyệt câu trùng | đã nạp 2026-12-27 | postflight mọi `chan_*` = 0; nội dung 6.812 câu và câu tự luyện của 119 bài khớp dấu vân tay trước và sau; khoá công khai bị từ chối 42501 ở hai bảng và bốn hàm mới; mục 8untricies; `to_regclass('public.question_duplicate_pairs')` khác NULL |
 | `20261210` đề Công khai / Riêng | đã nạp 2026-12-10 | postflight đạt; phép thử bằng anon key 9/9 (2026-12-11); `to_regprocedure('public.student_can_open_exam(boolean)')` khác NULL. Nạp xong mọi đề là Riêng: mở Công khai ở `/admin/exams` |
 
 ### Cách kiểm, và cái bẫy của từng cách
@@ -1902,7 +1902,21 @@ Gỡ hàm thì không ai xoá được tài khoản; tài khoản đã xoá khô
 
 ## 8untricies. Nạp `20261230_question_duplicates.sql` — duyệt câu trùng
 
-**CHƯA NẠP.** Thiết kế và số đo ở [`DUPLICATE_SCAN_PLAN.md`](DUPLICATE_SCAN_PLAN.md) mục 5.
+**ĐÃ NẠP 2026-12-27** lúc 14 giờ 25 (`supabase_migrations` ghi `20261227072511`), không ai đang
+làm bài. Preflight và postflight mọi `chan_*` = 0, đủ 6.812 câu. Thiết kế và số đo ở
+[`DUPLICATE_SCAN_PLAN.md`](DUPLICATE_SCAN_PLAN.md) mục 5.
+
+Nạp qua connector Supabase vì mạng không có IPv6: file được chuyển từng phần vào schema tạm
+`nap_20261230`, so md5 với file trong repo rồi chạy nguyên văn trong một giao dịch. Vì vậy dòng
+trong `supabase_migrations` chỉ chứa lệnh gọi; nội dung thật là file trong repo.
+
+**Diễn tập trên Primary** cùng ngày, trong một khối tự huỷ: nạp mất 0,3 giây; quét, gộp, hoàn tác
+và "Không phải trùng" chạy đúng bằng vai `service_role`; file rollback đưa ba hàm và view về đúng
+bản cũ.
+
+**Trigger có trên Primary mà repo không có:** `update_questions_updated_at` đổi
+`questions.updated_at` ở mọi lần ghi, nên gộp và hoàn tác cũng đổi giờ này. Đã đọc mã hai app:
+web chỉ hiện nó, `question-bank` (`smart-sync.ts`, `supabase-pull.ts`) không so nó khi đẩy hay kéo.
 
 ### Đổi ngay lúc chạy — đọc trước
 
@@ -1926,11 +1940,10 @@ Gỡ hàm thì không ai xoá được tài khoản; tài khoản đã xoá khô
 Mọi câu đã gộp hiện lại như cũ và mất các quyết định "không phải trùng". Không câu hỏi hay
 bài làm nào bị xoá.
 
-**Đã kiểm 2026-12-27, tất cả trong máy:** migration trên Postgres trong bộ nhớ (PGlite) với hàm
-lấy từ repo, 59/59, gồm nạp, hoàn tác, nạp lại và quyền theo vai trò; trang và route chạy với
-Supabase giả nạp bản sao kho 5.321 câu: quét 4–5 giây, gộp loạt 178 câu rồi hoàn tác, sửa câu,
-"Không phải trùng", 21/21 ca qua HTTP. **Chưa** chạy trên PostgREST thật; để ý thẻ "Đã xử lý",
-nó nối `question_duplicate_pairs` với `questions` bằng tên hai khoá ngoại.
+**Đã kiểm trong máy 2026-12-27:** migration trên PGlite 59/59; trang và route chạy với Supabase
+giả nạp bản sao kho 5.321 câu: quét 4–5 giây, gộp loạt 178 câu rồi hoàn tác, sửa câu, "Không phải
+trùng", 21/21 ca qua HTTP. **Trên PostgREST thật** mới kiểm bằng khoá công khai: hai khoá ngoại mà
+thẻ "Đã xử lý" dùng để nối câu đều nhận đúng tên.
 
 ## 9. Database troubleshooting
 

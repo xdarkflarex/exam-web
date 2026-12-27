@@ -1,8 +1,8 @@
 # Quét câu hỏi trùng: kết quả nghiên cứu và thiết kế
 
-Trạng thái ngày 2026-12-27: **bước 1 ở mục 6 đã lên main; bước 2 đã viết và thử trong máy, chưa nạp migration `20261230` lên Primary** nên code của nó cũng chưa lên main. Chưa đường nhập nào được chặn, chưa bật lịch chạy đêm.
+Trạng thái ngày 2026-12-27: **bước 1 và 2 ở mục 6 đã xong**, migration `20261230` đã nạp lên Primary. Chưa đường nhập nào được chặn, chưa bật lịch chạy đêm.
 
-Mọi số đo dưới đây chạy trên **bản sao kho question-bank trên máy** lúc 05:22 ngày 2026-12-25 (5.321 câu; tới 27/12 kho trên máy chưa đổi). Chưa đọc Primary, nên số trên web có thể lệch một ít.
+Mọi số đo dưới đây chạy trên **bản sao kho question-bank trên máy** lúc 05:22 ngày 2026-12-25 (5.321 câu), trừ chỗ ghi khác. Ngày 27/12 kho nhập thêm 1.342 câu: số mới ở cuối mục 2.2. Primary lúc nạp migration có 6.812 câu.
 
 Mã nguồn ở `src/lib/questions/duplicates/`, vào từ `scan.ts`. Dữ liệu kiểm và 688 cặp đã đọc tay ở [`fixtures/question-duplicates/`](../fixtures/question-duplicates/README.md).
 
@@ -50,6 +50,8 @@ Nguyên nhân gốc: `question-bank/src/services/question-id-generator.ts` sinh 
 Mỗi cặp còn được dò **chỗ lệch**: con số, công thức, từ ngữ, phương án, đáp án hoặc hình. Trong 405 cặp "Trùng" và "Viết khác", 206 cặp chỉ khác cách gõ và từ đệm nên gộp hàng loạt được; 199 cặp có chỗ lệch để tô sẵn cho thầy nhìn.
 
 Có 275/276 nhóm mà mọi cặp trong nhóm đều trùng trực tiếp với nhau, nên gộp theo nhóm là an toàn.
+
+**Sau đợt nhập ngày 27/12** (bản sao 6.663 câu, quét lại cùng luật): 776 cặp, khoảng 534 câu thừa thay vì 333. Đợt đó nhập 1.342 câu thì 201 câu (15 %) đã thừa, và 299 cặp có mặt câu của nó. Gộp hàng loạt được 341 cặp, ẩn 292 câu; 17 cặp lệch đáp án; 57 cặp phải nhìn hình.
 
 **Cùng dạng, khác số không phải trùng.** Có 698 câu có "anh em" cùng lời văn nhưng khác số hoặc khác hình. Chúng phải được giữ; chỉ nên cảnh báo khi hai câu như vậy nằm chung một đề.
 
@@ -217,14 +219,14 @@ Migration `20261230_question_duplicates.sql`, cách nạp ở `RUNBOOK.md` mục
 - **Không lọc** ở nơi hiển thị đề cũ, bài cũ và thống kê. `admin/questions/sources` cũng không lọc: trang đó đổi tên nguồn cho cả câu đã gộp nên phải đếm đủ.
 - **question-bank chưa biết cột này**, nên ExamComposer vẫn hiện câu đã gộp. Làm cùng bước 4.
 
-**Tự luyện có thể lộ đáp án của đề Riêng, `20261230` sửa chỗ này.** Bản đang chạy chỉ loại đúng mã câu nằm trong đề Riêng hay bài tập, nên một bản trùng vẫn ra và được chấm; đã tái hiện trên database thử. Bản mới loại luôn các bản đã gộp và các bản máy nghi là trùng, nên **phải quét một lượt thì mới có tác dụng**. Chưa đo trên Primary có bao nhiêu câu như vậy. Đổi lại, bốc câu chậm hơn một chút: bài có 300 câu mất 30 ms thay vì 6 ms (đo trên bản sao kho).
+**Tự luyện từng có thể lộ đáp án của đề Riêng, `20261230` sửa chỗ này.** Bản trước chỉ loại đúng mã câu nằm trong đề Riêng hay bài tập, nên một bản trùng vẫn ra và được chấm; đã tái hiện trên database thử. Bản mới loại luôn các bản đã gộp và các bản máy nghi là trùng, nên **phải quét một lượt thì mới có tác dụng**. Đổi lại, bốc câu chậm hơn một chút: trên Primary, trung bình mỗi bài từ 5,5 ms lên 9,7 ms.
 
 ## 6. Thứ tự làm
 
 1. ~~Thư viện và kiểm thử, thay ruột `npm run questions:duplicates`~~: xong 2026-12-27.
-2. **Migration, route quét và màn duyệt**: viết xong và thử trong máy 2026-12-27. Còn lại: thầy đồng ý thì nạp `20261230`, rồi mới đẩy code.
-3. **Dọn 477 cặp hiện có** trên màn duyệt.
-4. **Chặn lúc nhập** trong question-bank. Nên xong trước đợt nhập đề lớn kế tiếp.
+2. ~~Migration, route quét và màn duyệt~~: nạp `20261230` rồi đẩy code 2026-12-27.
+3. **Dọn 776 cặp hiện có** trên màn duyệt.
+4. **Chặn lúc nhập** trong question-bank. Nên xong trước đợt nhập đề lớn kế tiếp: đợt 27/12 có 15 % là câu đã có.
 5. **Bật lịch chạy đêm**, sau khi đã đo thời gian quét trên Vercel. Làm kèm con số cặp chờ duyệt trên thanh bên, nếu không thầy không biết đêm qua có cặp mới.
 
 ## 7. Câu cần xem lại đáp án
