@@ -1,15 +1,23 @@
 # Quét câu hỏi trùng: kết quả nghiên cứu và thiết kế
 
-Trạng thái ngày 2026-12-27: **nghiên cứu xong, chưa xây gì trong app.** Chưa có migration, route hay màn hình nào.
+Trạng thái ngày 2026-12-27: **xong bước 1 ở mục 6** (thư viện, kiểm thử, công cụ dòng lệnh). Chưa có migration, route hay màn duyệt nào, và chưa đường nhập nào được chặn.
 
 Mọi số đo dưới đây chạy trên **bản sao kho question-bank trên máy** lúc 05:22 ngày 2026-12-25 (5.321 câu; tới 27/12 kho trên máy chưa đổi). Chưa đọc Primary, nên số trên web có thể lệch một ít.
 
-Bản chạy thử và 688 cặp đã đọc tay nằm ở [`duplicate-scan-prototype/`](duplicate-scan-prototype/README.md).
+Mã nguồn ở `src/lib/questions/duplicates/`, vào từ `scan.ts`. Dữ liệu kiểm và 688 cặp đã đọc tay ở [`fixtures/question-duplicates/`](../fixtures/question-duplicates/README.md).
+
+```powershell
+npm.cmd run questions:duplicates -- --email <email giáo viên>
+npm.cmd run questions:duplicates -- --db "<bản sao app.db>"
+npm.cmd run questions:duplicates:check -- "<bản sao app.db>"
+```
+
+Lệnh đầu đọc kho trên web qua RLS, lệnh thứ hai đọc kho trên máy, cả hai không ghi gì. Lệnh thứ ba là phép kiểm phải chạy sau mỗi lần sửa luật, mất khoảng nửa phút. Đường đọc qua web mới thử với máy chủ giả, chưa chạy trên Primary.
 
 ## 1. Kết luận
 
 1. **Kho có khoảng 333 câu thừa, tức 6,3 %**, gom thành 276 nhóm. Phần lớn chỗ "phình" là câu mới thật: riêng 22–25/12 thêm 2.011 câu, trong đó 174 câu thừa.
-2. **Công cụ đang có chỉ bắt được khoảng 1/5 số cặp trùng.** `src/lib/questions/duplicates.ts` chỉ so phần đề, bỏ qua phương án, đáp án và hình.
+2. **Công cụ cũ chỉ bắt được khoảng 1/5 số cặp trùng**, vì chỉ so phần đề, bỏ qua phương án, đáp án và hình. Bước 1 đã thay nó.
 3. **So chữ đơn thuần không dùng được cho đề Toán.** Hai câu giống nhau 98 % vẫn có thể hỏi hai thứ khác nhau ("tứ phân vị thứ nhất" và "thứ ba"), còn hai câu là một bài lại có khi chỉ giống 12 % chữ.
 4. **Cách đề xuất** so theo đáp án đúng, bộ phương án, công thức, số và hình; chữ chỉ là phụ. Quét cả kho mất 3–10 giây trên máy của thầy, không gọi AI nên không tốn tiền model.
 5. **Hệ thống gồm ba lớp**: chặn lúc nhập, quét định kỳ mỗi đêm, và màn duyệt để gộp hàng loạt. Gộp là ẩn khỏi chỗ chọn câu và hoàn tác được, **không bao giờ xoá**.
@@ -32,14 +40,14 @@ Nguyên nhân gốc: `question-bank/src/services/question-id-generator.ts` sinh 
 
 | Loại | Số cặp | Nghĩa | Cách xử lý |
 | --- | ---: | --- | --- |
-| Trùng | 189 | Cùng đề, cùng phương án, cùng đáp án | Gộp hàng loạt |
-| Viết khác | 216 | Cùng một bài nhưng viết khác | Đọc lướt rồi gộp |
+| Trùng | 184 | Cùng đề, cùng phương án, cùng đáp án | Gộp hàng loạt |
+| Viết khác | 221 | Cùng một bài nhưng viết khác | Gộp hàng loạt nếu không có chỗ lệch |
 | Lệch đáp án | 9 | Cùng đề nhưng đáp án ghi khác nhau | Xem trước tiên |
 | Phải nhìn hình | 32 | Chữ giống nhau, máy không đọc được hình | Xem từng cặp |
 | Trùng một phần | 23 | Câu Đúng/Sai chung ít nhất nửa số ý | Chỉ để biết |
 | Khác dạng | 8 | Một bài ở hai dạng, như trắc nghiệm và trả lời ngắn | Chỉ để biết |
 
-Mỗi cặp còn được dò **chỗ lệch**: con số, công thức, từ mang nghĩa (lớn nhất/nhỏ nhất) hoặc phương án. Trong 405 cặp "Trùng" và "Viết khác", 238 cặp không lệch gì ngoài lời văn; 167 cặp còn lại có chỗ lệch để tô sẵn cho thầy nhìn.
+Mỗi cặp còn được dò **chỗ lệch**: con số, công thức, từ ngữ, phương án, đáp án hoặc hình. Trong 405 cặp "Trùng" và "Viết khác", 206 cặp chỉ khác cách gõ và từ đệm nên gộp hàng loạt được; 199 cặp có chỗ lệch để tô sẵn cho thầy nhìn.
 
 Có 275/276 nhóm mà mọi cặp trong nhóm đều trùng trực tiếp với nhau, nên gộp theo nhóm là an toàn.
 
@@ -67,7 +75,7 @@ Các công cụ và ý tưởng đang có, chấm trên cùng tập:
 
 | Công cụ | Số cặp báo | Bắt được |
 | --- | ---: | ---: |
-| `src/lib/questions/duplicates.ts` | 239 | 19,3 % |
+| Công cụ cũ của exam-web (đã bỏ) | 239 | 19,3 % |
 | Vân tay nội dung và đáp án (ý cũ ở A11), bộ chuẩn hoá hiện tại | 43 | 9,8 % |
 | Vân tay như trên, bộ chuẩn hoá mới | 180 | 40,8 % |
 | Script dò trùng lúc nhập đề (cụm 8 ký tự, ngưỡng 0,72) | 311 | 24,7 % |
@@ -80,14 +88,19 @@ Lấy ngẫu nhiên 1.200 câu thật cho mỗi phép thử, tự động sửa 
 | --- | --- |
 | Đổi nguồn đề ở đầu câu | 1.200/1.200 ra "Trùng" |
 | Đảo thứ tự phương án | 1.200/1.200 ra "Trùng" |
-| Đổi cách viết LaTeX và chính tả | 1.198 ra "Trùng", 1 "Trùng một phần", 1 sót |
-| Gõ sai ba chữ cái | bắt được 1.136 (94,7 %) |
-| Cả bốn kiểu trên cùng lúc | bắt được 1.144 (95,3 %) |
+| Đổi cách viết LaTeX và chính tả | 1.200/1.200 ra "Trùng" |
+| Gõ sai ba chữ cái | bắt được 1.132 (94,3 %) |
+| Cả bốn kiểu trên cùng lúc | bắt được 1.134 (94,5 %) |
 | Chỉ đánh sai đáp án | 1.200/1.200 ra "Lệch đáp án" |
-| Đổi một số, một dấu hoặc một từ trái nghĩa, giữ đáp án | 0/3.600 ra "Trùng"; 2.156 ra "Viết khác", tất cả đều có cờ chỗ lệch |
-| Đổi số hoặc từ trái nghĩa, đổi cả đáp án (câu khác thật) | 0/2.400 ra "Trùng" hoặc "Viết khác" |
+| Đổi một số, đổi chỗ hai số, đổi một dấu hoặc một từ, giữ đáp án | 0/4.800 ra "Trùng"; 3.323 ra "Viết khác", tất cả đều có chỗ lệch |
+| Đổi số hoặc từ, đổi cả đáp án (câu khác thật) | 0/2.400 ra "Trùng" hoặc "Viết khác" |
 
-Dòng áp chót là trường hợp **một bản bị OCR đọc sai**. Kho hiện chưa có cặp nào như vậy: 22 cặp lệch số đều do một bên ghi thêm điều kiện hoặc số liệu. Nhưng màn duyệt phải tô chỗ lệch, nếu không gộp hàng loạt có thể giữ nhầm bản sai.
+Dòng áp chót là trường hợp **một bản bị OCR đọc sai**. Kho hiện chưa có cặp nào như vậy, nhưng sau này gộp hàng loạt có thể giữ nhầm bản sai, nên phép kiểm chặt nhất đặt ở đây. Hai lỗ hổng tìm thấy và vá khi xây bước 1:
+
+- **Đổi chỗ hai con số** ("5 nam và 7 nữ" thành "7 nam và 5 nữ") giữ nguyên tập số: 301/1.500 câu lọt vào nhóm gộp hàng loạt. Nay so cả thứ tự, còn 0.
+- **Liệt kê từ mang nghĩa không bao giờ đủ:** chẵn/lẻ, tăng/giảm, nam/nữ đều lọt. Nay làm ngược lại, chỉ liệt kê từ đệm được phép khác; từ nào khác cũng là chỗ lệch.
+
+Vì các chốt này, số cặp gộp hàng loạt được giảm từ 238 (bản nghiên cứu) xuống 206: 20 cặp vì khác một từ, 13 cặp vì hình chỉ có ở một bên hoặc máy không đọc được, và thêm 1 cặp.
 
 ### 2.5. Tin được đến đâu
 
@@ -109,19 +122,19 @@ Dòng áp chót là trường hợp **một bản bị OCR đọc sai**. Kho hi�
 
 1. **Chuẩn hoá mà không đổi nghĩa toán.** Bỏ nguồn đề ở đầu câu (56 % số câu có), gộp các cách viết `\vec` và `\overrightarrow`, `\dfrac` và `\frac`, `{,}` và `.`, "toạ" và "tọa". Giữ hoa thường, ngoặc vuông và dấu giá trị tuyệt đối trong công thức.
 2. **Lấy cặp ứng viên từ năm đường:** lời đề; lời đề và phương án; bộ phương án giống nhau; cùng đáp án và cùng bộ số; cùng một đáp án đặc thù. Từ khoảng 14 triệu cặp còn 5.865 cặp.
-3. **Xếp loại** theo đáp án, độ chồng của phương án, công thức, số có dấu, hình và các từ mang nghĩa (lớn nhất/nhỏ nhất, đồng biến/nghịch biến, thứ nhất/thứ ba). Bảng biến thiên viết bằng `tkz-tab` được đọc như dữ liệu.
-4. **Dò chỗ lệch** giữa hai câu đã được báo, để tô trên màn duyệt.
-5. **Tự kiểm bộ chuẩn hoá:** trong một câu, hai phương án khác nhau không bao giờ được ra cùng một khoá. Phép thử này từng lộ 72 cặp bị gộp nhầm, như `[-3;3]` với `(-3;3)`; nay còn 0. Phải giữ nó làm kiểm thử thường trực.
+3. **Xếp loại** theo đáp án, độ chồng của phương án, công thức, số có dấu, hình và các từ trái nghĩa hay gặp (lớn nhất/nhỏ nhất, đồng biến/nghịch biến, thứ nhất/thứ ba). Bảng biến thiên viết bằng `tkz-tab` được đọc như dữ liệu.
+4. **Dò chỗ lệch** giữa hai câu đã được báo. Cặp không có chỗ lệch nào mới được gộp hàng loạt; mọi nơi cho gộp nhiều cặp phải hỏi `canMergeInBulk`.
+5. **Tự kiểm bộ chuẩn hoá:** trong một câu, hai phương án khác nhau không bao giờ được ra cùng một khoá. Phép thử này từng lộ 72 cặp bị gộp nhầm, như `[-3;3]` với `(-3;3)`; nay còn 0.
 
-Ngưỡng chính xác nằm trong `rules.mjs` của bản chạy thử.
+Ngưỡng chính xác nằm trong `rules.ts`. Đổi một ngưỡng thì chạy lại `questions:duplicates:check` và tăng `DUPLICATE_RULES_VERSION`.
 
 ## 5. Thiết kế hệ thống
 
 ### 5.1. Một thư viện dùng chung
 
-Hiện có ba bộ dò trùng với ba cách chuẩn hoá: exam-web, script nhập đề và `do_cau_trung.py`. Thay bằng **một thư viện TypeScript trong `src/lib/questions/`**, chép sang question-bank bằng cơ chế của `scripts/classify-rules-sync.mjs`. Các cặp đã gán nhãn và phép thử biến thể trở thành kiểm thử hồi quy.
+Trước đây có ba bộ dò trùng với ba cách chuẩn hoá: exam-web, script nhập đề và `do_cau_trung.py`. exam-web đã chuyển sang thư viện mới. Khi làm bước 4 thì chép nó sang question-bank bằng cơ chế của `scripts/classify-rules-sync.mjs`, kèm `tikz-extract.ts` và `figure-rules.ts` mà nó dùng.
 
-Không sửa `normalize.ts` tại chỗ: `audit-rules.ts` và phần phân loại đang dùng nó.
+`normalize.ts` vẫn giữ riêng vì `audit-rules.ts` và phần phân loại đang dựa vào cách chuẩn hoá của nó. `skeletonOf`, `shingles` và `jaccard` trong đó không còn ai dùng; bỏ khi đồng bộ ở bước 4, vì sửa file này là phải chép lại sang question-bank cùng lúc.
 
 ### 5.2. Lớp 1: chặn lúc nhập
 
@@ -167,8 +180,8 @@ Cần kiểm khi làm: tài liệu không nêu đích danh `Asia/Ho_Chi_Minh`, v
 Trang `/admin/questions/duplicates`, xếp theo thứ tự việc cần làm:
 
 1. **Lệch đáp án** lên đầu, vì có thể là đáp án sai đang phát cho học sinh.
-2. **Trùng và Viết khác, không có chỗ lệch** (238 cặp hiện nay): chọn tất cả, "đang chọn N/M", nút gộp ghi rõ số câu bị ảnh hưởng.
-3. **Trùng và Viết khác, có chỗ lệch** (167 cặp): hai câu cạnh nhau, tô đúng chỗ lệch, mặc định không tích.
+2. **Trùng và Viết khác, không có chỗ lệch** (206 cặp hiện nay): chọn tất cả, "đang chọn N/M", nút gộp ghi rõ số câu bị ảnh hưởng.
+3. **Trùng và Viết khác, có chỗ lệch** (199 cặp): hai câu cạnh nhau, tô đúng chỗ lệch, mặc định không tích.
 4. **Phải nhìn hình:** hiện hai hình cạnh nhau.
 
 Câu được gợi ý giữ lại là câu có lời giải, có hình, và đang được dùng nhiều hơn. "Không phải trùng" được nhớ theo cặp và theo nội dung, nên chỉ hỏi lại khi một trong hai câu đã sửa.
@@ -202,7 +215,7 @@ Hai bảng mới theo mẫu `20260830_question_audit.sql`: bật RLS, không pol
 
 ## 6. Thứ tự làm
 
-1. **Thư viện và kiểm thử**, thay ruột `npm run questions:duplicates`. Chưa đụng cơ sở dữ liệu.
+1. ~~Thư viện và kiểm thử, thay ruột `npm run questions:duplicates`~~: xong 2026-12-27.
 2. **Migration, route quét và màn duyệt.** Phải hỏi thầy trước khi nạp migration.
 3. **Dọn 477 cặp hiện có** trên màn duyệt.
 4. **Chặn lúc nhập** trong question-bank. Nên xong trước đợt nhập đề lớn kế tiếp.

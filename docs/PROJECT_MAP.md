@@ -88,6 +88,7 @@ docs/                  tài liệu chuẩn
 | Đăng nhập | `src/app/(auth)/login/` (`page.tsx` dựng theo request, `LoginClient.tsx`), `src/components/LoginView.tsx`, khung ở `src/components/auth/`, lời báo ở `src/lib/auth/login-messages.ts` (có test) |
 | Bước hai của admin | `/admin/verify-otp`, `src/app/api/admin/{send,verify}-otp/route.ts`, luật ở `src/lib/auth/admin-2fa.ts` (có test), email ở `otp-email.ts`, kiểm ở `src/middleware.ts` |
 | Question bank | `src/app/admin/questions/**`, `src/components/admin/QuestionEditor.tsx` |
+| Quét câu trùng | `docs/DUPLICATE_SCAN_PLAN.md`, `src/lib/questions/duplicates/scan.ts` (có test), dữ liệu kiểm ở `fixtures/question-duplicates/`; lệnh `questions:duplicates` và `questions:duplicates:check` |
 | Database evolution | `supabase/migrations/**`, sau đó đối chiếu `database/SUPABASE_SCHEMA.sql` |
 
 ## Route catalog
