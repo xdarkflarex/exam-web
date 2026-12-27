@@ -2023,6 +2023,43 @@ Nếu `tsc` báo lỗi trong `.next/dev/types/**`, dừng dev server, xóa đún
 - **Có** deploy `public/tikz/` (529 SVG, 11 MB). Thiếu là mọi hình lý thuyết rơi xuống khung dự phòng.
 - Smoke landing, login, một route student, một route admin và các API bảo mật sau deploy.
 
+## 11bis. Vùng chạy hàm: Sydney (`syd1`)
+
+Từ ngày 2026-12-27, `vercel.json` khai `"regions": ["syd1"]`, nên trang dựng ở máy
+chủ và mọi route `/api/*` chạy ở Sydney, cùng nơi với Supabase (`ap-southeast-2`).
+Trước đó chúng chạy ở `iad1` (Washington) và mỗi lệnh gọi Supabase mất 0,5–0,7 giây.
+
+Thời gian tới byte đầu, đo bằng curl từ Việt Nam ngày 2026-12-27, mỗi trang
+10 lần. Số chính là trung vị, trong ngoặc là lần nhanh nhất và chậm nhất:
+
+| Trang | `iad1` | `syd1` |
+|---|---|---|
+| `/` | 2,73 giây (1,93–5,32) | 0,69 giây (0,51–1,36) |
+| `/de-thi` | 1,55 giây (1,01–2,66) | 0,54 giây (0,45–1,05) |
+| `/login` | 0,46 giây (0,42–0,61) | 0,38 giây (0,32–1,00) |
+
+- `regions` trong `vercel.json` thắng cài đặt Function Region ở trang Vercel. Muốn
+  đổi vùng thì sửa file này.
+- Gói Hobby chỉ được một vùng. Khai hai vùng là bản deploy hỏng ngay trước khi build.
+- Thêm lịch chạy hay cấu hình khác thì thêm khoá vào file, đừng thay cả file: mất
+  `regions` là hàm về lại `iad1` mà không có cảnh báo nào.
+- `src/middleware.ts` không theo `regions`. Nó chạy ở vùng gần người truy cập (từ
+  Việt Nam thường là `sin1`, Singapore, có lúc là `hkg1`, Hồng Kông).
+- Dịch vụ ngoài, rà cùng ngày: Gemini và OpenAI có Úc trong danh sách nước được dùng;
+  phần tài liệu đã đọc của DeepSeek, Resend và Turnstile không nêu giới hạn theo
+  nơi đặt máy chủ.
+  Chưa chạy thử một lượt chấm AI thật từ Sydney.
+
+Xem hàm đang chạy ở đâu và byte đầu mất bao lâu:
+
+```powershell
+curl.exe -s -o NUL -D - -w "ttfb=%{time_starttransfer}" https://www.minhmath.id.vn/ | Select-String "x-vercel-id|ttfb"
+```
+
+`x-vercel-id` có dạng `sin1::syd1::…`; phần giữa là vùng chạy hàm.
+
+Quay lại vùng cũ: đổi `syd1` thành `iad1` trong `vercel.json` rồi đẩy `main`.
+
 ## 12. Hình TikZ của bài lý thuyết
 
 ### Dựng SVG
