@@ -248,7 +248,7 @@ export default function CreateExamPage() {
     const load = async () => {
       // Ngân hàng câu hỏi chỉ xếp theo cây cũ; nhánh SGK là của `/learn`.
       const [sourceRes, topicRes, categoryRes, sectionRes, subsectionRes] = await Promise.all([
-        supabase.from('questions').select('source_exam').not('source_exam', 'is', null).order('source_exam'),
+        supabase.from('questions').select('source_exam').is('merged_into', null).not('source_exam', 'is', null).order('source_exam'),
         supabase.from('topics').select('id, name').not('id', 'like', SGK_ID_PATTERN).order('order_index'),
         supabase.from('categories').select('id, name, topic_id').not('id', 'like', SGK_ID_PATTERN).order('order_index'),
         supabase.from('sections').select('id, name, category_id, topic_id').not('id', 'like', SGK_ID_PATTERN).order('order_index'),
@@ -295,6 +295,7 @@ export default function CreateExamPage() {
 
     let query = supabase.from('questions')
       .select(columns, { count: 'exact' })
+      .is('merged_into', null)
       .order('created_at', { ascending: true })
       .range(0, POOL_LIMIT - 1)
 
@@ -408,13 +409,13 @@ export default function CreateExamPage() {
       Đọc lại đúng những câu đã chọn ngay trước khi ghi.
 
       Bảng điểm ở trên tính trên bản chụp lúc lọc; giữa lúc đó và lúc bấm tạo đề,
-      câu có thể bị xoá hoặc bị đổi loại ở tab khác. Ghi theo bản chụp cũ thì đề
+      câu có thể bị xoá, bị gộp hoặc bị đổi loại ở tab khác. Ghi theo bản chụp cũ thì đề
       mang trọng số của một loại câu không còn tồn tại — sai lệch chỉ lộ ra lúc
       học sinh nộp bài.
     */
     const pickedIds = pickedQuestions.map(question => question.id)
     const { data: questions, error: questionError } = await supabase.from('questions')
-      .select('id, question_type').in('id', pickedIds)
+      .select('id, question_type').is('merged_into', null).in('id', pickedIds)
     if (questionError || !questions?.length) {
       setError(questionError?.message || 'Không đọc lại được các câu đã chọn. Tải lại trang rồi thử lại.')
       setSaving(false)
@@ -426,7 +427,7 @@ export default function CreateExamPage() {
     )
     if (changed.length > 0) {
       setError(
-        `Ngân hàng đã đổi kể từ lúc chọn câu (${changed.length} câu bị xoá hoặc đổi loại: `
+        `Ngân hàng đã đổi kể từ lúc chọn câu (${changed.length} câu bị xoá, bị gộp hoặc đổi loại: `
         + `${changed.slice(0, 5).map(question => question.id).join(', ')}`
         + `${changed.length > 5 ? '…' : ''}). Tải lại trang rồi chọn lại.`
       )

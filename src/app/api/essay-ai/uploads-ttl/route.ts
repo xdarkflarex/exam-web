@@ -1,5 +1,5 @@
-import { timingSafeEqual } from 'crypto'
 import { NextResponse, type NextRequest } from 'next/server'
+import { checkCronSecret } from '@/lib/auth/cron-secret'
 import { UPLOAD_BUCKET, createAdminClient } from '@/lib/essay-ai/uploads'
 
 /**
@@ -74,20 +74,6 @@ function json(body: ApiResponse, status = 200) {
   })
 }
 
-/** Giống `grade-queue`: `===` trên chuỗi rò rỉ dần từng ký tự qua thời gian chạy. */
-function secretMatches(provided: string, expected: string): boolean {
-  const a = Buffer.from(provided, 'utf8')
-  const b = Buffer.from(expected, 'utf8')
-  if (a.length !== b.length) return false
-  return timingSafeEqual(a, b)
-}
-
-function readBearer(header: string | null): string | null {
-  if (!header) return null
-  const match = /^Bearer\s+(.+)$/i.exec(header.trim())
-  return match ? match[1].trim() : null
-}
-
 /**
  * Giá trị sai hoặc thiếu KHÔNG làm TTL ngắn lại. Quy tắc giống
  * `readOverrideThresholds`: một typo trong env không được biến thành "xoá sớm hơn
@@ -107,13 +93,11 @@ export async function POST(request: NextRequest) {
     return json({ error: 'Yêu cầu không hợp lệ.', code: 'CROSS_SITE_REQUEST' }, 403)
   }
 
-  const expected = process.env.CRON_SECRET?.trim()
-  if (!expected) {
+  const secret = checkCronSecret(request.headers.get('authorization'), process.env.CRON_SECRET)
+  if (secret === 'not_configured') {
     return json({ error: 'Hệ thống chưa sẵn sàng.', code: 'SERVER_CONFIG_ERROR' }, 503)
   }
-
-  const provided = readBearer(request.headers.get('authorization'))
-  if (!provided || !secretMatches(provided, expected)) {
+  if (secret !== 'ok') {
     return json({ error: 'Không có quyền.', code: 'UNAUTHORIZED' }, 401)
   }
 

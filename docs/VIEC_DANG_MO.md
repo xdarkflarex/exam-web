@@ -248,9 +248,13 @@ KHỐI. Muốn có thật thì phải gộp năng lực theo `knowledge_block_id
 ## A11. ĐANG XÂY — quét câu hỏi trùng thường xuyên
 
 Kết quả đo và thiết kế: [`DUPLICATE_SCAN_PLAN.md`](DUPLICATE_SCAN_PLAN.md)
-(2026-12-27). Kho trên máy có khoảng 333 câu thừa trên 5.321 câu. Xong bước 1: thư
-viện `src/lib/questions/duplicates/`, kiểm thử và lệnh `questions:duplicates`. Còn
-migration, quét đêm, màn duyệt và phần chặn lúc nhập.
+(2026-12-27). Kho trên máy có khoảng 333 câu thừa trên 5.321 câu.
+
+- **Xong:** thư viện so câu và lệnh `questions:duplicates`.
+- **Viết xong, chờ thầy đồng ý nạp `20261230`:** route quét, màn duyệt
+  `/admin/questions/duplicates`, lọc câu đã gộp. Nạp trước, đẩy code sau (`RUNBOOK.md`
+  mục 8untricies).
+- **Chưa làm:** dọn 477 cặp hiện có, chặn lúc nhập ở question-bank, lịch chạy đêm.
 
 Ba điều khác với bản chốt cũ của mục này:
 

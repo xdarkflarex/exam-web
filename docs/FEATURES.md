@@ -108,7 +108,7 @@ Bốn nhóm quyền (thầy chốt 2026-12-24, `20261227` + `20261228`; nhóm sa
 | Miền | Chức năng/route chính |
 |---|---|
 | Tổng quan | `/admin`, recent exams/feedback/stats |
-| Ngân hàng câu hỏi | `/admin/questions`, `/admin/questions/sources`, `/admin/questions/essay/new`, editor, media, taxonomy/tag/filter, rubric tự luận |
+| Ngân hàng câu hỏi | `/admin/questions`, `/admin/questions/sources`, `/admin/questions/essay/new`, `/admin/questions/duplicates` (quét câu trùng, gộp hàng loạt, hoàn tác; gộp là ẩn khỏi chỗ chọn câu, đề cũ giữ nguyên; cần `20261230`), editor, media, taxonomy/tag/filter, rubric tự luận |
 | Đề thi | `/admin/exams`, create, detail, questions, publish (kèm bảng "Link làm bài cho khách": tạo, sao chép, thu hồi), results (bài của khách có nhãn "Khách") |
 | Homework | `/admin/homework`, create, detail, assign, results, knowledge targets |
 | Kiến thức | `/admin/theories`, new/edit/import/export/edges; `/admin/knowledge-links`: cây SGK với số câu mỗi bài, câu cần xem lại, câu chưa có bài, chuyển câu sang bài khác, gắn lại toàn bộ |

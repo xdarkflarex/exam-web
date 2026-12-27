@@ -140,6 +140,7 @@ export default function CreateHomeworkPage() {
 
     let request = supabase.from('questions')
       .select(columns, { count: 'exact' })
+      .is('merged_into', null)
       .in('question_type', typeFilter ? [typeFilter] : [...HOMEWORK_QUESTION_TYPES])
       .order('created_at', { ascending: false })
       .range(0, POOL_LIMIT - 1)

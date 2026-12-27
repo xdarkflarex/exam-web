@@ -39,12 +39,13 @@ Role model trong code là `student | teacher | admin`, nhưng snapshot/policy/AP
 
 | Object | Vai trò |
 |---|---|
-| `questions` | Nội dung, loại câu, lời giải, source, taxonomy |
+| `questions` | Nội dung, loại câu, lời giải, source, taxonomy. `merged_into` khác NULL (`20261230`) là câu đã gộp vào câu khác: ẩn khỏi chỗ chọn câu, vẫn nằm trong đề cũ |
 | `answers` | Các đáp án và `is_correct` |
 | `topics`, `categories`, `sections`, `subsections` | Cây phân loại |
 | `question_taxonomy` | Liên kết question với taxonomy |
 | `tags`, `question_tags` | Gắn nhãn |
 | `question_feedbacks` | Phản hồi/lỗi câu hỏi |
+| `question_duplicate_runs`, `question_duplicate_pairs` | Lượt quét câu trùng và các cặp nghi trùng, kèm quyết định "không phải trùng" (`20261230`). Không vai trò client nào đọc; ghi qua RPC của `service_role` |
 | `question_grading_configs` | Đáp án tham chiếu/rubric riêng cho chấm `essay`; chỉ xuất hiện sau migration pilot |
 
 Hardening 20260722 đã thêm `questions.created_by`. Backfill chỉ gán owner khi mọi exam/homework đang liên kết câu đó suy ra đúng **một** owner; câu không suy ra được hoặc có nhiều owner giữ `NULL` để admin xử lý. Teacher chỉ tạo/quản lý câu của mình và chỉ gắn câu được phép vào parent draft; admin hệ thống có quyền ngân hàng câu hỏi toàn cục.

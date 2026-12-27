@@ -1,6 +1,6 @@
 # Quét câu hỏi trùng: kết quả nghiên cứu và thiết kế
 
-Trạng thái ngày 2026-12-27: **xong bước 1 ở mục 6** (thư viện, kiểm thử, công cụ dòng lệnh). Chưa có migration, route hay màn duyệt nào, và chưa đường nhập nào được chặn.
+Trạng thái ngày 2026-12-27: **bước 1 ở mục 6 đã lên main; bước 2 đã viết và thử trong máy, chưa nạp migration `20261230` lên Primary** nên code của nó cũng chưa lên main. Chưa đường nhập nào được chặn, chưa bật lịch chạy đêm.
 
 Mọi số đo dưới đây chạy trên **bản sao kho question-bank trên máy** lúc 05:22 ngày 2026-12-25 (5.321 câu; tới 27/12 kho trên máy chưa đổi). Chưa đọc Primary, nên số trên web có thể lệch một ít.
 
@@ -147,12 +147,13 @@ Năm chỗ khác gọi thẳng `createQuestion` (`BatchQuestionImport`, `BulkQue
 
 ### 5.3. Lớp 2: quét mỗi đêm
 
-- Route `POST` tự xác thực bằng `CRON_SECRET`, theo mẫu `src/app/api/essay-ai/grade-queue/route.ts`.
-- **Quét lại cả kho mỗi lần.** Việc này chỉ mất vài giây, và tránh bỏ sót khi `answers` đổi mà `questions.updated_at` không đổi. Đọc phải phân trang vì PostgREST cắt ở 1.000 dòng.
-- Chỉ ghi cặp mới, hoặc cặp có nội dung đã đổi so với lần quyết định trước.
-- Có nút "Quét ngay" trên màn duyệt.
+`POST /api/admin/questions/duplicates/scan` có hai cách gọi: nút "Quét ngay" (phiên admin) và lịch chạy (`Authorization: Bearer <CRON_SECRET>`).
 
-Lịch chạy khai trong `vercel.json` (repo chưa có file này):
+- **Quét lại cả kho mỗi lần.** Việc này chỉ mất vài giây, và tránh bỏ sót khi `answers` đổi mà `questions.updated_at` không đổi. Đọc phân trang rồi đối chiếu với tổng số câu; đọc thiếu thì dừng, không ghi kết quả thiếu.
+- Cặp chưa duyệt mà không còn được báo thì rời danh sách. Cặp đã bấm "Không phải trùng" chỉ hỏi lại khi một trong hai câu đã sửa.
+- Chỉ lượt quét xong mới được ghi. Lượt lỗi thì trang vẫn hiện giờ của lượt cũ.
+
+Lịch chạy **chưa bật** (bước 5), sẽ khai trong `vercel.json` (repo chưa có file này):
 
 ```json
 {
@@ -171,20 +172,24 @@ Theo tài liệu Vercel đọc ngày 2026-12-26 ([cấu hình](https://vercel.co
 
 - Gói Hobby cho chạy tối đa 15 phút một lần, lệch giờ tới 15 phút; mỗi đêm một lần là dư.
 - Vercel gửi `Authorization: Bearer <CRON_SECRET>` khi biến này được đặt.
-- Lượt lỗi **không** được chạy lại, và một lượt có thể bị gửi hai lần. Route phải chạy lại được mà không sinh dòng thừa.
+- Lượt lỗi **không** được chạy lại, và một lượt có thể bị gửi hai lần. Hai lượt trùng nhau xếp hàng ở database nên không sinh dòng thừa.
 
-Cần kiểm khi làm: tài liệu không nêu đích danh `Asia/Ho_Chi_Minh`, và thời gian quét trên Vercel chưa đo.
+Cần kiểm khi bật: tài liệu không nêu đích danh `Asia/Ho_Chi_Minh`, và thời gian quét trên Vercel chưa đo (cột `duration_ms` của `question_duplicate_runs` ghi lại mỗi lượt).
 
 ### 5.4. Lớp 3: màn duyệt
 
-Trang `/admin/questions/duplicates`, xếp theo thứ tự việc cần làm:
+Trang `/admin/questions/duplicates`. Các thẻ xếp theo thứ tự việc cần làm, số đếm là của kho hiện nay:
 
-1. **Lệch đáp án** lên đầu, vì có thể là đáp án sai đang phát cho học sinh.
-2. **Trùng và Viết khác, không có chỗ lệch** (206 cặp hiện nay): chọn tất cả, "đang chọn N/M", nút gộp ghi rõ số câu bị ảnh hưởng.
-3. **Trùng và Viết khác, có chỗ lệch** (199 cặp): hai câu cạnh nhau, tô đúng chỗ lệch, mặc định không tích.
-4. **Phải nhìn hình:** hiện hai hình cạnh nhau.
+1. **Lệch đáp án** (9 cặp): có thể là đáp án sai đang phát cho học sinh. Sửa câu được ngay trên trang.
+2. **Gộp loạt được** (158 nhóm, 206 cặp): không có chỗ lệch nào. Chọn tất cả rồi gộp, nút ghi rõ số câu sẽ ẩn.
+3. **Có chỗ lệch** (199 cặp): hai câu cạnh nhau, khung vàng ghi đúng chỗ lệch. Gộp từng cặp.
+4. **Phải nhìn hình** (32 cặp): hai hình cạnh nhau. Gộp từng cặp.
+5. **Trùng một phần** (31 cặp, gồm cả loại "Khác dạng"): nút chính là "Giữ cả hai".
+6. **Đã xử lý**: hoàn tác một lượt gộp, hoặc xét lại cặp đã bấm "Không phải trùng".
 
-Câu được gợi ý giữ lại là câu có lời giải, có hình, và đang được dùng nhiều hơn. "Không phải trùng" được nhớ theo cặp và theo nội dung, nên chỉ hỏi lại khi một trong hai câu đã sửa.
+Câu được gợi ý giữ lại là câu có lời giải, có hình, và đang được dùng nhiều hơn. Cặp mới thấy nằm đầu mỗi thẻ. Nhãn **"Phân loại khác nhau"** nhắc rằng gộp cũng là chọn một phân loại: 62 trong 206 cặp gộp loạt được đang nằm ở hai bài hoặc hai dạng khác nhau.
+
+Máy chủ kiểm lại trước khi gộp: cặp phải còn trong danh sách, nội dung hai câu chưa đổi từ lúc quét, và gộp nhiều cặp một lúc thì mọi cặp phải không có chỗ lệch.
 
 ### 5.5. Gộp là đánh dấu, không xoá
 
@@ -199,27 +204,28 @@ Không xoá cứng vì:
 
 | Bảng hoặc cột | Nội dung |
 | --- | --- |
-| `question_duplicate_runs` | Mỗi lượt quét: nguồn (định kỳ/tay), phiên bản luật, số câu, số cặp, số cặp mới, trạng thái, lỗi |
-| `question_duplicate_pairs` | Khoá là cặp id đã sắp thứ tự; loại, lý do, chỗ lệch, mã băm nội dung hai câu, phiên bản luật, trạng thái (chờ duyệt, đã gộp, không phải trùng), người và lúc quyết định |
-| `questions.merged_into`, `merged_at` | Câu giữ lại; chỉ một tầng, câu đích không được là câu đã gộp |
+| `question_duplicate_runs` | Mỗi lượt quét đã xong: nguồn (định kỳ/tay), phiên bản luật, số câu, số cặp chờ duyệt, số cặp mới, thời gian quét |
+| `question_duplicate_pairs` | Khoá là cặp id đã sắp thứ tự; loại, lý do, chỗ lệch, mã băm nội dung hai câu, lúc thấy lần đầu, lúc bấm "Không phải trùng" |
+| `questions.merged_into`, `merged_at` | Câu giữ lại, chỉ một tầng. `merged_at` giống nhau cho cả lượt gộp nên hoàn tác được trọn lượt |
 
-Hai bảng mới theo mẫu `20260830_question_audit.sql`: bật RLS, không policy, `REVOKE ALL` trước rồi chỉ `GRANT` cho `service_role`, kèm file rollback. Gộp và hoàn tác đi qua RPC, gọi từ route có `requireAdmin`.
+Migration `20261230_question_duplicates.sql`, cách nạp ở `RUNBOOK.md` mục 8untricies. Hai bảng bật RLS và không có policy. Quét, gộp và "Không phải trùng" đi qua RPC chỉ `service_role` gọi được, từ route có `requireAdmin`; hoàn tác là đặt hai cột về `NULL`.
 
-### 5.7. Những chỗ phải lọc câu đã gộp
+### 5.7. Những chỗ lọc câu đã gộp
 
-- **Chọn câu:** `admin/exams/create`, `admin/homework/create`, `admin/questions`, `admin/questions/sources`, `admin/knowledge-links/[theoryId]`, `src/lib/theories/actions.ts`.
-- **RPC:** `lesson_practice_pool_internal` (20261228) và phần đếm câu của `20261224_sgk_knowledge_tree.sql`.
-- **Không lọc** ở nơi hiển thị đề cũ, bài cũ và thống kê.
+- **Chọn câu:** `admin/exams/create`, `admin/homework/create`, `admin/questions` (mở theo mã thì vẫn ra), `admin/knowledge-links`, lệnh `questions:duplicates`.
+- **SQL:** kho câu tự luyện, số câu mỗi bài của cây SGK, số câu mỗi khối lý thuyết, phạm vi rà soát bằng AI.
+- **Không lọc** ở nơi hiển thị đề cũ, bài cũ và thống kê. `admin/questions/sources` cũng không lọc: trang đó đổi tên nguồn cho cả câu đã gộp nên phải đếm đủ.
+- **question-bank chưa biết cột này**, nên ExamComposer vẫn hiện câu đã gộp. Làm cùng bước 4.
 
-**Rủi ro thấy khi đọc mã `lesson_practice_pool_internal` (chưa chạy thử):** hàm loại câu đang nằm trong đề Riêng theo đúng id. Nếu kho còn một bản trùng nằm ngoài đề Riêng, phần tự luyện vẫn có thể đưa bản đó ra và chấm, tức lộ đáp án. Chưa đo có bao nhiêu câu như vậy. Khi làm, điều kiện này phải xét cả nhóm trùng.
+**Tự luyện có thể lộ đáp án của đề Riêng, `20261230` sửa chỗ này.** Bản đang chạy chỉ loại đúng mã câu nằm trong đề Riêng hay bài tập, nên một bản trùng vẫn ra và được chấm; đã tái hiện trên database thử. Bản mới loại luôn các bản đã gộp và các bản máy nghi là trùng, nên **phải quét một lượt thì mới có tác dụng**. Chưa đo trên Primary có bao nhiêu câu như vậy. Đổi lại, bốc câu chậm hơn một chút: bài có 300 câu mất 30 ms thay vì 6 ms (đo trên bản sao kho).
 
 ## 6. Thứ tự làm
 
 1. ~~Thư viện và kiểm thử, thay ruột `npm run questions:duplicates`~~: xong 2026-12-27.
-2. **Migration, route quét và màn duyệt.** Phải hỏi thầy trước khi nạp migration.
+2. **Migration, route quét và màn duyệt**: viết xong và thử trong máy 2026-12-27. Còn lại: thầy đồng ý thì nạp `20261230`, rồi mới đẩy code.
 3. **Dọn 477 cặp hiện có** trên màn duyệt.
 4. **Chặn lúc nhập** trong question-bank. Nên xong trước đợt nhập đề lớn kế tiếp.
-5. **Bật lịch chạy đêm**, sau khi đã đo thời gian quét trên Vercel.
+5. **Bật lịch chạy đêm**, sau khi đã đo thời gian quét trên Vercel. Làm kèm con số cặp chờ duyệt trên thanh bên, nếu không thầy không biết đêm qua có cặp mới.
 
 ## 7. Câu cần xem lại đáp án
 

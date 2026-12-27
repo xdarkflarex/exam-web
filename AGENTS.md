@@ -234,6 +234,9 @@ Chủ dự án chốt giữ cả hai (2026-09-04, 2026-12-23).
 - **Quyền Đầy đủ (`20261227`)** = gói `full` HOẶC đang thuộc một lớp có thật, tính ở
   `student_is_full_internal`. Client hỏi `my_access_is_full()` (`getMyEffectiveTier`),
   không tự suy từ `profiles.access_tier`. Đăng ký tài khoản không bao giờ gắn lớp.
+- **Câu đã gộp vì trùng (`questions.merged_into` khác NULL, `20261230`)** chỉ ẩn khỏi chỗ
+  chọn câu, không bị xoá. Truy vấn mới để CHỌN hay ĐẾM câu trong ngân hàng phải thêm
+  `.is('merged_into', null)`; nơi hiển thị đề cũ, bài cũ, thống kê thì không lọc.
 - **Tự luyện (`20261228`)** không bốc câu đang nằm trong đề Riêng hay bài tập, không
   trả lời giải, không ghi vào bảng điểm. Khung Cây tri thức không gắn ở thi thử và phần
   kiểm tra tính điểm.
@@ -297,12 +300,12 @@ Thay đổi pilot essay:
 
 ## 9. Baseline chưa được phép che giấu
 
-- **Đo lại 2026-09-07** — mọi con số dưới đây phải cập nhật lại khi nó đổi; không
+- **Đo lại 2026-12-27** — mọi con số dưới đây phải cập nhật lại khi nó đổi; không
   có CI nên không gì tự làm việc đó.
 - Typecheck: pass, 0 lỗi.
-- Test: 410/410 pass (`npm test` → `node --experimental-strip-types --test "src/**/*.test.ts"`, khoảng 2 giây).
-- Lint toàn repo đang fail: **68 error, 124 warning trên 59 file** (con số cũ
-  113/192 là của audit 2026-07-19).
+- Test: 901/901 pass (`npm test` → `node --experimental-strip-types --test "src/**/*.test.ts"`, khoảng 7 giây).
+- Lint toàn repo đang fail: **56 error, 112 warning trên 67 file** (2026-09-07 là
+  68/124).
 - Không có CI.
 - Có các P0 bảo mật/schema trong `docs/SECURITY_AND_AUDIT.md`.
 - Schema/RPC pilot essay 20260721 và backfill legacy đã live với hậu kiểm cấu trúc bằng 0; hardening ba mode 20260722 cũng đã live (xác minh 2026-08-06). Điều còn thiếu là JWT negative test và E2E, không phải migration. Pipeline AI không mở rộng sang practice/homework; tự luận trong homework là đường chấm tay riêng (mục 4).

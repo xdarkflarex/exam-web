@@ -66,7 +66,7 @@ async function signIn(base, key, email) {
 }
 
 /**
- * Đọc hết bảng câu hỏi kèm đáp án.
+ * Đọc hết bảng câu hỏi kèm đáp án, trừ câu đã gộp.
  *
  * PostgREST cắt mỗi lượt ở 1000 dòng hoặc ít hơn mà không báo lỗi, nên đi tiếp
  * theo số dòng thật sự nhận được và đối chiếu với tổng số, không đoán theo cỡ trang.
@@ -84,7 +84,7 @@ async function readFromSupabase(email) {
   const questions = []
   let total = Infinity
   while (questions.length < total) {
-    const query = `select=${columns}&order=id&limit=1000&offset=${questions.length}`
+    const query = `select=${columns}&merged_into=is.null&order=id&limit=1000&offset=${questions.length}`
     const response = await fetch(`${base}/rest/v1/questions?${query}`, {
       headers: { apikey: key, Authorization: `Bearer ${token}`, Prefer: 'count=exact' },
     })
