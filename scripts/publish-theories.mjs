@@ -185,6 +185,12 @@ const DO_KHO = {
   'sgk-l12-c06--bai19-xac-suat-toan-phan-bayes': 4,
   'sgk-l12-c06--bai-tap-cuoi-chuong': 5,
 
+  // Chuyên đề lớp 12 soạn 2026-12-27. Tối ưu phải tự lập mô hình từ lời văn nên nặng nhất;
+  // hai chuyên đề kia có quy trình rõ, khó ở chỗ chọn đúng công thức.
+  'sgk-l12-cd--cd01-bien-ngau-nhien-roi-rac': 4,
+  'sgk-l12-cd--cd02-bai-toan-toi-uu': 5,
+  'sgk-l12-cd--cd03-van-de-tai-chinh': 4,
+
   // Phụ lục lớp 12 — tra cứu; 3 cho chủ đề có nhiều công thức dễ lẫn.
   'sgk-l12-pl--phu-luc-d-dai-so-thcs': 2,
   'sgk-l12-pl--phu-luc-e-tap-hop-dau-tam-thuc': 2,

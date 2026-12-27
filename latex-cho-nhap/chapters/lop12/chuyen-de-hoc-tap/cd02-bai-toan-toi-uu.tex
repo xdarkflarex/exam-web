@@ -1,0 +1,604 @@
+\LessonBox[lop12-cd2]{ỨNG DỤNG TOÁN HỌC ĐỂ GIẢI QUYẾT MỘT SỐ BÀI TOÁN TỐI ƯU}
+
+\begin{chuy}[lop12-cd2-chu-pham-vi]{Bài này gồm hai phần}
+\textbf{Phần I.} Quy hoạch tuyến tính: có hai ẩn, mọi điều kiện và đại lượng cần tối ưu đều là bậc nhất.
+
+\textbf{Phần II.} Dùng đạo hàm: đưa đại lượng cần tối ưu về hàm số của \textbf{một} biến rồi tìm giá trị lớn nhất, nhỏ nhất.
+
+Cần nhớ trước: miền nghiệm của hệ bất phương trình bậc nhất hai ẩn (lớp 10), đạo hàm và bảng biến thiên (Chương I).
+\end{chuy}
+
+\begin{dinhnghia}[lop12-cd2-dn-bai-toan-toi-uu]{Bài toán tối ưu}
+\textbf{Bài toán tối ưu} là bài toán tìm cách làm tốt nhất trong các cách làm được phép. Mỗi bài có ba thành phần:
+
+\begin{itemize}[leftmargin=2em]
+\item \textbf{biến}: các số ta được chọn (số sản phẩm, kích thước, vận tốc, giá bán, \ldots);
+\item \textbf{điều kiện ràng buộc}: giới hạn về vốn, thời gian, nguyên liệu, kích thước, \ldots;
+\item \textbf{hàm mục tiêu}: đại lượng cần làm lớn nhất (lợi nhuận, thể tích) hoặc nhỏ nhất (chi phí, thời gian).
+\end{itemize}
+\end{dinhnghia}
+
+\begin{dinhnghia}[lop12-cd2-dn-quy-hoach]{Bài toán quy hoạch tuyến tính hai ẩn}
+\textbf{Bài toán quy hoạch tuyến tính} hai ẩn là bài toán tìm giá trị lớn nhất hoặc nhỏ nhất của biểu thức
+\[
+F(x;y)=ax+by
+\]
+khi $(x;y)$ thoả mãn một hệ bất phương trình bậc nhất hai ẩn.
+
+Miền nghiệm của hệ gọi là \textbf{tập phương án}. Điểm $(x;y)$ thuộc tập phương án làm cho $F$ đạt giá trị cần tìm
+gọi là \textbf{phương án tối ưu}.
+\end{dinhnghia}
+
+\begin{dinhly}[lop12-cd2-dl-da-giac]{Miền nghiệm là miền đa giác}
+Nếu miền nghiệm của hệ là một \textbf{miền đa giác} thì $F(x;y)=ax+by$ đạt cả giá trị lớn nhất và giá trị nhỏ nhất, mỗi
+giá trị đều đạt được tại \textbf{một đỉnh} của đa giác.
+
+\textbf{Vì sao?} Các điểm có cùng giá trị $F=m$ nằm trên đường thẳng $ax+by=m$. Khi $m$ thay đổi, đường thẳng này tịnh
+tiến song song với chính nó. Vị trí đầu tiên và vị trí cuối cùng mà nó còn chạm miền đa giác luôn đi qua một đỉnh.
+
+\begin{center}
+\begin{tikzpicture}[x=0.85cm,y=0.85cm,>=Stealth,font=\small]
+  \fill[Accent!14] (1,1)--(5,0.5)--(6,3)--(3.5,5)--(0.8,4)--cycle;
+  \draw[Accent,very thick] (1,1)--(5,0.5)--(6,3)--(3.5,5)--(0.8,4)--cycle;
+  \draw[KPhuongPhap,thick] (-0.4,2.4)--(2.6,-0.6);
+  \foreach \m in {4,5.5,7} \draw[TextGray,dashed] (\m-5.3,5.3)--(\m+0.4,-0.4);
+  \draw[KChuY,thick] (3.4,5.6)--(7.6,1.4);
+  \fill[KPhuongPhap] (1,1) circle (2.4pt);
+  \fill[KChuY] (6,3) circle (2.4pt);
+  \node[KChuY,right] at (6.15,3.25) {$F$ lớn nhất};
+  \node[KPhuongPhap,left] at (0.75,0.8) {$F$ nhỏ nhất};
+  \draw[->,very thick,Primary] (7.1,4.3)--(7.9,5.1);
+  \node[Primary,above] at (7.5,5.1) {$m$ tăng};
+\end{tikzpicture}
+\end{center}
+\end{dinhly}
+
+\begin{dinhly}[lop12-cd2-dl-khong-bi-chan]{Miền nghiệm không bị chặn}
+Giả sử miền nghiệm khác rỗng, \textbf{không bị chặn} (kéo dài ra vô tận) và nằm trong phần mặt phẳng $x\ge0$, $y\ge0$.
+Nếu $a>0$ và $b>0$ thì $F(x;y)=ax+by$:
+
+\begin{itemize}[leftmargin=2em]
+\item đạt giá trị \textbf{nhỏ nhất} tại một đỉnh của miền nghiệm;
+\item \textbf{không} có giá trị lớn nhất.
+\end{itemize}
+
+Đây là trường hợp của các bài toán ``cần \textit{ít nhất} \ldots, chi phí nhỏ nhất''.
+\end{dinhly}
+
+\begin{dinhly}[lop12-cd2-dl-mot-cuc-tri]{Hàm số chỉ có một điểm cực trị trên khoảng}
+Cho hàm số $f(x)$ có đạo hàm trên khoảng $K$ và $f'(x)=0$ có nghiệm \textbf{duy nhất} $x_0\in K$.
+
+\begin{itemize}[leftmargin=2em]
+\item Nếu $f'(x)$ đổi dấu từ $-$ sang $+$ khi qua $x_0$ thì $f(x_0)$ là giá trị nhỏ nhất của $f$ trên $K$.
+\item Nếu $f'(x)$ đổi dấu từ $+$ sang $-$ khi qua $x_0$ thì $f(x_0)$ là giá trị lớn nhất của $f$ trên $K$.
+\end{itemize}
+
+Phần lớn bài toán thực tế rơi vào trường hợp này. Nếu biến thuộc một \textit{đoạn} $[a;b]$ thì có thể so sánh nhanh $f(a)$,
+$f(b)$ và $f(x_0)$.
+\end{dinhly}
+
+\begin{congthuc}[lop12-cd2-ct-lap-ham]{Công thức hay dùng khi lập hàm mục tiêu}
+\begin{center}
+\renewcommand{\arraystretch}{2.2}
+\begin{tabular}{|p{0.36\linewidth}|p{0.54\linewidth}|}
+\hline
+\textbf{Tình huống} & \textbf{Công thức} \\ \hline
+Hộp chữ nhật đáy vuông cạnh $x$, cao $h$ & $V=x^2h$; diện tích xung quanh $4xh$; mỗi đáy $x^2$ \\ \hline
+Hình trụ bán kính $r$, cao $h$ & $V=\pi r^2h$; $S_{\text{xq}}=2\pi rh$; $S_{\text{tp}}=2\pi rh+2\pi r^2$ \\ \hline
+Hình nón bán kính $r$, cao $h$, đường sinh $l$ & $V=\dfrac13\pi r^2h$; $S_{\text{xq}}=\pi rl$; $l=\sqrt{r^2+h^2}$ \\ \hline
+Chuyển động đều & thời gian $=$ quãng đường $:$ vận tốc \\ \hline
+Bán hàng & doanh thu $=$ giá bán $\times$ số lượng; lợi nhuận $=$ doanh thu $-$ chi phí \\ \hline
+Chi phí trung bình & $\overline C(x)=\dfrac{C(x)}x$ \\ \hline
+\end{tabular}
+\end{center}
+\end{congthuc}
+
+\begin{phuongphap}[lop12-cd2-pp-quy-hoach]{Giải bài toán quy hoạch tuyến tính}
+\begin{enumerate}[leftmargin=2.3em]
+\item \textbf{Đặt ẩn} $x$, $y$ kèm đơn vị. Lập bảng dữ kiện nếu đề có nhiều số.
+\item \textbf{Viết hệ điều kiện}. Đừng quên $x\ge0$, $y\ge0$.
+\item \textbf{Viết hàm mục tiêu} $F(x;y)=ax+by$.
+\item \textbf{Vẽ miền nghiệm}, tìm toạ độ các đỉnh bằng cách giải hệ hai phương trình đường biên.
+\item \textbf{Tính $F$ tại các đỉnh}, so sánh rồi trả lời bằng lời, có đơn vị.
+\end{enumerate}
+
+Nếu $x$, $y$ phải là số nguyên mà đỉnh tối ưu không nguyên thì phải xét thêm các điểm nguyên trong miền nghiệm gần đỉnh đó.
+\end{phuongphap}
+
+\begin{phuongphap}[lop12-cd2-pp-dao-ham]{Giải bài toán tối ưu bằng đạo hàm}
+\begin{enumerate}[leftmargin=2.3em]
+\item \textbf{Chọn biến} $x$ và tìm điều kiện của $x$ từ thực tế (độ dài dương, không vượt quá giới hạn, \ldots).
+\item \textbf{Lập hàm mục tiêu} $f(x)$. Nếu xuất hiện hai biến, dùng dữ kiện cho trước (thể tích, chu vi, \ldots) để rút biến này
+theo biến kia.
+\item \textbf{Tính $f'(x)$}, giải $f'(x)=0$, lập bảng biến thiên hoặc so sánh các giá trị.
+\item \textbf{Trả lời đúng câu hỏi}: đề hỏi giá trị của $x$, giá trị của $f$ hay một đại lượng khác?
+\end{enumerate}
+\end{phuongphap}
+
+\begin{phuongphap}[lop12-cd2-pp-chon-cach]{Chọn cách nào?}
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|p{0.52\linewidth}|p{0.38\linewidth}|}
+\hline
+\textbf{Dấu hiệu} & \textbf{Cách làm} \\ \hline
+Hai loại sản phẩm, nhiều giới hạn dạng ``không quá'', ``ít nhất'', mọi thứ đều bậc nhất & Quy hoạch tuyến tính \\ \hline
+Hai biến liên hệ bằng một \textit{đẳng thức} (thể tích cho trước, chu vi cho trước) & Rút một biến, dùng đạo hàm \\ \hline
+Có diện tích, thể tích, căn thức, phân thức & Đạo hàm \\ \hline
+Đổi giá làm đổi số lượng bán & Đạo hàm (hàm bậc hai thì có thể dùng đỉnh parabol) \\ \hline
+\end{tabular}
+\end{center}
+\end{phuongphap}
+
+\begin{vidu}[lop12-cd2-vd-trong-trot]{Dạng 1. Quy hoạch tuyến tính: lãi nhiều nhất}
+\textbf{Đề bài.} Một hộ nông dân có $10$ ha đất để trồng ngô và đậu. Mỗi hecta ngô cần $20$ công và lãi $40$ triệu đồng; mỗi
+hecta đậu cần $10$ công và lãi $30$ triệu đồng. Cả vụ hộ này chỉ lo được tối đa $160$ công. Nên trồng mỗi loại bao nhiêu hecta để
+lãi nhiều nhất?
+
+\textbf{Lời giải.} Gọi $x$, $y$ (ha) là diện tích trồng ngô và trồng đậu. Điều kiện:
+\[
+\left\{
+\begin{aligned}
+&x\ge0,\ y\ge0\\
+&x+y\le10\\
+&20x+10y\le160
+\end{aligned}
+\right.
+\Leftrightarrow
+\left\{
+\begin{aligned}
+&x\ge0,\ y\ge0\\
+&x+y\le10\\
+&2x+y\le16.
+\end{aligned}
+\right.
+\]
+Số tiền lãi (triệu đồng): $F(x;y)=40x+30y$.
+
+Miền nghiệm là miền tứ giác $OABC$ với $O(0;0)$, $A(8;0)$, $B(6;4)$, $C(0;10)$. Đỉnh $B$ là nghiệm của hệ $x+y=10$, $2x+y=16$.
+
+\begin{center}
+\begin{tikzpicture}[x=0.52cm,y=0.46cm,>=Stealth,font=\small]
+  \fill[Accent!16] (0,0)--(8,0)--(6,4)--(0,10)--cycle;
+  \draw[->,thick] (-1,0)--(12,0) node[below] {$x$};
+  \draw[->,thick] (0,-1)--(0,13) node[left] {$y$};
+  \draw[KPhuongPhap,thick] (-1,11)--(11,-1);
+  \draw[KDinhLy,thick] (1.7,12.6)--(8.5,-1);
+  \draw[Accent,very thick] (0,0)--(8,0)--(6,4)--(0,10)--cycle;
+  \foreach \p in {(0,0),(8,0),(6,4),(0,10)} \fill[Accent] \p circle (2.2pt);
+  \draw[dashed,TextGray] (6,0)--(6,4)--(0,4);
+  \node[below left] at (0,0) {$O$};
+  \node[below left] at (8.1,0) {$8$};
+  \node[above right] at (8,0) {$A$};
+  \node[right] at (6.15,4.25) {$B$};
+  \node[left] at (0,10) {$C$};
+  \node[right] at (0.05,10.3) {$10$};
+  \node[below] at (6,0) {$6$};
+  \node[left] at (0,4) {$4$};
+  \node[KPhuongPhap,right] at (9.3,1.5) {$x+y=10$};
+  \node[KDinhLy,right] at (2.2,12.2) {$2x+y=16$};
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+Đỉnh & $O$ & $A$ & $B$ & $C$ \\ \hline
+$F$ & $0$ & $320$ & $360$ & $300$ \\ \hline
+\end{tabular}
+\end{center}
+
+Vậy nên trồng $6$ ha ngô và $4$ ha đậu, lãi nhiều nhất $360$ triệu đồng.
+\end{vidu}
+
+\begin{vidu}[lop12-cd2-vd-thay-doi-he-so]{Dạng 2. Khi tiền lãi thay đổi, phương án tối ưu có đổi không?}
+\textbf{Đề bài.} Trong ví dụ trước, giả sử tiền lãi mỗi hecta thay đổi như sau. Phương án tối ưu mới là gì?
+
+\begin{enumerate}[label=\alph*)]
+\item Ngô lãi $70$ triệu đồng/ha, đậu lãi $30$ triệu đồng/ha.
+\item Ngô và đậu cùng lãi $35$ triệu đồng/ha.
+\end{enumerate}
+
+\textbf{Lời giải.} Miền nghiệm giữ nguyên, chỉ hàm mục tiêu thay đổi.
+
+\begin{enumerate}[label=\alph*)]
+\item $F=70x+30y$: tại $O$, $A$, $B$, $C$ lần lượt bằng $0$; $560$; $540$; $300$. Lãi nhiều nhất $560$ triệu đồng khi trồng
+$8$ ha ngô, không trồng đậu (bỏ trống $2$ ha vì hết công).
+\item $F=35x+35y$: tại $O$, $A$, $B$, $C$ lần lượt bằng $0$; $280$; $350$; $350$. Giá trị lớn nhất $350$ đạt được ở cả $B$ và
+$C$, nên đạt được tại \textbf{mọi điểm} của đoạn $BC$. Có vô số phương án tối ưu: trồng kín $10$ ha với diện tích ngô không quá
+$6$ ha.
+\end{enumerate}
+
+\textbf{Nhận xét.} Khi hai đỉnh kề nhau cho cùng giá trị tối ưu thì cả cạnh nối chúng đều tối ưu.
+\end{vidu}
+
+\begin{vidu}[lop12-cd2-vd-tron-thuc-an]{Dạng 3. Quy hoạch tuyến tính: chi phí ít nhất}
+\textbf{Đề bài.} Một trại chăn nuôi trộn thức ăn từ hai loại nguyên liệu. Mỗi ngày đàn vật nuôi cần ít nhất $8$ đơn vị chất A,
+$6$ đơn vị chất B và $9$ đơn vị chất C.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+Mỗi kg & Chất A & Chất B & Chất C & Giá (nghìn đồng) \\ \hline
+Loại I & $2$ & $1$ & $1$ & $50$ \\ \hline
+Loại II & $1$ & $1$ & $3$ & $40$ \\ \hline
+\end{tabular}
+\end{center}
+
+Nên dùng bao nhiêu kilôgam mỗi loại một ngày để chi phí ít nhất?
+
+\textbf{Lời giải.} Gọi $x$, $y$ (kg) là khối lượng nguyên liệu loại I và loại II dùng mỗi ngày. Điều kiện:
+\[
+\left\{
+\begin{aligned}
+&x\ge0,\ y\ge0\\
+&2x+y\ge8\\
+&x+y\ge6\\
+&x+3y\ge9.
+\end{aligned}
+\right.
+\]
+Chi phí (nghìn đồng): $F(x;y)=50x+40y$.
+
+Miền nghiệm không bị chặn, có bốn đỉnh $A(0;8)$, $B(2;4)$, $C(4{,}5;1{,}5)$, $D(9;0)$.
+
+\begin{center}
+\begin{tikzpicture}[x=0.6cm,y=0.55cm,>=Stealth,font=\small]
+  \fill[Accent!16] (0,8)--(2,4)--(4.5,1.5)--(9,0)--(11,0)--(11,10)--(0,10)--cycle;
+  \draw[->,thick] (-1,0)--(12,0) node[below] {$x$};
+  \draw[->,thick] (0,-1)--(0,11) node[left] {$y$};
+  \draw[TextGray] (0,8)--(4,0) (0,6)--(6,0) (0,3)--(9,0);
+  \draw[Accent,very thick] (0,10)--(0,8)--(2,4)--(4.5,1.5)--(9,0)--(11,0);
+  \draw[KChuY,thick,dashed] (-0.4,7)--(5.2,0);
+  \foreach \p in {(0,8),(4.5,1.5),(9,0)} \fill[Accent] \p circle (2.2pt);
+  \fill[KChuY] (2,4) circle (2.6pt);
+  \node[right] at (0.1,8.2) {$A(0;8)$};
+  \node[KChuY,right] at (2.1,4.35) {$B(2;4)$};
+  \node[right] at (4.6,1.95) {$C(4{,}5;1{,}5)$};
+  \node[above] at (9.2,0.05) {$D(9;0)$};
+  \node[below left] at (0,0) {$O$};
+  \node[Accent] at (7.6,7) {miền nghiệm};
+  \node[KChuY,below] at (4.9,-0.15) {$50x+40y=260$};
+\end{tikzpicture}
+\end{center}
+
+Vì $x\ge0$, $y\ge0$ và các hệ số $50$, $40$ đều dương nên $F$ đạt giá trị nhỏ nhất tại một đỉnh:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+Đỉnh & $A$ & $B$ & $C$ & $D$ \\ \hline
+$F$ & $320$ & $260$ & $285$ & $450$ \\ \hline
+\end{tabular}
+\end{center}
+
+Vậy mỗi ngày nên dùng $2$ kg loại I và $4$ kg loại II, chi phí ít nhất là $260$ nghìn đồng.
+\end{vidu}
+
+\begin{vidu}[lop12-cd2-vd-lon-nuoc]{Dạng 4. Hình học: lon nước tốn ít vật liệu nhất}
+\textbf{Đề bài.} Một hãng nước ngọt muốn làm lon hình trụ có thể tích $330\ \mathrm{cm^3}$. Tìm bán kính đáy và chiều cao để diện tích
+toàn phần của lon nhỏ nhất (làm tròn đến hàng phần trăm).
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\small]
+  \fill[Accent!12] (-1.1,0) arc (180:360:1.1 and 0.32)--(1.1,2.2) arc (0:180:1.1 and 0.32)--cycle;
+  \draw[Accent,very thick] (-1.1,0) arc (180:360:1.1 and 0.32)--(1.1,2.2);
+  \draw[Accent,very thick] (-1.1,0)--(-1.1,2.2);
+  \draw[Accent,very thick,fill=white] (0,2.2) ellipse (1.1 and 0.32);
+  \draw[Accent,dashed] (1.1,0) arc (0:180:1.1 and 0.32);
+  \draw[KChuY,thick] (0,2.2)--(1.1,2.2);
+  \fill[KChuY] (0,2.2) circle (1.5pt);
+  \node[KChuY,above] at (0.5,2.5) {$r$};
+  \draw[<->] (1.6,0)--(1.6,2.2);
+  \node[right] at (1.65,1.1) {$h$};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Lời giải.} Gọi $r$, $h$ (cm) là bán kính đáy và chiều cao, $r>0$. Từ $\pi r^2h=330$ suy ra $h=\dfrac{330}{\pi r^2}$. Diện
+tích toàn phần:
+\[
+\begin{aligned}
+S(r)&=2\pi r^2+2\pi rh\\
+&=2\pi r^2+\frac{660}r,\\
+S'(r)&=4\pi r-\frac{660}{r^2}.
+\end{aligned}
+\]
+$S'(r)=0\Leftrightarrow r^3=\dfrac{165}\pi\Leftrightarrow r=\sqrt[3]{\dfrac{165}\pi}\approx3{,}74$. Khi đi qua giá trị này, $S'(r)$
+đổi dấu từ $-$ sang $+$, nên $S$ nhỏ nhất tại đó.
+
+Vì $\pi r^3=165$ nên $h=\dfrac{330}{\pi r^2}=\dfrac{2\pi r^3}{\pi r^2}=2r\approx7{,}49$.
+
+Vậy $r\approx3{,}74$ cm, $h\approx7{,}49$ cm. Lon tốn ít vật liệu nhất khi \textbf{chiều cao bằng đường kính đáy}.
+\end{vidu}
+
+\begin{vidu}[lop12-cd2-vd-keo-cap]{Dạng 5. Đường đi: kéo cáp ra đảo}
+\textbf{Đề bài.} Đảo $A$ cách bờ biển (coi là đường thẳng) một khoảng $AB=3$ km. Trạm điện $C$ nằm trên bờ, cách $B$ $10$ km. Kéo
+cáp dưới biển tốn $5$ tỉ đồng mỗi kilômét, trên bờ tốn $4$ tỉ đồng mỗi kilômét. Phải chọn điểm $M$ trên đoạn $BC$ ở đâu để kéo cáp
+theo đường gấp khúc $AMC$ tốn ít tiền nhất?
+
+\begin{center}
+\begin{tikzpicture}[x=0.68cm,y=0.68cm,>=Stealth,font=\small]
+  \fill[Accent!10] (-0.8,0) rectangle (10.8,3.7);
+  \draw[very thick,TextGray] (-0.8,0)--(10.8,0);
+  \draw[dashed,TextGray] (0,3)--(0,0);
+  \draw[KChuY,very thick] (0,3)--(4,0);
+  \draw[KPhuongPhap,very thick] (4,0)--(10,0);
+  \foreach \p in {(0,3),(0,0),(4,0),(10,0)} \fill[Primary] \p circle (2.2pt);
+  \node[above] at (0,3) {$A$};
+  \node[below] at (0,0) {$B$};
+  \node[below] at (4,0) {$M$};
+  \node[below] at (10,0) {$C$};
+  \node[left] at (0,1.5) {$3$};
+  \node[KChuY,right] at (2.2,1.75) {$5$ tỉ/km};
+  \node[KPhuongPhap,above] at (7,0.05) {$4$ tỉ/km};
+  \node[below] at (2,0) {$x$};
+  \node[below] at (7,0) {$10-x$};
+  \node[Accent] at (8.7,3.1) {biển};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Lời giải.} Đặt $BM=x$ (km), $0\le x\le10$. Khi đó $AM=\sqrt{x^2+9}$, $MC=10-x$. Chi phí (tỉ đồng):
+\[
+\begin{aligned}
+C(x)&=5\sqrt{x^2+9}+4(10-x),\\
+C'(x)&=\frac{5x}{\sqrt{x^2+9}}-4.
+\end{aligned}
+\]
+Giải $C'(x)=0$ với $x\ge0$:
+\[
+\begin{aligned}
+5x=4\sqrt{x^2+9}&\Leftrightarrow25x^2=16(x^2+9)\\
+&\Leftrightarrow x^2=16\Leftrightarrow x=4.
+\end{aligned}
+\]
+So sánh: $C(0)=55$, $C(4)=49$, $C(10)=5\sqrt{109}\approx52{,}2$.
+
+Vậy $M$ cách $B$ $4$ km, chi phí ít nhất là $49$ tỉ đồng. Kéo thẳng $AC$ là đường ngắn nhất nhưng không phải rẻ nhất.
+\end{vidu}
+
+\begin{vidu}[lop12-cd2-vd-gia-ve]{Dạng 6. Kinh doanh: giảm giá để lãi nhiều hơn}
+\textbf{Đề bài.} Một công ty du lịch bán vé tham quan giá $2$ triệu đồng/khách thì mỗi chuyến có $20$ khách. Khảo sát cho thấy cứ
+giảm giá $50$ nghìn đồng thì có thêm $2$ khách. Chi phí phục vụ là $500$ nghìn đồng/khách, xe chở tối đa $45$ khách. Nên bán vé giá bao
+nhiêu để lãi nhiều nhất?
+
+\textbf{Lời giải.} Gọi $x$ là số lần giảm giá $50$ nghìn đồng, $x\ge0$. Khi đó:
+
+\begin{itemize}[leftmargin=2em]
+\item giá vé là $2000-50x$ (nghìn đồng), nên mỗi khách lãi $1500-50x$ (nghìn đồng);
+\item số khách là $20+2x$; vì $20+2x\le45$ nên $x\le12{,}5$.
+\end{itemize}
+
+Tiền lãi mỗi chuyến (nghìn đồng):
+\[
+\begin{aligned}
+L(x)&=(1500-50x)(20+2x)\\
+&=-100x^2+2000x+30\,000,\\
+L'(x)&=-200x+2000.
+\end{aligned}
+\]
+$L'(x)=0\Leftrightarrow x=10$; $L'$ đổi dấu từ $+$ sang $-$ nên $L$ lớn nhất tại $x=10$, $L(10)=40\,000$.
+
+Vậy nên bán vé giá $2000-50\cdot10=1500$ nghìn đồng, tức $1{,}5$ triệu đồng. Khi đó có $40$ khách và lãi $40$ triệu đồng, nhiều hơn mức
+$30$ triệu đồng ban đầu.
+\end{vidu}
+
+\begin{vidu}[lop12-cd2-vd-dat-hang]{Dạng 7. Quản lí kho: mỗi lần nên nhập bao nhiêu hàng?}
+\textbf{Đề bài.} Một cửa hàng bán đều đặn $3600$ sản phẩm mỗi năm. Mỗi lần nhập hàng tốn phí cố định $500$ nghìn đồng; lưu kho một sản
+phẩm trong cả năm tốn $10$ nghìn đồng. Mỗi lần nhập $x$ sản phẩm, bán hết thì nhập tiếp, nên trong kho trung bình có $\dfrac x2$ sản phẩm.
+Tìm $x$ để tổng chi phí nhập hàng và lưu kho trong năm nhỏ nhất.
+
+\begin{center}
+\begin{tikzpicture}[x=1.15cm,y=1.1cm,>=Stealth,font=\small]
+  \draw[->,thick] (-0.3,0)--(6.4,0) node[below] {thời gian};
+  \draw[->,thick] (0,-0.3)--(0,2.7) node[right] {số hàng trong kho};
+  \foreach \k in {0,1.8,3.6}{
+    \fill[Accent!14] (\k,0)--(\k,2)--(\k+1.8,0)--cycle;
+    \draw[Accent,very thick] (\k,0)--(\k,2)--(\k+1.8,0);
+  }
+  \draw[KChuY,dashed,thick] (0,1)--(5.7,1);
+  \node[left] at (0,2) {$x$};
+  \node[KChuY,left] at (0,1) {$\frac x2$};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Lời giải.} Với $x>0$, mỗi năm nhập $\dfrac{3600}x$ lần. Tổng chi phí (nghìn đồng):
+\[
+\begin{aligned}
+T(x)&=\frac{3600}x\cdot500+\frac x2\cdot10\\
+&=\frac{1\,800\,000}x+5x,\\
+T'(x)&=-\frac{1\,800\,000}{x^2}+5.
+\end{aligned}
+\]
+$T'(x)=0\Leftrightarrow x^2=360\,000\Leftrightarrow x=600$ (vì $x>0$); $T'$ đổi dấu từ $-$ sang $+$ nên $T$ nhỏ nhất tại $x=600$.
+
+Vậy mỗi lần nên nhập $600$ sản phẩm, mỗi năm nhập $6$ lần, tổng chi phí $T(600)=6000$ nghìn đồng, tức $6$ triệu đồng. Lúc đó tiền nhập hàng và
+tiền lưu kho bằng nhau, đều là $3$ triệu đồng.
+\end{vidu}
+
+\begin{chuy}[lop12-cd2-chu-loi-thuong-gap]{Các lỗi thường gặp}
+\begin{itemize}[leftmargin=2em]
+\item Quên điều kiện $x\ge0$, $y\ge0$ nên miền nghiệm rộng hơn thực tế.
+\item Lấy giao điểm của hai đường biên làm đỉnh mà không kiểm tra nó có thuộc miền nghiệm không.
+\item Kết luận có giá trị lớn nhất trên miền không bị chặn chỉ vì đã tính $F$ tại các đỉnh.
+\item Nhầm đơn vị: giờ với phút, nghìn đồng với triệu đồng, m/s với km/h.
+\item Giải $f'(x)=0$ rồi nhận luôn nghiệm, không kiểm tra điều kiện của $x$ và không xét dấu $f'$.
+\item Trả lời $x$ trong khi đề hỏi giá vé, số khách hoặc giá trị của hàm mục tiêu.
+\end{itemize}
+\end{chuy}
+
+\begin{baitap}[lop12-cd2-bt-trac-nghiem]{Phần A: trắc nghiệm nhiều lựa chọn}
+\begin{enumerate}[leftmargin=2.3em]
+\item Miền nghiệm của một hệ bất phương trình là miền tứ giác $OABC$ với $O(0;0)$, $A(4;0)$, $B(3;3)$, $C(0;5)$. Giá trị lớn nhất của
+$F=3x+2y$ trên miền đó bằng
+\choice{$12$}{$10$}{$15$}{$22$}
+\item Cũng trên miền tứ giác $OABC$ ở câu 1, giá trị nhỏ nhất của $F=x-2y$ bằng
+\choice{$-10$}{$-3$}{$0$}{$4$}
+\item Khẳng định nào sau đây đúng với biểu thức $F=ax+by$?
+\choice{Trên miền đa giác, $F$ chỉ đạt giá trị lớn nhất tại đúng một điểm.}{Trên miền đa giác, $F$ đạt giá trị lớn nhất tại một đỉnh.}{Trên miền không bị chặn, $F$ luôn có giá trị lớn nhất.}{Trên miền đa giác, $F$ có thể không có giá trị nhỏ nhất.}
+\item Làm một sản phẩm loại I cần $3$ giờ máy, loại II cần $2$ giờ máy. Máy chạy tối đa $60$ giờ. Nếu làm $x$ sản phẩm loại I và $y$ sản
+phẩm loại II thì điều kiện về giờ máy là
+\choice{$3x+2y\ge60$}{$2x+3y\le60$}{$x+y\le60$}{$3x+2y\le60$}
+\item Trong các hình chữ nhật có chu vi $40$ cm, hình có diện tích lớn nhất có diện tích bằng
+\choice{$400\ \mathrm{cm^2}$}{$100\ \mathrm{cm^2}$}{$96\ \mathrm{cm^2}$}{$200\ \mathrm{cm^2}$}
+\item Hai số dương $x$, $y$ thay đổi thoả mãn $xy=36$. Giá trị nhỏ nhất của $x+y$ là
+\choice{$13$}{$6$}{$12$}{$36$}
+\item Khi làm $x$ trăm sản phẩm ($0\le x\le12$), một xưởng lãi $P(x)=-x^3+9x^2+48x-50$ (triệu đồng). Xưởng lãi nhiều nhất khi $x$ bằng
+\choice{$8$}{$2$}{$6$}{$12$}
+\item Một bể không nắp hình hộp chữ nhật có đáy là hình vuông và thể tích $32\ \mathrm{m^3}$. Tổng diện tích đáy và các mặt bên nhỏ nhất
+bằng
+\choice{$32\ \mathrm{m^2}$}{$64\ \mathrm{m^2}$}{$40\ \mathrm{m^2}$}{$48\ \mathrm{m^2}$}
+\end{enumerate}
+
+\textbf{Đáp án và lời giải.}
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|c|c|}
+\hline
+1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\ \hline
+C & A & B & D & B & C & A & D \\ \hline
+\end{tabular}
+\end{center}
+
+\begin{enumerate}[leftmargin=2.3em]
+\item $F$ tại $O$, $A$, $B$, $C$ lần lượt bằng $0$, $12$, $15$, $10$. Chọn C.
+\item $F$ tại $O$, $A$, $B$, $C$ lần lượt bằng $0$, $4$, $-3$, $-10$. Chọn A.
+\item Chọn B. (A sai vì có thể đạt tại mọi điểm của một cạnh.)
+\item Giờ máy đã dùng là $3x+2y$, không vượt quá $60$. Chọn D.
+\item Hai cạnh là $x$ và $20-x$; $S=x(20-x)$ lớn nhất tại $x=10$, $S=100$. Chọn B.
+\item $x+\dfrac{36}x$ có đạo hàm $1-\dfrac{36}{x^2}=0\Leftrightarrow x=6$, giá trị nhỏ nhất $12$. Chọn C.
+\item $P'(x)=-3x^2+18x+48=0\Leftrightarrow x=8$ hoặc $x=-2$ (loại); $P(0)=-50$, $P(8)=398$, $P(12)=94$. Chọn A.
+\item Cạnh đáy $x$, chiều cao $\dfrac{32}{x^2}$: $S=x^2+\dfrac{128}x$, $S'=2x-\dfrac{128}{x^2}=0\Leftrightarrow x=4$, $S(4)=48$. Chọn D.
+(B là cộng thêm cả nắp.)
+\end{enumerate}
+\end{baitap}
+
+\begin{baitap}[lop12-cd2-bt-dung-sai]{Phần B: đúng hay sai?}
+\textbf{Câu 1.} Một cửa hàng có $80$ triệu đồng để nhập hai loại quạt và chỉ bán được tối đa $50$ chiếc. Quạt loại I nhập $1$ triệu đồng, lãi
+$300$ nghìn đồng/chiếc; quạt loại II nhập $2$ triệu đồng, lãi $500$ nghìn đồng/chiếc. Gọi $x$, $y$ là số quạt loại I, loại II nhập về. Mỗi khẳng định
+sau đúng hay sai?
+
+\begin{enumerate}[label=\alph*)]
+\item $x$, $y$ thoả mãn $x\ge0$, $y\ge0$, $x+y\le50$, $x+2y\le80$.
+\item Miền nghiệm của hệ điều kiện là một miền tam giác.
+\item Cửa hàng lãi nhiều nhất $21$ triệu đồng.
+\item Nếu tiền lãi mỗi quạt loại II tăng lên $700$ nghìn đồng thì cửa hàng nên chỉ nhập quạt loại II.
+\end{enumerate}
+
+\textbf{Câu 2.} Một sợi dây dài $100$ cm được cắt thành hai đoạn. Đoạn dài $x$ (cm) uốn thành hình vuông, đoạn còn lại uốn thành hình tròn
+($0\le x\le100$, khi $x=0$ hoặc $x=100$ thì chỉ có một hình). Gọi $S(x)$ là tổng diện tích hai hình. Mỗi khẳng định sau đúng hay sai?
+
+\begin{enumerate}[label=\alph*)]
+\item Cạnh hình vuông bằng $\dfrac x4$ (cm).
+\item $S(x)=\dfrac{x^2}{16}+\dfrac{(100-x)^2}{4\pi}$.
+\item $S(x)$ nhỏ nhất khi cắt dây thành hai đoạn bằng nhau.
+\item $S(x)$ lớn nhất khi dùng cả sợi dây uốn thành hình tròn.
+\end{enumerate}
+
+\textbf{Lời giải.}
+
+\textbf{Câu 1.} Tiền lãi $F=3x+5y$ (trăm nghìn đồng).
+
+\begin{enumerate}[label=\alph*)]
+\item \textbf{Đúng}.
+\item \textbf{Sai}: là miền tứ giác có các đỉnh $(0;0)$, $(50;0)$, $(20;30)$, $(0;40)$.
+\item \textbf{Đúng}: $F$ tại bốn đỉnh bằng $0$, $150$, $210$, $200$; lớn nhất $210$ trăm nghìn đồng, tức $21$ triệu đồng.
+\item \textbf{Đúng}: $F=3x+7y$ tại bốn đỉnh bằng $0$, $150$, $270$, $280$; lớn nhất tại $(0;40)$.
+\end{enumerate}
+
+\textbf{Câu 2.}
+
+\begin{enumerate}[label=\alph*)]
+\item \textbf{Đúng}.
+\item \textbf{Đúng}: hình tròn có chu vi $100-x$ nên bán kính $\dfrac{100-x}{2\pi}$, diện tích $\dfrac{(100-x)^2}{4\pi}$.
+\item \textbf{Sai}: $S'(x)=\dfrac x8-\dfrac{100-x}{2\pi}=0\Leftrightarrow x=\dfrac{400}{\pi+4}\approx56$.
+\item \textbf{Đúng}: $S(0)=\dfrac{2500}\pi\approx796$ lớn hơn $S(100)=625$.
+\end{enumerate}
+\end{baitap}
+
+\begin{baitap}[lop12-cd2-bt-tra-loi-ngan]{Phần C: trả lời ngắn}
+\textbf{Câu 1.} Tìm giá trị lớn nhất của $F=4x+3y$ với $x\ge0$, $y\ge0$, $x+2y\le10$, $3x+y\le15$.
+
+\textbf{Câu 2.} Một công ty cần chở ít nhất $120$ người và $12$ tấn hàng. Mỗi xe loại A chở được $20$ người và $1$ tấn hàng, giá thuê $2$ triệu
+đồng; mỗi xe loại B chở được $10$ người và $2$ tấn hàng, giá thuê $1{,}5$ triệu đồng. Chi phí thuê xe ít nhất là bao nhiêu triệu đồng?
+
+\textbf{Câu 3.} Người ta cắt một hình chữ nhật từ tấm tôn hình nửa đường tròn bán kính $10$ dm, một cạnh hình chữ nhật nằm trên đường kính. Diện tích
+lớn nhất của hình chữ nhật là bao nhiêu $\mathrm{dm^2}$?
+
+\begin{center}
+\begin{tikzpicture}[x=0.27cm,y=0.27cm,>=Stealth,font=\small]
+  \fill[Border!35] (-10,0) arc (180:0:10)--cycle;
+  \draw[TextGray,thick] (-10,0) arc (180:0:10)--cycle;
+  \fill[Accent!25] (-7.071,0) rectangle (7.071,7.071);
+  \draw[Accent,very thick] (-7.071,0) rectangle (7.071,7.071);
+  \draw[KChuY,thick] (0,0)--(7.071,7.071);
+  \fill[KChuY] (0,0) circle (1.8pt);
+  \node[KChuY,above left] at (3.9,3.6) {$10$};
+  \node[below] at (3.5,0) {$x$};
+  \node[below] at (0,0) {$O$};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Câu 4.} Một tàu chạy với vận tốc $v$ (km/h). Tiền nhiên liệu mỗi giờ tỉ lệ với $v^3$ và bằng $80$ nghìn đồng khi $v=10$. Các chi phí khác là
+$1280$ nghìn đồng mỗi giờ, không phụ thuộc vận tốc. Tàu nên chạy với vận tốc bao nhiêu km/h để tổng chi phí cho mỗi kilômét nhỏ nhất?
+
+\textbf{Lời giải.}
+
+\textbf{Câu 1.} Miền nghiệm có các đỉnh $(0;0)$, $(5;0)$, $(4;3)$, $(0;5)$; $F$ lần lượt bằng $0$, $20$, $25$, $15$. Giá trị lớn nhất là
+$\boxed{25}$.
+
+\textbf{Câu 2.} Thuê $x$ xe A, $y$ xe B: $x\ge0$, $y\ge0$, $2x+y\ge12$, $x+2y\ge12$. Miền nghiệm không bị chặn, có các đỉnh $(0;12)$, $(4;4)$,
+$(12;0)$. Chi phí $F=2x+1{,}5y$ tại các đỉnh bằng $18$, $14$, $24$. Ít nhất $\boxed{14}$ triệu đồng, với $4$ xe mỗi loại.
+
+\textbf{Câu 3.} Gọi $x$ (dm) là nửa cạnh nằm trên đường kính, $0<x<10$. Cạnh kia là $\sqrt{100-x^2}$ nên
+\[
+\begin{aligned}
+S(x)&=2x\sqrt{100-x^2},\\
+S'(x)&=\frac{2(100-2x^2)}{\sqrt{100-x^2}}.
+\end{aligned}
+\]
+$S'(x)=0\Leftrightarrow x=5\sqrt2$; $S'$ đổi dấu từ $+$ sang $-$ nên $S$ lớn nhất bằng $S(5\sqrt2)=\boxed{100}$.
+
+\textbf{Câu 4.} Tiền nhiên liệu mỗi giờ là $kv^3$ với $k\cdot10^3=80$ nên $k=0{,}08$. Đi một kilômét mất $\dfrac1v$ giờ, tốn (nghìn đồng)
+\[
+\begin{aligned}
+T(v)&=\frac{0{,}08v^3+1280}v=0{,}08v^2+\frac{1280}v,\\
+T'(v)&=0{,}16v-\frac{1280}{v^2}.
+\end{aligned}
+\]
+$T'(v)=0\Leftrightarrow v^3=8000\Leftrightarrow v=\boxed{20}$; $T'$ đổi dấu từ $-$ sang $+$ nên $T$ nhỏ nhất tại đó.
+\end{baitap}
+
+\begin{baitap}[lop12-cd2-bt-tu-luyen]{Phần D: bài tập tự luyện có đáp số}
+\begin{enumerate}[leftmargin=2.3em]
+\item Tìm giá trị lớn nhất, nhỏ nhất của $F=2x-y$ với $x\ge0$, $y\ge0$, $x+y\le6$, $x-y\le2$.
+
+\textit{Đáp số:} lớn nhất $6$ tại $(4;2)$, nhỏ nhất $-6$ tại $(0;6)$.
+\item Làm một sản phẩm A cần $2$ giờ máy và $1$ giờ thủ công, lãi $50$ nghìn đồng; một sản phẩm B cần $1$ giờ máy và $3$ giờ thủ công, lãi $60$
+nghìn đồng. Mỗi tuần xưởng có tối đa $40$ giờ máy và $45$ giờ thủ công. Nên làm bao nhiêu sản phẩm mỗi loại để lãi nhiều nhất?
+
+\textit{Đáp số:} $15$ sản phẩm A và $10$ sản phẩm B, lãi $1350$ nghìn đồng.
+\item Tìm giá trị nhỏ nhất của $F=3x+2y$ với $x\ge0$, $y\ge0$, $2x+y\ge6$, $x+y\ge4$, $x+3y\ge6$.
+
+\textit{Đáp số:} $10$, tại $(2;2)$.
+\item Một khu đất hình chữ nhật có một cạnh giáp sông không phải rào. Dùng $200$ m lưới rào ba cạnh còn lại. Diện tích lớn nhất của khu đất
+là bao nhiêu?
+
+\textit{Đáp số:} $5000\ \mathrm{m^2}$, kích thước $50$ m và $100$ m.
+\item Một hộp chữ nhật có nắp, đáy hình vuông, thể tích $1000\ \mathrm{cm^3}$. Diện tích toàn phần nhỏ nhất là bao nhiêu?
+
+\textit{Đáp số:} $600\ \mathrm{cm^2}$, khi hộp là hình lập phương cạnh $10$ cm.
+\item Tìm thể tích lớn nhất của hình trụ nội tiếp mặt cầu bán kính $3$ cm (hai đường tròn đáy nằm trên mặt cầu).
+
+\textit{Đáp số:} $12\sqrt3\,\pi\approx65{,}3\ \mathrm{cm^3}$, khi chiều cao bằng $2\sqrt3$ cm.
+\item Một khách sạn có $60$ phòng. Giá $500$ nghìn đồng/phòng thì kín phòng; cứ tăng $25$ nghìn đồng thì thêm một phòng trống. Nên đặt giá bao
+nhiêu để doanh thu lớn nhất?
+
+\textit{Đáp số:} $1$ triệu đồng/phòng, khi đó có $40$ phòng được thuê, doanh thu $40$ triệu đồng.
+\item Một trang sách có phần in chữ rộng $384\ \mathrm{cm^2}$, lề trên và lề dưới $3$ cm, lề trái và lề phải $2$ cm. Tìm kích thước trang sách để
+tốn ít giấy nhất.
+
+\textit{Đáp số:} rộng $20$ cm, dài $30$ cm.
+\end{enumerate}
+\end{baitap}

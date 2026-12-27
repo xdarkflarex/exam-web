@@ -91,13 +91,14 @@ export function lessonTitleKey(title: string): string {
 
 /**
  * Thư mục chương trong kho LaTeX -> id `categories`:
- * "lop12/chuong04-nguyen-ham-va-tich-phan" -> "sgk-l12-c04". Chỉ đọc số lớp và số
- * chương, phần tên phía sau đổi thoải mái. `null` khi thư mục không theo quy ước.
+ * "lop12/chuong04-nguyen-ham-va-tich-phan" -> "sgk-l12-c04",
+ * "lop12/chuyen-de-hoc-tap" -> "sgk-l12-cd". Chỉ đọc số lớp và số chương, phần tên
+ * phía sau đổi thoải mái. `null` khi thư mục không theo quy ước.
  */
 export function sgkCategoryOfDir(dir: string): string | null {
-  const [, grade, chapter] = dir.match(/^lop(\d{2})\/(?:chuong(\d{2})(?:-|$)|phu-luc)/) ?? []
+  const [, grade, chapter, extra] = dir.match(/^lop(\d{2})\/(?:chuong(\d{2})(?:-|$)|(phu-luc|chuyen-de))/) ?? []
   if (!grade) return null
-  return `sgk-l${grade}-${chapter ? `c${chapter}` : 'pl'}`
+  return `sgk-l${grade}-${chapter ? `c${chapter}` : extra === 'chuyen-de' ? 'cd' : 'pl'}`
 }
 
 interface ExistingTheory { id: string; section_id: string; title: string | null }

@@ -2104,9 +2104,9 @@ Khoá băm từ chính mã nguồn hình (`src/lib/theories/tikz-figure-key.ts`,
 hai vòng). Script và component dùng chung hàm đó nên không cần biết nhau: sửa hình
 trong `.tex` là ra khoá mới, chạy lại script là có SVG mới, web tự nhặt.
 
-### Bốn cái bẫy đã tốn thời gian
+### Năm cái bẫy đã tốn thời gian
 
-Ba cái đầu hỏng IM LẶNG.
+Trừ cái thứ tư, tất cả đều hỏng IM LẶNG.
 
 **1. `loading="lazy"` làm hình kẹt ở "Đang tải hình…" (đã sửa 2026-09-04).**
 `TikzRenderer` ẩn `<img>` cho tới khi `onLoad` bắn, mà trình duyệt được phép hoãn
@@ -2141,6 +2141,11 @@ dùng `varwidth=60cm`; 38 hình đã dựng lại.
 **4. dvisvgm treo vô hạn khi chạy song song (đã chặn 2026-12-24).**
 Một tiến trình đứng yên 12 phút, CPU 0, cả lô chờ theo. Script nay tắt sau 60 giây và thử
 lại một lần.
+
+**5. Hình mất hết chữ, chỉ còn nét vẽ (đã sửa 2026-12-27).**
+Các bản dvisvgm chạy song song dùng chung một thư mục tạm và xoá mất font của nhau. Đo dvisvgm
+3.2.1: 7/160 lần hỏng, 2 lần ra hình rỗng; cho mỗi hình một `--tmpdir` riêng thì 0/160. Soát 664 SVG
+đã đăng: chỉ một hình không có chữ, và mã của nó vốn không ghi chữ.
 
 ### Cách kiểm hình trắng
 

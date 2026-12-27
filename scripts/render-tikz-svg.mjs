@@ -208,9 +208,11 @@ async function renderFigure(figure, preambleBits, outDir) {
       maxBuffer: 32 * 1024 * 1024,
     })
 
+    // `--tmpdir` riêng từng hình: các bản dvisvgm chạy cùng lúc mà dùng chung thư mục tạm
+    // thì xoá mất font của nhau, SVG ra thiếu hết chữ mà vẫn báo xong (2026-12-27: 7/160).
     await run(
       'dvisvgm',
-      ['--pdf', '--no-fonts', '--exact-bbox', `--output=${jobName}.svg`, `${jobName}.pdf`],
+      ['--pdf', '--no-fonts', '--exact-bbox', `--tmpdir=${workDir}`, `--output=${jobName}.svg`, `${jobName}.pdf`],
       { cwd: workDir, windowsHide: true, maxBuffer: 32 * 1024 * 1024 },
     )
 

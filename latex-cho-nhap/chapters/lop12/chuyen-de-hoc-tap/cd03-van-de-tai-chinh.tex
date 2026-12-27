@@ -1,0 +1,604 @@
+\LessonBox[lop12-cd3]{ỨNG DỤNG TOÁN HỌC TRONG MỘT SỐ VẤN ĐỀ LIÊN QUAN ĐẾN TÀI CHÍNH}
+
+\begin{chuy}[lop12-cd3-chu-pham-vi]{Bài này gồm ba phần}
+\textbf{Phần I.} Tiền tệ, lãi suất, lạm phát. \quad \textbf{Phần II.} Tín dụng, vay nợ. \quad \textbf{Phần III.} Đầu tư và lập kế hoạch
+tài chính cá nhân.
+
+\textbf{Quy ước trong bài:}
+
+\begin{itemize}[leftmargin=2em]
+\item Các mức lãi suất chỉ là số giả định để tính toán, không phải mức thật của ngân hàng nào.
+\item Lãi suất $r$/năm mà tính lãi hằng tháng thì mỗi tháng là $\dfrac r{12}$. Một năm tính $365$ ngày.
+\item Chỉ làm tròn ở kết quả cuối cùng.
+\end{itemize}
+
+Cần nhớ trước: luỹ thừa, lôgarit và tổng của cấp số nhân (lớp 11).
+\end{chuy}
+
+\begin{dinhnghia}[lop12-cd3-dn-lai-suat]{Vốn, lãi, lãi suất}
+Gửi (hoặc cho vay) số tiền $P$, sau một thời gian nhận về $A$ lớn hơn $P$.
+
+\begin{itemize}[leftmargin=2em]
+\item $P$ là tiền \textbf{gốc} (vốn), $A-P$ là tiền \textbf{lãi}.
+\item \textbf{Lãi suất} là tỉ số phần trăm giữa tiền lãi của một kì và tiền gốc, luôn đi kèm đơn vị thời gian: $6\%$/năm, $0{,}5\%$/tháng.
+\item \textbf{Lãi đơn}: tiền lãi luôn tính trên gốc ban đầu.
+\item \textbf{Lãi kép}: hết mỗi kì, tiền lãi được nhập vào gốc để tính lãi cho kì sau.
+\end{itemize}
+\end{dinhnghia}
+
+\begin{dinhnghia}[lop12-cd3-dn-lam-phat]{Lạm phát và lãi suất thực}
+\textbf{Lạm phát} là sự tăng giá chung của hàng hoá, dịch vụ theo thời gian: cùng một số tiền nhưng mua được ít hàng hơn.
+
+Lạm phát thường đo bằng \textbf{chỉ số giá tiêu dùng} (CPI). Nếu CPI tăng từ $C_0$ lên $C_1$ sau một năm thì tỉ lệ lạm phát của năm đó là
+\[
+g=\frac{C_1-C_0}{C_0}\cdot100\%.
+\]
+
+\textbf{Lãi suất danh nghĩa} $r$ là lãi suất ghi trong hợp đồng. \textbf{Lãi suất thực} cho biết sức mua của khoản tiền gửi tăng bao nhiêu sau khi trừ
+ảnh hưởng của lạm phát.
+\end{dinhnghia}
+
+\begin{dinhnghia}[lop12-cd3-dn-tin-dung]{Tín dụng, dư nợ, trả góp}
+\textbf{Tín dụng} là việc vay tiền (hoặc mua hàng trước, trả tiền sau) với cam kết trả lại cả gốc lẫn lãi đúng hạn.
+
+\begin{itemize}[leftmargin=2em]
+\item \textbf{Dư nợ} là phần gốc còn chưa trả.
+\item \textbf{Trả góp} là chia khoản vay để trả dần theo kì, thường là hằng tháng. Lãi mỗi kì tính trên dư nợ \textit{còn lại}, nên giảm dần.
+\item \textbf{Trả góp đều}: tổng số tiền gốc và lãi trả mỗi kì bằng nhau.
+\item \textbf{Trả gốc đều}: phần gốc trả mỗi kì bằng nhau, phần lãi giảm dần nên số tiền trả cũng giảm dần.
+\item \textbf{Thẻ tín dụng}: ngân hàng ứng tiền trước cho chủ thẻ. Trả hết đúng hạn thì thường được miễn lãi; trả thiếu thì bị tính lãi theo \textbf{từng ngày}
+với lãi suất khá cao.
+\end{itemize}
+\end{dinhnghia}
+
+\begin{dinhnghia}[lop12-cd3-dn-dau-tu]{Đầu tư: trái phiếu, cổ phiếu, giá trị hiện tại}
+\begin{itemize}[leftmargin=2em]
+\item \textbf{Trái phiếu} là giấy ghi nợ: người mua cho tổ chức phát hành vay tiền. Người mua nhận lãi định kì (nếu có), đến ngày đáo hạn nhận lại
+\textbf{mệnh giá}.
+\item \textbf{Cổ phiếu} xác nhận phần sở hữu trong một công ty. Người mua có thể lãi nhờ \textbf{cổ tức} và nhờ giá cổ phiếu tăng, nhưng cũng có thể lỗ.
+\item \textbf{Giá trị hiện tại} của một khoản tiền $A$ nhận trong tương lai là số tiền cần có ngay bây giờ để, với lãi suất đã cho, tích luỹ thành đúng $A$.
+\end{itemize}
+
+Khoản đầu tư có khả năng lãi cao thường đi kèm rủi ro cao.
+\end{dinhnghia}
+
+\begin{congthuc}[lop12-cd3-ct-lai-don-lai-kep]{Lãi đơn và lãi kép}
+Gửi $P$ với lãi suất $r$/năm trong $t$ năm.
+
+\textbf{Lãi đơn:}
+\[
+A=P(1+rt).
+\]
+\textbf{Lãi kép}, mỗi năm tính lãi $n$ lần:
+\[
+\boxed{A=P\left(1+\frac rn\right)^{nt}.}
+\]
+Nói gọn: nếu lãi suất mỗi kì là $i$ thì sau $N$ kì được $A=P(1+i)^N$.
+
+Hình dưới: gửi $100$ triệu đồng với lãi suất $8\%$/năm. Mấy năm đầu hai đường gần nhau, về lâu dài lãi kép vượt xa.
+
+\begin{center}
+\begin{tikzpicture}[x=0.36cm,y=0.0105cm,>=Stealth,font=\small]
+  \draw[->,thick] (0,0)--(22.5,0) node[below] {năm};
+  \draw[->,thick] (0,0)--(0,520) node[right] {triệu đồng};
+  \foreach \y in {100,200,300,400}{
+    \draw[dashed,Border] (0,\y)--(21,\y);
+    \node[left] at (0,\y) {$\y$};
+  }
+  \foreach \x in {5,10,15,20} \draw (\x,8)--(\x,-8) node[below] {$\x$};
+  \draw[KChuY,very thick] (0,100)--(20,260);
+  \draw[Accent,very thick,domain=0:20,samples=80,smooth] plot (\x,{100*exp(\x*0.0769610)});
+  \fill[KChuY] (20,260) circle (2pt);
+  \fill[Accent] (20,466.1) circle (2pt);
+  \node[KChuY,below] at (17.6,218) {lãi đơn: $260$};
+  \node[Accent,left] at (19.4,466) {lãi kép: $466$};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Bổ sung.} Khi số lần tính lãi trong năm tăng lên vô hạn, ta có \textit{lãi kép liên tục}: $A=Pe^{rt}$.
+\end{congthuc}
+
+\begin{congthuc}[lop12-cd3-ct-hieu-dung-thuc]{Lãi suất hiệu dụng và lãi suất thực}
+\textbf{Lãi suất hiệu dụng năm}: lãi thật sự nhận được sau một năm nếu mỗi năm tính lãi kép $n$ lần:
+\[
+r_{\text{hd}}=\left(1+\frac rn\right)^n-1.
+\]
+Dùng nó để so sánh các khoản gửi có kì hạn khác nhau.
+
+\textbf{Lãi suất thực} khi lãi suất năm là $r$ và lạm phát là $g$:
+\[
+\boxed{r_{\text{thực}}=\frac{1+r}{1+g}-1.}
+\]
+Khi $r$, $g$ nhỏ thì $r_{\text{thực}}\approx r-g$.
+
+Nếu mỗi năm lạm phát $g$ thì món hàng giá $P$ hôm nay sẽ có giá $P(1+g)^t$ sau $t$ năm.
+\end{congthuc}
+
+\begin{congthuc}[lop12-cd3-ct-gui-deu]{Gửi đều mỗi kì một số tiền}
+\textbf{Cuối} mỗi kì gửi $m$, lãi suất $i$ mỗi kì, lãi kép. Ngay sau lần gửi thứ $n$, số tiền có được là
+\[
+\boxed{A_n=m\cdot\frac{(1+i)^n-1}i.}
+\]
+
+\textbf{Vì sao?} Khoản gửi lần cuối chưa có lãi, khoản trước đó được một kì lãi, \ldots, khoản đầu tiên được $n-1$ kì lãi:
+
+\begin{center}
+\begin{tikzpicture}[x=1.3cm,y=1cm,>=Stealth,font=\small]
+  \draw[->,thick] (0,0)--(5.7,0);
+  \foreach \x/\t in {0/0,1/1,2/2,3/{\cdots},4/{n-1},5/n} {\draw[thick] (\x,0.09)--(\x,-0.09); \node[below] at (\x,-0.1) {$\t$};}
+  \foreach \x in {1,2,4,5} {\draw[->,Accent,thick] (\x,0.85)--(\x,0.14); \node[Accent,above] at (\x,0.82) {$m$};}
+  \draw[KPhuongPhap,thick] (1,-0.75)--(1,-2.7)--(5.15,-2.7) node[right] {$m(1+i)^{n-1}$};
+  \draw[KPhuongPhap,thick] (2,-0.75)--(2,-2.15)--(5.15,-2.15) node[right] {$m(1+i)^{n-2}$};
+  \draw[KPhuongPhap,thick] (4,-0.75)--(4,-1.6)--(5.15,-1.6) node[right] {$m(1+i)$};
+  \draw[KPhuongPhap,thick] (5,-0.75)--(5,-1.05)--(5.15,-1.05) node[right] {$m$};
+\end{tikzpicture}
+\end{center}
+
+Cộng lại được tổng của cấp số nhân có $n$ số hạng, số hạng đầu $m$, công bội $1+i$.
+
+\textbf{Gửi đầu mỗi kì} thì mỗi khoản được thêm một kì lãi. Hết kì thứ $n$ có
+\[
+A'_n=m\cdot\frac{(1+i)^n-1}i\cdot(1+i).
+\]
+\end{congthuc}
+
+\begin{congthuc}[lop12-cd3-ct-tra-gop-deu]{Vay trả góp đều, rút dần đều}
+Vay $P$, lãi suất $i$ mỗi kì, cuối mỗi kì trả $M$ như nhau. Dư nợ ngay sau lần trả thứ $k$ là
+\[
+D_k=P(1+i)^k-M\cdot\frac{(1+i)^k-1}i.
+\]
+Trả hết nợ sau đúng $n$ kì nghĩa là $D_n=0$, suy ra
+\[
+\boxed{M=\frac{P\,i\,(1+i)^n}{(1+i)^n-1}.}
+\]
+
+\textbf{Vì sao?} Coi như có hai tài khoản: khoản nợ $P$ sinh lãi kép thành $P(1+i)^k$, còn các lần trả $M$ tích luỹ như gửi đều cuối kì. Dư nợ là hiệu của hai số đó.
+
+\textbf{Rút dần tiết kiệm.} Gửi $P$ rồi cuối mỗi kì rút $M$ thì số tiền còn lại cũng tính bằng công thức $D_k$, vì bài toán giống hệt: lúc này ngân hàng
+``trả góp'' cho người gửi.
+\end{congthuc}
+
+\begin{congthuc}[lop12-cd3-ct-goc-deu]{Vay trả gốc đều}
+Vay $P$ trong $n$ kì, lãi suất $i$ mỗi kì tính trên dư nợ còn lại. Mỗi kì trả gốc $\dfrac Pn$. Tiền lãi của kì thứ $k$ là
+\[
+L_k=\left(P-\frac{(k-1)P}n\right)i.
+\]
+Các số $L_1,L_2,\ldots,L_n$ lập thành cấp số cộng, nên tổng tiền lãi là
+\[
+\boxed{L=\frac{P\,i\,(n+1)}2.}
+\]
+\end{congthuc}
+
+\begin{congthuc}[lop12-cd3-ct-gia-tri-hien-tai]{Giá trị hiện tại và giá trái phiếu}
+Khoản tiền $A$ nhận sau $n$ kì, lãi suất $i$ mỗi kì, có giá trị hiện tại
+\[
+P=\frac A{(1+i)^n}.
+\]
+
+\textbf{Trái phiếu} mệnh giá $F$, trả lãi $C$ cuối mỗi kì trong $n$ kì. Nhà đầu tư muốn lãi suất $i$ mỗi kì thì giá hợp lí là tổng giá trị hiện tại của mọi
+khoản sẽ nhận:
+\[
+\begin{aligned}
+G&=\frac C{1+i}+\frac C{(1+i)^2}+\cdots\\
+&\quad+\frac C{(1+i)^n}+\frac F{(1+i)^n}.
+\end{aligned}
+\]
+
+\begin{center}
+\begin{tikzpicture}[x=1.35cm,y=1cm,>=Stealth,font=\small]
+  \draw[->,thick] (-0.2,0)--(5.4,0);
+  \foreach \x/\t in {0/0,1/1,2/2,3/{\cdots},4/{n-1},5/n} {\draw[thick] (\x,0.09)--(\x,-0.09);}
+  \foreach \x/\t in {1/1,2/2,3/{\cdots},4/{n-1},5/n} \node[below] at (\x,-0.1) {$\t$};
+  \draw[->,KChuY,very thick] (0,0)--(0,-1.05) node[below] {trả $G$};
+  \foreach \x in {1,2,4} {\draw[->,KPhuongPhap,thick] (\x,0)--(\x,0.75); \node[KPhuongPhap,above] at (\x,0.72) {$C$};}
+  \draw[->,KPhuongPhap,very thick] (5,0)--(5,1.5);
+  \node[KPhuongPhap,above] at (5,1.47) {$C+F$};
+\end{tikzpicture}
+\end{center}
+\end{congthuc}
+
+\begin{phuongphap}[lop12-cd3-pp-chon-cong-thuc]{Gặp đề nào dùng công thức nào?}
+\begin{center}
+\renewcommand{\arraystretch}{2.2}
+\begin{tabular}{|p{0.5\linewidth}|p{0.4\linewidth}|}
+\hline
+\textbf{Dấu hiệu trong đề} & \textbf{Công thức} \\ \hline
+Gửi một lần, lãi nhập gốc & $P(1+i)^N$ \\ \hline
+``Cuối mỗi tháng gửi $m$'' & $m\cdot\dfrac{(1+i)^n-1}i$ \\ \hline
+``Đầu mỗi tháng gửi $m$'' & như trên, nhân thêm $(1+i)$ \\ \hline
+Vay, trả mỗi tháng số tiền \textit{như nhau} & $M=\dfrac{Pi(1+i)^n}{(1+i)^n-1}$ \\ \hline
+Vay, \textit{gốc} chia đều, lãi theo dư nợ giảm dần & tổng lãi $\dfrac{Pi(n+1)}2$ \\ \hline
+Gửi một lần, mỗi tháng rút $M$ & $P(1+i)^k-M\cdot\dfrac{(1+i)^k-1}i$ \\ \hline
+Hỏi giá hàng sau $t$ năm khi có lạm phát $g$ & $P(1+g)^t$ \\ \hline
+Cần có $A$ trong tương lai, hỏi số tiền gửi bây giờ & $\dfrac A{(1+i)^N}$ \\ \hline
+\end{tabular}
+\end{center}
+
+Trước khi thay số, \textbf{đổi lãi suất về đúng kì}: gửi hằng tháng thì dùng lãi suất tháng.
+\end{phuongphap}
+
+\begin{phuongphap}[lop12-cd3-pp-tim-so-ki]{Tìm số kì}
+\begin{enumerate}[leftmargin=2.3em]
+\item Viết điều kiện về số tiền thành bất phương trình (ví dụ $P(1+i)^n\ge A$).
+\item Đưa về dạng $(1+i)^n\ge c$ rồi lấy lôgarit: $n\ge\log_{1+i}c$. Vì $1+i>1$ nên bất phương trình giữ nguyên chiều.
+\item $n$ là số nguyên nên \textbf{làm tròn lên}. Lãi chỉ được cộng khi hết kì, chưa đủ kì thì chưa có.
+\end{enumerate}
+\end{phuongphap}
+
+\begin{phuongphap}[lop12-cd3-pp-ke-hoach]{Lập một kế hoạch tài chính cá nhân}
+\begin{enumerate}[leftmargin=2.3em]
+\item \textbf{Đặt mục tiêu} cụ thể: cần bao nhiêu tiền, vào lúc nào.
+\item \textbf{Điều chỉnh theo lạm phát}: tính giá của mục tiêu ở thời điểm đó.
+\item \textbf{Tính số tiền phải để dành mỗi tháng} bằng công thức gửi đều.
+\item \textbf{Đối chiếu với thu nhập và chi tiêu}. Không đủ thì lùi thời hạn, giảm mục tiêu hoặc bớt khoản chi.
+\item \textbf{Theo dõi và điều chỉnh} khi thu nhập, lãi suất hay giá cả thay đổi.
+\end{enumerate}
+
+Một cách chia thu nhập hay được nhắc tới là $50$--$30$--$20$: $50\%$ cho nhu cầu thiết yếu, $30\%$ cho mong muốn cá nhân, $20\%$ để tiết kiệm và trả nợ. Đây
+chỉ là gợi ý, mỗi người điều chỉnh theo hoàn cảnh của mình.
+\end{phuongphap}
+
+\begin{vidu}[lop12-cd3-vd-lai-don-lai-kep]{Dạng 1. Lãi đơn, lãi kép theo năm và theo tháng}
+\textbf{Đề bài.} Gửi $100$ triệu đồng trong $3$ năm với lãi suất $6\%$/năm. Tính số tiền nhận được (triệu đồng, làm tròn đến hàng phần trăm) nếu:
+
+\begin{enumerate}[label=\alph*)]
+\item tính lãi đơn;
+\item tính lãi kép, kì hạn một năm;
+\item tính lãi kép, kì hạn một tháng.
+\end{enumerate}
+
+\textbf{Lời giải.}
+
+\begin{enumerate}[label=\alph*)]
+\item $A=100(1+0{,}06\cdot3)=118$.
+\item $A=100(1+0{,}06)^3\approx119{,}10$.
+\item Mỗi tháng lãi $\dfrac{6\%}{12}=0{,}5\%$, có $36$ kì: $A=100\cdot1{,}005^{36}\approx119{,}67$.
+\end{enumerate}
+
+Cùng lãi suất năm, tính lãi càng nhiều lần thì số tiền nhận được càng lớn.
+\end{vidu}
+
+\begin{vidu}[lop12-cd3-vd-hieu-dung]{Dạng 2. Chọn ngân hàng nào?}
+\textbf{Đề bài.} Ngân hàng A trả lãi $6\%$/năm, lãi kép kì hạn một tháng. Ngân hàng B trả lãi $6{,}1\%$/năm, lãi kép kì hạn một năm. Gửi dài hạn thì ngân
+hàng nào lợi hơn?
+
+\textbf{Lời giải.} So sánh lãi suất hiệu dụng năm.
+
+\begin{itemize}[leftmargin=2em]
+\item Ngân hàng A: $1{,}005^{12}-1\approx0{,}0617=6{,}17\%$.
+\item Ngân hàng B: $6{,}1\%$.
+\end{itemize}
+
+Vậy gửi ngân hàng A lợi hơn, dù con số quảng cáo nhỏ hơn.
+\end{vidu}
+
+\begin{vidu}[lop12-cd3-vd-lam-phat]{Dạng 3. Gửi tiết kiệm khi có lạm phát}
+\textbf{Đề bài.} Cô Lan gửi $200$ triệu đồng, lãi suất $7\%$/năm, kì hạn một năm. Lạm phát năm đó là $4\%$.
+
+\begin{enumerate}[label=\alph*)]
+\item Sau một năm, số tiền cô nhận được mua được lượng hàng trị giá bao nhiêu theo giá lúc gửi?
+\item Tính lãi suất thực.
+\end{enumerate}
+
+\textbf{Lời giải.}
+
+\begin{enumerate}[label=\alph*)]
+\item Cô nhận $200\cdot1{,}07=214$ triệu đồng. Hàng hoá đã tăng giá $1{,}04$ lần, nên theo giá lúc gửi số tiền này tương đương
+\[
+\frac{214}{1{,}04}\approx205{,}77\ \text{(triệu đồng)}.
+\]
+\item $r_{\text{thực}}=\dfrac{1{,}07}{1{,}04}-1\approx2{,}88\%$, gần bằng $7\%-4\%=3\%$.
+\end{enumerate}
+
+Trên giấy cô lãi $14$ triệu đồng, nhưng sức mua chỉ tăng khoảng $5{,}77$ triệu đồng.
+\end{vidu}
+
+\begin{vidu}[lop12-cd3-vd-gui-deu]{Dạng 4. Để dành đều hằng tháng}
+\textbf{Đề bài.} Lãi suất $0{,}5\%$/tháng, lãi kép.
+
+\begin{enumerate}[label=\alph*)]
+\item Cuối mỗi tháng anh Nam gửi $3$ triệu đồng. Sau $5$ năm (ngay sau lần gửi thứ $60$) anh có bao nhiêu tiền?
+\item Muốn có $300$ triệu đồng sau $5$ năm thì cuối mỗi tháng phải gửi bao nhiêu?
+\end{enumerate}
+
+\textbf{Lời giải.}
+
+\begin{enumerate}[label=\alph*)]
+\item Số tiền có được (triệu đồng):
+\[
+A_{60}=3\cdot\frac{1{,}005^{60}-1}{0{,}005}\approx209{,}31.
+\]
+Tiền gốc đã gửi là $180$ triệu đồng, tiền lãi khoảng $29{,}31$ triệu đồng.
+\item Từ $m\cdot\dfrac{1{,}005^{60}-1}{0{,}005}=300$ suy ra số tiền gửi mỗi tháng (triệu đồng):
+\[
+m=\frac{300\cdot0{,}005}{1{,}005^{60}-1}\approx4{,}30.
+\]
+\end{enumerate}
+\end{vidu}
+
+\begin{vidu}[lop12-cd3-vd-tra-gop]{Dạng 5. Vay mua xe: ba cách tính lãi}
+\textbf{Đề bài.} Anh Minh vay $400$ triệu đồng để mua xe, trả hằng tháng trong $48$ tháng, lãi suất $9\%$/năm. Tính tổng tiền lãi phải trả nếu:
+
+\begin{enumerate}[label=\alph*)]
+\item trả góp đều mỗi tháng;
+\item trả gốc đều, lãi tính theo dư nợ giảm dần;
+\item trả gốc đều, nhưng lãi mỗi tháng luôn tính trên số tiền vay ban đầu.
+\end{enumerate}
+
+\textbf{Lời giải.} Lãi suất tháng $i=\dfrac{9\%}{12}=0{,}75\%$.
+
+\begin{enumerate}[label=\alph*)]
+\item Số tiền trả mỗi tháng (triệu đồng):
+\[
+M=\frac{400\cdot0{,}0075\cdot1{,}0075^{48}}{1{,}0075^{48}-1}\approx9{,}954.
+\]
+Tổng số tiền trả là $48M\approx477{,}79$, trong đó tiền lãi khoảng $77{,}79$ triệu đồng.
+\item Tổng tiền lãi: $\dfrac{400\cdot0{,}0075\cdot49}2=73{,}5$ triệu đồng. Tháng đầu trả $\dfrac{400}{48}+3\approx11{,}33$ triệu đồng, các tháng sau giảm dần.
+\item Mỗi tháng lãi $400\cdot0{,}0075=3$ triệu đồng, tổng tiền lãi $3\cdot48=144$ triệu đồng.
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[x=1.12cm,y=0.3cm,>=Stealth,font=\small]
+  \draw[->,thick] (0.2,0)--(0.2,13.2) node[right] {triệu đồng};
+  \draw[thick] (0.2,0)--(6.1,0) node[right] {tháng};
+  \foreach \y in {4,8,12} {\draw[dashed,Border] (0.2,\y)--(5.9,\y); \node[left] at (0.2,\y) {$\y$};}
+  \foreach \x/\k/\g/\l/\d in {1/1/6.954/3/3,2.1/12/7.550/2.404/2.3125,3.2/24/8.258/1.696/1.5625,4.3/36/9.033/0.921/0.8125,5.4/48/9.880/0.074/0.0625}{
+    \fill[Accent!45] (\x-0.42,0) rectangle (\x-0.03,\g);
+    \fill[KChuY!60] (\x-0.42,\g) rectangle (\x-0.03,\g+\l);
+    \fill[Accent!20] (\x+0.03,0) rectangle (\x+0.42,8.333);
+    \fill[KChuY!30] (\x+0.03,8.333) rectangle (\x+0.42,8.333+\d);
+    \draw[Primary] (\x-0.42,0) rectangle (\x-0.03,\g+\l);
+    \draw[Primary,dashed] (\x+0.03,0) rectangle (\x+0.42,8.333+\d);
+    \node[below] at (\x,0) {$\k$};
+  }
+  \node[Accent] at (1.6,-2.9) {xanh: phần gốc};
+  \node[KChuY] at (4.4,-2.9) {đỏ: phần lãi};
+\end{tikzpicture}
+\end{center}
+
+Trong hình, cột viền liền là trả góp đều, cột viền đứt là trả gốc đều. Cách a) dễ sắp xếp chi tiêu vì tháng nào cũng trả như nhau; cách b) ít lãi hơn nhưng những
+tháng đầu nặng hơn. Cách c) cùng ghi ``$9\%$/năm'' mà lãi gần gấp đôi. Trước khi vay phải hỏi rõ: \textbf{lãi tính trên dư nợ còn lại hay trên số tiền vay ban
+đầu?}
+\end{vidu}
+
+\begin{vidu}[lop12-cd3-vd-rut-dan]{Dạng 6. Gửi một lần, rút dần mỗi tháng}
+\textbf{Đề bài.} Bác Tư gửi $500$ triệu đồng với lãi suất $0{,}5\%$/tháng, lãi kép. Cuối mỗi tháng bác rút $10$ triệu đồng để chi tiêu. Sau bao nhiêu tháng thì
+hết tiền, tháng cuối bác rút được bao nhiêu?
+
+\textbf{Lời giải.} Số tiền còn lại sau lần rút thứ $k$ (triệu đồng):
+\[
+\begin{aligned}
+D_k&=500\cdot1{,}005^k-10\cdot\frac{1{,}005^k-1}{0{,}005}\\
+&=2000-1500\cdot1{,}005^k.
+\end{aligned}
+\]
+Hết tiền khi $D_k\le0$:
+\[
+1{,}005^k\ge\frac43\Leftrightarrow k\ge\log_{1{,}005}\frac43\approx57{,}7.
+\]
+Vậy đến tháng thứ $58$ thì hết tiền. Sau lần rút thứ $57$ còn $D_{57}=2000-1500\cdot1{,}005^{57}\approx6{,}77$; cuối tháng $58$ bác rút nốt
+$6{,}77\cdot1{,}005\approx6{,}81$ triệu đồng.
+\end{vidu}
+
+\begin{vidu}[lop12-cd3-vd-the-tin-dung]{Dạng 7. Lãi thẻ tín dụng tính theo ngày}
+\textbf{Đề bài.} Một thẻ tín dụng có lãi suất $24\%$/năm, tính lãi đơn theo ngày trên dư nợ mỗi ngày. Trong một kì $30$ ngày, chủ thẻ không trả đủ nên bị tính lãi: dư nợ
+$5$ triệu đồng trong $10$ ngày, $8$ triệu đồng trong $12$ ngày và $3$ triệu đồng trong $8$ ngày. Tính tiền lãi của kì đó.
+
+\textbf{Lời giải.} Lãi suất mỗi ngày là $\dfrac{24\%}{365}$. Tiền lãi (triệu đồng):
+\[
+\begin{aligned}
+L&=(5\cdot10+8\cdot12+3\cdot8)\cdot\frac{0{,}24}{365}\\
+&=170\cdot\frac{0{,}24}{365}\approx0{,}112.
+\end{aligned}
+\]
+Tiền lãi khoảng $112$ nghìn đồng. Nếu trả đủ đúng hạn, chủ thẻ thường không phải trả khoản này.
+\end{vidu}
+
+\begin{vidu}[lop12-cd3-vd-trai-phieu]{Dạng 8. Mua trái phiếu giá bao nhiêu thì hợp lí?}
+\textbf{Đề bài.} Một trái phiếu mệnh giá $100$ triệu đồng, kì hạn $3$ năm, trả lãi $8\%$ mệnh giá vào cuối mỗi năm. Nhà đầu tư muốn đạt lãi suất $10\%$/năm thì nên mua
+với giá tối đa bao nhiêu?
+
+\textbf{Lời giải.} Cuối năm thứ nhất và thứ hai nhận $8$ triệu đồng, cuối năm thứ ba nhận $108$ triệu đồng. Tổng giá trị hiện tại (triệu đồng):
+\[
+\begin{aligned}
+G&=\frac8{1{,}1}+\frac8{1{,}1^2}+\frac{108}{1{,}1^3}\\
+&\approx7{,}27+6{,}61+81{,}14\\
+&\approx95{,}03.
+\end{aligned}
+\]
+Nhà đầu tư nên mua với giá không quá $95{,}03$ triệu đồng.
+
+\textbf{Nhận xét.} Lãi suất mong muốn cao hơn lãi suất ghi trên trái phiếu thì giá hợp lí thấp hơn mệnh giá, và ngược lại.
+\end{vidu}
+
+\begin{vidu}[lop12-cd3-vd-co-phieu]{Dạng 9. Tính hiệu quả của một khoản đầu tư cổ phiếu}
+\textbf{Đề bài.} Chị Hoa mua $1000$ cổ phiếu giá $40$ nghìn đồng/cổ phiếu. Mỗi năm chị nhận cổ tức $2$ nghìn đồng/cổ phiếu. Sau $2$ năm chị bán hết với giá $46$ nghìn
+đồng/cổ phiếu. Bỏ qua thuế và phí, coi cổ tức nhận được không đem đầu tư tiếp.
+
+\begin{enumerate}[label=\alph*)]
+\item Chị lãi bao nhiêu phần trăm sau $2$ năm?
+\item Khoản đầu tư này tương đương với lãi kép bao nhiêu phần trăm một năm?
+\end{enumerate}
+
+\textbf{Lời giải.}
+
+\begin{enumerate}[label=\alph*)]
+\item Mỗi cổ phiếu lãi $(46-40)+2\cdot2=10$ nghìn đồng, bằng $\dfrac{10}{40}=25\%$ vốn. Tổng cộng chị lãi $10$ triệu đồng.
+\item Gọi lãi suất năm tương đương là $r$: $(1+r)^2=1{,}25$ nên $r=\sqrt{1{,}25}-1\approx11{,}8\%$. (Không phải $25\%:2=12{,}5\%$.)
+\end{enumerate}
+\end{vidu}
+
+\begin{vidu}[lop12-cd3-vd-ke-hoach]{Dạng 10. Kế hoạch để dành tiền học đại học}
+\textbf{Đề bài.} Chi phí cho bốn năm đại học hiện nay ước tính $200$ triệu đồng và tăng $4\%$ mỗi năm. Một gia đình muốn có đủ tiền sau $6$ năm nữa bằng cách gửi tiết
+kiệm cuối mỗi tháng với lãi suất $0{,}5\%$/tháng, lãi kép. Mỗi tháng phải gửi bao nhiêu?
+
+\textbf{Lời giải.}
+
+\textbf{Bước 1.} Chi phí sau $6$ năm: $200\cdot1{,}04^6\approx253{,}06$ triệu đồng.
+
+\textbf{Bước 2.} Có $72$ lần gửi. Số tiền gửi mỗi tháng (triệu đồng):
+\[
+m=\frac{253{,}06\cdot0{,}005}{1{,}005^{72}-1}\approx2{,}93.
+\]
+
+\textbf{Bước 3.} Đối chiếu: nếu gia đình thu nhập $20$ triệu đồng/tháng thì khoản này chiếm khoảng $15\%$, thực hiện được. Nếu quên tính lạm phát, gia đình sẽ thiếu
+khoảng $53$ triệu đồng.
+\end{vidu}
+
+\begin{chuy}[lop12-cd3-chu-loi-thuong-gap]{Các lỗi thường gặp}
+\begin{itemize}[leftmargin=2em]
+\item Dùng lãi suất năm cho kì tháng, quên chia $12$.
+\item Nhầm gửi \textbf{đầu} kì với gửi \textbf{cuối} kì, đếm sai số lần gửi.
+\item Lấy số tiền gửi mỗi tháng nhân số tháng rồi mới tính lãi kép cho cả tổng đó. Các khoản gửi vào những thời điểm khác nhau nên số kì lãi khác nhau.
+\item Tính lãi thực bằng $r-g$ khi đề yêu cầu kết quả chính xác.
+\item Làm tròn $(1+i)^n$ quá sớm: với số tiền lớn, sai một chữ số thập phân là lệch hàng triệu đồng.
+\item Tìm số tháng mà làm tròn xuống.
+\item Lấy tổng tiền lãi chia đều cho số năm rồi coi đó là lãi kép mỗi năm.
+\end{itemize}
+\end{chuy}
+
+\begin{baitap}[lop12-cd3-bt-trac-nghiem]{Phần A: trắc nghiệm nhiều lựa chọn}
+\begin{enumerate}[leftmargin=2.3em]
+\item Gửi $50$ triệu đồng theo thể thức lãi đơn với lãi suất $5\%$/năm. Sau $3$ năm nhận được cả gốc lẫn lãi là
+\choice{$7{,}5$ triệu đồng}{$57{,}5$ triệu đồng}{$57{,}88$ triệu đồng}{$65$ triệu đồng}
+\item Gửi $50$ triệu đồng theo thể thức lãi kép kì hạn một năm, lãi suất $6\%$/năm. Sau $2$ năm nhận được cả gốc lẫn lãi là
+\choice{$56$ triệu đồng}{$53$ triệu đồng}{$59{,}55$ triệu đồng}{$56{,}18$ triệu đồng}
+\item Gửi số tiền $P$ với lãi suất $r$/năm, lãi kép tính theo quý. Số tiền có được sau $t$ năm là
+\choice{$P\left(1+\dfrac r4\right)^{4t}$}{$P\left(1+\dfrac r4\right)^{t}$}{$P\left(1+r\right)^{4t}$}{$P\left(1+\dfrac r3\right)^{3t}$}
+\item Chỉ số CPI của một quốc gia đầu năm là $110$, cuối năm là $115{,}5$. Tỉ lệ lạm phát của năm đó là
+\choice{$5{,}5\%$}{$4{,}76\%$}{$5\%$}{$15{,}5\%$}
+\item Lãi suất tiết kiệm là $8\%$/năm, lạm phát là $5\%$/năm. Lãi suất thực (làm tròn đến hàng phần trăm) là
+\choice{$3\%$}{$2{,}86\%$}{$13{,}40\%$}{$1{,}60\%$}
+\item Cuối mỗi tháng gửi $2$ triệu đồng với lãi suất $0{,}5\%$/tháng, lãi kép. Ngay sau lần gửi thứ $12$ có số tiền (triệu đồng) là
+\choice{$24{,}67$}{$24{,}79$}{$25{,}48$}{$24$}
+\item Vay $120$ triệu đồng trong $12$ tháng, mỗi tháng trả gốc $10$ triệu đồng và lãi $1\%$ của dư nợ còn lại. Tổng tiền lãi phải trả là
+\choice{$14{,}4$ triệu đồng}{$7{,}2$ triệu đồng}{$6{,}6$ triệu đồng}{$7{,}8$ triệu đồng}
+\item Muốn có $100$ triệu đồng sau $5$ năm với lãi suất $7\%$/năm, lãi kép kì hạn một năm, thì bây giờ phải gửi khoảng
+\choice{$65$ triệu đồng}{$74{,}07$ triệu đồng}{$71{,}30$ triệu đồng}{$76{,}29$ triệu đồng}
+\end{enumerate}
+
+\textbf{Đáp án và lời giải.}
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|c|c|}
+\hline
+1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\ \hline
+B & D & A & C & B & A & D & C \\ \hline
+\end{tabular}
+\end{center}
+
+\begin{enumerate}[leftmargin=2.3em]
+\item $50(1+0{,}05\cdot3)=57{,}5$. Chọn B. (A là riêng tiền lãi, C là tính lãi kép.)
+\item $50\cdot1{,}06^2=56{,}18$. Chọn D. (A là tính lãi đơn.)
+\item Một năm có $4$ quý, mỗi quý lãi $\dfrac r4$, $t$ năm có $4t$ kì. Chọn A.
+\item $\dfrac{115{,}5-110}{110}=5\%$. Chọn C. (B là chia nhầm cho $115{,}5$.)
+\item $\dfrac{1{,}08}{1{,}05}-1\approx2{,}86\%$. Chọn B. (A chỉ là giá trị gần đúng $r-g$.)
+\item $2\cdot\dfrac{1{,}005^{12}-1}{0{,}005}\approx24{,}67$. Chọn A. (B là gửi đầu tháng; C là coi như gửi cả $24$ triệu đồng từ đầu.)
+\item $\dfrac{120\cdot0{,}01\cdot13}2=7{,}8$. Chọn D. (A là tính lãi trên số tiền vay ban đầu.)
+\item $\dfrac{100}{1{,}07^5}\approx71{,}30$. Chọn C. (B là tính theo lãi đơn.)
+\end{enumerate}
+\end{baitap}
+
+\begin{baitap}[lop12-cd3-bt-dung-sai]{Phần B: đúng hay sai?}
+\textbf{Câu 1.} Ông Hải gửi $300$ triệu đồng, lãi suất $6\%$/năm, lãi kép kì hạn một tháng, không rút tiền ra. Mỗi khẳng định sau đúng hay sai?
+
+\begin{enumerate}[label=\alph*)]
+\item Lãi suất mỗi tháng là $0{,}5\%$.
+\item Sau một năm ông có đúng $318$ triệu đồng.
+\item Số tiền sau $n$ tháng là $300\cdot1{,}06^n$ (triệu đồng).
+\item Phải sau ít nhất $139$ tháng số tiền mới gấp đôi ban đầu.
+\end{enumerate}
+
+\textbf{Câu 2.} Chị Mai vay $240$ triệu đồng, trả góp đều trong $24$ tháng với lãi suất $0{,}8\%$/tháng tính trên dư nợ còn lại. Mỗi khẳng định sau đúng hay sai?
+
+\begin{enumerate}[label=\alph*)]
+\item Tiền lãi của tháng đầu tiên là $1{,}92$ triệu đồng.
+\item Mỗi tháng chị trả khoảng $11{,}03$ triệu đồng.
+\item Trong mỗi lần trả, phần tiền gốc luôn là $10$ triệu đồng.
+\item Tổng tiền lãi phải trả nhỏ hơn $25$ triệu đồng.
+\end{enumerate}
+
+\textbf{Lời giải.}
+
+\textbf{Câu 1.}
+
+\begin{enumerate}[label=\alph*)]
+\item \textbf{Đúng}: $6\%:12=0{,}5\%$.
+\item \textbf{Sai}: $300\cdot1{,}005^{12}\approx318{,}50$.
+\item \textbf{Sai}: phải là $300\cdot1{,}005^n$.
+\item \textbf{Đúng}: $1{,}005^n\ge2\Leftrightarrow n\ge\log_{1{,}005}2\approx138{,}98$.
+\end{enumerate}
+
+\textbf{Câu 2.}
+
+\begin{enumerate}[label=\alph*)]
+\item \textbf{Đúng}: $240\cdot0{,}8\%=1{,}92$.
+\item \textbf{Đúng}: $M=\dfrac{240\cdot0{,}008\cdot1{,}008^{24}}{1{,}008^{24}-1}\approx11{,}03$.
+\item \textbf{Sai}: lãi giảm dần nên phần gốc tăng dần; tháng đầu chỉ trả được khoảng $9{,}11$ triệu đồng tiền gốc.
+\item \textbf{Đúng}: $24M-240\approx24{,}73$.
+\end{enumerate}
+\end{baitap}
+
+\begin{baitap}[lop12-cd3-bt-tra-loi-ngan]{Phần C: trả lời ngắn}
+\textbf{Câu 1.} Một chiếc xe máy hiện có giá $20$ triệu đồng. Nếu lạm phát mỗi năm là $3{,}5\%$ và giá xe tăng đúng theo lạm phát thì sau $5$ năm xe có giá bao nhiêu triệu
+đồng (làm tròn đến hàng phần mười)?
+
+\textbf{Câu 2.} Gửi tiết kiệm với lãi suất $7{,}2\%$/năm, lãi kép kì hạn một năm. Sau ít nhất bao nhiêu năm thì số tiền có được không ít hơn $1{,}5$ lần số tiền ban đầu?
+
+\textbf{Câu 3.} Anh Phúc vay $600$ triệu đồng với lãi suất $0{,}7\%$/tháng tính trên dư nợ còn lại. Cuối mỗi tháng anh trả $10$ triệu đồng (tháng cuối có thể ít hơn). Sau bao
+nhiêu tháng thì hết nợ?
+
+\textbf{Câu 4.} Một trái phiếu không trả lãi định kì, đáo hạn sau $3$ năm thì nhận $50$ triệu đồng. Muốn đạt lãi suất $8\%$/năm (lãi kép), phải mua với giá bao nhiêu triệu
+đồng (làm tròn đến hàng phần mười)?
+
+\textbf{Lời giải.}
+
+\textbf{Câu 1.} $20\cdot1{,}035^5\approx\boxed{23{,}8}$ triệu đồng.
+
+\textbf{Câu 2.} $1{,}072^n\ge1{,}5\Leftrightarrow n\ge\log_{1{,}072}1{,}5\approx5{,}83$. Ít nhất $\boxed{6}$ năm.
+
+\textbf{Câu 3.} Dư nợ sau $k$ tháng (triệu đồng):
+\[
+D_k=600\cdot1{,}007^k-10\cdot\frac{1{,}007^k-1}{0{,}007}.
+\]
+Hết nợ khi $D_k\le0$. Nhân hai vế với $0{,}007$ rồi thu gọn:
+\[
+\begin{aligned}
+&10-5{,}8\cdot1{,}007^k\le0\\
+\Leftrightarrow\ &1{,}007^k\ge\frac{10}{5{,}8}\\
+\Leftrightarrow\ &k\ge\log_{1{,}007}\frac{10}{5{,}8}\approx78{,}1.
+\end{aligned}
+\]
+Sau $\boxed{79}$ tháng thì hết nợ.
+
+\textbf{Câu 4.} $\dfrac{50}{1{,}08^3}\approx\boxed{39{,}7}$ triệu đồng.
+\end{baitap}
+
+\begin{baitap}[lop12-cd3-bt-tu-luyen]{Phần D: bài tập tự luyện có đáp số}
+\begin{enumerate}[leftmargin=2.3em]
+\item Cho vay $80$ triệu đồng trong $9$ tháng với lãi suất đơn $5{,}5\%$/năm. Tính tiền lãi.
+
+\textit{Đáp số:} $3{,}3$ triệu đồng.
+\item Gửi $150$ triệu đồng, lãi suất $6\%$/năm, lãi kép theo quý. Sau $4$ năm có bao nhiêu tiền?
+
+\textit{Đáp số:} khoảng $190{,}35$ triệu đồng.
+\item Tính lãi suất hiệu dụng năm của khoản vay lãi suất $9\%$/năm, lãi kép theo tháng.
+
+\textit{Đáp số:} khoảng $9{,}38\%$.
+\item Chỉ số CPI tăng từ $100$ lên $112{,}5$ sau $3$ năm. Tính tỉ lệ lạm phát trung bình mỗi năm.
+
+\textit{Đáp số:} khoảng $4{,}0\%$.
+\item \textbf{Đầu} mỗi tháng gửi $5$ triệu đồng, lãi suất $0{,}4\%$/tháng, lãi kép. Hết tháng thứ $36$ có bao nhiêu tiền?
+
+\textit{Đáp số:} khoảng $193{,}96$ triệu đồng.
+\item Một gia đình vay $800$ triệu đồng mua nhà, trả góp đều hằng tháng trong $10$ năm, lãi suất $10{,}2\%$/năm. Tính số tiền trả mỗi tháng và tổng tiền lãi.
+
+\textit{Đáp số:} khoảng $10{,}66$ triệu đồng/tháng; tổng tiền lãi khoảng $479{,}3$ triệu đồng.
+\item Vay $360$ triệu đồng, trả gốc đều trong $36$ tháng, lãi $0{,}9\%$/tháng theo dư nợ giảm dần. Tính số tiền trả tháng đầu, tháng cuối và tổng tiền lãi.
+
+\textit{Đáp số:} $13{,}24$ triệu đồng; $10{,}09$ triệu đồng; tổng tiền lãi $59{,}94$ triệu đồng.
+\item Một người muốn khi nghỉ hưu có thể rút $15$ triệu đồng cuối mỗi tháng trong $20$ năm. Với lãi suất $0{,}5\%$/tháng, lúc bắt đầu nghỉ hưu phải có sẵn bao nhiêu tiền?
+
+\textit{Đáp số:} khoảng $2{,}09$ tỉ đồng.
+\end{enumerate}
+\end{baitap}

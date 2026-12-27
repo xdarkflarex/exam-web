@@ -54,6 +54,7 @@ test('thư mục chương trong kho LaTeX suy ra id chương', () => {
   assert.equal(sgkCategoryOfDir('lop12/chuong03-thong-ke'), 'sgk-l12-c03')
   assert.equal(sgkCategoryOfDir('lop12/chuong04-nguyen-ham-va-tich-phan'), 'sgk-l12-c04')
   assert.equal(sgkCategoryOfDir('lop12/phu-luc-kien-thuc-nen'), 'sgk-l12-pl')
+  assert.equal(sgkCategoryOfDir('lop12/chuyen-de-hoc-tap'), 'sgk-l12-cd')
   assert.equal(sgkCategoryOfDir('lop12/nhap'), null)
   assert.equal(sgkCategoryOfDir('chuong04-nguyen-ham'), null)
 })

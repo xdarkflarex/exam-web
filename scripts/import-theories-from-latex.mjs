@@ -75,7 +75,7 @@ function readMainFile(name) {
 function relToCategory(rel) {
   const dir = rel.slice(0, rel.lastIndexOf('/'))
   const cat = sgkCategoryOfDir(dir)
-  if (!cat) throw new Error(`Thư mục "${dir}" không theo dạng lopNN/chuongMM-... nên không biết thuộc chương nào.`)
+  if (!cat) throw new Error(`Thư mục "${dir}" không theo dạng lopNN/chuongMM-..., lopNN/phu-luc... hay lopNN/chuyen-de... nên không biết thuộc chương nào.`)
   return cat
 }
 

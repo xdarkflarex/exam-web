@@ -1,0 +1,679 @@
+\LessonBox[lop12-cd1]{BIẾN NGẪU NHIÊN RỜI RẠC. CÁC SỐ ĐẶC TRƯNG CỦA BIẾN NGẪU NHIÊN RỜI RẠC}
+
+\begin{chuy}[lop12-cd1-chu-pham-vi]{Bài này gồm hai phần}
+\textbf{Phần I.} Biến ngẫu nhiên rời rạc, bảng phân bố xác suất, kì vọng, phương sai và độ lệch chuẩn.
+
+\textbf{Phần II.} Phân bố nhị thức: đếm số lần thành công khi lặp lại một phép thử nhiều lần.
+
+Cần nhớ trước: quy tắc cộng và nhân xác suất, biến cố đối, hai biến cố độc lập, số tổ hợp $\mathrm C_n^k$.
+\end{chuy}
+
+\begin{dinhnghia}[lop12-cd1-dn-bien-ngau-nhien]{Biến ngẫu nhiên rời rạc}
+Đại lượng $X$ được gọi là một \textbf{biến ngẫu nhiên rời rạc} nếu:
+
+\begin{itemize}[leftmargin=2em]
+\item $X$ nhận giá trị bằng số, các giá trị đó thuộc một tập hữu hạn $\{x_1;x_2;\ldots;x_n\}$;
+\item $X$ nhận giá trị nào là do kết quả của một phép thử quyết định, nên không biết trước được.
+\end{itemize}
+
+Kí hiệu $\{X=x_k\}$ là biến cố ``$X$ nhận giá trị $x_k$''.
+
+\textbf{Ví dụ.} Tung một đồng xu cân đối ba lần, gọi $X$ là số lần xuất hiện mặt ngửa (N). Mỗi kết quả của phép
+thử cho đúng một giá trị của $X$; $X$ có thể bằng $0$, $1$, $2$ hoặc $3$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\small]
+  \foreach \y/\t/\k in {0/{SSS}/0, -1.1/{SSN,\ SNS,\ NSS}/1, -2.2/{SNN,\ NSN,\ NNS}/2, -3.3/{NNN}/3}{
+    \node[draw=Accent,thick,rounded corners=3pt,fill=SoftAccent,minimum width=3.4cm,minimum height=0.7cm] (a) at (0,\y) {\t};
+    \node[draw=KPhuongPhap,thick,circle,fill=KPhuongPhap!12,minimum size=0.75cm] (b) at (4.4,\y) {$\k$};
+    \draw[->,thick,TextGray] (a.east)--(b.west);
+  }
+  \node[Accent] at (0,0.85) {kết quả của phép thử};
+  \node[KPhuongPhap] at (4.4,0.85) {giá trị của $X$};
+\end{tikzpicture}
+\end{center}
+\end{dinhnghia}
+
+\begin{dinhnghia}[lop12-cd1-dn-bang-phan-bo]{Bảng phân bố xác suất}
+Đặt $p_k=P(X=x_k)$ với $k=1,2,\ldots,n$. Bảng sau được gọi là \textbf{bảng phân bố xác suất} của $X$:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$X$ & $x_1$ & $x_2$ & $\cdots$ & $x_n$ \\ \hline
+$P$ & $p_1$ & $p_2$ & $\cdots$ & $p_n$ \\ \hline
+\end{tabular}
+\end{center}
+
+Bảng đúng phải thoả mãn hai điều kiện:
+\[
+p_k\ge0\quad\text{và}\quad p_1+p_2+\cdots+p_n=1.
+\]
+
+\textbf{Ví dụ.} Với $X$ là số lần ngửa khi tung đồng xu cân đối ba lần, có $8$ kết quả đồng khả năng nên
+
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$X$ & $0$ & $1$ & $2$ & $3$ \\ \hline
+$P$ & $\dfrac18$ & $\dfrac38$ & $\dfrac38$ & $\dfrac18$ \\ \hline
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}[x=1.25cm,y=6.4cm,>=Stealth,font=\small]
+  \draw[->,thick] (-0.8,0)--(4.1,0) node[below] {$x$};
+  \draw[->,thick] (-0.8,0)--(-0.8,0.48) node[left] {$P$};
+  \foreach \v/\t in {0.125/{\frac18},0.375/{\frac38}}{
+    \draw[dashed,Border] (-0.8,\v)--(3.5,\v);
+    \node[left] at (-0.8,\v) {$\t$};
+  }
+  \foreach \x/\v in {0/0.125,1/0.375,2/0.375,3/0.125}{
+    \fill[Accent!30] (\x-0.28,0) rectangle (\x+0.28,\v);
+    \draw[Accent,thick] (\x-0.28,0) rectangle (\x+0.28,\v);
+    \node[below] at (\x,0) {$\x$};
+  }
+\end{tikzpicture}
+\end{center}
+\end{dinhnghia}
+
+\begin{dinhnghia}[lop12-cd1-dn-ki-vong]{Kì vọng}
+Cho $X$ có bảng phân bố như trên. \textbf{Kì vọng} của $X$, kí hiệu $E(X)$ (hoặc $\mu$), là số
+\[
+\boxed{E(X)=x_1p_1+x_2p_2+\cdots+x_np_n.}
+\]
+
+\textbf{Ý nghĩa.} Lặp lại phép thử rất nhiều lần thì trung bình cộng các giá trị của $X$ xấp xỉ $E(X)$. Vì vậy
+kì vọng còn được gọi là giá trị trung bình của $X$.
+
+Nếu đặt tại mỗi điểm $x_k$ trên trục số một vật nặng $p_k$ thì $E(X)$ là điểm đặt giá đỡ để trục nằm cân bằng.
+Hình dưới: $X$ nhận các giá trị $0$, $1$, $4$ với xác suất $0{,}3$; $0{,}4$; $0{,}3$, và $E(X)=1{,}6$.
+
+\begin{center}
+\begin{tikzpicture}[x=1.35cm,y=1.35cm,>=Stealth,font=\small]
+  \draw[very thick,Primary] (-0.6,0)--(4.7,0);
+  \foreach \x/\p/\r in {0/{0{,}3}/0.28,1/{0{,}4}/0.33,4/{0{,}3}/0.28}{
+    \fill[Accent!30] (\x,\r) circle (\r);
+    \draw[Accent,thick] (\x,\r) circle (\r);
+    \node[above] at (\x,2*\r) {$\p$};
+    \node[below] at (\x,-0.05) {$\x$};
+  }
+  \fill[KChuY] (1.6,0)--(1.38,-0.5)--(1.82,-0.5)--cycle;
+  \node[KChuY,below] at (1.6,-0.52) {$E(X)=1{,}6$};
+\end{tikzpicture}
+\end{center}
+
+$E(X)$ không nhất thiết là một giá trị mà $X$ nhận được: ở đây $X$ không bao giờ bằng $1{,}6$.
+\end{dinhnghia}
+
+\begin{dinhnghia}[lop12-cd1-dn-phuong-sai]{Phương sai và độ lệch chuẩn}
+Đặt $\mu=E(X)$. \textbf{Phương sai} của $X$, kí hiệu $V(X)$, là số
+\[
+V(X)=(x_1-\mu)^2p_1+\cdots+(x_n-\mu)^2p_n.
+\]
+\textbf{Độ lệch chuẩn} của $X$ là $\sigma(X)=\sqrt{V(X)}$.
+
+\textbf{Ý nghĩa.} Cả hai đo mức độ phân tán của $X$ quanh giá trị trung bình. Phương sai càng lớn, các giá trị của
+$X$ càng rải rộng, kết quả càng khó đoán. Độ lệch chuẩn có cùng đơn vị với $X$ nên dễ hình dung hơn.
+\end{dinhnghia}
+
+\begin{dinhnghia}[lop12-cd1-dn-nhi-thuc]{Phép thử lặp và phân bố nhị thức}
+Xét phép thử $T$ và biến cố $A$ có xác suất $P(A)=p$, $0<p<1$. Lặp lại $T$ đúng $n$ lần sao cho các lần thử
+\textbf{độc lập} với nhau. Gọi $X$ là số lần $A$ xảy ra trong $n$ lần đó.
+
+Khi đó $X$ là biến ngẫu nhiên rời rạc nhận các giá trị $0,1,2,\ldots,n$. Ta nói $X$ có \textbf{phân bố nhị thức}
+với tham số $n$, $p$ và viết $X\sim B(n;p)$.
+
+\textbf{Ví dụ.} Gieo một con xúc xắc cân đối $10$ lần, $X$ là số lần được mặt $6$ chấm:
+$X\sim B\left(10;\dfrac16\right)$.
+\end{dinhnghia}
+
+\begin{tinhchat}[lop12-cd1-tc-bien-doi]{Bổ sung: đổi đơn vị, cộng thêm hằng số}
+Với hai số thực $a$, $b$:
+\[
+\begin{aligned}
+E(aX+b)&=a\,E(X)+b,\\
+V(aX+b)&=a^2\,V(X).
+\end{aligned}
+\]
+
+Cộng thêm $b$ chỉ dời mọi giá trị đi một đoạn như nhau nên không làm thay đổi độ phân tán.
+
+\textbf{Ví dụ.} Mỗi câu đúng được $4$ điểm và ai cũng được cộng sẵn $10$ điểm. Nếu số câu đúng $X$ có $E(X)=5$,
+$V(X)=2$ thì điểm $Y=4X+10$ có $E(Y)=30$, $V(Y)=32$.
+\end{tinhchat}
+
+\begin{dinhly}[lop12-cd1-dl-nhi-thuc]{Xác suất của phân bố nhị thức}
+Nếu $X\sim B(n;p)$ thì với mỗi $k\in\{0;1;\ldots;n\}$:
+\[
+\boxed{P(X=k)=\mathrm C_n^k\,p^k(1-p)^{n-k}.}
+\]
+
+\textbf{Vì sao?} Muốn $A$ xảy ra đúng $k$ lần thì phải chọn xem đó là $k$ lần thử nào: có $\mathrm C_n^k$ cách.
+Với mỗi cách chọn, do các lần thử độc lập, xác suất là tích của $k$ thừa số $p$ và $n-k$ thừa số $1-p$.
+
+Hình dưới minh hoạ $n=3$, $k=2$: có $\mathrm C_3^2=3$ cách, mỗi cách có xác suất $p^2(1-p)$, nên
+$P(X=2)=3p^2(1-p)$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  \foreach \t/\x in {{lần 1}/0,{lần 2}/1.25,{lần 3}/2.5} \node[TextGray] at (\x,0.75) {\t};
+  \foreach \y/\a/\b/\c in {0/1/1/0,-0.95/1/0/1,-1.9/0/1/1}{
+    \foreach \v/\x in {\a/0,\b/1.25,\c/2.5}{
+      \ifnum\v=1
+        \node[draw=KPhuongPhap,thick,fill=KPhuongPhap!15,minimum width=1.05cm,minimum height=0.66cm,rounded corners=2pt] at (\x,\y) {$A$};
+      \else
+        \node[draw=TextGray,thick,fill=Border!40,minimum width=1.05cm,minimum height=0.66cm,rounded corners=2pt] at (\x,\y) {$\overline A$};
+      \fi
+    }
+  }
+  \node[right] at (3.3,0) {$p\cdot p\cdot(1-p)$};
+  \node[right] at (3.3,-0.95) {$p\cdot(1-p)\cdot p$};
+  \node[right] at (3.3,-1.9) {$(1-p)\cdot p\cdot p$};
+\end{tikzpicture}
+\end{center}
+\end{dinhly}
+
+\begin{congthuc}[lop12-cd1-ct-phuong-sai]{Công thức tính nhanh phương sai}
+\[
+\boxed{V(X)=x_1^2p_1+x_2^2p_2+\cdots+x_n^2p_n-\mu^2.}
+\]
+
+Đọc là: \textit{trung bình của bình phương trừ bình phương của trung bình}. Khai triển
+$(x_k-\mu)^2=x_k^2-2\mu x_k+\mu^2$ rồi cộng theo $k$, dùng $\sum x_kp_k=\mu$ và $\sum p_k=1$, là được công thức
+này.
+\end{congthuc}
+
+\begin{congthuc}[lop12-cd1-ct-nhi-thuc]{Số đặc trưng của phân bố nhị thức}
+Nếu $X\sim B(n;p)$ thì
+\[
+\begin{aligned}
+E(X)&=np,\\
+V(X)&=np(1-p),\\
+\sigma(X)&=\sqrt{np(1-p)}.
+\end{aligned}
+\]
+
+Không cần lập bảng phân bố vẫn tính được ba số này. Các xác suất lớn nhất luôn nằm quanh $np$:
+
+\begin{center}
+\begin{tikzpicture}[x=0.62cm,y=9.5cm,>=Stealth,font=\small]
+  \draw[->,thick] (-0.9,0)--(11.2,0) node[below] {$k$};
+  \draw[->,thick] (-0.9,0)--(-0.9,0.36) node[right] {$P(X=k)$};
+  \foreach \v/\t in {0.1/{0{,}1},0.2/{0{,}2},0.3/{0{,}3}}{
+    \draw[dashed,Border] (-0.9,\v)--(10.7,\v);
+    \node[left] at (-0.9,\v) {$\t$};
+  }
+  \foreach \x/\v in {0/0.107,1/0.268,2/0.302,3/0.201,4/0.088,5/0.026,6/0.006}{
+    \fill[KChuY!45] (\x-0.36,0) rectangle (\x,\v);
+    \draw[KChuY] (\x-0.36,0) rectangle (\x,\v);
+  }
+  \foreach \x/\v in {0/0.001,1/0.010,2/0.044,3/0.117,4/0.205,5/0.246,6/0.205,7/0.117,8/0.044,9/0.010,10/0.001}{
+    \fill[Accent!45] (\x,0) rectangle (\x+0.36,\v);
+    \draw[Accent] (\x,0) rectangle (\x+0.36,\v);
+  }
+  \foreach \x in {0,...,10} \node[below] at (\x,0) {$\x$};
+  \node[KChuY,right] at (2.5,0.325) {$B(10;0{,}2)$, $E(X)=2$};
+  \node[Accent,right] at (5.6,0.262) {$B(10;0{,}5)$, $E(X)=5$};
+\end{tikzpicture}
+\end{center}
+\end{congthuc}
+
+\begin{phuongphap}[lop12-cd1-pp-lap-bang]{Lập bảng phân bố rồi tính các số đặc trưng}
+\begin{enumerate}[leftmargin=2.3em]
+\item Xác định phép thử và liệt kê \textbf{mọi} giá trị mà $X$ có thể nhận.
+\item Tính $P(X=x_k)$ cho từng giá trị: đếm kết quả, hoặc dùng quy tắc cộng và nhân xác suất.
+\item Lập bảng và \textbf{kiểm tra tổng các xác suất bằng $1$}. Khác $1$ là đã sót hoặc tính sai.
+\item Tính $E(X)=\sum x_kp_k$, rồi $V(X)=\sum x_k^2p_k-[E(X)]^2$, cuối cùng $\sigma(X)=\sqrt{V(X)}$.
+\end{enumerate}
+\end{phuongphap}
+
+\begin{phuongphap}[lop12-cd1-pp-nhi-thuc]{Nhận ra phân bố nhị thức}
+Dùng được $B(n;p)$ khi có đủ \textbf{bốn} dấu hiệu:
+
+\begin{itemize}[leftmargin=2em]
+\item số lần thử $n$ đã định trước;
+\item mỗi lần chỉ quan tâm $A$ xảy ra hay không;
+\item xác suất $p$ của $A$ giống nhau ở mọi lần;
+\item các lần thử độc lập.
+\end{itemize}
+
+Ba câu hỏi hay gặp:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|p{0.38\linewidth}|p{0.52\linewidth}|}
+\hline
+\textbf{Đề hỏi} & \textbf{Cách tính} \\ \hline
+Đúng $k$ lần & $\mathrm C_n^kp^k(1-p)^{n-k}$ \\ \hline
+Ít nhất một lần & $1-(1-p)^n$ \\ \hline
+Ít nhất $k$ lần & Cộng $P(X=k),\ldots,P(X=n)$, hoặc lấy $1$ trừ phần còn lại nếu ngắn hơn \\ \hline
+\end{tabular}
+\end{center}
+
+\textbf{Không phải nhị thức:} lấy lần lượt các viên bi \textit{không hoàn lại}. Lần sau phụ thuộc lần trước nên
+phải đếm bằng tổ hợp.
+\end{phuongphap}
+
+\begin{phuongphap}[lop12-cd1-pp-quyet-dinh]{Dùng kì vọng và độ lệch chuẩn để chọn phương án}
+\begin{enumerate}[leftmargin=2.3em]
+\item Với mỗi phương án, đặt $X$ là số tiền \textbf{lãi} (lỗ thì ghi số âm, nhớ trừ tiền vé, tiền vốn).
+\item Tính $E(X)$. Về lâu dài, phương án có $E(X)$ lớn hơn cho lãi trung bình cao hơn.
+\item Nếu các kì vọng bằng hoặc gần bằng nhau, so sánh $\sigma(X)$: độ lệch chuẩn nhỏ hơn là ít rủi ro hơn.
+\end{enumerate}
+
+Một trò chơi được gọi là \textbf{công bằng} khi số tiền lãi của người chơi có kì vọng bằng $0$.
+\end{phuongphap}
+
+\begin{vidu}[lop12-cd1-vd-hoan-thien-bang]{Dạng 1. Hoàn thiện bảng phân bố và tính số đặc trưng}
+\textbf{Đề bài.} Số khách bước vào một cửa hàng trong $10$ phút là biến ngẫu nhiên rời rạc $X$ có bảng phân bố:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+$X$ & $0$ & $1$ & $2$ & $3$ & $4$ \\ \hline
+$P$ & $0{,}1$ & $0{,}25$ & $a$ & $0{,}2$ & $0{,}1$ \\ \hline
+\end{tabular}
+\end{center}
+
+\begin{enumerate}[label=\alph*)]
+\item Tìm $a$.
+\item Tính xác suất có ít nhất $2$ khách vào cửa hàng.
+\item Tính $E(X)$, $V(X)$, $\sigma(X)$.
+\end{enumerate}
+
+\textbf{Lời giải.}
+
+\begin{enumerate}[label=\alph*)]
+\item Tổng các xác suất bằng $1$ nên $a=1-(0{,}1+0{,}25+0{,}2+0{,}1)=0{,}35$.
+\item $P(X\ge2)=0{,}35+0{,}2+0{,}1=0{,}65$.
+\item Kì vọng:
+\[
+\begin{aligned}
+E(X)&=0\cdot0{,}1+1\cdot0{,}25+2\cdot0{,}35\\
+&\quad+3\cdot0{,}2+4\cdot0{,}1\\
+&=1{,}95.
+\end{aligned}
+\]
+Trung bình của bình phương: $1\cdot0{,}25+4\cdot0{,}35+9\cdot0{,}2+16\cdot0{,}1=5{,}05$, nên
+\[
+\begin{aligned}
+V(X)&=5{,}05-1{,}95^2=1{,}2475,\\
+\sigma(X)&=\sqrt{1{,}2475}\approx1{,}12.
+\end{aligned}
+\]
+\end{enumerate}
+
+Vậy trung bình cứ $10$ phút có khoảng $1{,}95$ khách, tức gần $12$ khách mỗi giờ.
+\end{vidu}
+
+\begin{vidu}[lop12-cd1-vd-lay-bi]{Dạng 2. Lập bảng phân bố khi lấy đồng thời}
+\textbf{Đề bài.} Một hộp có $5$ viên bi đỏ và $3$ viên bi xanh cùng kích thước. Lấy ngẫu nhiên đồng thời $3$ viên.
+Gọi $X$ là số bi đỏ lấy được. Lập bảng phân bố xác suất của $X$ và tính $E(X)$, $V(X)$.
+
+\textbf{Lời giải.} $X$ nhận các giá trị $0,1,2,3$. Số cách lấy $3$ viên từ $8$ viên là $\mathrm C_8^3=56$.
+\[
+\begin{aligned}
+P(X=0)&=\frac{\mathrm C_3^3}{56}=\frac1{56},\\
+P(X=1)&=\frac{\mathrm C_5^1\mathrm C_3^2}{56}=\frac{15}{56},\\
+P(X=2)&=\frac{\mathrm C_5^2\mathrm C_3^1}{56}=\frac{30}{56},\\
+P(X=3)&=\frac{\mathrm C_5^3}{56}=\frac{10}{56}.
+\end{aligned}
+\]
+
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$X$ & $0$ & $1$ & $2$ & $3$ \\ \hline
+$P$ & $\dfrac1{56}$ & $\dfrac{15}{56}$ & $\dfrac{30}{56}$ & $\dfrac{10}{56}$ \\ \hline
+\end{tabular}
+\end{center}
+
+Kiểm tra: $1+15+30+10=56$, tổng các xác suất bằng $1$. (Chưa cần rút gọn phân số để cộng cho dễ.)
+\[
+\begin{aligned}
+E(X)&=\frac{0\cdot1+1\cdot15+2\cdot30+3\cdot10}{56}\\
+&=\frac{105}{56}=\frac{15}8,\\
+V(X)&=\frac{1\cdot15+4\cdot30+9\cdot10}{56}-\left(\frac{15}8\right)^2\\
+&=\frac{225}{56}-\frac{225}{64}=\frac{225}{448}\approx0{,}50.
+\end{aligned}
+\]
+
+\textbf{Nhận xét.} $E(X)=3\cdot\dfrac58$: số viên lấy ra nhân với tỉ lệ bi đỏ trong hộp.
+\end{vidu}
+
+\begin{vidu}[lop12-cd1-vd-tro-choi]{Dạng 3. Trò chơi có thưởng có công bằng không?}
+\textbf{Đề bài.} Ở một gian hàng, người chơi trả $10$ nghìn đồng rồi gieo hai con xúc xắc cân đối. Được hai mặt $6$
+chấm thì nhận $150$ nghìn đồng, được đúng một mặt $6$ chấm thì nhận $20$ nghìn đồng, còn lại không nhận gì.
+
+\begin{enumerate}[label=\alph*)]
+\item Gọi $X$ (nghìn đồng) là số tiền lãi của người chơi sau một lượt. Lập bảng phân bố của $X$.
+\item Tính $E(X)$. Chơi lâu dài thì ai có lợi?
+\item Giá vé bao nhiêu thì trò chơi công bằng?
+\end{enumerate}
+
+\textbf{Lời giải.}
+
+\begin{enumerate}[label=\alph*)]
+\item Trong $36$ kết quả có $1$ kết quả hai mặt $6$, $10$ kết quả đúng một mặt $6$ và $25$ kết quả không có mặt $6$.
+Trừ $10$ nghìn đồng tiền vé, $X$ nhận các giá trị $140$; $10$; $-10$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{|c|c|c|c|}
+\hline
+$X$ & $140$ & $10$ & $-10$ \\ \hline
+$P$ & $\dfrac1{36}$ & $\dfrac{10}{36}$ & $\dfrac{25}{36}$ \\ \hline
+\end{tabular}
+\end{center}
+\item Kì vọng của tiền lãi (nghìn đồng):
+\[
+\begin{aligned}
+E(X)&=\frac{140\cdot1+10\cdot10-10\cdot25}{36}\\
+&=-\frac{10}{36}\approx-0{,}28.
+\end{aligned}
+\]
+Trung bình mỗi lượt người chơi lỗ khoảng $280$ đồng. Ban tổ chức có lợi: sau $1000$ lượt, họ lãi khoảng $278$ nghìn
+đồng.
+\item Số tiền nhận được trung bình là $\dfrac{150\cdot1+20\cdot10}{36}=\dfrac{350}{36}\approx9{,}72$ (nghìn đồng). Giá vé khoảng
+$9720$ đồng thì trò chơi công bằng.
+\end{enumerate}
+\end{vidu}
+
+\begin{vidu}[lop12-cd1-vd-dau-tu]{Dạng 4. Hai phương án lãi trung bình bằng nhau}
+\textbf{Đề bài.} Cô Hà cân nhắc hai phương án kinh doanh. Số tiền lãi sau một năm (triệu đồng) lần lượt là $X$ và $Y$:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|c|c|c|}
+\hline
+$X$ & $30$ & $10$ & $-20$ \\ \hline
+$P$ & $0{,}5$ & $0{,}3$ & $0{,}2$ \\ \hline
+\end{tabular}
+\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|c|c|c|}
+\hline
+$Y$ & $20$ & $10$ & $-10$ \\ \hline
+$P$ & $0{,}6$ & $0{,}3$ & $0{,}1$ \\ \hline
+\end{tabular}
+\end{center}
+
+Cô Hà muốn ít rủi ro thì nên chọn phương án nào?
+
+\textbf{Lời giải.} So sánh kì vọng:
+\[
+\begin{aligned}
+E(X)&=15+3-4=14,\\
+E(Y)&=12+3-1=14.
+\end{aligned}
+\]
+Lãi trung bình như nhau, nên xét tiếp độ lệch chuẩn:
+\[
+\begin{aligned}
+V(X)&=900\cdot0{,}5+100\cdot0{,}3\\
+&\quad+400\cdot0{,}2-14^2\\
+&=560-196=364,\\
+V(Y)&=400\cdot0{,}6+100\cdot0{,}3\\
+&\quad+100\cdot0{,}1-14^2\\
+&=280-196=84.
+\end{aligned}
+\]
+Do đó $\sigma(X)\approx19{,}1$ và $\sigma(Y)\approx9{,}2$ (triệu đồng). Phương án thứ hai có lãi ít dao động hơn, nên cô Hà
+chọn \textbf{phương án thứ hai}.
+\end{vidu}
+
+\begin{vidu}[lop12-cd1-vd-doan-mo]{Dạng 5. Phân bố nhị thức: chọn bừa đáp án}
+\textbf{Đề bài.} Một bài kiểm tra có $10$ câu trắc nghiệm, mỗi câu có $4$ phương án và chỉ một phương án đúng. Một học
+sinh chọn bừa cả $10$ câu. Gọi $X$ là số câu đúng.
+
+\begin{enumerate}[label=\alph*)]
+\item $X$ có phân bố gì? Tính $E(X)$ và $\sigma(X)$.
+\item Tính xác suất đúng $3$ câu.
+\item Tính xác suất đúng từ $8$ câu trở lên.
+\end{enumerate}
+
+\textbf{Lời giải.}
+
+\begin{enumerate}[label=\alph*)]
+\item Mỗi câu là một lần thử, xác suất đúng $0{,}25$, các câu độc lập, nên $X\sim B(10;0{,}25)$. Ta có
+$E(X)=10\cdot0{,}25=2{,}5$ và $\sigma(X)=\sqrt{10\cdot0{,}25\cdot0{,}75}\approx1{,}37$.
+\item $P(X=3)=\mathrm C_{10}^3\cdot0{,}25^3\cdot0{,}75^7\approx0{,}250$.
+\item Cộng ba trường hợp đúng $8$, $9$, $10$ câu:
+\[
+\begin{aligned}
+P(X\ge8)&=\mathrm C_{10}^8\cdot0{,}25^8\cdot0{,}75^2\\
+&\quad+\mathrm C_{10}^9\cdot0{,}25^9\cdot0{,}75+0{,}25^{10}\\
+&\approx0{,}0004.
+\end{aligned}
+\]
+\end{enumerate}
+
+Chọn bừa mà đúng từ $8$ câu trở lên thì $10\,000$ lần mới gặp khoảng $4$ lần.
+\end{vidu}
+
+\begin{vidu}[lop12-cd1-vd-ban-ve]{Dạng 6. Bán vé nhiều hơn số ghế}
+\textbf{Đề bài.} Một xe khách có $16$ ghế. Theo kinh nghiệm, mỗi khách đã đặt vé chỉ đến đi với xác suất $0{,}9$, độc
+lập với nhau. Nhà xe nhận đặt $18$ vé.
+
+\begin{enumerate}[label=\alph*)]
+\item Trung bình có bao nhiêu khách đến?
+\item Tính xác suất có khách đến mà không còn ghế.
+\end{enumerate}
+
+\textbf{Lời giải.} Gọi $X$ là số khách đến, $X\sim B(18;0{,}9)$.
+
+\begin{enumerate}[label=\alph*)]
+\item $E(X)=18\cdot0{,}9=16{,}2$ khách.
+\item Thiếu ghế khi $X\ge17$:
+\[
+\begin{aligned}
+P(X\ge17)&=\mathrm C_{18}^{17}\cdot0{,}9^{17}\cdot0{,}1+0{,}9^{18}\\
+&\approx0{,}300+0{,}150=0{,}450.
+\end{aligned}
+\]
+\end{enumerate}
+
+Gần một nửa số chuyến sẽ thiếu ghế, nên nhận $18$ vé là quá nhiều.
+\end{vidu}
+
+\begin{vidu}[lop12-cd1-vd-so-lan-thu]{Dạng 7. Cần thử ít nhất bao nhiêu lần?}
+\textbf{Đề bài.} Mỗi hạt giống nảy mầm với xác suất $0{,}8$, độc lập với nhau. Phải gieo ít nhất bao nhiêu hạt vào một
+chậu để xác suất có ít nhất một hạt nảy mầm không nhỏ hơn $0{,}999$?
+
+\textbf{Lời giải.} Gieo $n$ hạt, xác suất không hạt nào nảy mầm là $0{,}2^n$. Cần
+\[
+\begin{aligned}
+&1-0{,}2^n\ge0{,}999\\
+\Leftrightarrow\ &0{,}2^n\le0{,}001\\
+\Leftrightarrow\ &n\ge\log_{0{,}2}0{,}001\approx4{,}29.
+\end{aligned}
+\]
+Vì $n$ là số tự nhiên nên phải gieo ít nhất $\boxed{5}$ hạt.
+
+\textit{Chú ý:} cơ số $0{,}2$ nhỏ hơn $1$ nên khi lấy lôgarit bất phương trình \textbf{đổi chiều}.
+\end{vidu}
+
+\begin{chuy}[lop12-cd1-chu-loi-thuong-gap]{Các lỗi thường gặp}
+\begin{itemize}[leftmargin=2em]
+\item Quên một giá trị của $X$ (thường là giá trị $0$), nên tổng xác suất không bằng $1$.
+\item Lấy trung bình cộng các giá trị $x_k$ mà không nhân với xác suất.
+\item Tính $V(X)$ mà quên trừ $[E(X)]^2$, hoặc trừ $E(X)$ thay vì bình phương của nó.
+\item Dùng phân bố nhị thức cho bài lấy \textit{không hoàn lại}.
+\item Viết $P(X=k)=p^k(1-p)^{n-k}$, thiếu hệ số $\mathrm C_n^k$.
+\item Hiểu ``ít nhất $2$'' là $X>2$. Đúng ra là $X\ge2$.
+\item Tính tiền lãi của trò chơi mà quên trừ tiền vé.
+\end{itemize}
+\end{chuy}
+
+\begin{baitap}[lop12-cd1-bt-trac-nghiem]{Phần A: trắc nghiệm nhiều lựa chọn}
+Câu 1, 2, 3 dùng chung bảng phân bố của biến ngẫu nhiên $X$ sau đây:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$X$ & $-1$ & $0$ & $2$ & $3$ \\ \hline
+$P$ & $0{,}2$ & $0{,}3$ & $0{,}4$ & $m$ \\ \hline
+\end{tabular}
+\end{center}
+
+\begin{enumerate}[leftmargin=2.3em]
+\item Giá trị của $m$ là
+\choice{$0{,}2$}{$0{,}1$}{$0{,}9$}{$0{,}3$}
+\item Kì vọng $E(X)$ bằng
+\choice{$1$}{$1{,}3$}{$0{,}9$}{$4$}
+\item Phương sai $V(X)$ bằng
+\choice{$1{,}89$}{$2{,}7$}{$1{,}8$}{$1{,}37$}
+\item Đại lượng nào sau đây \textbf{không} phải là biến ngẫu nhiên rời rạc?
+\choice{Số học sinh vắng mặt của một lớp trong ngày mai.}{Số chấm xuất hiện khi gieo một con xúc xắc.}{Số câu đúng khi làm một đề $40$ câu.}{Thời gian (đo chính xác tuyệt đối) chờ xe buýt sáng mai.}
+\item Cho $X\sim B\left(12;\dfrac13\right)$. Phương sai của $X$ bằng
+\choice{$4$}{$\dfrac83$}{$\dfrac43$}{$\dfrac{2\sqrt6}3$}
+\item Gieo một con xúc xắc cân đối $4$ lần. Xác suất có đúng $2$ lần được mặt $6$ chấm là
+\choice{$\dfrac{25}{1296}$}{$\dfrac1{36}$}{$\dfrac{25}{216}$}{$\dfrac{1}{3}$}
+\item Biết $X\sim B(n;p)$, $E(X)=6$ và $V(X)=2{,}4$. Giá trị của $n$ là
+\choice{$10$}{$15$}{$12$}{$6$}
+\item Mỗi sản phẩm của một dây chuyền bị lỗi với xác suất $0{,}1$, độc lập với nhau. Xác suất có ít nhất một sản phẩm
+lỗi trong $5$ sản phẩm (làm tròn đến hàng phần trăm) là
+\choice{$0{,}50$}{$0{,}59$}{$0{,}33$}{$0{,}41$}
+\end{enumerate}
+
+\textbf{Đáp án và lời giải.}
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|c|c|}
+\hline
+1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\ \hline
+B & C & A & D & B & C & A & D \\ \hline
+\end{tabular}
+\end{center}
+
+\begin{enumerate}[leftmargin=2.3em]
+\item $m=1-(0{,}2+0{,}3+0{,}4)=0{,}1$. Chọn B.
+\item $E(X)=-1\cdot0{,}2+0\cdot0{,}3+2\cdot0{,}4+3\cdot0{,}1=0{,}9$. Chọn C. (B là quên dấu trừ của $-1$.)
+\item $V(X)=1\cdot0{,}2+4\cdot0{,}4+9\cdot0{,}1-0{,}9^2=2{,}7-0{,}81=1{,}89$. Chọn A. (B là quên trừ $[E(X)]^2$.)
+\item Thời gian có thể nhận mọi giá trị trong một khoảng, không phải một tập hữu hạn. Chọn D.
+\item $V(X)=12\cdot\dfrac13\cdot\dfrac23=\dfrac83$. Chọn B. (A là kì vọng, D là độ lệch chuẩn.)
+\item $P=\mathrm C_4^2\left(\dfrac16\right)^2\left(\dfrac56\right)^2=\dfrac{150}{1296}=\dfrac{25}{216}$. Chọn C. (A là
+quên nhân $\mathrm C_4^2$.)
+\item $1-p=\dfrac{V(X)}{E(X)}=\dfrac{2{,}4}6=0{,}4$ nên $p=0{,}6$ và $n=\dfrac6{0{,}6}=10$. Chọn A.
+\item $1-0{,}9^5\approx0{,}41$. Chọn D. (B là xác suất không có sản phẩm lỗi.)
+\end{enumerate}
+\end{baitap}
+
+\begin{baitap}[lop12-cd1-bt-dung-sai]{Phần B: đúng hay sai?}
+\textbf{Câu 1.} Một nhóm có $6$ nam và $4$ nữ. Chọn ngẫu nhiên $2$ người. Gọi $X$ là số nữ được chọn. Mỗi khẳng định sau
+đúng hay sai?
+
+\begin{enumerate}[label=\alph*)]
+\item $X$ nhận các giá trị $0$, $1$, $2$.
+\item $P(X=1)=\dfrac8{15}$.
+\item $E(X)=1$.
+\item $V(X)=\dfrac{32}{75}$.
+\end{enumerate}
+
+\textbf{Câu 2.} Một xạ thủ bắn $5$ phát độc lập, mỗi phát trúng đích với xác suất $0{,}7$. Gọi $X$ là số phát trúng. Mỗi
+khẳng định sau đúng hay sai?
+
+\begin{enumerate}[label=\alph*)]
+\item $X\sim B(5;0{,}7)$ và $V(X)=1{,}05$.
+\item Vì $E(X)=3{,}5$ nên xạ thủ chắc chắn bắn trúng ít nhất $3$ phát.
+\item Xác suất trúng cả $5$ phát lớn hơn $0{,}2$.
+\item Xác suất trúng ít nhất một phát lớn hơn $0{,}99$.
+\end{enumerate}
+
+\textbf{Lời giải.}
+
+\textbf{Câu 1.} Có $\mathrm C_{10}^2=45$ cách chọn; $P(X=0)=\dfrac{15}{45}$, $P(X=1)=\dfrac{24}{45}$,
+$P(X=2)=\dfrac6{45}$.
+
+\begin{enumerate}[label=\alph*)]
+\item \textbf{Đúng}.
+\item \textbf{Đúng}: $\dfrac{24}{45}=\dfrac8{15}$.
+\item \textbf{Sai}: $E(X)=\dfrac{24+12}{45}=0{,}8$.
+\item \textbf{Đúng}: $V(X)=\dfrac{24+24}{45}-0{,}8^2=\dfrac{16}{15}-\dfrac{16}{25}=\dfrac{32}{75}$.
+\end{enumerate}
+
+\textbf{Câu 2.}
+
+\begin{enumerate}[label=\alph*)]
+\item \textbf{Đúng}: $5\cdot0{,}7\cdot0{,}3=1{,}05$.
+\item \textbf{Sai}: kì vọng chỉ là trung bình khi lặp lại nhiều lần, một lần bắn cụ thể vẫn có thể trúng ít hơn $3$ phát.
+\item \textbf{Sai}: $0{,}7^5\approx0{,}168$.
+\item \textbf{Đúng}: $1-0{,}3^5\approx0{,}998$.
+\end{enumerate}
+\end{baitap}
+
+\begin{baitap}[lop12-cd1-bt-tra-loi-ngan]{Phần C: trả lời ngắn}
+\textbf{Câu 1.} Một hộp có bốn thẻ ghi các số $1,2,3,4$. Rút ngẫu nhiên đồng thời hai thẻ, gọi $X$ là số lớn hơn trong hai
+số rút được. Tính $E(X)$ (làm tròn đến hàng phần mười).
+
+\textbf{Câu 2.} Một công ty bán bảo hiểm tai nạn một năm với giá $500$ nghìn đồng. Trong năm, khách hàng gặp tai nạn nặng
+với xác suất $0{,}001$ và được trả $200$ triệu đồng, gặp tai nạn nhẹ với xác suất $0{,}008$ và được trả $20$ triệu đồng.
+Trung bình mỗi hợp đồng công ty lãi bao nhiêu nghìn đồng (chưa kể chi phí khác)?
+
+\textbf{Câu 3.} Tỉ lệ sản phẩm lỗi của một nhà máy là $5\%$. Kiểm tra $20$ sản phẩm độc lập, tính xác suất có không quá
+một sản phẩm lỗi (làm tròn đến hàng phần trăm).
+
+\textbf{Câu 4.} Mỗi lần quay, xác suất trúng thưởng là $0{,}3$. Phải quay ít nhất bao nhiêu lần để xác suất trúng thưởng ít
+nhất một lần không nhỏ hơn $0{,}95$?
+
+\textbf{Lời giải.}
+
+\textbf{Câu 1.} Có $\mathrm C_4^2=6$ cách rút. Số lớn hơn là $2$ có $1$ cách, là $3$ có $2$ cách, là $4$ có $3$ cách:
+$E(X)=\dfrac{2\cdot1+3\cdot2+4\cdot3}6=\dfrac{10}3\approx\boxed{3{,}3}$.
+
+\textbf{Câu 2.} Số tiền chi trả trung bình (nghìn đồng): $200\,000\cdot0{,}001+20\,000\cdot0{,}008=200+160=360$. Lãi trung bình
+$500-360=\boxed{140}$ nghìn đồng.
+
+\textbf{Câu 3.} Số sản phẩm lỗi $X\sim B(20;0{,}05)$:
+\[
+\begin{aligned}
+P(X\le1)&=0{,}95^{20}+20\cdot0{,}05\cdot0{,}95^{19}\\
+&\approx0{,}358+0{,}377\approx\boxed{0{,}74}.
+\end{aligned}
+\]
+
+\textbf{Câu 4.} $1-0{,}7^n\ge0{,}95\Leftrightarrow0{,}7^n\le0{,}05\Leftrightarrow n\ge\log_{0{,}7}0{,}05\approx8{,}4$. Phải
+quay ít nhất $\boxed{9}$ lần.
+\end{baitap}
+
+\begin{baitap}[lop12-cd1-bt-tu-luyen]{Phần D: bài tập tự luyện có đáp số}
+\begin{enumerate}[leftmargin=2.3em]
+\item Biến ngẫu nhiên $X$ nhận các giá trị $1,2,3,4$ với xác suất lần lượt là $2k$, $3k$, $4k$, $k$. Tìm $k$, tính $E(X)$ và
+$V(X)$.
+
+\textit{Đáp số:} $k=0{,}1$; $E(X)=2{,}4$; $V(X)=0{,}84$.
+\item Gọi $X$ là số chấm xuất hiện khi gieo một con xúc xắc cân đối. Tính $E(X)$ và $V(X)$.
+
+\textit{Đáp số:} $E(X)=3{,}5$; $V(X)=\dfrac{35}{12}$.
+\item Hai xạ thủ độc lập, mỗi người bắn một phát, xác suất trúng lần lượt là $0{,}8$ và $0{,}6$. Gọi $X$ là số phát trúng. Lập
+bảng phân bố của $X$, tính $E(X)$ và $V(X)$.
+
+\textit{Đáp số:} $P(X=0)=0{,}08$; $P(X=1)=0{,}44$; $P(X=2)=0{,}48$; $E(X)=1{,}4$; $V(X)=0{,}4$.
+\item Một đợt xổ số phát hành $1000$ vé giá $10$ nghìn đồng, có $1$ giải $2$ triệu đồng, $10$ giải $200$ nghìn đồng và $50$ giải
+$40$ nghìn đồng. Trung bình người mua một vé lãi hay lỗ bao nhiêu?
+
+\textit{Đáp số:} lỗ $4$ nghìn đồng.
+\item Một hộp có $3$ bi trắng và $2$ bi đen. Lấy lần lượt từng viên, không hoàn lại, cho đến khi được bi trắng thì dừng. Gọi
+$X$ là số viên đã lấy. Tính $E(X)$ và $V(X)$.
+
+\textit{Đáp số:} $E(X)=1{,}5$; $V(X)=0{,}45$.
+\item Tung một đồng xu cân đối $8$ lần. Tính xác suất được đúng $4$ lần ngửa và xác suất được ít nhất $6$ lần ngửa.
+
+\textit{Đáp số:} $\dfrac{35}{128}$ và $\dfrac{37}{256}$.
+\item Một cầu thủ sút phạt đền thành công với xác suất $0{,}75$. Cầu thủ đó sút $6$ quả độc lập. Tính số quả thành công trung bình
+và xác suất thành công ít nhất $5$ quả.
+
+\textit{Đáp số:} $4{,}5$ quả; khoảng $0{,}53$.
+\item Biến ngẫu nhiên $X$ có $E(X)=5$ và $\sigma(X)=2$. Tính kì vọng và độ lệch chuẩn của $Y=3X-1$.
+
+\textit{Đáp số:} $E(Y)=14$; $\sigma(Y)=6$.
+\end{enumerate}
+\end{baitap}
