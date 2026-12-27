@@ -1,187 +1,175 @@
 /**
- * Quét ngân hàng câu hỏi, tìm câu trùng.
+ * Dò câu trùng trong ngân hàng câu hỏi. Chỉ đọc, không ghi gì vào database.
  *
- * Dùng:
- *   node --experimental-strip-types --env-file=.env \
- *     scripts/find-duplicate-questions.mjs --email <email> --password <mk>
+ *   npm run questions:duplicates -- --email <email giáo viên>
+ *   npm run questions:duplicates -- --db "<bản sao app.db của question-bank>"
  *
- * Cờ thêm:
- *   --near 0.9        ngưỡng "gần giống" (mặc định 0,85)
- *   --limit 5000      số câu tối đa quét
- *   --out bao-cao.json  ghi kết quả đầy đủ ra file
+ * Thêm `--out bao-cao.json` để ghi đủ mọi cặp ra file. File đó chứa cả nội dung
+ * câu hỏi lẫn đáp án, đừng đưa vào git.
  *
  * VÌ SAO ĐĂNG NHẬP BẰNG TÀI KHOẢN THẬT chứ không dùng SUPABASE_SERVICE_KEY:
  * service key đi vòng qua toàn bộ RLS. Script này chỉ cần ĐỌC những câu mà
  * chính giáo viên đã đọc được trên giao diện, nên chạy bằng session của họ là
- * đủ — và nếu RLS có chặn gì thì script phải chịu chặn y như giao diện, không
- * được nhìn nhiều hơn. Cùng khuôn với `scripts/essay-ai-permission-check.mjs`.
- *
- * KHÔNG GHI GÌ VÀO DATABASE. Kết quả là báo cáo để người soạn đọc và tự quyết.
- * Xoá câu trùng tự động là chuyện khác hẳn về mức rủi ro, và không thuộc script
- * này.
+ * đủ, và nếu RLS có chặn gì thì script phải chịu chặn y như giao diện. Cùng khuôn
+ * với `scripts/essay-ai-permission-check.mjs`.
  */
 
-import { writeFileSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline/promises'
 
-import { findDuplicates } from '../src/lib/questions/duplicates.ts'
+import { DIFFERENCE_LABELS, KIND_LABELS } from '../src/lib/questions/duplicates/labels.ts'
+import {
+  KIND_ORDER,
+  canMergeInBulk,
+  groupPairs,
+  sameTemplateGroups,
+  scanDuplicates,
+} from '../src/lib/questions/duplicates/scan.ts'
+import { readQuestionBank } from './question-bank-db.mjs'
 
-function arg(name, fallback = null) {
+const SHOWN_PER_KIND = 15
+
+/** Lỗi người chạy tự sửa được: chỉ in câu báo, không in dấu vết ngăn xếp. */
+class UsageError extends Error {}
+
+function arg(name) {
   const index = process.argv.indexOf(`--${name}`)
-  return index !== -1 && process.argv[index + 1] ? process.argv[index + 1] : fallback
+  return index >= 0 ? (process.argv[index + 1] ?? null) : null
 }
 
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL
-const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-const email = arg('email')
-const password = arg('password')
-
-if (!SUPABASE_URL || !ANON_KEY) {
-  console.error('Thiếu NEXT_PUBLIC_SUPABASE_URL hoặc NEXT_PUBLIC_SUPABASE_ANON_KEY.')
-  console.error('Chạy kèm --env-file=.env, ví dụ:')
-  console.error('  node --experimental-strip-types --env-file=.env \\')
-  console.error('    scripts/find-duplicate-questions.mjs --email … --password …')
-  process.exit(1)
-}
-
-if (!email) {
-  console.error('Thiếu --email <email> của tài khoản giáo viên/admin.')
-  process.exit(1)
-}
+// ---------------------------------------------------------------------------
+// Đọc câu hỏi
+// ---------------------------------------------------------------------------
 
 /**
- * Mật khẩu: ưu tiên KHÔNG nhận qua tham số dòng lệnh.
- *
- * Tham số dòng lệnh nằm lại trong lịch sử shell và hiện ra ở danh sách tiến
- * trình của máy. Nhập lúc chạy thì nó chỉ sống trong bộ nhớ tiến trình này.
- * Vẫn giữ `--password` cho trường hợp chạy tự động, nhưng không phải mặc định.
+ * Hỏi mật khẩu lúc chạy. Tham số dòng lệnh nằm lại trong lịch sử shell và hiện ở
+ * danh sách tiến trình, nên `--password` chỉ dành cho lúc chạy tự động.
  */
-async function askPassword() {
-  const rl = createInterface({ input: process.stdin, output: process.stdout })
-  const answer = await rl.question(`Mật khẩu của ${email}: `)
-  rl.close()
+async function askPassword(email) {
+  const terminal = createInterface({ input: process.stdin, output: process.stdout })
+  const answer = await terminal.question(`Mật khẩu của ${email}: `)
+  terminal.close()
   return answer.trim()
 }
 
-const restBase = `${SUPABASE_URL.replace(/\/+$/, '')}/rest/v1`
-
-async function signIn(secret) {
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+async function signIn(base, key, email) {
+  const password = arg('password') ?? (await askPassword(email))
+  const response = await fetch(`${base}/auth/v1/token?grant_type=password`, {
     method: 'POST',
-    headers: { apikey: ANON_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password: secret }),
+    headers: { apikey: key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
   })
-  if (!res.ok) {
-    console.error(`Đăng nhập thất bại (${res.status}). Kiểm tra lại email/mật khẩu.`)
-    process.exit(1)
+  if (!response.ok) {
+    throw new UsageError(`Đăng nhập thất bại (${response.status}). Kiểm tra lại email và mật khẩu.`)
   }
-  const data = await res.json()
-  return data.access_token
+  return (await response.json()).access_token
 }
 
-/** Lấy câu hỏi theo trang. PostgREST mặc định trần 1000 dòng mỗi lượt. */
-async function fetchQuestions(token, max) {
-  const pageSize = 1000
-  const rows = []
+/**
+ * Đọc hết bảng câu hỏi kèm đáp án.
+ *
+ * PostgREST cắt mỗi lượt ở 1000 dòng hoặc ít hơn mà không báo lỗi, nên đi tiếp
+ * theo số dòng thật sự nhận được và đối chiếu với tổng số, không đoán theo cỡ trang.
+ */
+async function readFromSupabase(email) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (!url || !key) {
+    throw new UsageError('Thiếu NEXT_PUBLIC_SUPABASE_URL hoặc NEXT_PUBLIC_SUPABASE_ANON_KEY trong .env.')
+  }
+  const base = url.replace(/\/+$/, '')
+  const token = await signIn(base, key, email)
+  const columns = 'id,question_type,content,tikz_code,tikz_image_url,answers(content,is_correct)'
 
-  for (let offset = 0; offset < max; offset += pageSize) {
-    const take = Math.min(pageSize, max - offset)
-    const url = `${restBase}/questions?select=id,content,question_type,cognitive_level&order=id&limit=${take}&offset=${offset}`
-    const res = await fetch(url, {
-      headers: { apikey: ANON_KEY, Authorization: `Bearer ${token}` },
+  const questions = []
+  let total = Infinity
+  while (questions.length < total) {
+    const query = `select=${columns}&order=id&limit=1000&offset=${questions.length}`
+    const response = await fetch(`${base}/rest/v1/questions?${query}`, {
+      headers: { apikey: key, Authorization: `Bearer ${token}`, Prefer: 'count=exact' },
     })
-    if (!res.ok) {
-      console.error(`Không đọc được bảng questions (${res.status}): ${await res.text()}`)
-      process.exit(1)
+    if (!response.ok) throw new Error(`Không đọc được bảng questions (${response.status}): ${await response.text()}`)
+    const page = await response.json()
+    total = Number(response.headers.get('content-range')?.split('/')[1])
+    if (!Number.isFinite(total)) throw new Error('Máy chủ không cho biết tổng số câu, không chắc đã đọc đủ.')
+    if (page.length === 0 && questions.length < total) {
+      throw new Error(`Chỉ đọc được ${questions.length} trên ${total} câu.`)
     }
-    const page = await res.json()
-    rows.push(...page)
-    process.stdout.write(`\rĐã tải ${rows.length} câu…`)
-    if (page.length < take) break
+    questions.push(...page)
+    console.error(`Đã tải ${questions.length}/${total} câu`)
   }
 
-  process.stdout.write('\n')
-  return rows
+  if (questions.length > 0 && questions.every((question) => question.answers.length === 0)) {
+    throw new UsageError('Tài khoản này không đọc được đáp án. Dùng tài khoản giáo viên hoặc quản trị.')
+  }
+  return questions
 }
 
-function truncate(text, length = 90) {
+// ---------------------------------------------------------------------------
+// In kết quả
+// ---------------------------------------------------------------------------
+
+const oneLine = (text, length) => {
   const flat = String(text ?? '').replace(/\s+/g, ' ').trim()
   return flat.length <= length ? flat : `${flat.slice(0, length)}…`
 }
 
-const token = await signIn(password || (await askPassword()))
-const questions = await fetchQuestions(token, Number(arg('limit', '20000')))
-
-if (questions.length === 0) {
-  console.log('Không đọc được câu nào. Có thể RLS chặn, hoặc tài khoản không phải giáo viên/admin.')
-  process.exit(0)
+function describe({ kind, a, b }) {
+  const side = (items) => (items.length > 0 ? oneLine(items.join(' · '), 80) : '(không có)')
+  return `${DIFFERENCE_LABELS[kind]}: ${side(a)}  ↔  ${side(b)}`
 }
 
-const byId = new Map(questions.map((question) => [question.id, question]))
-const report = findDuplicates(questions, { nearThreshold: Number(arg('near', '0.85')) })
+function print(questions, scan, templates, seconds) {
+  const contentOf = new Map(questions.map((question) => [question.id, question.content]))
+  const groups = groupPairs(scan.pairs.filter(({ kind }) => kind === 'trung' || kind === 'viet_khac'))
+  const spare = groups.reduce((sum, group) => sum + group.ids.length - 1, 0)
 
-const pairCount = (cluster) => (cluster.length * (cluster.length - 1)) / 2
-const exactPairs = report.exact.reduce((sum, c) => sum + pairCount(c.questionIds), 0)
-const templatePairs = report.sameTemplate.reduce((sum, c) => sum + pairCount(c.questionIds), 0)
-
-console.log('')
-console.log(`Đã quét ${report.scanned} câu.`)
-console.log('')
-console.log(`  TRÙNG HỆT    ${report.exact.length} nhóm (${exactPairs} cặp) — gần như luôn nên gộp`)
-console.log(`  CÙNG DẠNG    ${report.sameTemplate.length} nhóm (${templatePairs} cặp) — đừng để chung một đề`)
-console.log(`  GẦN GIỐNG    ${report.near.length} cặp — cần đọc lại`)
-console.log('')
-
-function printClusters(title, clusters, limit = 15) {
-  if (clusters.length === 0) return
-  console.log(`── ${title} ${'─'.repeat(Math.max(0, 60 - title.length))}`)
-  for (const cluster of clusters.slice(0, limit)) {
-    console.log('')
-    for (const id of cluster.questionIds) {
-      console.log(`  ${id}  ${truncate(byId.get(id)?.content)}`)
+  for (const kind of KIND_ORDER) {
+    const pairs = scan.pairs.filter((pair) => pair.kind === kind)
+    if (pairs.length === 0) continue
+    console.log(`\n── ${KIND_LABELS[kind].label.toUpperCase()}: ${pairs.length} cặp. ${KIND_LABELS[kind].hint}.`)
+    for (const pair of pairs.slice(0, SHOWN_PER_KIND)) {
+      console.log(`\n  ${pair.a}  ${oneLine(contentOf.get(pair.a), 90)}`)
+      console.log(`  ${pair.b}  ${oneLine(contentOf.get(pair.b), 90)}`)
+      for (const difference of pair.differences) console.log(`      ${describe(difference)}`)
     }
+    if (pairs.length > SHOWN_PER_KIND) console.log(`\n  … còn ${pairs.length - SHOWN_PER_KIND} cặp, xem bằng --out`)
   }
-  if (clusters.length > limit) {
-    console.log(`\n  … còn ${clusters.length - limit} nhóm nữa (xem file --out)`)
+
+  console.log(`\nĐã quét ${scan.scanned} câu trong ${seconds.toFixed(1).replace('.', ',')} giây.`)
+  for (const kind of KIND_ORDER) {
+    const count = scan.pairs.filter((pair) => pair.kind === kind).length
+    console.log(`  ${KIND_LABELS[kind].label.padEnd(16)} ${String(count).padStart(5)} cặp`)
   }
-  console.log('')
+  console.log(`  ${'Gộp loạt được'.padEnd(16)} ${String(scan.pairs.filter(canMergeInBulk).length).padStart(5)} cặp, chỉ khác cách gõ và từ đệm`)
+  console.log(`  ${'Câu thừa'.padEnd(16)} ${String(spare).padStart(5)} câu, trong ${groups.length} nhóm trùng hoặc viết khác`)
+  console.log(`  ${'Cùng dạng'.padEnd(16)} ${String(templates.length).padStart(5)} nhóm chỉ khác con số: giữ hết, nhưng đừng để chung một đề`)
 }
 
-printClusters('TRÙNG HỆT', report.exact)
-printClusters('CÙNG DẠNG (chỉ khác con số)', report.sameTemplate)
+async function main() {
+  const db = arg('db')
+  const email = arg('email')
+  if (!db && !email) throw new UsageError('Cần --email <email giáo viên> hoặc --db "<bản sao app.db>".')
+  if (db && !existsSync(db)) throw new UsageError(`Không thấy file ${db}`)
+  const questions = db ? readQuestionBank(db) : await readFromSupabase(email)
+  if (questions.length === 0) throw new UsageError('Không đọc được câu nào. Tài khoản có phải giáo viên không?')
 
-if (report.near.length > 0) {
-  console.log(`── GẦN GIỐNG ${'─'.repeat(49)}`)
-  for (const pair of report.near.slice(0, 15)) {
-    console.log('')
-    console.log(`  giống ${(pair.similarity * 100).toFixed(1)}%`)
-    console.log(`  ${pair.aId}  ${truncate(byId.get(pair.aId)?.content)}`)
-    console.log(`  ${pair.bId}  ${truncate(byId.get(pair.bId)?.content)}`)
-  }
-  if (report.near.length > 15) {
-    console.log(`\n  … còn ${report.near.length - 15} cặp nữa (xem file --out)`)
-  }
-  console.log('')
+  const started = performance.now()
+  const scan = scanDuplicates(questions)
+  const templates = sameTemplateGroups(questions, scan.pairs)
+  print(questions, scan, templates, (performance.now() - started) / 1000)
+
+  const out = arg('out')
+  if (!out) return
+  const byId = new Map(questions.map((question) => [question.id, question]))
+  const pairs = scan.pairs.map((pair) => ({ ...pair, questionA: byId.get(pair.a), questionB: byId.get(pair.b) }))
+  writeFileSync(out, JSON.stringify({ ...scan, pairs, sameTemplate: templates }, null, 2), 'utf8')
+  console.log(`\nĐã ghi báo cáo đầy đủ: ${out}`)
 }
 
-const outPath = arg('out')
-if (outPath) {
-  const withContent = {
-    ...report,
-    exact: report.exact.map((c) => ({
-      ...c,
-      questions: c.questionIds.map((id) => ({ id, content: byId.get(id)?.content })),
-    })),
-    sameTemplate: report.sameTemplate.map((c) => ({
-      ...c,
-      questions: c.questionIds.map((id) => ({ id, content: byId.get(id)?.content })),
-    })),
-    near: report.near.map((p) => ({
-      ...p,
-      a: byId.get(p.aId)?.content,
-      b: byId.get(p.bId)?.content,
-    })),
-  }
-  writeFileSync(outPath, JSON.stringify(withContent, null, 2), 'utf8')
-  console.log(`Đã ghi báo cáo đầy đủ: ${outPath}`)
+try {
+  await main()
+} catch (error) {
+  console.error(error instanceof UsageError ? error.message : error)
+  process.exitCode = 1
 }

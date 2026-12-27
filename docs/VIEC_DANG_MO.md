@@ -245,25 +245,30 @@ KHỐI. Muốn có thật thì phải gộp năng lực theo `knowledge_block_id
 > `TheoryStages.tsx` nói được học sinh đã vững tới khâu nào. Ràng buộc: không có
 > dữ liệu thì phải im lặng, tuyệt đối không tô "đã xong" bằng suy đoán.
 
-## A11. CHƯA BẮT ĐẦU — tool quét câu hỏi trùng
+## A11. ĐANG XÂY — quét câu hỏi trùng thường xuyên
 
-Đã chốt: làm ở **question-bank** (app Tauri), không phải exam-web. Lý do: mọi câu
-hỏi đều sinh ra ở đó — exam-web không có một đường ghi nào vào bảng `questions` —
-và question-bank giữ sẵn bản sao đầy đủ trong SQLite nên quét toàn ngân hàng là
-việc tại chỗ, tức thì.
+Kết quả đo và thiết kế: [`DUPLICATE_SCAN_PLAN.md`](DUPLICATE_SCAN_PLAN.md)
+(2026-12-27). Kho trên máy có khoảng 333 câu thừa trên 5.321 câu. Xong bước 1: thư
+viện `src/lib/questions/duplicates/`, kiểm thử và lệnh `questions:duplicates`. Còn
+migration, quét đêm, màn duyệt và phần chặn lúc nhập.
 
-Hai tầng, tầng đầu quan trọng hơn: chặn ngay lúc lưu bằng dấu vân tay của nội
-dung đã chuẩn hoá (bắt gọn ca nhập/OCR trùng một file hai lần), rồi mới tới màn
-rà soát "gần giống" chỉ để gợi ý. Hai cái bẫy phải tính từ đầu: câu khác nhau
-đúng một con số là câu **khác** (đề Toán đầy biến thể tham số, nên không được
-chuẩn hoá số và không bao giờ tự xoá), và phần dẫn hay trùng y hệt nhau nên dấu
-vân tay phải gộp cả đáp án chứ không chỉ đề.
+Ba điều khác với bản chốt cũ của mục này:
 
-> Mở phiên tại `D:\ToanTHPT\Web-nhap-cau-hoi\question-bank`. Viết công cụ phát
-> hiện câu hỏi trùng: một module logic thuần tính dấu vân tay từ nội dung + đáp
-> án đã chuẩn hoá, chặn ngay lúc lưu câu mới, kèm một màn rà soát toàn ngân hàng
-> chỉ gợi ý chứ không tự xoá. Câu khác nhau một con số là câu khác — không chuẩn
-> hoá số.
+- **Làm ở cả hai app, không chỉ question-bank.** exam-web giờ đã ghi vào bảng
+  `questions` (sửa câu, câu tự luận, áp bản sửa của phần rà soát), nên lượt quét
+  định kỳ và màn duyệt đặt ở exam-web; question-bank giữ phần chặn lúc nhập.
+- **Dấu vân tay thôi thì không đủ.** Đo trên kho thật: vân tay nội dung và đáp án
+  với bộ chuẩn hoá hiện tại chỉ bắt 9,8 % số cặp trùng.
+- **Gộp là đánh dấu, không xoá.** Xoá cứng một câu kéo theo bài làm của học sinh, và
+  question-bank sẽ đẩy câu đó lên lại.
+
+Vẫn giữ: câu khác nhau đúng một con số là câu **khác**, không chuẩn hoá số, không
+bao giờ tự xoá hay tự gộp.
+
+Mục 7 của tài liệu có danh sách câu cần xem lại đáp án, chưa sửa câu nào.
+
+> Đọc `AGENTS.md` rồi `docs/DUPLICATE_SCAN_PLAN.md`. Làm tiếp mục 6 từ bước chưa
+> gạch; hỏi trước khi nạp migration.
 
 ## A12. ĐANG LÀM Ở QUESTION-BANK — ghép hình TikZ bộ GK1
 

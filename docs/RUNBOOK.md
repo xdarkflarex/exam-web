@@ -194,14 +194,15 @@ phải thêm `--ghi`):
 | `theories:check-math` | chạy MathJax thật trên `content_md` đã nạp |
 | `theories:publish` | xuất bản bài nháp + chấm sao độ khó |
 | `questions:classify-rules` | phân loại ngân hàng câu hỏi bằng lớp luật |
-| `questions:duplicates` | dò câu hỏi trùng |
+| `questions:duplicates` | dò câu hỏi trùng, xem [`DUPLICATE_SCAN_PLAN.md`](DUPLICATE_SCAN_PLAN.md) |
+| `questions:duplicates:check` | kiểm luật dò trùng trên bản sao `app.db`, chạy sau mỗi lần sửa luật |
 | `exams:check-practice` | soát cấu hình đề ôn tập |
 | `ai:index` / `ai:context` / `ai:rag` | đóng gói ngữ cảnh cho AI, xem mục 5 |
 
 Baseline **đo lại 2026-09-07**:
 
 - Typecheck: **pass**, 0 lỗi.
-- Test: **410/410 pass** (`node --experimental-strip-types --test "src/**/*.test.ts"`, ~2 giây).
+- Test: **888/888 pass**, đo lại 2026-12-27 (`node --experimental-strip-types --test "src/**/*.test.ts"`, ~7 giây).
 - Lint: **fail — 68 error, 124 warning trên 59 file.** Con số cũ trong tài liệu
   (113 error / 192 warning / 85 file, đo 2026-07-19) đã lạc hậu; nợ lint đang
   giảm chứ không tăng.
