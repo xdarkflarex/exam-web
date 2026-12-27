@@ -155,7 +155,7 @@ Năm chỗ khác gọi thẳng `createQuestion` (`BatchQuestionImport`, `BulkQue
 - Cặp chưa duyệt mà không còn được báo thì rời danh sách. Cặp đã bấm "Không phải trùng" chỉ hỏi lại khi một trong hai câu đã sửa.
 - Chỉ lượt quét xong mới được ghi. Lượt lỗi thì trang vẫn hiện giờ của lượt cũ.
 
-Lịch chạy **chưa bật** (bước 5), sẽ khai trong `vercel.json` (repo chưa có file này):
+Lịch chạy **chưa bật** (bước 5). Khi bật thì thêm khối `schedules` dưới đây vào `vercel.json`; file này đang giữ `regions` ([`RUNBOOK.md`](RUNBOOK.md) mục 11bis), đừng ghi đè cả file:
 
 ```json
 {
