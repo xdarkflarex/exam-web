@@ -76,7 +76,7 @@ docs/                  tài liệu chuẩn
 | Pilot tự luận | `docs/ESSAY_GRADING.md`, `src/app/admin/questions/essay/new/page.tsx`, `src/components/admin/EssayGradingPanel.tsx`, `src/lib/essay-grading/prompt.ts` |
 | Practice | `src/app/practice/**`, `src/components/PracticeRunner.tsx`; danh sách chung `/student/exams` ở `src/components/student/AssessmentListPage.tsx`; chế độ của lượt (đọc, định tuyến, điều kiện mở Ôn tập) ở `src/lib/exam/attempt-mode.ts` (có test) (nút "Xem lại" → `/result/<lượt nộp gần nhất>`); trang xem lại `src/app/result/[attemptId]/page.tsx`, dựng từ `src/lib/attempts/attemptView.ts` (có test); ô "Lời giải" tách theo phần/bước bằng `src/lib/attempts/solutionLayout.ts` (có test), vẽ ở `src/components/result/SolutionContent.tsx` (`SolutionPanel` dùng chung với `HomeworkRunner`) |
 | Homework | `src/app/homework/**`, `src/components/HomeworkRunner.tsx`, `src/lib/homework/actions.ts`; tự luận: `src/components/homework/`, `src/lib/homework/essay.ts`, `src/app/api/homework/essay-upload/route.ts` |
-| Knowledge | `src/app/learn/page.tsx`, `src/lib/theories/sgk-tree.ts`, `src/components/admin/LessonSelect.tsx`, `src/components/theories/LearningPath.tsx`, `src/types/skill-tree.ts`, `src/lib/theories/actions.ts` |
+| Knowledge | `src/app/learn/page.tsx`, `src/lib/theories/sgk-tree.ts`, `src/components/admin/LessonSelect.tsx`, `src/components/theories/{KnowledgeTree,ChapterBranch,LessonReader,LessonSearch}.tsx`, `src/lib/theories/knowledge-map.ts` và `tree-shape.ts` (có test), `src/types/skill-tree.ts`, `src/lib/theories/actions.ts` |
 | Tự luyện theo bài | `src/app/learn/practice/**`, `src/components/theories/LessonPracticeCard.tsx`, `src/lib/theories/lesson-practice.ts` (có test); bốc câu và chấm ở RPC `20261228` |
 | Khung Cây tri thức | `src/components/theories/KnowledgePanel.tsx`, `src/lib/theories/knowledge-lookup.ts` (có test); gắn ở `HomeworkRunner` và trang tự luyện |
 | Khách thành tài khoản | `src/components/guest/AccountGate.tsx`, `src/lib/guest/claim.ts` (có test), `/l/tiep-tuc`, nhận bài ở `src/app/l/[token]/page.tsx`; khoá đáp án ở `exam_attempt_bundle_internal` |
@@ -308,7 +308,7 @@ Các bước server-side ở trên dựa vào hardening 20260722, đã live từ
 1. Cây SGK: `topics` → `categories` → `sections` (id `sgk-*`) → `theories`, đọc bằng RPC `get_sgk_tree()`. `theory_edges` là quan hệ tiên quyết giữa các bài.
 2. Mỗi theory có `knowledge_blocks` và `knowledge_block_edges`.
 3. `question_knowledge_links` nối question với theory/block/cognitive level.
-4. `/learn` ghép content, khâu học trong bài (`learning-stage.ts` + `TheoryStages`), homework target và activity. Chế độ Sơ đồ ReactFlow đã gỡ 2026-08-11; `/learn/map` và `/learn/graph` cũ redirect về `/learn`.
+4. `/learn` ghép content, khâu học trong bài (`learning-stage.ts` + `TheoryStages`), homework target và activity. Chế độ Sơ đồ ReactFlow đã gỡ 2026-08-11; `/learn/map` và `/learn/graph` cũ redirect về `/learn`. Địa chỉ trang giữ `?grade=` (lớp), `?chapter=` (cành đang mở), `?theory=` (bài đang đọc), ghi bằng History API nên không gọi lại máy chủ.
 
 ## Fast path khi sửa lỗi
 
@@ -320,7 +320,7 @@ Các bước server-side ở trên dựa vào hardening 20260722, đã live từ
 | Homework sai tiến độ | homework runner + admin results | homework questions/attempt counters |
 | Sai quyền | middleware + page/action + RLS | profiles, classes, site_settings |
 | Dashboard sai thống kê | `src/lib/analytics/class-stats.ts` trước, rồi mới tới page | cả exam và homework domains |
-| Kiến thức không hiện | `/learn`, theory actions, `LearningPath`, `TheoryStages` | theories, blocks, edges, links |
+| Kiến thức không hiện | `/learn`, theory actions, `KnowledgeTree`, `LessonReader`, `TheoryStages` | theories, blocks, edges, links |
 | Math/TikZ lỗi | `MathContent`, `TikzRenderer`, theory LaTeX libs | content/solution/tikz URL |
 
 Lệnh tạo dependency/data neighborhood chính xác hơn:

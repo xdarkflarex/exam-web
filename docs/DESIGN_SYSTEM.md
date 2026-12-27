@@ -35,7 +35,7 @@ CSS còn một nhóm semantic token blue/orange/success/warning/error ở cuối
 ## Layout
 
 - Student và admin dùng sidebar desktop 256px, top/bottom navigation phù hợp mobile.
-- `/learn` dùng workspace rộng tối đa 1500px.
+- `/learn` dùng workspace rộng tối đa 1500px, có hai màn: **cây** (bảng xanh vẽ cây của một lớp, dưới là cành đang chọn phóng to) và **trang đọc bài** (`?theory=`). Mỗi lá là một bài; màu lá theo `mastery`, luôn kèm chữ ở cành phóng to và chú giải. Bài chưa có bài giảng vẫn là lá như các bài khác, chỉ viền nét đứt và tên không bấm được.
 - Card/panel ưu tiên `rounded-xl/2xl`, border dịu và shadow nhẹ.
 - Không thêm `bg-white` gắt như giải pháp mặc định; light mode đã làm mềm `.bg-white` trong CSS.
 - Mọi trang cần trạng thái loading, empty, error và retry/CTA rõ.
@@ -150,7 +150,10 @@ Nguồn: [Fragma UI](https://github.com/minh-kendo25/Fragma-UI), giấy phép MI
 |---|---|---|
 | `fragma/PageLoader` | Trục số có đoạn sáng lướt qua, kèm một câu nói đang chờ gì | Màn chờ toàn trang: vào bài thi, bài tập, ôn tập, `/learn`, bảng xếp hạng, khu quản trị |
 | `fragma/PageSkeleton` | Khung chờ mang đúng hình của trang sắp hiện | Hôm nay, Bài tập, Lịch sử, Phân tích, Thi thử, Ôn tập |
-| `fragma/SlidingTabs` | Nhóm chọn một, nền teal trượt sang mục mới (radio thật, dùng được bằng phím mũi tên) | Tab Lịch sử, Phân tích; bộ lọc Thi thử, Ôn tập; chọn lớp `/learn`; chế độ của Công cụ |
+| `fragma/SlidingTabs` | Nhóm chọn một, nền teal trượt sang mục mới (radio thật, dùng được bằng phím mũi tên) | Tab Lịch sử, Phân tích; bộ lọc Thi thử, Ôn tập; chọn lớp `/learn` (trên bảng thì tự đổi sang màu phấn); chế độ của Công cụ |
+| `.fg-tree*` (`theories/KnowledgeTree`, Metro Ribbon và Metro Shell) | Cây vẽ bằng phấn: gốc là lớp, cành là chương, lá là bài. Chọn chương thì ánh sáng chạy từ gốc, dọc thân, ra đầu cành. Dưới 1024px thân cây nằm bên trái, chương xếp dọc | `/learn` |
+| `.fg-stem*`, `.fg-leaf` (`theories/ChapterBranch`) | Cành phóng to, mỗi lá một bài; máy tính nằm ngang, điện thoại đi dọc | `/learn` |
+| `.fg-page`, `.fg-contents` (`theories/LessonReader`, Page Turn và Focus Rail) | Trang đọc bài lướt vào, mục lục chương có đường nối sáng tới bài đang đọc | `/learn?theory=` |
 | `fragma/QuestionTrack` | Dải số câu: chưa làm, đã làm, đúng, sai (câu sai có vân chéo, không chỉ dựa vào màu); bấm để tới câu | Bài tập, tự luyện |
 | `.fg-sheet`, `.fg-branch` (`theories/KnowledgePanel`) | Khung nổi: điện thoại kéo từ đáy, máy tính là cửa sổ kéo được; nhánh cây xổ ra. Lớp 60, dưới máy tính cầm tay (70) | Cây tri thức ở bài tập và tự luyện |
 | `fragma/CopyButton` | Nút sao chép có xác nhận | Link phát đề, link khách |

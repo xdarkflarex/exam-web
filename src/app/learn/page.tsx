@@ -1,58 +1,33 @@
 'use client'
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
-import gsap from 'gsap'
-import {
-  ArrowRight,
-  BookOpen,
-  ClipboardList,
-  LockKeyhole,
-  Search,
-  X,
-} from 'lucide-react'
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import MathContent, { MathProvider } from '@/components/MathContent'
-import { getMasteryStatusLabel, isMasteryAchieved, type MasteryStat } from '@/lib/analytics/knowledge-mastery'
-import { loadTheoryMastery, type TheoryAssignmentInfo, type TheoryProgress } from '@/lib/analytics/theory-mastery-data'
-import LearningPath from '@/components/theories/LearningPath'
-import LessonPracticeCard from '@/components/theories/LessonPracticeCard'
-import TheoryStages from '@/components/theories/TheoryStages'
+import { MathProvider } from '@/components/MathContent'
 import PageLoader from '@/components/fragma/PageLoader'
-import SlidingTabs from '@/components/fragma/SlidingTabs'
+import ChapterBranch, { lessonButtonId } from '@/components/theories/ChapterBranch'
+import KnowledgeTree from '@/components/theories/KnowledgeTree'
+import LessonReader, { type LessonContent } from '@/components/theories/LessonReader'
+import { isMasteryAchieved, type MasteryStat } from '@/lib/analytics/knowledge-mastery'
+import { loadTheoryMastery, type TheoryAssignmentInfo, type TheoryProgress } from '@/lib/analytics/theory-mastery-data'
 import { logger } from '@/lib/logger'
+import { buildMap, findPlace, startChapter } from '@/lib/theories/knowledge-map'
 import { sgkLessonLabels, type SgkTreeRow } from '@/lib/theories/sgk-tree'
 import type { KnowledgeBlock } from '@/types/theories'
-import type {
-  SkillTreeItem,
-  SkillTreeLink,
-  SkillTreePrerequisite,
-} from '@/types/skill-tree'
+import type { SkillTreeItem, SkillTreeLink, SkillTreePrerequisite } from '@/types/skill-tree'
 
 interface TheoryRow {
   id: string
   title: string
   description: string | null
-  content_md?: string | null
-  difficulty_level: number
-  section_id: string
   /** Đã có bài giảng để đọc. `false` = khung bài trong sách. */
   published: boolean
+  chapterId: string
   /** Tên chương và tên lớp trong cây SGK. */
   chapter: string
   grade: string
 }
-/** Phần nội dung, tải riêng khi mở một chương. */
-type TheoryContent = Pick<TheoryRow, 'id' | 'content_md'>
 interface EdgeRow { from_theory_id: string; to_theory_id: string; relation_type: SkillTreeLink['relation'] }
-
-/**
- * Chế độ Sơ đồ (ReactFlow) bị gỡ ngày 2026-08-11: node rộng 248px không đọc nổi
- * trên màn 375px, và đồ thị phẳng không nói được "học tới khâu nào" — hai trục
- * mà cây mới phải diễn đạt. Xem docs/DESIGN_OVERHAUL_2026-08-09.md mục 3b.
- * `/learn` giờ chỉ còn Lộ trình, nên không còn công tắc chế độ nào để nhớ.
- */
 
 /**
  * Đồng hồ của trang, đọc bằng `useSyncExternalStore`.
@@ -108,39 +83,38 @@ export default function LearnPage() {
   )
 }
 
+/**
+ * Địa chỉ của trang: `?theory=` bài đang đọc, `?chapter=` cành đang mở, `?grade=` lớp.
+ * Ghi thẳng vào History API (Next đồng bộ `useSearchParams` theo): cả cây đã nằm sẵn trong
+ * trang, đổi chương mà gọi lại máy chủ thì chậm vô ích.
+ */
+function writeUrl(patch: Record<string, string | null>, mode: 'push' | 'replace') {
+  const params = new URLSearchParams(window.location.search)
+  for (const [key, value] of Object.entries(patch)) {
+    if (value === null) params.delete(key)
+    else params.set(key, value)
+  }
+  const url = params.size ? `/learn?${params}` : '/learn'
+  if (mode === 'push') window.history.pushState(null, '', url)
+  else window.history.replaceState(null, '', url)
+}
+
 function LearnPageContent() {
   const supabase = useMemo(() => createClient(), [])
-  const router = useRouter()
   const searchParams = useSearchParams()
-  const panelRef = useRef<HTMLElement>(null)
   const [theories, setTheories] = useState<TheoryRow[]>([])
   const [edges, setEdges] = useState<EdgeRow[]>([])
   const [progress, setProgress] = useState<Map<string, TheoryProgress>>(new Map())
   const [masteryByTheory, setMasteryByTheory] = useState<Map<string, MasteryStat>>(new Map())
   const [assignmentsByTheory, setAssignmentsByTheory] = useState<Map<string, TheoryAssignmentInfo[]>>(new Map())
-  const [contentCache, setContentCache] = useState<Map<string, TheoryContent>>(new Map())
-  const [blockCache, setBlockCache] = useState<Map<string, KnowledgeBlock[]>>(new Map())
-  const [loadedGroups, setLoadedGroups] = useState<Set<string>>(new Set())
+  const [contents, setContents] = useState<Record<string, LessonContent | 'error'>>({})
   const [loading, setLoading] = useState(true)
   const [loadFailed, setLoadFailed] = useState(false)
   /** Khối của chính học sinh (10/11/12), lấy qua RPC `get_my_grade`. `null` = chưa biết. */
   const [myGradeNumber, setMyGradeNumber] = useState<number | null>(null)
-  const [query, setQuery] = useState('')
-  const [group, setGroup] = useState('')
   /** Mốc thời gian dùng chung để phân loại bài tập còn hạn / hết hạn. */
   const now = useSyncExternalStore(subscribeToClock, getClockSnapshot, getClockServerSnapshot)
   const selectedId = searchParams.get('theory')
-  const groupOf = useCallback((theory: TheoryRow) => theory.chapter, [])
-
-  /*
-    LỚP của một bài, lấy từ `topics` — tầng trên cùng của cây tri thức
-    (`topics` lớp -> `categories` chương -> `sections` bài).
-
-    Trước khi có nó, trang này gom nhóm chỉ theo TÊN CHƯƠNG. Cả ba lớp đều có
-    "Chương 1", nên 29 bài đổ ra thành tám chặng trong đó có ba chặng tên gần
-    giống nhau và không dấu hiệu nào cho biết đang ở lớp nào.
-  */
-  const gradeOf = useCallback((theory: TheoryRow) => theory.grade, [])
 
   useEffect(() => {
     const load = async () => {
@@ -164,9 +138,8 @@ function LearnPageContent() {
         id: row.theory_id,
         title: labels.get(row.theory_id) || row.title,
         description: row.description,
-        difficulty_level: row.difficulty_level,
-        section_id: row.section_id,
         published: row.is_published,
+        chapterId: row.category_id,
         chapter: row.category_name,
         grade: row.topic_name,
       }))
@@ -195,40 +168,6 @@ function LearnPageContent() {
     void load()
   }, [supabase])
 
-  const preloadGroup = useCallback(async (groupName: string) => {
-    if (!groupName || loadedGroups.has(groupName)) return
-    const ids = theories.filter(theory => groupOf(theory) === groupName).map(theory => theory.id)
-    if (!ids.length) return
-    setLoadedGroups(current => new Set(current).add(groupName))
-    const [contentRes, blocksRes] = await Promise.all([
-      supabase.from('theories').select('id, content_md').in('id', ids),
-      supabase.from('knowledge_blocks').select('*').in('theory_id', ids).order('order_index'),
-    ])
-    const loadedBlocks = (blocksRes.data || []) as KnowledgeBlock[]
-    setContentCache(current => {
-      const next = new Map(current)
-      for (const row of (contentRes.data || []) as TheoryContent[]) next.set(row.id, row)
-      return next
-    })
-    setBlockCache(current => {
-      const next = new Map(current)
-      for (const id of ids) next.set(id, [])
-      for (const block of loadedBlocks) next.set(block.theory_id, [...(next.get(block.theory_id) || []), block])
-      return next
-    })
-  }, [groupOf, loadedGroups, supabase, theories])
-
-  const selectedTheory = theories.find(theory => theory.id === selectedId) || null
-  useEffect(() => {
-    if (!selectedTheory) return
-    const timer = window.setTimeout(() => void preloadGroup(groupOf(selectedTheory)), 0)
-    return () => window.clearTimeout(timer)
-  }, [groupOf, preloadGroup, selectedTheory])
-  useEffect(() => {
-    if (!panelRef.current || !selectedId || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    gsap.fromTo(panelRef.current, { x: 30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.28, ease: 'power2.out' })
-  }, [selectedId])
-
   const incoming = useMemo(() => {
     const map = new Map<string, string[]>()
     for (const edge of edges.filter(edge => edge.relation_type === 'prerequisite')) map.set(edge.to_theory_id, [...(map.get(edge.to_theory_id) || []), edge.from_theory_id])
@@ -251,102 +190,17 @@ function LearnPageContent() {
       return {
         id: prerequisiteId,
         title: theory?.title || 'Bài trước',
-        group: theory ? groupOf(theory) : 'Khác',
+        group: theory?.chapter ?? 'Khác',
         met: stat ? isMasteryAchieved(stat.status) : null,
       }
     }),
-  [groupOf, incoming, masteryByTheory, theoryById])
+  [incoming, masteryByTheory, theoryById])
 
-  const grades = useMemo(
-    () => [...new Set(theories.map(gradeOf))],
-    [gradeOf, theories]
-  )
-
-  /*
-    Lớp đang chọn nằm ở QUERY STRING, không ở state riêng.
-
-    Trang này đã dùng `?theory=` cho bài đang mở, nên `?grade=` đi cùng chỗ là
-    nhất quán, và được thêm ba thứ: nút back hoạt động đúng, đường dẫn chia sẻ
-    được, và không cần `useEffect` đọc `localStorage` — cái mà
-    `react-hooks/set-state-in-effect` cấm, và cấm có lý: đọc storage rồi `setState`
-    là render một lần bằng giá trị sai rồi sửa lại, tức là nháy.
-
-    BA TRẠNG THÁI, không phải hai:
-      * không có `?grade=`  -> chưa chọn, mở sẵn lớp của chính học sinh;
-      * `?grade=all`        -> học sinh CỐ Ý xem cả ba lớp;
-      * `?grade=Toán 11`   -> chọn một lớp cụ thể.
-    Thiếu trạng thái `all` thì bấm "Tất cả lớp" sẽ xoá tham số, và lần render sau
-    nó lại tự nhảy về lớp của học sinh — nút bấm không ăn.
-  */
-  /* Khối (10/11/12) -> tên lớp trong cây tri thức ("Toán 10"). Khớp theo con số có
-     trong tên chứ không ghép chuỗi `Toán ${n}`: đổi tên lớp trong `topics` là
-     chuyện bình thường, mà ghép chuỗi thì đổi tên là tính năng này chết lặng lẽ. */
-  const myGrade = useMemo(() => {
-    if (myGradeNumber === null) return null
-    return grades.find(name => name.includes(String(myGradeNumber))) ?? null
-  }, [grades, myGradeNumber])
-
-  const gradeOptions = useMemo(
-    () => [{ value: '', label: 'Tất cả lớp' }, ...grades.map(name => ({ value: name, label: name }))],
-    [grades]
-  )
-  const gradeParam = searchParams.get('grade')
-  const grade = gradeParam === null ? (myGrade ?? '') : (gradeParam === 'all' ? '' : gradeParam)
-
-  const chooseGrade = useCallback((value: string) => {
-    const next = new URLSearchParams(searchParams.toString())
-    next.set('grade', value || 'all')
-    // Bỏ bài đang mở khi đổi lớp: bài đó gần như chắc chắn thuộc lớp vừa rời đi.
-    next.delete('theory')
-    // Chương đang lọc thuộc lớp vừa rời đi; giữ lại thì cả danh sách mới bị làm mờ.
-    setGroup('')
-    router.push(`/learn?${next.toString()}`, { scroll: false })
-  }, [router, searchParams])
-
-  /* Danh sách bài thực sự được dựng ra. `theories` đã được sắp (lớp, chương, bài)
-     nên `filter` giữ nguyên thứ tự đó. */
-  const visibleTheories = useMemo(
-    () => (grade ? theories.filter(theory => gradeOf(theory) === grade) : theories),
-    [grade, gradeOf, theories]
-  )
-  /* Chương của lớp đang xem, theo thứ tự trong sách. Sắp theo chữ cái thì "Chương IX"
-     đứng trước "Chương V". */
-  const groups = useMemo(() => [...new Set(visibleTheories.map(groupOf))], [groupOf, visibleTheories])
-
-  /*
-    `matches` là bộ lọc LUỒN MỜ: bài không khớp vẫn ở nguyên chỗ, chỉ mờ đi
-    (`opacity-40` trong `LearningPath`). Đó là chủ đích cho tìm kiếm và lọc chương:
-    lộ trình giữ nguyên hình dạng nên mắt không bị nhảy.
-
-    LỚP THÌ KHÔNG. Nó đã từng nằm trong hàm này, và hậu quả là chọn "Toán 10"
-    thì 25 bài của hai lớp kia vẫn chiếm chỗ, chỉ mờ đi — phải cuộn qua một bãi xám
-    mới tới bài cần đọc. Lớp là "tôi không học phần đó", khác hẳn "tôi đang tìm
-    bài này trong phần tôi học". Giờ nó lọc ở `visibleTheories`, tức bài lớp khác
-    biến mất hẳn khỏi danh sách.
-  */
-  const matches = useCallback((theory: TheoryRow) => (
-    (!group || groupOf(theory) === group)
-    && (!query.trim() || theory.title.toLowerCase().includes(query.trim().toLowerCase()))
-  ), [group, groupOf, query])
-
-  /**
-   * Dựng TOÀN BỘ node, kể cả node không khớp bộ lọc.
-   *
-   * Lọc bằng cách bỏ node khiến bố cục nhảy mỗi lần gõ phím, và học sinh không
-   * bao giờ xây được bản đồ không gian của cây. Node không khớp chỉ bị làm mờ.
-   */
   const items = useMemo<SkillTreeItem[]>(() => {
-    return visibleTheories.map((theory): SkillTreeItem => {
+    return theories.map((theory): SkillTreeItem => {
       const value = progress.get(theory.id)
       const stat = masteryByTheory.get(theory.id)
-      const total = value?.total || 0
-      const answered = value?.answered || 0
-      const completion = total > 0 ? Math.round((answered / total) * 100) : null
-      const prerequisites = prerequisitesOf(theory.id)
-      const missingCount = prerequisites.filter(prerequisite => prerequisite.met === false).length
 
-      // "Đang mở" = chưa quá hạn. Bài quá hạn vẫn được đếm trong `assignmentCount`
-      // nên node phân biệt được ba ca: chưa từng được giao / còn hạn / hết hạn.
       // Chưa đọc được đồng hồ (`now === null`, chỉ xảy ra trước lượt effect đầu)
       // thì coi mọi bài là còn mở — thà thừa một lời mời làm bài còn hơn báo hết
       // hạn oan cho một bài vẫn nộp được.
@@ -363,325 +217,143 @@ function LearnPageContent() {
         id: theory.id,
         title: theory.title,
         published: theory.published,
-        group: groupOf(theory),
-        grade: gradeOf(theory),
-        difficulty: theory.difficulty_level,
-        progress: completion,
-        answered,
-        total,
+        chapterId: theory.chapterId,
+        group: theory.chapter,
+        grade: theory.grade,
+        answered: value?.answered || 0,
+        total: value?.total || 0,
         pending: value?.pending || 0,
-        assignmentCount: value?.assignmentCount || 0,
         openAssignments: open.length,
         nextDeadline: withDeadline[0]?.deadline || null,
         nextAssignmentId: nextAssignment?.id || null,
-        // Trạng thái hoạt động: chỉ nói về việc đã làm bài tới đâu.
-        status: completion === null
-          ? 'no_homework'
-          : missingCount > 0 && answered === 0
-            ? 'locked'
-            : completion >= 100
-              ? 'completed'
-              : completion > 0
-                ? 'in_progress'
-                : 'available',
         mastery: stat?.status || 'no_data',
         accuracy: stat ? stat.accuracy : null,
-        prerequisites,
-        matched: matches(theory),
+        prerequisites: prerequisitesOf(theory.id),
       }
     })
-  }, [assignmentsByTheory, gradeOf, groupOf, masteryByTheory, matches, now, prerequisitesOf, progress, visibleTheories])
+  }, [assignmentsByTheory, masteryByTheory, now, prerequisitesOf, progress, theories])
 
-  /* Đóng bài đang mở mà GIỮ bộ lọc lớp. Hai nút đóng trước đây đều
-     `router.push('/learn')` trống trơn, tức là xóa luôn `?grade=`. */
-  const closeTheory = useCallback(() => {
-    const next = new URLSearchParams(searchParams.toString())
-    next.delete('theory')
-    const qs = next.toString()
-    router.push(qs ? `/learn?${qs}` : '/learn', { scroll: false })
-  }, [router, searchParams])
+  const map = useMemo(() => buildMap(items), [items])
+  const place = useMemo(() => findPlace(map, selectedId), [map, selectedId])
 
-  const selectTheory = useCallback((id: string) => {
-    // Giữ nguyên `?grade=`: mở một bài rồi đóng lại mà mất bộ lọc lớp thì học sinh
-    // bị đẩy về danh sách cả ba lớp — đúng cái vừa dọn đi.
-    const next = new URLSearchParams(searchParams.toString())
-    next.set('theory', id)
-    router.push(`/learn?${next.toString()}`, { scroll: false })
-  }, [router, searchParams])
+  /*
+    Lớp và chương đang xem: bài đang đọc quyết định trước, rồi tới địa chỉ trang, cuối cùng là
+    lớp của chính học sinh và chương nên mở sẵn. Khối khớp theo con số trong tên lớp chứ không
+    ghép chuỗi `Toán ${n}`: đổi tên lớp trong `topics` thì vẫn chạy.
+  */
+  const gradeParam = searchParams.get('grade')
+  const chapterParam = searchParams.get('chapter')
+  const grade =
+    place?.grade
+    ?? map.find((item) => item.name === gradeParam)
+    ?? map.find((item) => item.number === String(myGradeNumber))
+    ?? map.at(-1)
+    ?? null
+  const chapter =
+    place?.chapter
+    ?? grade?.chapters.find((item) => item.id === chapterParam)
+    ?? (grade && startChapter(grade))
+    ?? null
 
-  const content = selectedId ? contentCache.get(selectedId) : null
-  const blocks = selectedId ? blockCache.get(selectedId) || [] : []
-  const selectedAssignments = selectedId ? assignmentsByTheory.get(selectedId) || [] : []
-  const prerequisites = selectedId ? (incoming.get(selectedId) || []).map(id => theories.find(theory => theory.id === id)).filter(Boolean) as TheoryRow[] : []
-  const selectedStat = selectedId ? masteryByTheory.get(selectedId) : undefined
-  const selectedMissing = selectedId
-    ? prerequisitesOf(selectedId).filter(prerequisite => prerequisite.met === false).map(prerequisite => prerequisite.title)
-    : []
-  const matchedCount = items.filter(item => item.matched).length
-  const publishedCount = items.filter(item => item.published).length
-  /* `grade` KHÔNG tính vào đây: nó lọc hẳn chứ không làm mờ, nên dòng "X/Y bài
-     khớp — các bài còn lại được làm mờ" sẽ nói sai. */
-  const isFiltering = Boolean(group || query.trim())
+  // ── Nội dung bài: tải cả chương một lượt, để bấm sang bài sau là có ngay ──
+  const readingChapter = place?.chapter
+  useEffect(() => {
+    const ids = readingChapter?.lessons.filter((lesson) => lesson.published && !(lesson.id in contents)).map((lesson) => lesson.id)
+    if (!ids?.length) return
+    let active = true
+    void (async () => {
+      const [theoryRes, blockRes] = await Promise.all([
+        supabase.from('theories').select('id, content_md').in('id', ids),
+        supabase.from('knowledge_blocks').select('*').in('theory_id', ids).order('order_index'),
+      ])
+      if (!active) return
+      const error = theoryRes.error || blockRes.error
+      if (error) logger.supabaseError('load lesson content', error)
+      const blocks = (blockRes.data || []) as KnowledgeBlock[]
+      const markdown = new Map(((theoryRes.data || []) as Array<{ id: string; content_md: string | null }>).map((row) => [row.id, row.content_md]))
+      setContents((current) => ({
+        ...current,
+        ...Object.fromEntries(ids.map((id): [string, LessonContent | 'error'] => [
+          id,
+          error ? 'error' : { blocks: blocks.filter((block) => block.theory_id === id), contentMd: markdown.get(id) ?? null },
+        ])),
+      }))
+    })()
+    return () => {
+      active = false
+    }
+  }, [contents, readingChapter, supabase])
 
-  // Số liệu tóm tắt cho hero. Mỗi con số neo vào dữ liệu thật; con số bằng 0 thì
-  // KHÔNG hiện dòng đó, thay vì hiện một số 0 trông như thất bại.
-  const openAssignmentTotal = items.reduce((sum, item) => sum + item.openAssignments, 0)
-  const solidCount = items.filter(item => item.mastery === 'stable' || item.mastery === 'mastered').length
-  const weakCount = items.filter(item => item.mastery === 'needs_work' || item.mastery === 'building').length
+  const retryContent = () => setContents((current) => (
+    Object.fromEntries(Object.entries(current).filter(([, value]) => value !== 'error'))
+  ))
+
+  // ── Đi lại giữa cây và bài ──
+  const treeScroll = useRef(0)
+  const lastRead = useRef<string | null>(null)
+  const readingId = place?.lesson.id ?? null
+
+  // `useLayoutEffect`: cuộn trước khi vẽ, nếu không trang mới nháy một khung ở chỗ cuộn cũ.
+  useLayoutEffect(() => {
+    if (readingId) {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    } else if (lastRead.current) {
+      window.scrollTo({ top: treeScroll.current, behavior: 'instant' })
+      document.getElementById(lessonButtonId(lastRead.current))?.focus({ preventScroll: true })
+    }
+    lastRead.current = readingId
+  }, [readingId])
+
+  const openLesson = (id: string) => {
+    const target = findPlace(map, id)
+    if (!target) return
+    if (!readingId) treeScroll.current = window.scrollY
+    writeUrl({ theory: id, grade: target.grade.name, chapter: target.chapter.id }, 'push')
+  }
+
+  const closeLesson = () => writeUrl({ theory: null, grade: grade?.name ?? null, chapter: chapter?.id ?? null }, 'push')
+
+  const showChapter = (id: string, gradeName = grade?.name ?? null) => {
+    writeUrl({ grade: gradeName, chapter: id }, 'replace')
+    // Cành phóng to nằm dưới cây; màn thấp thì phải đưa nó vào tầm nhìn, không thì bấm như không.
+    requestAnimationFrame(() => document.getElementById('chapter-branch')?.scrollIntoView({ block: 'nearest' }))
+  }
 
   return (
     <MathProvider>
-      <div className="space-y-5">
-        {/* Đầu trang là một tấm BẢNG XANH — cùng lớp `.board` với hero trang chủ
-            (xem khối "LỚP HỌC TOÁN" trong globals.css). Trước đây khối này tự
-            dựng một nền tối kẻ ô riêng bằng style nội tuyến; giờ ô kẻ, vệt phấn
-            và mép thước đến từ một chỗ, nên hai tấm bảng không thể lệch nhau.
-            Đệm trên dày hơn để chữ không chạm vạch thước. */}
-        <header className="board ruler-edge overflow-hidden rounded-3xl p-5 pt-8 sm:p-7 sm:pt-10">
-          <span aria-hidden="true" className="glyph-mark -bottom-6 right-6 text-[9rem] sm:text-[11rem]">∑</span>
-          <div className="relative">
-            <p className="kicker mb-2">Lộ trình Toán học</p>
-            <h1 className="font-baloo text-3xl font-bold leading-tight sm:text-4xl">Tri thức và bài tập</h1>
-            <p className="mt-2 max-w-2xl text-sm text-slate-300">
-              Đọc lý thuyết và làm bài tập được giao trong cùng một chỗ. Màu trên lộ trình là tỷ lệ trả lời
-              <span className="font-semibold text-white"> đúng</span>, không phải số câu đã làm.
-            </p>
-
-            {!loading && (
-              <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-                <div className="flex items-baseline gap-1.5">
-                  <dt className="sr-only">Số bài đã có bài giảng</dt>
-                  <dd className="font-baloo text-2xl font-bold text-white">{publishedCount}</dd>
-                  <span className="text-slate-300">bài đã có bài giảng</span>
-                </div>
-                {openAssignmentTotal > 0 && (
-                  <div className="flex items-baseline gap-1.5">
-                    <dt className="sr-only">Bài tập đang mở</dt>
-                    <dd className="font-baloo text-2xl font-bold text-teal-300">{openAssignmentTotal}</dd>
-                    <span className="text-slate-300">bài tập đang mở</span>
-                  </div>
-                )}
-                {solidCount > 0 && (
-                  <div className="flex items-baseline gap-1.5">
-                    <dt className="sr-only">Bài đã vững</dt>
-                    <dd className="font-baloo text-2xl font-bold text-emerald-300">{solidCount}</dd>
-                    <span className="text-slate-300">bài đã vững</span>
-                  </div>
-                )}
-                {weakCount > 0 && (
-                  <div className="flex items-baseline gap-1.5">
-                    <dt className="sr-only">Mảng cần củng cố</dt>
-                    <dd className="font-baloo text-2xl font-bold text-amber-300">{weakCount}</dd>
-                    <span className="text-slate-300">cần củng cố</span>
-                  </div>
-                )}
-              </dl>
-            )}
-
-            {/* `<dl>` chỉ nhận `<dt>`/`<dd>`/`<div>`, nên câu này phải nằm NGOÀI
-                danh sách định nghĩa chứ không lồng vào trong. */}
-            {!loading && openAssignmentTotal === 0 && solidCount === 0 && weakCount === 0 && (
-              <p className="mt-2 text-sm text-slate-300">
-                Chưa có bài tập nào được giao — bạn vẫn đọc được toàn bộ lý thuyết.
-              </p>
-            )}
-          </div>
-        </header>
-
-        {/*
-          THANH CHỌN LỚP.
-
-          Đặt trên ô tìm kiếm và trên bộ lọc chương, vì lớp là câu hỏi đầu tiên học
-          sinh tự hỏi khi mở trang. Trước đây 29 bài của ba lớp đổ chung một
-          danh sách, mà cả ba lớp đều có "Chương 1" — không ai biết mình đang xem lớp nào.
-
-          Dùng nút chứ không dùng ô xổ: ba lựa chọn cố định và học sinh đổi rất
-          thường xuyên; ô xổ bắt hai thao tác cho một việc mỗi lần.
-        */}
-        {grades.length > 1 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <SlidingTabs label="Chọn lớp" options={gradeOptions} value={grade} onChange={chooseGrade} />
-            {/* Nói ra khi lớp được chọn sẵn. Không có dòng này thì học sinh thấy
-                danh sách ngắn hơn mong đợi mà không hiểu vì sao — giấu bớt nội dung
-                thì phải nói là đang giấu, và chỉ chỗ xem đầy đủ. */}
-            {gradeParam === null && myGrade && (
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                Đang mở sẵn lớp của em — bấm “Tất cả lớp” để xem thêm.
-              </span>
-            )}
-          </div>
-        )}
-
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <label className="relative flex-1">
-            <span className="sr-only">Tìm bài học</span>
-            <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" aria-hidden="true" />
-            <input
-              value={query}
-              onChange={event => setQuery(event.target.value)}
-              placeholder="Tìm bài học..."
-              className="w-full rounded-xl border border-slate-200 bg-[var(--background-raised)] py-2.5 pl-9 pr-3 text-sm text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-            />
-          </label>
-          <label className="sm:w-56">
-            <span className="sr-only">Lọc theo chương</span>
-            <select
-              value={group}
-              onChange={event => { setGroup(event.target.value); void preloadGroup(event.target.value) }}
-              className="w-full rounded-xl border border-slate-200 bg-[var(--background-raised)] px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-            >
-              <option value="">Tất cả chương</option>
-              {groups.map(name => <option key={name}>{name}</option>)}
-            </select>
-          </label>
-        </div>
-
-        {isFiltering && (
-          <p className="text-xs text-slate-500 dark:text-slate-400" role="status">
-            {matchedCount > 0
-              ? `${matchedCount}/${items.length} bài khớp — các bài còn lại được làm mờ, vị trí giữ nguyên`
-              : 'Không có bài nào khớp'}
-          </p>
-        )}
-
-        {/*
-          Khung lý thuyết chiếm 0.85fr chứ không phải 0.65fr như trước.
-
-          Lý do: công thức hiển thị dài bị cắt. Ví dụ dòng công sinh bởi một lực
-          trong bài VECTƠ TRONG KHÔNG GIAN — `𝒜 = F⃗·d⃗ = |F⃗||d⃗|cos60° = 50·8·½
-          = 200 J` — vượt quá bề rộng khung, để lại thanh cuộn ngang ngay giữa
-          bài đọc. Cuộn ngang từng công thức một là thứ không ai làm khi đang học.
-
-          Khung trong cùng còn ~588px thay vì ~443px trên màn 1500px (giới hạn của
-          layout), đủ cho phần lớn công thức một dòng. `overflow-x-auto` vẫn giữ
-          nguyên làm lưới an toàn cho những công thức dài hơn nữa.
-
-          Cận dưới 360px là để ở đúng ngưỡng lg (1024px) khung vẫn không bị bóp:
-          0.85/2.10 × 956px ≈ 387px, vẫn trên cận.
-        */}
-        <div className={`grid gap-5 ${selectedTheory ? 'lg:grid-cols-[minmax(0,1.25fr)_minmax(360px,0.85fr)]' : ''}`}>
-          <div className="min-w-0">
-            {loading ? (
-              <PageLoader label="Đang tải danh sách bài..." className="min-h-[50vh]" />
-            ) : loadFailed ? (
-              <p role="alert" className="bento-tile p-8 text-center text-sm text-slate-600 dark:text-slate-300">
-                Không tải được danh sách bài học. Bạn tải lại trang giúp nhé.
-              </p>
-            ) : (
-              <LearningPath
-                items={items}
-                selectedId={selectedId}
-                filtering={isFiltering}
-                now={now}
-                onSelect={item => selectTheory(item.id)}
-              />
-            )}
-          </div>
-
-          {selectedTheory && (
-            <>
-              <button aria-label="Đóng nội dung" onClick={closeTheory} className="fixed inset-0 z-40 bg-black/40 lg:hidden" />
-              {/*
-                Panel trước đây hardcode `bg-slate-950 text-slate-100`, tức ép dark
-                mode ngay cả khi cả trang đang sáng. Chuyển sang token nền/viền để
-                light mode là light mode thật (docs/DESIGN_TODO.md mục 0).
-              */}
-              <aside
-                ref={panelRef}
-                className="fixed inset-x-0 bottom-0 z-50 max-h-[92vh] overflow-y-auto overflow-x-hidden rounded-t-3xl border border-slate-200 bg-[var(--background-card)] p-5 text-slate-700 shadow-2xl dark:border-slate-700/70 dark:bg-slate-900 dark:text-slate-200 lg:sticky lg:top-20 lg:inset-x-auto lg:bottom-auto lg:z-auto lg:max-h-[calc(100vh-6rem)] lg:rounded-2xl"
-              >
-                <div
-                  className="sticky -top-5 z-10 -mx-5 mb-4 border-b border-slate-200 px-5 py-4 backdrop-blur dark:border-slate-700"
-                  style={{ backgroundColor: 'var(--background-overlay)' }}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-black uppercase tracking-[0.18em] text-teal-700 dark:text-teal-300">{groupOf(selectedTheory)}</p>
-                      <h2 className="mt-1 text-xl font-black tracking-tight text-slate-900 dark:text-white">{selectedTheory.title}</h2>
-                    </div>
-                    <button
-                      aria-label="Đóng nội dung bài học"
-                      onClick={closeTheory}
-                      className="rounded-lg p-2 text-slate-500 hover:bg-slate-200 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
-                    >
-                      <X className="h-5 w-5" aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-                {selectedTheory.description && <p className="mb-4 rounded-2xl border border-slate-200 bg-[var(--background)] p-4 text-sm leading-relaxed text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">{selectedTheory.description}</p>}
-                {selectedStat && (
-                  <div className="mb-4 rounded-2xl border border-slate-200 bg-[var(--background)] p-4 dark:border-white/10 dark:bg-white/[0.03]">
-                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">Năng lực của bạn ở bài này</p>
-                    <p className="mt-1.5 text-lg font-black text-slate-900 dark:text-white">
-                      {getMasteryStatusLabel(selectedStat.status)}
-                      <span className="ml-2 text-sm font-semibold text-slate-500 dark:text-slate-400">{selectedStat.accuracy}% đúng</span>
-                    </p>
-                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                      Tính trên {selectedStat.answeredCount} câu đã được chấm ({selectedStat.correctCount} câu đúng).
-                    </p>
-                  </div>
-                )}
-                {prerequisites.length > 0 && (
-                  <div className="mb-4 rounded-2xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100">
-                    <p className="mb-1 font-semibold text-amber-800 dark:text-amber-200">Tiên quyết</p>
-                    {prerequisites.map(item => (
-                      <button key={item.id} onClick={() => selectTheory(item.id)} className="mr-2 font-medium underline-offset-2 hover:underline">{item.title}</button>
-                    ))}
-                  </div>
-                )}
-                {!selectedTheory.published ? (
-                  <p className="rounded-2xl border border-slate-200 bg-[var(--background)] p-4 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
-                    Bài này chưa có bài giảng.
-                  </p>
-                ) : !content ? <PageLoader label="Đang tải nội dung bài..." className="py-10" /> : (
-                  <div key={selectedId} className="space-y-4">
-                    {content.content_md && !blocks.length && (
-                      <div className="min-w-0 overflow-x-auto rounded-2xl border border-slate-200 bg-[var(--background)] p-4 dark:border-white/10 dark:bg-white/[0.03]">
-                        <MathContent content={content.content_md} format="markdown" className="max-w-full" />
-                      </div>
-                    )}
-                    {/* Khối lý thuyết đọc theo khâu học (ĐỊNH NGHĨA → … → BÀI TẬP),
-                        xem docs/DESIGN_OVERHAUL_2026-08-09.md mục 3b. */}
-                    <TheoryStages blocks={blocks} />
-                    <LessonPracticeCard theoryId={selectedTheory.id} />
-                  </div>
-                )}
-                <div className="mt-5 border-t border-slate-200 pt-4 dark:border-white/10">
-                  <h3 className="mb-3 flex items-center gap-2 font-semibold text-slate-900 dark:text-white"><ClipboardList className="h-4 w-4 text-teal-600 dark:text-teal-300" aria-hidden="true" />Bài tập được giao</h3>
-                  {selectedAssignments.map(assignment => (
-                    <div key={assignment.id} className="mb-2 rounded-xl border border-teal-600/25 bg-teal-50 p-3 dark:border-teal-300/20 dark:bg-teal-400/10">
-                      <p className="font-medium text-slate-800 dark:text-slate-100">{assignment.title || assignment.homeworkTitle}</p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">{assignment.deadline ? `Hạn ${new Date(assignment.deadline).toLocaleString('vi-VN')}` : 'Không hạn nộp'}</p>
-                      <Link href={`/homework/prepare/${assignment.id}`} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-teal-700 hover:underline dark:text-teal-300">Làm bài <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-                    </div>
-                  ))}
-                  {!selectedAssignments.length && (
-                    <p className="rounded-xl border border-slate-200 bg-[var(--background)] p-3 text-sm text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
-                      Chưa có bài tập được giao cho bài học này{selectedTheory.published ? ' — bạn vẫn đọc lý thuyết được' : ''}.
-                    </p>
-                  )}
-                </div>
-                {selectedMissing.length > 0 && (
-                  <p className="mt-4 flex gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100">
-                    <LockKeyhole className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>
-                      Nên học vững {selectedMissing.join(', ')} trước. Bài này vẫn mở — bạn có thể đọc và làm ngay nếu muốn.
-                    </span>
-                  </p>
-                )}
-              </aside>
-            </>
-          )}
-        </div>
-
-        <p className="flex items-start gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <BookOpen className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            Màu và phần trăm là tỷ lệ trả lời <strong>đúng</strong> ở các bài tập được giao, không phải số câu đã làm.
-            Bài chưa được giao bài tập vẫn đọc lý thuyết được, và không bài nào bị khoá.
-          </span>
+      {loading ? (
+        <PageLoader label="Đang mở cây tri thức..." className="min-h-[70vh]" />
+      ) : loadFailed || !grade || !chapter ? (
+        <p role="alert" className="bento-tile p-8 text-center text-slate-700 dark:text-slate-200">
+          {loadFailed ? 'Không tải được cây tri thức. Em tải lại trang giúp nhé.' : 'Cây tri thức chưa có bài nào.'}
         </p>
-      </div>
+      ) : place ? (
+        <LessonReader
+          place={place}
+          description={theoryById.get(place.lesson.id)?.description ?? null}
+          stat={masteryByTheory.get(place.lesson.id)}
+          assignments={assignmentsByTheory.get(place.lesson.id) ?? []}
+          now={now}
+          content={contents[place.lesson.id]}
+          onRetry={retryContent}
+          onOpen={openLesson}
+          onClose={closeLesson}
+        />
+      ) : (
+        <div className="space-y-5">
+          <KnowledgeTree
+            grades={map}
+            grade={grade}
+            chapterId={chapter.id}
+            onGrade={(name) => writeUrl({ grade: name, chapter: null }, 'replace')}
+            onChapter={showChapter}
+            onPick={(target) => (
+              target.lesson.published ? openLesson(target.lesson.id) : showChapter(target.chapter.id, target.grade.name)
+            )}
+          />
+          <ChapterBranch grade={grade} chapter={chapter} now={now} onChapter={showChapter} onOpen={openLesson} />
+        </div>
+      )}
     </MathProvider>
   )
 }

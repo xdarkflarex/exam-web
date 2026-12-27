@@ -1,35 +1,14 @@
 /**
  * Kiểu dùng chung cho cây tri thức.
  *
- * Tách khỏi `SkillTree.tsx` ngày 2026-08-11, khi chế độ Sơ đồ (ReactFlow) bị
- * gỡ bỏ. Trước đó các kiểu này sống trong chính file component, nên `/learn`
- * và `LearningPath` phải import từ một component mà chúng không dùng tới —
- * kéo theo `@xyflow/react` và `dagre` vào cây phụ thuộc chỉ vì một dòng
- * `import type`.
- *
  * Đây là module thuần kiểu, không import gì từ React.
  */
 
 import type { MasteryStatus } from '@/lib/analytics/knowledge-mastery'
 import type { BlockType } from '@/types/theories'
 
-
 /**
- * Trạng thái HOẠT ĐỘNG của bài học: học sinh đã làm bài tới đâu.
- *
- * Cố ý tách khỏi mức năng lực (`MasteryStatus`). Trước đây hai khái niệm này bị
- * trộn vào một trường: node đạt 100% số câu ĐÃ TRẢ LỜI được gắn nhãn
- * "Đã đạt 80%" màu xanh, kể cả khi sai toàn bộ.
- * Xem docs/STUDENT_SKILL_TREE_REDESIGN.md mục 2.1.
- */
-export type SkillNodeStatus = 'locked' | 'available' | 'in_progress' | 'completed' | 'no_homework'
-
-/**
- * Một bài tiên quyết, kèm đủ thông tin để ĐIỀU HƯỚNG tới nó.
- *
- * Trước đây trường này chỉ là `string[]` tên bài, đủ để đếm nhưng không đủ để
- * bấm. Chế độ Lộ trình cần chip "Cần: X" nhảy được tới node tương ứng
- * (docs/STUDENT_SKILL_TREE_REDESIGN.md mục 3.3), nên phải mang theo `id`.
+ * Một bài tiên quyết, kèm `id` để dòng "Nên học trước" bấm mở được bài đó.
  */
 export interface SkillTreePrerequisite {
   id: string
@@ -51,7 +30,9 @@ export interface SkillTreeItem {
   title: string
   /** Đã có bài giảng. `false` = khung bài trong sách, chưa mở đọc được. */
   published: boolean
-  /** Chương, ví dụ "Chương 1. Ứng dụng đạo hàm". */
+  /** Id chương trong `categories`. Tên chương trùng nhau giữa ba lớp nên không làm khoá được. */
+  chapterId: string
+  /** Chương, ví dụ "Chương I. Ứng dụng đạo hàm". */
   group: string
   /**
    * LỚP, ví dụ "Toán 10". Lấy từ `topics` — tầng trên cùng của cây tri thức.
@@ -64,34 +45,22 @@ export interface SkillTreeItem {
    * `null` khi bài nằm ngoài ba nhánh lớp (các chuyên đề cũ trong `topics`).
    */
   grade: string | null
-  difficulty: number
-  /** Tỷ lệ câu ĐÃ LÀM trên tổng số câu được giao. Không phải tỷ lệ đúng. */
-  progress: number | null
   answered: number
   total: number
   /** Số câu đã làm nhưng giáo viên chưa mở đáp án nên chưa tính năng lực. */
   pending: number
-  assignmentCount: number
-  /** Số bài tập chưa quá hạn. Bằng 0 mà `assignmentCount > 0` nghĩa là hết hạn cả. */
+  /** Số bài tập chưa quá hạn. */
   openAssignments: number
   /** Hạn nộp gần nhất trong các bài tập còn mở. ISO string, `null` khi không có. */
   nextDeadline: string | null
   /** Assignment ứng với `nextDeadline`, để nút "Làm bài" trỏ đúng chỗ. */
   nextAssignmentId: string | null
-  status: SkillNodeStatus
   /** Mức năng lực dựa trên ĐỘ CHÍNH XÁC. `no_data` khi chưa có câu nào được chấm. */
   mastery: MasteryStatus
   /** Độ chính xác 0-100, `null` khi chưa có bằng chứng đã chấm. */
   accuracy: number | null
   /** Bài tiên quyết. Khóa mềm: vẫn vào được, chỉ để nhắc thứ tự nên học. */
   prerequisites: SkillTreePrerequisite[]
-  /**
-   * Có khớp bộ lọc/tìm kiếm hiện tại không.
-   *
-   * Node không khớp vẫn được vẽ, chỉ làm mờ. Bỏ node khỏi cây khi lọc sẽ làm bố
-   * cục nhảy mỗi lần gõ phím — xem docs/STUDENT_SKILL_TREE_REDESIGN.md mục 3.3.
-   */
-  matched: boolean
 }
 
 export interface SkillTreeLink {

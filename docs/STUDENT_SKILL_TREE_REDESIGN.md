@@ -102,6 +102,10 @@ Thay `unlocked()` bằng hàm trả về danh sách tiên quyết chưa đạt (
 
 ### 3.3 Chế độ Lộ trình (mặc định)
 
+> **Đã thay ngày 2026-12-27** theo yêu cầu của chủ dự án ("sử dụng Fragma UI làm lại cây tri thức, đổi mới hoàn toàn"). `LearningPath` đã xoá; `/learn` giờ là một cái cây (lớp là gốc, chương là cành, bài là lá), xem `docs/DESIGN_SYSTEM.md`.
+> Còn giữ: màu theo `mastery` chứ không theo số câu đã làm, khoá mềm, không hiện 0% cho việc chưa bắt đầu, DOM thật thay vì ReactFlow, bố cục không nhảy khi tìm kiếm (kết quả nằm trong danh sách nổi).
+> Đã bỏ: làm mờ bài không khớp, ô chọn chương, lựa chọn "Tất cả lớp" (`?grade=all` cũ vẫn mở được, về lớp của học sinh).
+
 Một mô hình layout duy nhất, không đổi theo dữ liệu.
 
 - Trục dọc: các theory trong một chuyên đề, xếp theo `order_index`. Thứ tự học là thông tin có thật, học sinh đọc được ngay.

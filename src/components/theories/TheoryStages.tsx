@@ -96,19 +96,14 @@ export default function TheoryStages({ blocks }: Props) {
   if (!blocks.length) return null
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/*
         Dải khâu chỉ có nghĩa khi có ÍT NHẤT HAI khâu. Một bài chỉ toàn ví dụ mà
         vẫn vẽ dải "Ví dụ" là thêm một hàng chữ không nói thêm điều gì.
       */}
       {summary.length > 1 && (
-        <nav
-          aria-label="Các khâu của bài học"
-          className="rounded-2xl border border-slate-200 bg-[var(--background)] p-3 dark:border-white/10 dark:bg-white/[0.03]"
-        >
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-            Bài này đi qua {summary.length} khâu
-          </p>
+        <nav aria-label="Các khâu của bài học">
+          <p className="mb-2 text-sm text-slate-600 dark:text-slate-400">Bài này đi qua {summary.length} khâu</p>
           <ol className="flex flex-wrap items-center gap-x-1 gap-y-1.5">
             {summary.map((entry, index) => {
               const Icon = STAGE_ICON[entry.stage.key]
@@ -125,9 +120,9 @@ export default function TheoryStages({ blocks }: Props) {
                     type="button"
                     onClick={() => jumpToStage(entry.stage.key)}
                     title={entry.stage.hint}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-[var(--background-card)] px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:border-teal-600/50 hover:text-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700 dark:border-slate-600 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-teal-400/50 dark:hover:text-teal-200 dark:focus-visible:outline-teal-400"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-300 bg-[var(--background-card)] px-3 text-sm font-semibold text-slate-700 transition-colors hover:border-teal-600/50 hover:text-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700 dark:border-slate-600 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-teal-400/50 dark:hover:text-teal-200 dark:focus-visible:outline-teal-400"
                   >
-                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                     {entry.stage.label}
                     <span className="font-normal tabular-nums text-slate-500 dark:text-slate-400">
                       {entry.count}
@@ -160,16 +155,16 @@ export default function TheoryStages({ blocks }: Props) {
             }}
             aria-label={run.stage ? `Khâu ${run.stage.label}` : 'Lưu ý trước khi vào bài'}
             // Bù phần bị header dính của panel che khi nhảy từ dải khâu xuống.
-            className="scroll-mt-24 space-y-3"
+            className="scroll-mt-20 space-y-4"
           >
             {run.stage && (
-              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 border-b border-slate-200 pb-1.5 dark:border-white/10">
-                <h3 className="inline-flex items-center gap-1.5 text-sm font-black uppercase tracking-[0.12em] text-slate-700 dark:text-slate-200">
-                  {Icon && <Icon className="h-4 w-4 text-teal-700 dark:text-teal-300" aria-hidden="true" />}
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                <h3 className="inline-flex items-center gap-2 font-baloo text-xl font-bold text-slate-900 dark:text-white">
+                  {Icon && <Icon className="h-5 w-5 text-teal-700 dark:text-teal-300" aria-hidden="true" />}
                   {run.stage.label}
                 </h3>
                 {firstOfStage && (
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{run.stage.hint}</p>
+                  <p className="text-sm text-slate-600 dark:text-slate-400">{run.stage.hint}</p>
                 )}
               </div>
             )}
@@ -179,17 +174,14 @@ export default function TheoryStages({ blocks }: Props) {
               return (
                 <article
                   key={block.id}
-                  className="min-w-0 overflow-hidden rounded-2xl border bg-[var(--background)] p-4 shadow-sm dark:bg-white/[0.035] dark:shadow-lg dark:shadow-black/20"
-                  style={{ borderColor: style.color }}
+                  className="min-w-0 overflow-hidden rounded-2xl border bg-[var(--background-card)] p-4 sm:p-5"
+                  style={{ borderColor: `color-mix(in srgb, ${style.color} 45%, var(--border))` }}
                 >
-                  <p
-                    className="mb-2 text-xs font-black uppercase tracking-[0.16em]"
-                    style={{ color: style.color }}
-                  >
-                    {style.icon} {style.label}
+                  <p className={`mb-3 inline-block rounded-md px-2 py-0.5 text-sm font-semibold ${style.bg} ${style.text}`}>
+                    {style.label}
                   </p>
                   {block.title && (
-                    <h4 className="mb-3 text-lg font-black leading-snug text-slate-900 dark:text-white">
+                    <h4 className="mb-3 text-lg font-bold leading-snug text-slate-900 dark:text-white">
                       {block.title}
                     </h4>
                   )}

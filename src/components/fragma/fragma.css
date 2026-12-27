@@ -526,6 +526,338 @@ html.dark .fg-tab:has(input:checked) {
   border-left: 1px solid var(--border-strong);
 }
 
+/* ── Cây tri thức (Metro Ribbon, Metro Shell) ──
+   Màn hẹp: thân cây chạy dọc bên trái, mỗi hàng vẽ đoạn thân của mình (`::before` nửa trên,
+   `::after` nửa dưới) nên tên chương dài ngắn tuỳ ý. Từ 1024px: hình cây ở giữa, tên chương
+   hai bên, xếp bằng lưới khớp với `lib/theories/tree-shape.ts`. */
+.fg-tree { position: relative; }
+.fg-tree-art { display: none; }
+.fg-tree-node { position: relative; }
+
+.fg-tree-node::before,
+.fg-tree-node::after {
+  content: '';
+  position: absolute;
+  left: 20px;
+  width: 4px;
+  background-color: var(--fg-wood);
+  transition: background-color var(--mm-motion-base) var(--mm-ease-out);
+}
+
+.fg-tree-node::before { top: 0; bottom: 50%; }
+.fg-tree-node::after { top: 50%; bottom: 0; }
+.fg-tree-node:first-child::before,
+.fg-tree-node:last-child::after { display: none; }
+
+.fg-tree-node[data-passed]::before,
+.fg-tree-node[data-passed]::after,
+.fg-tree-node[data-on]::before { background-color: var(--mm-chalk-teal); }
+
+.fg-tree {
+  --fg-wood: color-mix(in srgb, var(--mm-board) 52%, var(--mm-chalk));
+}
+
+.fg-tree-button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.5rem 0;
+  text-align: left;
+  border-radius: 1rem;
+}
+
+.fg-tree-button:focus-visible {
+  outline: 2px solid var(--mm-chalk-yellow);
+  outline-offset: 2px;
+}
+
+.fg-tree-badge {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 2px solid var(--fg-wood);
+  border-radius: 9999px;
+  background-color: var(--mm-board);
+  font-weight: 700;
+  transition:
+    background-color var(--mm-motion-base) var(--mm-ease-out),
+    border-color var(--mm-motion-base) var(--mm-ease-out),
+    transform var(--mm-motion-base) var(--mm-ease-back);
+}
+
+.fg-tree-button:hover .fg-tree-badge { border-color: var(--mm-chalk-teal); }
+.fg-tree-button:hover .fg-tree-name { color: var(--mm-chalk-teal); }
+
+.fg-tree-node[data-on] .fg-tree-badge {
+  border-color: var(--mm-chalk-teal);
+  background-color: var(--mm-chalk-teal);
+  color: var(--mm-board-edge);
+  transform: scale(1.12);
+}
+
+.fg-tree-sprig {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-top: 0.25rem;
+}
+
+/* Lá rỗng là bài chưa có câu nào được chấm; lá nét đứt là bài chưa có bài giảng. */
+.fg-tree-leaf {
+  fill: color-mix(in srgb, var(--mm-board) 74%, var(--mm-chalk));
+  stroke: var(--mm-chalk);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.fg-tree-leaf[data-bare] { stroke-dasharray: 2.5 2.5; }
+
+@media (min-width: 1024px) {
+  .fg-tree { min-height: var(--fg-tree-h); }
+  .fg-tree-node::before,
+  .fg-tree-node::after,
+  .fg-tree-sprig { display: none; }
+
+  .fg-tree-art {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    display: block;
+    margin-left: calc(var(--fg-tree-w) / -2);
+  }
+
+  .fg-tree-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--fg-rows), var(--fg-row));
+    column-gap: var(--fg-tree-w);
+  }
+
+  .fg-tree-node {
+    grid-row: var(--fg-at) / span 2;
+    align-self: center;
+    animation: fade-in 0.4s ease-out calc(var(--fg-i) * 60ms + 0.3s) both;
+  }
+
+  .fg-tree-node[data-side='left'] { grid-column: 1; }
+  .fg-tree-node[data-side='right'] { grid-column: 2; }
+  .fg-tree-button { padding: 0; }
+
+  .fg-tree-node[data-side='left'] .fg-tree-button {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+}
+
+.fg-tree-art path { stroke-linecap: round; }
+.fg-tree-trunk {
+  fill: var(--fg-wood);
+  animation: fg-tree-rise 0.7s var(--mm-ease-out) both;
+}
+
+.fg-tree-root,
+.fg-tree-wood,
+.fg-tree-lit,
+.fg-tree-hit { fill: none; }
+
+.fg-tree-root { stroke: var(--fg-wood); stroke-width: 3; }
+
+.fg-tree-wood {
+  stroke: var(--fg-wood);
+  stroke-width: 4;
+  stroke-dasharray: 100 110;
+  animation: fg-tree-grow 0.6s var(--mm-ease-out) calc(var(--fg-i) * 60ms + 0.2s) both;
+}
+
+/* Khoảng trống dài hơn nét, và lúc tắt thì lùi hẳn vào khoảng trống: đầu nét tròn mà dừng
+   đúng mép sẽ để lại một chấm sáng. */
+.fg-tree-lit {
+  stroke: var(--mm-chalk-teal);
+  stroke-width: 4;
+  stroke-dasharray: 100 110;
+  stroke-dashoffset: 105;
+  transition: stroke-dashoffset 0.45s var(--mm-ease-out);
+  pointer-events: none;
+}
+
+.fg-tree-branch[data-on] .fg-tree-lit {
+  stroke-dashoffset: 0;
+  transition-delay: 0.25s;
+}
+
+.fg-tree-hit { stroke: transparent; stroke-width: 34; }
+.fg-tree-branch { cursor: pointer; }
+.fg-tree-branch:hover .fg-tree-wood { stroke: var(--mm-chalk); }
+
+.fg-tree-art .fg-tree-leaf {
+  animation: fg-tree-leaf 0.42s var(--mm-ease-back) calc(var(--fg-i) * 60ms + var(--fg-j) * 40ms + 0.45s) both;
+}
+
+@keyframes fg-tree-rise { from { clip-path: inset(100% 0 0 0); } }
+@keyframes fg-tree-grow { from { stroke-dashoffset: 105; } }
+@keyframes fg-tree-leaf { from { transform: scale(0); } }
+
+/* Ô nhập và thẻ trượt khi đứng trên bảng. */
+.fg-board-field {
+  border: 1px solid rgb(255 255 255 / 0.28);
+  background-color: rgb(0 0 0 / 0.2);
+  color: var(--mm-chalk);
+}
+
+.fg-board-field::placeholder { color: var(--mm-chalk-dim); }
+.fg-board-field:focus-visible {
+  outline: 2px solid var(--mm-chalk-yellow);
+  outline-offset: 1px;
+}
+
+/* `html.dark` ở trước: khối thẻ trượt phía trên khai màu riêng cho chế độ tối. */
+html .board .fg-tabs.fg-tabs {
+  --fg-thumb: var(--mm-chalk-teal);
+  border-color: rgb(255 255 255 / 0.28);
+  background-color: rgb(0 0 0 / 0.2);
+}
+
+.board .fg-tab { color: var(--mm-chalk); }
+.board .fg-tab:has(input:checked) { color: var(--mm-board-edge); }
+.board .fg-tab:has(input:focus-visible) { outline-color: var(--mm-chalk-yellow); }
+
+/* ── Cành phóng to ──
+   Lá có hai góc nhọn; góc dưới bên trái chạm vào cành. Mỗi bài tự vẽ đoạn cành nối sang bài
+   sau bằng SVG kéo giãn, nên tên bài dài ngắn tuỳ ý mà không phải đo. */
+.fg-leaf {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-width: 2px;
+  border-radius: 62% 5px 62% 5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.fg-leaf[data-bare] { border-style: dashed; }
+
+.fg-stem-node {
+  position: relative;
+  min-height: 5.75rem;
+  padding: 0 0 1.75rem 5rem;
+}
+
+.fg-stem-node:last-child { min-height: 4.5rem; padding-bottom: 0; }
+
+.fg-stem-leaf {
+  position: absolute;
+  top: 0;
+  left: 6px;
+  transform-origin: 0 100%;
+  animation: fg-tree-leaf 0.42s var(--mm-ease-back) calc(var(--fg-i) * 70ms + 0.1s) both;
+}
+
+.fg-stem-node[data-low] .fg-stem-leaf { left: 20px; }
+
+.fg-stem-leaf > .fg-leaf {
+  transform-origin: 0 100%;
+  transition: transform var(--mm-motion-base) var(--mm-ease-back);
+}
+
+.fg-stem-node:has(h3 button):hover .fg-leaf { transform: rotate(-7deg) scale(1.1); }
+
+.fg-stem-text {
+  padding-top: 0.375rem;
+  animation: fade-in 0.35s ease-out calc(var(--fg-i) * 70ms + 0.1s) both;
+}
+
+.fg-stem-down,
+.fg-stem-across {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.fg-stem-down path,
+.fg-stem-across path { vector-effect: non-scaling-stroke; }
+
+.fg-stem-down {
+  top: 3rem;
+  left: 0;
+  width: 40px;
+  height: 100%;
+  animation: fg-stem-down 0.3s ease-out calc(var(--fg-i) * 70ms) both;
+}
+
+.fg-stem-across { display: none; }
+
+@media (min-width: 1024px) {
+  .fg-stem {
+    display: grid;
+    grid-template-columns: repeat(var(--fg-n), minmax(0, 1fr));
+  }
+
+  .fg-stem-node,
+  .fg-stem-node:last-child { padding: 6.25rem 1.25rem 0.5rem 0; }
+
+  .fg-stem-leaf { top: 12px; left: 2px; }
+  .fg-stem-node[data-low] .fg-stem-leaf { top: 28px; left: 2px; }
+  .fg-stem-text { padding-top: 0; }
+  .fg-stem-down { display: none; }
+
+  .fg-stem-across {
+    top: 3.5rem;
+    left: 2px;
+    display: block;
+    width: 100%;
+    height: 40px;
+    animation: fg-stem-across 0.3s ease-out calc(var(--fg-i) * 70ms) both;
+  }
+}
+
+/* Khung cắt nới ra ngoài vài pixel để không xén bề dày của nét. */
+@keyframes fg-stem-down {
+  from { clip-path: inset(-6px -6px 100% -6px); }
+  to { clip-path: inset(-6px); }
+}
+
+@keyframes fg-stem-across {
+  from { clip-path: inset(-6px 100% -6px -6px); }
+  to { clip-path: inset(-6px); }
+}
+
+/* ── Trang đọc bài (Page Turn) và mục lục chương (Focus Rail) ── */
+.fg-page { animation: fg-page 0.4s var(--mm-ease-out) both; }
+
+@keyframes fg-page {
+  from { opacity: 0; transform: translateX(1.25rem); }
+}
+
+.fg-contents > li { position: relative; }
+
+.fg-contents > li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  width: 3px;
+  height: 100%;
+  background-color: var(--border-strong);
+}
+
+.fg-contents > li[data-passed]:not(:last-child)::before { background-color: var(--accent); }
+.fg-contents button { position: relative; }
+
+.fg-contents button[aria-current] {
+  background-color: color-mix(in srgb, var(--accent) 14%, var(--background));
+  color: var(--foreground);
+  font-weight: 700;
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Chỉ báo đang tải: giữ chuyển động nhưng chậm lại, cùng quy ước với
      `.animate-spin` trong `globals.css`. */
