@@ -46,7 +46,7 @@ vào một dòng nào, đếm lại theo `RUNBOOK.md` mục 0.
 |---|---|
 | Câu hỏi trong ngân hàng | 1621 · đã phân loại 1511 · **chưa 110** |
 | Câu nhắc tới hình mà chưa có hình | **176** / 312 câu có nhắc hình |
-| Bài lý thuyết | 2026-12-25: **119** bài có nội dung · đã xuất bản **119** · nháp 0 · khung còn trống 7 |
+| Bài lý thuyết | 2026-12-28: **126** bài có nội dung · đã xuất bản **119** · nháp 7 · khung còn trống 0 |
 | Hình TikZ | 2026-12-25: 626 lượt hình trong bài, đủ SVG trên web · **0 hình trắng** |
 | Công thức trong bài lý thuyết | 2026-12-25: 27195 · **0 lỗi** |
 | Hồ sơ học sinh | 30 · khớp lớp 16 · lệch 1 · **chưa xếp lớp 13** |
@@ -73,26 +73,29 @@ khách (email và Google), tự luyện một bài, mở Cây tri thức trong m
 Cần giáo viên: xếp lớp cho các em gói Đầy đủ đang dạy mà chưa có lớp, và xếp lại một tài
 khoản đang gắn với lớp không còn tồn tại (lớp ma không cho quyền).
 
-## A000. 7 bài lý thuyết soạn nháp chờ đọc và nhập — 119 bài đã xuất bản 2026-12-25
+## A000. 7 bài lý thuyết đã nhập 2026-12-28, chờ xuất bản — 119 bài đã xuất bản 2026-12-25
 
 Chương VII, VIII, IX lớp 10 và lớp 11 (27 bài, 425 khối) đã vào database và xuất bản cùng
 ngày, độ khó theo bảng `DO_KHO`. Cần giáo viên: đọc lướt 27 bài này. Trên máy thầy, không lên git:
 bản trước khi nhập `.theories-published-truoc-nhap-2026-12-25.json`, trạng thái trước khi xuất
 bản `.theories-published-2026-12-25T04-29-39-765Z.json`.
 
-Nhập xong 7 bài dưới đây thì mọi khung trên cây đều có bài.
+Từ 2026-12-28 mọi khung trên cây đều có bài; 7 bài dưới đây còn là bản nháp.
 
-### Bảy bài soạn nháp — chờ giáo viên đọc và nhập
+### Bảy bài soạn nháp — đã duyệt và nhập 2026-12-28, chờ xuất bản
 
-- Soạn 2026-12-26: bài tập cuối chương I và II lớp 10, chương I lớp 11, chương I lớp 12 (45 khối,
-  21 hình, SVG đã lên site 2026-12-27).
-- Soạn 2026-12-27: ba chuyên đề lớp 12 là biến ngẫu nhiên rời rạc, bài toán tối ưu, tài chính (76
-  khối, 16 hình). Mỗi chuyên đề là một bài, gộp các bài của chuyên đề đó trong sách.
+- Bài tập cuối chương I và II lớp 10, chương I lớp 11, chương I lớp 12 (45 khối, 21 hình).
+- Ba chuyên đề lớp 12: biến ngẫu nhiên rời rạc, bài toán tối ưu, tài chính (76 khối, 16 hình). Mỗi
+  chuyên đề là một bài, gộp các bài của chuyên đề đó trong sách.
 
-File ở `latex-cho-nhap/chapters/`, xếp đúng cấu trúc kho LaTeX. Đáp số đã đối chiếu bằng máy, nhưng
-chưa giáo viên nào đọc. Chưa có trong database.
+Giáo viên duyệt ngày 2026-12-28. Nhập cùng ngày qua kết nối Supabase, không qua máy thầy; ghi đúng
+các cột mà `theories:import` ghi, md5 của bài và của từng khối khớp với bản parser dựng từ
+`latex-cho-nhap/`. Trước khi nhập, bảy khung này chưa có nội dung và chưa có khối nào.
 
-1. Đọc và sửa file trong `latex-cho-nhap/`. Sửa mã hình thì phải dựng lại SVG (bước 4).
+**Trong lúc chưa xuất bản, học sinh không thấy bảy dòng này trên cây:** khung trống thì hiện, bài có
+nội dung mà còn là bản nháp thì ẩn.
+
+1. Xuất bản, kèm độ khó theo bảng `DO_KHO` trong `scripts/publish-theories.mjs`.
 2. Chép thư mục `latex-cho-nhap/chapters` đè lên `chapters` của kho LaTeX (chỉ thêm bảy file mới).
 3. Thêm vào cuối phần chương tương ứng, mỗi dòng một chỗ:
    - `filechinh-lop10.tex`: `\input{chapters/lop10/chuong01-menh-de-va-tap-hop/bai-tap-cuoi-chuong01}`
@@ -104,10 +107,9 @@ chưa giáo viên nào đọc. Chưa có trong database.
      `\input{chapters/lop12/chuyen-de-hoc-tap/cd02-bai-toan-toi-uu}`,
      `\input{chapters/lop12/chuyen-de-hoc-tap/cd03-van-de-tai-chinh}`. Script nhập phải là bản từ
      2026-12-27 trở đi: bản cũ không nhận thư mục `chuyen-de-...` và dừng ngay.
-4. Nếu có sửa mã hình thì đưa SVG mới lên site trước (RUNBOOK mục 12). Rồi nhập và xuất bản theo
-   mục 13. Chạy thử phải báo đúng bảy bài này là "CẬP NHẬT"; báo "TẠO MỚI" là tên không khớp
+4. Chạy thử `theories:import`: bảy bài này không được báo "TẠO MỚI". Báo như vậy là tên không khớp
    khung, dừng lại.
-5. Xong thì xoá `latex-cho-nhap/`: kho LaTeX là nguồn duy nhất.
+5. Chép xong mới xoá `latex-cho-nhap/`: từ đó kho LaTeX là nguồn duy nhất.
 
 Ngày 2026-12-25 đã sửa nhãn a) b) c), A. B. C., số bài và số câu bị đổi thành 1. 2. 3., rồi nhập lại 65
 bài: so từng khối thì chỉ nhãn đầu dòng khác. Bản trước khi sửa:
