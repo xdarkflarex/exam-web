@@ -303,7 +303,7 @@ Thay đổi pilot essay:
 - **Đo lại 2026-12-27** — mọi con số dưới đây phải cập nhật lại khi nó đổi; không
   có CI nên không gì tự làm việc đó.
 - Typecheck: pass, 0 lỗi.
-- Test: 901/901 pass (`npm test` → `node --experimental-strip-types --test "src/**/*.test.ts"`, khoảng 7 giây).
+- Test: 918/918 pass, đo lại 2026-12-28 (`npm test` → `node --experimental-strip-types --test "src/**/*.test.ts"`, khoảng 7 giây).
 - Lint toàn repo đang fail: **56 error, 112 warning trên 67 file** (2026-09-07 là
   68/124).
 - Không có CI.

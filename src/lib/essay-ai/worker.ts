@@ -67,6 +67,7 @@ import {
   type OverrideVerdict,
 } from './override-guard'
 import { computeOverrideStats, type TeacherReviewRow } from './override-stats'
+import { describeProviderFailure } from './provider-failure'
 import { redactPii } from './redaction'
 import { attemptAllowedToday, readDailyExamLimit, startOfVietnamDay } from './daily-exam-limit'
 import {
@@ -630,11 +631,12 @@ async function callProvider(
         attempt < MAX_PROVIDER_ATTEMPTS
 
       if (!retryable) {
-        // Chỉ log message đã được ProviderError viết sẵn cho an toàn; không log
+        // Chỉ ghi loại lỗi, mã HTTP và tên model (đã qua allowlist); không log
         // error gốc vì nó có thể mang theo fragment của request.
         console.error(
           '[essay-ai worker] provider failed:',
-          error instanceof ProviderError ? error.kind : 'unknown'
+          describeProviderFailure(error),
+          `model=${ctx.modelName}`
         )
         return { value: null, error: true }
       }

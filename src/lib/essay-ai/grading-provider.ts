@@ -17,6 +17,7 @@ import {
 } from '@/lib/essay-grading/prompt'
 import { ProviderError, type GradeSuggestion } from './contracts'
 import { hashGradingInput, hashText } from './normalize'
+import { classifyProviderStatus } from './provider-failure'
 import { assertNoIdentifiers } from './redaction'
 import { readGradingConfig, type GradingConfig } from './model-allowlist'
 
@@ -174,22 +175,33 @@ async function callDeepSeek(config: GradingConfig, prompt: string): Promise<RawC
     // request (kèm bài làm) trong phần lỗi.
     throw new ProviderError({
       provider: config.provider,
-      kind: classifyStatus(response.status),
+      kind: classifyProviderStatus(response.status),
       message: `Dịch vụ chấm trả mã ${response.status}.`,
       retryable: response.status === 429 || response.status >= 500,
       statusCode: response.status,
     })
   }
 
-  const payload: unknown = await response.json()
-  return readCompletion(config, payload)
-}
+  let payload: unknown
+  try {
+    payload = await response.json()
+  } catch (error) {
+    // Nội dung không phải JSON thì `json()` ném SyntaxError; lỗi khác ở đây là
+    // đứt kết nối giữa chừng. Không đưa message gốc vào: V8 chép vào đó một đoạn
+    // phản hồi, có thể kèm bài làm.
+    const notJson = error instanceof Error && error.name === 'SyntaxError'
+    throw new ProviderError({
+      provider: config.provider,
+      kind: notJson ? 'invalid_response' : 'network',
+      message: notJson
+        ? 'Phản hồi dịch vụ chấm không phải JSON.'
+        : 'Đứt kết nối khi đang đọc phản hồi dịch vụ chấm.',
+      retryable: true,
+      statusCode: response.status,
+    })
+  }
 
-function classifyStatus(status: number) {
-  if (status === 401 || status === 403) return 'auth' as const
-  if (status === 429) return 'rate_limit' as const
-  if (status >= 500) return 'network' as const
-  return 'unknown' as const
+  return readCompletion(config, payload)
 }
 
 function readCompletion(config: GradingConfig, payload: unknown): RawCompletion {

@@ -174,6 +174,8 @@ export class ProviderError extends Error {
 
 export type ProviderErrorKind =
   | 'auth'
+  /** Tài khoản dịch vụ chấm hết tiền (HTTP 402). Nạp tiền mới hết, gọi lại vô ích. */
+  | 'insufficient_balance'
   | 'rate_limit'
   | 'timeout'
   | 'invalid_response'

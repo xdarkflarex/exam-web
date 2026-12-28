@@ -203,7 +203,7 @@ phải thêm `--ghi`):
 Baseline **đo lại 2026-09-07**:
 
 - Typecheck: **pass**, 0 lỗi.
-- Test: **901/901 pass**, đo lại 2026-12-27 (`node --experimental-strip-types --test "src/**/*.test.ts"`, ~7 giây).
+- Test: **918/918 pass**, đo lại 2026-12-28 (`node --experimental-strip-types --test "src/**/*.test.ts"`, ~7 giây).
 - Lint: **fail — 56 error, 112 warning trên 67 file**, đo lại 2026-12-27 (2026-09-07 là
   68 error, 124 warning). Nợ lint đang giảm chứ không tăng.
 - Production build pass; Next.js 16 cảnh báo nên chuyển convention `middleware`
@@ -679,6 +679,24 @@ Muốn chạy định kỳ thì đặt cron **ngoài** app (Vercel Cron, GitHub 
 6. **Phân bố `triggers`** cho biết pipeline đang bị chặn ở đâu. `auto_finalize_disabled` chiếm gần hết là bình thường khi cờ đang tắt; `override_rate_exceeded` là dấu vết của cổng tự động ở mục 2.
 
 Benchmark là nguồn bằng chứng thứ hai, độc lập với dashboard: xem [`../fixtures/essay-ai/README.md`](../fixtures/essay-ai/README.md).
+
+**Đọc dòng `provider failed` trong nhật ký Vercel.** Khi DeepSeek không chấm được một câu, worker ghi `[essay-ai worker] provider failed: <loại> (HTTP <mã>) model=<tên>` và để câu đó lại cho giáo viên. Dòng này cố ý không kèm nội dung phản hồi, vì trong đó có thể có bài làm. Gói Hobby chỉ giữ nhật ký từng dòng 1 giờ, nhưng mục Runtime Errors vẫn giữ nguyên dòng này vài ngày.
+
+| Dòng nhật ký | Nghĩa | Việc cần làm |
+|---|---|---|
+| `insufficient_balance (HTTP 402)` | Tài khoản DeepSeek hết tiền | Nạp tiền ở platform.deepseek.com |
+| `auth (HTTP 401)` | `DEEPSEEK_API_KEY` sai hoặc đã bị thu hồi | Đặt khoá mới trên Vercel rồi deploy lại |
+| `unknown (HTTP 400)`, `unknown (HTTP 422)` | DeepSeek từ chối request: sai định dạng, sai tham số, hoặc tên model không còn dùng được | So `model=` với danh sách model hiện hành của DeepSeek trước, rồi mới xem tham số |
+| `rate_limit (HTTP 429)` | Gọi quá dày. Đã thử 3 lần | Giãn các lượt chấm |
+| `network (HTTP 5xx)` | DeepSeek lỗi hoặc quá tải. Đã thử 3 lần | Xem status.deepseek.com |
+| `network`, `timeout` | Không kết nối được, hoặc quá 60 giây chưa có phản hồi. Đã thử 3 lần | Như trên |
+| `network (HTTP 200)` | Đứt kết nối khi đang nhận kết quả. Đã thử 3 lần | Như trên |
+| `invalid_response` | DeepSeek trả lời nhưng không đọc ra điểm; có thêm `(HTTP 200)` nghĩa là không phải JSON. Đã thử 3 lần | Lặp lại nhiều thì xem lại prompt và model |
+| `unknown (TypeError)` hoặc tên lỗi khác | Lỗi trong mã của web, không phải của DeepSeek | Sửa mã |
+
+Phân loại nằm ở `src/lib/essay-ai/provider-failure.ts`.
+
+**Câu đã hỏng thì các lượt sau không gọi AI nữa**, kể cả khi đã nạp tiền: dòng `provider_error` trong `essay_ai_usage` vẫn giữ `input_hash` của câu đó, nên worker bỏ qua với lý do `already_graded_same_input` chừng nào bài làm, rubric và model chưa đổi. Hiện giáo viên phải chấm tay các câu này.
 
 **Cách tắt.** Ba mức, từ nhẹ đến nặng:
 
