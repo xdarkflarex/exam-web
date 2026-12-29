@@ -152,26 +152,35 @@ export function similarPairsWithNew(
   from: number
 ): Array<[number, number]> {
   const fresh = texts.slice(from).map(textGrams)
-  const holders = new Map<string, number[]>()
+  /** Cụm có trong chuỗi mới nào, và đã đếm nó cho chuỗi nào gần nhất. */
+  const holders = new Map<string, { foundIn: number[]; countedFor: number }>()
   fresh.forEach((grams, k) => {
     for (const gram of grams) {
-      const list = holders.get(gram)
-      if (list) list.push(k)
-      else holders.set(gram, [k])
+      const holder = holders.get(gram)
+      if (holder) holder.foundIn.push(k)
+      else holders.set(gram, { foundIn: [k], countedFor: -1 })
     }
   })
 
   const pairs: Array<[number, number]> = []
   const common = new Int32Array(fresh.length)
   texts.forEach((text, i) => {
-    const grams = i < from ? textGrams(text) : fresh[i - from]
     common.fill(0)
-    for (const gram of grams) for (const k of holders.get(gram) ?? []) common[k]++
+    for (let at = 0; at === 0 || at + GRAM <= text.length; at++) {
+      const holder = holders.get(text.slice(at, at + GRAM))
+      if (!holder || holder.countedFor === i) continue
+      holder.countedFor = i
+      for (const k of holder.foundIn) common[k]++
+    }
+    // Lập tập cụm của `text` tốn hơn cả lượt đếm trên, mà gần như câu nào trong kho
+    // cũng không đạt. Cụm chung không nhiều hơn cụm của `text`, nên riêng cỡ của
+    // chuỗi mới đã đủ để loại; chỉ những chuỗi lọt qua mới phải lập tập.
+    let size: number | null = null
     // Hai chuỗi đều mới thì chỉ lấy một lần, ở phía chuỗi đứng trước.
     for (let k = Math.max(0, i - from + 1); k < fresh.length; k++) {
-      if (common[k] > 0 && common[k] >= overlapNeeded(threshold, grams.size + fresh[k].size)) {
-        pairs.push([i, from + k])
-      }
+      if (common[k] === 0 || common[k] < threshold * fresh[k].size - EPSILON) continue
+      size ??= textGrams(text).size
+      if (common[k] >= overlapNeeded(threshold, size + fresh[k].size)) pairs.push([i, from + k])
     }
   })
   return pairs

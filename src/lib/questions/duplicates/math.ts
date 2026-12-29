@@ -43,6 +43,9 @@ export function mathAtoms(raw: string | null | undefined): MathAtom[] {
   const atoms: MathAtom[] = []
 
   const addNumbers = (prose: string) => {
+    // Chuẩn hoá không sinh thêm chữ số nào. Phần lớn các đoạn nằm giữa hai công
+    // thức chỉ có vài chữ hoặc một dấu chấm, nên bỏ qua ngay ở đây.
+    if (!/\d/.test(prose)) return
     for (const value of canon(prose, { spelledNumbers: false }).match(/-?\d+(?:\.\d+)?/g) ?? []) {
       const key = value.replace(/^-/, '')
       atoms.push({ key, source: key.replace('.', ',') })

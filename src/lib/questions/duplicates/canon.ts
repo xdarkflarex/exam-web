@@ -187,8 +187,34 @@ export interface CanonOptions {
   math?: boolean
 }
 
+/** Đoạn dài hơn mức này gần như không lặp lại, nhớ chỉ tốn chỗ. */
+const REMEMBER_UP_TO = 200
+const REMEMBER_ENTRIES = 20_000
+
+/**
+ * Kết quả của các đoạn ngắn đã chuẩn hoá.
+ *
+ * `$x$`, `$(0;2)$`, `$y=f(x)$` lặp lại hàng nghìn lần trong kho, và mỗi phương án
+ * được chuẩn hoá hai lượt: một lần làm khoá, một lần lấy số và từ mang nghĩa.
+ */
+const remembered = new Map<string, string>()
+
 export function canon(raw: string | null | undefined, options: CanonOptions = {}): string {
-  let text = String(raw ?? '')
+  const text = String(raw ?? '')
+  if (text.length > REMEMBER_UP_TO) return canonicalize(text, options)
+
+  const key = `${options.math ? 'm' : ''}${options.spelledNumbers === false ? 'n' : ''}|${text}`
+  let result = remembered.get(key)
+  if (result === undefined) {
+    result = canonicalize(text, options)
+    if (remembered.size >= REMEMBER_ENTRIES) remembered.clear()
+    remembered.set(key, result)
+  }
+  return result
+}
+
+function canonicalize(raw: string, options: CanonOptions): string {
+  let text = raw
     .normalize('NFC')
     .replace(/<br\s*\/?>/gi, ' ')
     .replace(/<\/?[a-z][^>]*>/gi, ' ')
