@@ -20,7 +20,7 @@ Ngoài sách có thêm nhánh "Chuyên đề học tập Toán 12" và "Phụ l�
 ## Một câu vào bài bằng cách nào
 
 1. Mỗi nhánh của cây cũ được nối sẵn với một bài, hoặc với một nhóm quy tắc
-   (`sgk_taxonomy_map`, 130 dòng).
+   (`sgk_taxonomy_map`, 147 dòng).
 2. Nhánh cũ rộng hơn một bài thì đọc nội dung câu và đáp án để chọn bài
    (`sgk_content_rules`, 192 dòng, xét theo `priority`).
 3. Câu chưa phân loại được xếp bằng nội dung, độ tin cậy tối đa 0,65.

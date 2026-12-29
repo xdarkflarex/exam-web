@@ -44,7 +44,7 @@ vào một dòng nào, đếm lại theo `RUNBOOK.md` mục 0.
 
 | Thứ | Số đo 2026-09-07 |
 |---|---|
-| Câu hỏi trong ngân hàng | 1621 · đã phân loại 1511 · **chưa 110** |
+| Câu hỏi trong ngân hàng | 2026-12-30: **6811** câu trên web, 6662 câu ở máy thầy · chưa phân loại **1** · phân loại dở 149 (chỉ có trên web, mục A3) |
 | Câu nhắc tới hình mà chưa có hình | **176** / 312 câu có nhắc hình |
 | Bài lý thuyết | 2026-12-28: **126** bài có nội dung · đã xuất bản **126** · nháp 0 · khung còn trống 0 |
 | Hình TikZ | 2026-12-25: 626 lượt hình trong bài, đủ SVG trên web · **0 hình trắng** |
@@ -175,25 +175,41 @@ bằng từ khoá, dán TikZ, dựng thử, lưu và đẩy). Việc rà thì ch
 **không** ghép tự động — ghép sai thì học sinh đọc đề một đằng nhìn hình một nẻo
 và không ai phát hiện ra.
 
-## A3. 800 câu chưa phân loại hết
+## A3. Phân loại câu trong question-bank — xếp xong 2026-12-30, còn ba việc
 
-Đếm trên kho question-bank ở máy thầy (6.663 câu) ngày 2026-12-29:
+Ngày 2026-12-29 kho ở máy thầy (6.663 câu) có 811 câu cần xếp: 256 câu chưa có phân loại,
+493 câu mới có chương, 51 câu còn dạng để chọn, 11 câu nằm nhầm trong cây `sgk-*`. Thầy
+duyệt cả loạt. Đã xếp 809 câu ở máy và trên web, xoá câu thử `test-123`; cây cũ thêm 4
+chương, 11 bài, 12 dạng ([`RUNBOOK.md`](RUNBOOK.md) mục 8duotricies). Đọc lại cả 809 câu trên
+web: đề, đáp án, lời giải giống hệt trước khi ghi, chỉ phân loại đổi. Đếm lại kho ở máy:
 
-| Tình trạng | Số câu |
-| --- | ---: |
-| Chưa có phân loại nào | 256 |
-| Có chương, chưa có bài | 493 |
-| Có bài, còn dạng câu để chọn | 51 |
+| Tình trạng | Trước | Sau |
+| --- | ---: | ---: |
+| Chưa có phân loại nào | 256 | 1 |
+| Có chương, chưa có bài | 493 | 0 |
+| Có bài, còn dạng câu để chọn | 51 | 0 |
+| Nằm trong cây `sgk-*` | 11 | 0 |
 
-App đếm đúng con số này từ bản 2026-12-29. Trước đó nó hiện 1.334 vì tính cả 534 câu
-ở những bài không có dạng câu nào để chọn.
+**Còn lại:**
 
-Trong 256 câu chưa có phân loại nào, hai nhóm lớn nhất **không có chương để xếp
-vào** (đếm theo từ khoá): khoảng 128 câu hệ thức lượng trong tam giác (lớp 10) và
-hơn 60 câu giới hạn, hàm số liên tục (lớp 11). Phải thêm chương trước, thầy quyết.
+1. **Một câu phép vị tự** (`Q_1798344366693_J6JIUQM`), thuộc chuyên đề 11.1. Cả kho chỉ có một câu
+   nên chưa mở chương; có thêm câu cùng loại thì mở chương rồi xếp.
+2. **149 câu chỉ có trên web**, không có trong question-bank, nên lượt này không đụng: 70 câu mới
+   có chương, 79 câu còn dạng để chọn. Đều nhập ngày 2026-11-09, từ bốn nguồn `TNKQ22.NGUYÊN HÀM`,
+   `TNKQ23.TÍCH PHÂN`, `DS11. NGUYÊN HÀM - TÍCH PHÂN`, `TLN16. ỨNG DỤNG TÍCH PHÂN…`.
+3. **Luật gợi ý "Giới hạn" viết quá rộng.** Trước đây nó im vì cây không có chương tên đó; nay có
+   chương rồi thì câu tiệm cận chứa `\lim` (khoảng 48 câu trong kho) và `\limits` của tích phân đều
+   bị gợi ý sang đó. Chỉ ảnh hưởng gợi ý cho câu nhập sau này. Bản thu hẹp đã đo trên bản sao kho:
+   `match: [/\\lim(?!its)/, /giới hạn của dãy/, /liên tục tại/]`, thêm `exclude` các từ tiệm cận,
+   nguyên hàm, tích phân, `\int`, đạo hàm, cực đại/tiểu/trị, đồng biến, nghịch biến, giá trị lớn
+   nhất/nhỏ nhất, bảng biến thiên. Sửa ở `classify.ts` rồi chép sang question-bank bằng
+   `scripts/classify-rules-sync.mjs`, hai kho lên cùng lúc.
 
-Trang `/learn` không bị ảnh hưởng: cây SGK gắn bài theo nội dung câu
-([`SGK_TREE.md`](SGK_TREE.md)), không dựa vào phân loại này.
+**Đổi phân loại là đổi luôn bài SGK học sinh thấy** ở `/learn` và phần tự luyện: nhánh cũ được nối
+sẵn với bài, chỉ khi nhánh rộng hơn một bài mới đọc nội dung câu ([`SGK_TREE.md`](SGK_TREE.md)). Loạt
+này làm 184 câu đổi bài: 150 câu trong cùng chương, 34 câu sang chương khác. Nhiều nhất là 94 câu
+Đúng/Sai lớp 12 về "Bài tập cuối chương I". Không câu nào mất bài. 15 câu lí thuyết đồ thị và hệ
+ba ẩn vẫn không có bài SGK vì cây SGK không có bài đó. Bài học sinh đã làm không bị đụng.
 
 ## A4. `20260903_question_audit_fix_apply.sql` — không xác minh được
 

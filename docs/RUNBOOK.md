@@ -1966,6 +1966,34 @@ giả nạp bản sao kho 5.321 câu: quét 4–5 giây, gộp loạt 178 câu r
 trùng", 21/21 ca qua HTTP. **Trên PostgREST thật** mới kiểm bằng khoá công khai: hai khoá ngoại mà
 thẻ "Đã xử lý" dùng để nối câu đều nhận đúng tên.
 
+## 8duotricies. Nạp `20261231_taxonomy_missing_chapters.sql` — các chương còn thiếu của cây cũ
+
+**ĐÃ NẠP 2026-12-30** lúc 0 giờ 39 (`supabase_migrations` ghi `20261229173917`), không ai đang làm
+bài. Cây cũ từ 24 chương, 74 bài, 116 dạng lên 28, 85, 128; `sgk_taxonomy_map` từ 130 lên 147
+dòng. App question-bank ở máy thầy có đúng các mục đó: so md5 cả cây, trùng id, tên và thứ tự.
+
+Nạp qua connector Supabase: phần giữa `BEGIN` và `COMMIT` chạy nguyên văn trong một khối `DO`, so
+md5 với file trong repo trước khi chạy. **Diễn tập trên Primary** ngay trước đó, trong khối tự huỷ:
+nạp mất 0,12 giây, chạy hai lần không sinh trùng, 400 câu đối chứng không câu nào đổi bài SGK, 22
+câu mẫu (mỗi mục mới một câu) được trigger gắn đúng bài.
+
+### Đổi ngay lúc chạy — đọc trước
+
+- Chỉ thêm mục và dòng nối, không đụng `question_taxonomy`: chưa xếp câu nào vào thì `/learn` không đổi.
+- Có chương "Giới hạn" thì luật gợi ý cùng tên bắt đầu chạy, và nó đang viết quá rộng
+  ([`VIEC_DANG_MO.md`](VIEC_DANG_MO.md) mục A3).
+
+### Thứ tự
+
+1. [`Migration`](../supabase/migrations/20261231_taxonomy_missing_chapters.sql). Báo `TIEN_KIEM` là
+   database thiếu chủ đề, chương hoặc bài SGK mà file trỏ tới: dừng, không bỏ dòng đó cho qua.
+2. Thêm đúng các id đó vào app question-bank, **rồi mới** xếp câu. App đẩy `question_taxonomy` mà
+   không đọc lỗi trả về, nên mục chưa có trên web thì câu mất phân loại trong im lặng.
+3. Không dùng nút "📚 Sync Taxonomy (4 bảng)" cho việc này: nó đẩy cả cây `sgk-*`.
+
+**Rollback:** [`rollback`](../supabase/rollback/20261231_taxonomy_missing_chapters_rollback.sql). File
+từ chối chạy khi còn câu nằm trong các mục này; phải xếp các câu đó sang chỗ khác trước.
+
 ## 9. Database troubleshooting
 
 Không chạy các setup guide cũ. Trước khi debug UI, xác nhận:

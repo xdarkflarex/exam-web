@@ -371,8 +371,11 @@ chối, kèm lời giải thích nghe rất thuyết phục.
 Đã sửa: bỏ `'liên tục'`, giữ `'giới hạn'`. Không nhánh nào trong cây cũ mang tên
 đó nên luật trả `null` — im lặng, đúng như thiết kế. Đo lại: 6 → **0**.
 
-**Nợ taxonomy còn lại:** cây cũ không có chỗ cho mạch *giới hạn – hàm số liên
-tục* (Lớp 11). 6 câu đó hiện không có nhà đúng.
+**Nợ taxonomy đã trả 2026-12-30:** cây cũ có chương *Giới hạn. Hàm số liên tục
+(Lớp 11)* (migration `20261231`). Từ đó hint `'giới hạn'` khớp được một chương thật,
+và luật "Giới hạn" vốn im lặng bắt đầu gợi ý. Nó đang viết quá rộng: `/\\lim/` khớp cả
+`\limits` của tích phân, và câu tiệm cận có `\lim` bị gợi ý sang chương này. Cách thu
+hẹp đã thử nằm ở [`VIEC_DANG_MO.md`](VIEC_DANG_MO.md) mục A3.
 
 ### C4 — Nhập nhằng thì IM LẶNG
 
