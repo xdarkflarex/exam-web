@@ -134,9 +134,9 @@ Ngưỡng chính xác nằm trong `rules.ts`. Đổi một ngưỡng thì chạy
 
 ### 5.1. Một thư viện dùng chung
 
-Trước đây có ba bộ dò trùng với ba cách chuẩn hoá: exam-web, script nhập đề và `do_cau_trung.py`. exam-web đã chuyển sang thư viện mới. Khi làm bước 4 thì chép nó sang question-bank bằng cơ chế của `scripts/classify-rules-sync.mjs`, kèm `tikz-extract.ts` và `figure-rules.ts` mà nó dùng.
+Trước đây có ba bộ dò trùng với ba cách chuẩn hoá: exam-web, script nhập đề và `do_cau_trung.py`. exam-web giữ bản gốc của thư viện mới; `scripts/classify-rules-sync.mjs` chép nguyên văn sang question-bank, kèm `tikz-extract.ts` và `figure-rules.ts` mà nó dùng. Sửa luật ở exam-web thì chạy `questions:classify-sync:apply` rồi đưa cả hai kho lên cùng lúc; `npm test` báo hỏng khi hai bên lệch nhau.
 
-`normalize.ts` vẫn giữ riêng vì `audit-rules.ts` và phần phân loại đang dựa vào cách chuẩn hoá của nó. `skeletonOf`, `shingles` và `jaccard` trong đó không còn ai dùng; bỏ khi đồng bộ ở bước 4, vì sửa file này là phải chép lại sang question-bank cùng lúc.
+`normalize.ts` vẫn giữ riêng vì `audit-rules.ts` và phần phân loại đang dựa vào cách chuẩn hoá của nó.
 
 ### 5.2. Lớp 1: chặn lúc nhập
 

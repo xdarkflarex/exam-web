@@ -7,7 +7,7 @@
  */
 
 import type { QuestionFeatures } from './features.ts'
-import { similarPairs } from './similarity.ts'
+import { similarPairs, similarPairsWithNew } from './similarity.ts'
 
 /** Độ giống thấp nhất của lời đề để được đem ra so. */
 const TEXT_THRESHOLD = 0.55
@@ -36,8 +36,10 @@ export function candidatePairs(
   }
 
   // 1 và 2: giống lời đề; giống cả lời đề lẫn phương án.
-  for (const [i, j] of similarPairs(questions.map((q) => q.stem), TEXT_THRESHOLD)) add(i, j)
-  for (const [i, j] of similarPairs(questions.map((q) => `${q.stem}¦${q.optionSet}`), TEXT_THRESHOLD)) add(i, j)
+  const similar = (texts: string[]) =>
+    from > 0 ? similarPairsWithNew(texts, TEXT_THRESHOLD, from) : similarPairs(texts, TEXT_THRESHOLD)
+  for (const [i, j] of similar(questions.map((q) => q.stem))) add(i, j)
+  for (const [i, j] of similar(questions.map((q) => `${q.stem}¦${q.optionSet}`))) add(i, j)
 
   const group = (max: number, keysOf: (question: QuestionFeatures) => string[]) => {
     const members = new Map<string, number[]>()

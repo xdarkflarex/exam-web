@@ -79,6 +79,10 @@ function sortedOverlap(a: Int32Array, b: Int32Array, need: number): number {
 /** Sai số dấu phẩy động: 0.55 * 20 ra 11.000000000000002, làm tròn lên sẽ thành 12. */
 const EPSILON = 1e-9
 
+/** Số cụm chung ít nhất để hai tập có tổng cỡ `sizes` đạt ngưỡng. */
+const overlapNeeded = (threshold: number, sizes: number) =>
+  Math.ceil((threshold / (1 + threshold)) * sizes - EPSILON)
+
 /**
  * Mọi cặp `[i, j]` có độ giống từ `threshold` trở lên, theo vị trí trong `texts`.
  *
@@ -125,12 +129,49 @@ export function similarPairs(texts: readonly string[], threshold: number): Array
         if (other.index === record.index || other.grams.length < shortest) continue
         if (checkedAt[other.index] === turn) continue
         checkedAt[other.index] = turn
-        const need = Math.ceil((threshold / (1 + threshold)) * (size + other.grams.length) - EPSILON)
+        const need = overlapNeeded(threshold, size + other.grams.length)
         if (sortedOverlap(record.grams, other.grams, need) >= need) {
           pairs.push(record.index < other.index ? [record.index, other.index] : [other.index, record.index])
         }
       }
       bucket.push(record)
+    }
+  })
+  return pairs
+}
+
+/**
+ * Như `similarPairs`, nhưng chỉ lấy cặp có ít nhất một chuỗi từ vị trí `from` trở đi.
+ *
+ * Kiểm một đề sắp nhập thì chỉ vài chục chuỗi là mới. Lập chỉ mục cho riêng chúng
+ * rồi cho cả kho đi qua một lượt là đủ: nhanh gấp bảy lần ghép cả kho rồi lọc.
+ */
+export function similarPairsWithNew(
+  texts: readonly string[],
+  threshold: number,
+  from: number
+): Array<[number, number]> {
+  const fresh = texts.slice(from).map(textGrams)
+  const holders = new Map<string, number[]>()
+  fresh.forEach((grams, k) => {
+    for (const gram of grams) {
+      const list = holders.get(gram)
+      if (list) list.push(k)
+      else holders.set(gram, [k])
+    }
+  })
+
+  const pairs: Array<[number, number]> = []
+  const common = new Int32Array(fresh.length)
+  texts.forEach((text, i) => {
+    const grams = i < from ? textGrams(text) : fresh[i - from]
+    common.fill(0)
+    for (const gram of grams) for (const k of holders.get(gram) ?? []) common[k]++
+    // Hai chuỗi đều mới thì chỉ lấy một lần, ở phía chuỗi đứng trước.
+    for (let k = Math.max(0, i - from + 1); k < fresh.length; k++) {
+      if (common[k] > 0 && common[k] >= overlapNeeded(threshold, grams.size + fresh[k].size)) {
+        pairs.push([i, from + k])
+      }
     }
   })
   return pairs

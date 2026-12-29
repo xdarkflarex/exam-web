@@ -1007,7 +1007,9 @@ Theo thứ tự, mỗi bước tự đứng được:
    (tự bỏ qua khi không có kho anh em). Cả `normalize.ts` cũng được đồng bộ —
    chép luật mà không chép bộ chuẩn hoá thì cùng bảng luật vẫn cho hai kết quả.
 
-   `npm run questions:classify-sync` để kiểm, thêm `:apply` để ghi.
+   `npm run questions:classify-sync` để kiểm, thêm `:apply` để ghi. Từ 2026-12-29
+   script này đồng bộ luôn bộ dò câu trùng (`duplicates/`). App question-bank đang
+   chạy dev thì đặt `QUESTION_BANK_DIR` trỏ sang một worktree khác rồi mới `:apply`.
 
 4. **Dựng bộ mẫu vàng** (mục 8) trước khi sửa thêm bất kỳ biểu thức nào — không
    có nó thì không đo được sửa đúng hay sai. *Cần chủ dự án xác nhận nhãn.*

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Giữ lớp luật phân loại của `exam-web` và `question-bank` GIỐNG HỆT nhau.
+ * Giữ hai bộ luật dùng chung của `exam-web` và `question-bank` GIỐNG HỆT nhau:
+ * phân loại câu hỏi, và dò câu trùng.
  *
  * VÌ SAO CÓ FILE NÀY
  * `question-bank/src/services/classify-rules.ts` tự nhận là "bản song sinh" của
@@ -15,26 +16,34 @@
  * `exam-web` giữ bản GỐC. Script chép nguyên văn sang `question-bank` vào thư
  * mục `generated/`, chỉ đổi đúng một dòng import (đường dẫn khác nhau giữa hai
  * kho) và thêm một banner cố định. Không có bước nào phụ thuộc thời gian, nên
- * chép lại luôn ra đúng một byte — điều kiện để `--check` là phép so sánh thật.
+ * chép lại luôn ra đúng một nội dung — điều kiện để `--check` là phép so sánh
+ * thật. Ký tự xuống dòng thì bỏ qua: git trên Windows đổi LF thành CRLF lúc lấy
+ * file về, và đó không phải là lệch luật.
  *
  * CÁCH DÙNG
  *   node scripts/classify-rules-sync.mjs            # xem có lệch không (mặc định)
  *   node scripts/classify-rules-sync.mjs --check    # như trên, thoát 1 khi lệch
  *   node scripts/classify-rules-sync.mjs --apply    # ghi đè bản bên question-bank
  *
+ * App question-bank đang chạy ở chế độ dev thì `--apply` làm nó tải lại, giữa một
+ * đợt nhập là hỏng đợt đó. Khi ấy ghi vào một worktree khác của question-bank,
+ * bằng cách đặt biến môi trường `QUESTION_BANK_DIR`.
+ *
  * `--check` cũng chạy trong `src/lib/questions/classify.test.ts`, và TỰ BỎ QUA
  * khi không tìm thấy thư mục anh em — máy khác chỉ clone một kho vẫn chạy test
  * được. Bỏ qua khi vắng mặt là đúng; im lặng khi CÓ mặt mà lệch thì không.
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
-/** Thư mục kho question-bank. Anh em cùng cấp với exam-web. */
-export const QUESTION_BANK = resolve(APP, '..', 'question-bank')
+/** Thư mục kho question-bank. Mặc định là anh em cùng cấp với exam-web. */
+export const QUESTION_BANK = resolve(process.env.QUESTION_BANK_DIR || resolve(APP, '..', 'question-bank'))
+
+const lf = (text) => text.replace(/\r\n/g, '\n')
 
 const BANNER = `/* ==========================================================================
  * FILE NÀY ĐƯỢC SINH RA — ĐỪNG SỬA TRỰC TIẾP.
@@ -42,9 +51,9 @@ const BANNER = `/* =============================================================
  * Bản gốc: exam-web/src/lib/questions/<TÊN FILE>
  * Sinh lại: (trong exam-web) node scripts/classify-rules-sync.mjs --apply
  *
- * Sửa ở đây thì lần chạy sau ghi đè mất, và trong lúc chưa chạy thì hai kho
- * phân loại cùng một câu ra hai chỗ khác nhau — trong khi chúng đẩy dữ liệu về
- * cùng một Supabase.
+ * Sửa ở đây thì lần chạy sau ghi đè mất, và trong lúc chưa chạy thì hai kho kết
+ * luận khác nhau về cùng một câu — trong khi chúng đẩy dữ liệu về cùng một
+ * Supabase.
  * ========================================================================== */
 
 `
@@ -70,13 +79,28 @@ const FILES = [
     // được phép; mọi thứ còn lại phải trùng từng byte.
     transform: (text) => text.replace("from './normalize.ts'", "from './questions-normalize.ts'"),
   },
+  // Bộ dò câu trùng và hai file nó dùng. Giữ nguyên cấu trúc thư mục nên không
+  // phải đổi đường dẫn import nào. Đọc danh sách từ đĩa để thêm một file mới vào
+  // thư viện là tự có mặt ở đây.
+  ...[
+    'tikz-extract.ts',
+    'figure-rules.ts',
+    ...readdirSync(resolve(APP, 'src/lib/questions/duplicates'))
+      .filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'))
+      .sort()
+      .map((name) => `duplicates/${name}`),
+  ].map((name) => ({
+    source: `src/lib/questions/${name}`,
+    target: `src/services/generated/${name}`,
+    transform: (text) => text,
+  })),
 ]
 
 /** Nội dung mà mỗi file bên question-bank PHẢI có. */
 export function buildTargets() {
   return FILES.map((file) => {
-    const source = readFileSync(resolve(APP, file.source), 'utf8')
-    const banner = BANNER.replace('<TÊN FILE>', file.source.split('/').pop())
+    const source = lf(readFileSync(resolve(APP, file.source), 'utf8'))
+    const banner = BANNER.replace('<TÊN FILE>', file.source.replace('src/lib/questions/', ''))
     return {
       source: file.source,
       path: resolve(QUESTION_BANK, file.target),
@@ -98,7 +122,7 @@ export function checkSync() {
   }
   const drifted = []
   for (const target of buildTargets()) {
-    const actual = existsSync(target.path) ? readFileSync(target.path, 'utf8') : null
+    const actual = existsSync(target.path) ? lf(readFileSync(target.path, 'utf8')) : null
     if (actual !== target.content) {
       drifted.push({ relative: target.relative, missing: actual === null })
     }

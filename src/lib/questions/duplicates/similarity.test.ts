@@ -7,6 +7,7 @@ import {
   listSimilarity,
   setSimilarity,
   similarPairs,
+  similarPairsWithNew,
   textSimilarity,
   without,
 } from './similarity.ts'
@@ -46,5 +47,14 @@ test('phép nối tìm đúng mọi cặp như khi so từng đôi', () => {
     const found = similarPairs(texts, threshold).map(([i, j]) => `${i}-${j}`)
     assert.ok(expected.length > 0, `ngưỡng ${threshold} phải có cặp để thử`)
     assert.deepEqual(found.sort(), expected.sort(), `ngưỡng ${threshold}`)
+
+    // Chỉ hỏi về các chuỗi cuối thì phải ra đúng phần đó của phép nối, không hơn không kém.
+    for (const from of [0, 90, texts.length - 3]) {
+      assert.deepEqual(
+        similarPairsWithNew(texts, threshold, from).map(([i, j]) => `${i}-${j}`).sort(),
+        expected.filter((pair) => Number(pair.split('-')[1]) >= from),
+        `ngưỡng ${threshold}, từ vị trí ${from}`
+      )
+    }
   }
 })
