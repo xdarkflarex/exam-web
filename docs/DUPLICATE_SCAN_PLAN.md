@@ -1,6 +1,6 @@
 # Quét câu hỏi trùng: kết quả nghiên cứu và thiết kế
 
-Trạng thái ngày 2026-12-29: **bước 1 và 2 ở mục 6 đang chạy trên web**, migration `20261230` đã nạp lên Primary. Bước 4 (chặn lúc nhập) viết xong, chờ vào `main` của question-bank. Chưa bật lịch chạy đêm.
+Trạng thái ngày 2026-12-29: **bước 1 và 2 ở mục 6 đang chạy trên web**, migration `20261230` đã nạp lên Primary; bước 4 (chặn lúc nhập) đang chạy trong app question-bank. Chưa bật lịch chạy đêm.
 
 Mọi số đo dưới đây chạy trên **bản sao kho question-bank trên máy** lúc 05:22 ngày 2026-12-25 (5.321 câu), trừ chỗ ghi khác. Ngày 27/12 kho nhập thêm 1.342 câu: số mới ở cuối mục 2.2. Primary lúc nạp migration có 6.812 câu.
 
@@ -230,8 +230,8 @@ Migration `20261230_question_duplicates.sql`, cách nạp ở `RUNBOOK.md` mục
 
 1. ~~Thư viện và kiểm thử, thay ruột `npm run questions:duplicates`~~: xong 2026-12-27.
 2. ~~Migration, route quét và màn duyệt~~: nạp `20261230` rồi đẩy code 2026-12-27.
-3. **Dọn các cặp hiện có** trên màn duyệt. Bản kho trên máy ngày 2026-12-29 (6.663 câu) có 777 cặp, trong đó 351 cặp gộp loạt được, gộp xong ẩn 300 câu; 5 cặp lệch đáp án.
-4. **Chặn lúc nhập** trong question-bank: viết xong 2026-12-29, kèm ô "Thêm câu theo mã" ở exam-web. Có hiệu lực khi nhánh `claude/chan-cau-trung-luc-nhap` vào `main` của question-bank.
+3. **Dọn các cặp hiện có** trên màn duyệt. Bản kho trên máy ngày 2026-12-29 (6.663 câu) có 777 cặp, trong đó 353 cặp gộp loạt được, gộp xong ẩn 302 câu; 5 cặp lệch đáp án.
+4. ~~Chặn lúc nhập trong question-bank, kèm ô "Thêm câu theo mã" ở exam-web~~: vào `main` của cả hai kho 2026-12-29.
 5. **Bật lịch chạy đêm**, sau khi đã đo thời gian quét trên Vercel. Làm kèm con số cặp chờ duyệt trên thanh bên, nếu không thầy không biết đêm qua có cặp mới.
 
 ## 7. Câu cần xem lại đáp án

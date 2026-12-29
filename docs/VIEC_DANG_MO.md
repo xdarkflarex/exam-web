@@ -185,8 +185,8 @@ và không ai phát hiện ra.
 | Có chương, chưa có bài | 493 |
 | Có bài, còn dạng câu để chọn | 51 |
 
-App đang hiện 1.334 vì tính cả 534 câu ở những bài không có dạng câu nào để chọn.
-Bản sửa nằm ở nhánh `claude/chan-cau-trung-luc-nhap` của question-bank.
+App đếm đúng con số này từ bản 2026-12-29. Trước đó nó hiện 1.334 vì tính cả 534 câu
+ở những bài không có dạng câu nào để chọn.
 
 Trong 256 câu chưa có phân loại nào, hai nhóm lớn nhất **không có chương để xếp
 vào** (đếm theo từ khoá): khoảng 128 câu hệ thức lượng trong tam giác (lớp 10) và
@@ -270,12 +270,12 @@ KHỐI. Muốn có thật thì phải gộp năng lực theo `knowledge_block_id
 ## A11. ĐANG XÂY — quét câu hỏi trùng thường xuyên
 
 Kết quả đo và thiết kế: [`DUPLICATE_SCAN_PLAN.md`](DUPLICATE_SCAN_PLAN.md). Ngày
-2026-12-29 kho trên máy thầy có 777 cặp trên 6.663 câu, 351 cặp gộp loạt được.
+2026-12-29 kho trên máy thầy có 777 cặp trên 6.663 câu, 353 cặp gộp loạt được.
 
 - **Đang chạy trên web:** route quét, màn duyệt `/admin/questions/duplicates`, lọc câu đã
   gộp, ô "Thêm câu theo mã" ở `/admin/exams/create`.
-- **Viết xong, chờ vào `main` của question-bank:** dò câu trùng trước khi nhập, nhánh
-  `claude/chan-cau-trung-luc-nhap`.
+- **Đang chạy trong app question-bank:** dò câu trùng trước khi nhập, vào `main`
+  2026-12-29. Cách dùng ở `question-bank/docs/cau-trung.md`.
 - **Chưa làm:** dọn các cặp hiện có, lịch chạy đêm, xoá schema tạm `nap_20261230` trên
   Primary (lệnh ở `RUNBOOK.md` mục 8untricies).
 
