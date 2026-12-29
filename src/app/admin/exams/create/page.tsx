@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { AlertTriangle, CheckSquare, Clock, FileText, FolderTree, Loader2, Plus, Square } from 'lucide-react'
+import { AlertTriangle, CheckSquare, ClipboardPaste, Clock, FileText, FolderTree, Loader2, Plus, Square } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import GlobalHeader from '@/components/GlobalHeader'
 import MathContent, { MathProvider } from '@/components/MathContent'
@@ -17,6 +17,7 @@ import {
 } from '@/lib/exam/scoring'
 import type { ScoringProfile } from '@/lib/exam/scoring'
 import { partNumberForType } from '@/lib/exam/parts'
+import { MAX_PASTED_IDS, parseQuestionIds, pickQuestionsByIds } from '@/lib/questions/pick-by-id'
 import { SGK_ID_PATTERN } from '@/lib/theories/sgk-tree'
 import type { ExamMode } from '@/types'
 
@@ -94,6 +95,38 @@ interface PoolQuestion {
   essayRubricTotal: number | null
   /** Dùng để xếp thứ tự câu trong đề — giữ đúng thứ tự nhập vào ngân hàng. */
   createdAt: string
+}
+
+const POOL_COLUMNS = [
+  'id', 'content', 'question_type', 'created_at', 'merged_into',
+  'answers ( id )',
+  'question_grading_configs ( rubric )',
+]
+
+/** Một dòng PostgREST trả về cho `POOL_COLUMNS`. */
+interface PoolRow {
+  id: string
+  content: string
+  question_type: string
+  created_at: string
+  merged_into: string | null
+  answers?: { id: string }[]
+  question_grading_configs?: { rubric: unknown } | { rubric: unknown }[] | null
+}
+
+function toPoolQuestion(row: PoolRow): PoolQuestion {
+  // question_grading_configs là quan hệ 1-1 nhưng PostgREST trả về mảng
+  // hoặc object tuỳ suy luận khoá; xử lý cả hai để không phụ thuộc vào đó.
+  const configs = row.question_grading_configs
+  const config = Array.isArray(configs) ? configs[0] : configs
+  return {
+    id: row.id,
+    content: row.content,
+    questionType: row.question_type,
+    statementCount: row.answers?.length ?? 0,
+    essayRubricTotal: rubricTotal(config?.rubric),
+    createdAt: row.created_at,
+  }
 }
 
 /** Kết quả kiểm cấu hình điểm của đề gốc, tính trước khi cho bấm "Tạo đề". */
@@ -219,16 +252,27 @@ export default function CreateExamPage() {
   */
   const [picked, setPicked] = useState<Record<string, PoolQuestion>>({})
 
+  const [pastedText, setPastedText] = useState('')
+  const [pasting, setPasting] = useState(false)
+  /** Kết quả lần dán vừa rồi. */
+  const [pasteNote, setPasteNote] = useState<string | null>(null)
+  /** Mã các câu đã dán, theo thứ tự dán. */
+  const [pastedOrder, setPastedOrder] = useState<readonly string[]>([])
+
   const { mode, profile } = EXAM_KIND[kind]
 
-  // Thứ tự câu trong đề = thứ tự nhập vào ngân hàng, không phải thứ tự bấm chọn:
-  // bấm nhầm rồi bấm lại không được làm câu đó nhảy xuống cuối đề.
-  const pickedQuestions = useMemo(
-    () => Object.values(picked).sort((a, b) =>
-      a.createdAt === b.createdAt ? a.id.localeCompare(b.id) : a.createdAt.localeCompare(b.createdAt)
-    ),
-    [picked]
-  )
+  // Thứ tự câu trong đề: câu dán theo mã đứng trước, đúng thứ tự dán. Câu tích chọn
+  // thì theo thứ tự nhập vào ngân hàng, không phải thứ tự bấm: bấm nhầm rồi bấm lại
+  // không được làm câu đó nhảy xuống cuối đề.
+  const pickedQuestions = useMemo(() => {
+    const pastedAt = new Map(pastedOrder.map((id, index) => [id, index]))
+    const position = (question: PoolQuestion) => pastedAt.get(question.id) ?? pastedOrder.length
+    return Object.values(picked).sort((a, b) =>
+      position(a) - position(b)
+      || a.createdAt.localeCompare(b.createdAt)
+      || a.id.localeCompare(b.id)
+    )
+  }, [picked, pastedOrder])
 
   // Tính lại tại chỗ khi đổi loại đề hoặc đổi tập câu, không gọi lại database —
   // trọng số là hàm thuần của (câu hỏi, hồ sơ).
@@ -287,9 +331,7 @@ export default function CreateExamPage() {
 
     const taxonomyActive = Boolean(topicId || categoryId || sectionId || subsectionId)
     const columns = [
-      'id', 'content', 'question_type', 'created_at',
-      'answers ( id )',
-      'question_grading_configs ( rubric )',
+      ...POOL_COLUMNS,
       ...(taxonomyActive ? ['question_taxonomy!inner(question_id)'] : []),
     ].join(', ')
 
@@ -315,28 +357,7 @@ export default function CreateExamPage() {
         setLoadedKey(filterKey)
         return
       }
-      const rows = (data ?? []) as unknown as {
-        id: string
-        content: string
-        question_type: string
-        created_at: string
-        answers?: { id: string }[]
-        question_grading_configs?: { rubric: unknown } | { rubric: unknown }[] | null
-      }[]
-      setPool(rows.map((row) => {
-        // question_grading_configs là quan hệ 1-1 nhưng PostgREST trả về mảng
-        // hoặc object tuỳ suy luận khoá; xử lý cả hai để không phụ thuộc vào đó.
-        const configs = row.question_grading_configs
-        const config = Array.isArray(configs) ? configs[0] : configs
-        return {
-          id: row.id,
-          content: row.content,
-          questionType: row.question_type,
-          statementCount: row.answers?.length ?? 0,
-          essayRubricTotal: rubricTotal(config?.rubric),
-          createdAt: row.created_at,
-        }
-      }))
+      setPool(((data ?? []) as unknown as PoolRow[]).map(toPoolQuestion))
       setPoolTotal(count ?? 0)
       setLoadedKey(filterKey)
     })
@@ -371,6 +392,51 @@ export default function CreateExamPage() {
   const pickAllVisible = () => {
     setError(null)
     setPicked(current => ({ ...current, ...Object.fromEntries(pool.map(item => [item.id, item])) }))
+  }
+
+  const clearPicked = () => {
+    setError(null)
+    setPicked({})
+    setPastedOrder([])
+    setPasteNote(null)
+  }
+
+  const addPasted = async () => {
+    const ids = parseQuestionIds(pastedText)
+    if (ids.length > MAX_PASTED_IDS) {
+      setPasteNote(`Ô này có ${ids.length} mã, mỗi lần chỉ nhận tối đa ${MAX_PASTED_IDS}.`)
+      return
+    }
+    setError(null)
+    setPasteNote(null)
+    setPasting(true)
+    try {
+      const { rows, missing, replaced } = await pickQuestionsByIds(ids, async (chunk) => {
+        const { data, error: loadError } = await supabase.from('questions')
+          .select(POOL_COLUMNS.join(', ')).in('id', chunk)
+        if (loadError) throw new Error(loadError.message)
+        return (data ?? []) as unknown as PoolRow[]
+      })
+      setPicked(current => ({
+        ...current,
+        ...Object.fromEntries(rows.map(row => [row.id, toPoolQuestion(row)])),
+      }))
+      setPastedOrder(current => [...new Set([...current, ...rows.map(row => row.id)])])
+      // Mã không tìm thấy ở lại trong ô để sửa rồi thêm tiếp.
+      setPastedText(missing.join('\n'))
+
+      const repeated = ids.length - missing.length - rows.length
+      setPasteNote([
+        rows.length > 0 && `Đã thêm ${rows.length} câu.`,
+        replaced > 0 && `${replaced} mã đã gộp vào câu khác nên lấy câu được giữ.`,
+        repeated > 0 && `${repeated} mã trỏ về câu đã có trong danh sách dán nên bỏ qua.`,
+        missing.length > 0 && `${missing.length} mã không có trong ngân hàng, còn để lại trong ô.`,
+      ].filter(Boolean).join(' '))
+    } catch (loadError) {
+      setPasteNote(`Không tìm được câu theo mã: ${(loadError as Error).message}`)
+    } finally {
+      setPasting(false)
+    }
   }
 
   const create = async () => {
@@ -634,7 +700,7 @@ export default function CreateExamPage() {
                       Chọn tất cả đang hiện
                     </button>
                     <button
-                      onClick={() => { setPicked({}); setError(null) }}
+                      onClick={clearPicked}
                       disabled={pickedQuestions.length === 0}
                       className="rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-50"
                     >
@@ -686,6 +752,37 @@ export default function CreateExamPage() {
             )}
           </div>
 
+          <div className="space-y-2">
+            <label htmlFor="pasted-ids" className="flex items-center gap-2 text-sm font-medium">
+              <ClipboardPaste className="h-4 w-4 text-slate-500" />Thêm câu theo mã
+            </label>
+            <textarea
+              id="pasted-ids"
+              rows={3}
+              value={pastedText}
+              onChange={(e) => setPastedText(e.target.value)}
+              placeholder="Mỗi dòng một mã"
+              className="w-full rounded-xl border px-4 py-3 font-mono text-sm dark:bg-slate-900"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-slate-600 dark:text-slate-300">
+                Câu vào đề theo đúng thứ tự dán, đứng trước các câu tích chọn ở trên.
+              </p>
+              <button
+                onClick={addPasted}
+                disabled={pasting || !pastedText.trim()}
+                className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-50"
+              >
+                {pasting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}Thêm câu
+              </button>
+            </div>
+            {pasteNote && (
+              <p role="status" className="rounded-xl bg-slate-50 p-3 text-sm text-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                {pasteNote}
+              </p>
+            )}
+          </div>
+
           {/* Loại đề đặt TRƯỚC bảng điểm: nó quyết định mọi con số trong bảng đó. */}
           <div>
             <label className="mb-2 block text-sm font-medium">Loại đề</label>
@@ -707,9 +804,17 @@ export default function CreateExamPage() {
 
           {scorePlan && (
             <div className="rounded-xl bg-slate-50 p-4 text-sm dark:bg-slate-900">
-              <p className="flex items-center gap-2 font-semibold">
-                <FileText className="h-4 w-4" />Đã chọn {pickedQuestions.length} câu
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="flex items-center gap-2 font-semibold">
+                  <FileText className="h-4 w-4" />Đã chọn {pickedQuestions.length} câu
+                </p>
+                {/* Đang lọc thì nút này đã có ở thanh trên danh sách câu. */}
+                {!filterActive && (
+                  <button onClick={clearPicked} className="rounded-lg border px-3 py-1.5 text-xs font-medium">
+                    Bỏ chọn tất cả
+                  </button>
+                )}
+              </div>
               <div className="mt-2 flex flex-wrap gap-2 text-xs text-slate-600 dark:text-slate-300">
                 {Object.entries(scorePlan.countByType).map(([type, count]) => (
                   <span key={type} className="rounded-full bg-white px-2.5 py-1 dark:bg-slate-800">

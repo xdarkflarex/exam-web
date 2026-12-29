@@ -12,6 +12,8 @@ Dùng cho `src/lib/questions/duplicates/`. App không đọc thư mục này.
 
 Nhãn trong `labels.json`: `D` cùng một câu; `V` biến thể gần hoặc trùng một phần; `K` cùng câu nhưng đáp án lưu khác nhau; `N` không trùng. Nhãn do Claude đọc và gán ngày 2026-12-27, thầy chưa duyệt lại.
 
+Nhãn đúng với nội dung câu ở lúc đọc. Câu nào sửa đề hoặc đáp án về sau thì đọc lại nhãn của nó trước khi kết luận là luật hỏng; hai cặp đã đổi nhãn vì vậy ngày 2026-12-29.
+
 Kiểm trên kho thật (chỉ đọc, chạy trên **bản sao** của `app.db`, không trỏ vào file question-bank đang mở):
 
 ```powershell

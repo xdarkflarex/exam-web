@@ -175,13 +175,25 @@ bằng từ khoá, dán TikZ, dựng thử, lưu và đẩy). Việc rà thì ch
 **không** ghép tự động — ghép sai thì học sinh đọc đề một đằng nhìn hình một nẻo
 và không ai phát hiện ra.
 
-## A3. Còn khoảng 73–110 câu chưa phân loại
+## A3. 800 câu chưa phân loại hết
 
-Còn 110 câu sau lượt luật ngày 2026-09-05 (1324 → 1511). Sau đó lớp luật được cho
-đọc thêm **lời giải** (`CLASSIFICATION_RULES.md`, 2026-09-15): chạy thử trên ngân
-hàng thì nhóm chưa phân loại xuống **73**. Đó là số của một lần chạy thử, chưa rõ
-đã ghi vào database chưa — đếm lại trước khi báo cáo. Phần còn lại dành cho tab
-"Gợi ý AI", nay đã có hàng rào `findRuleConflict` chặn sau.
+Đếm trên kho question-bank ở máy thầy (6.663 câu) ngày 2026-12-29:
+
+| Tình trạng | Số câu |
+| --- | ---: |
+| Chưa có phân loại nào | 256 |
+| Có chương, chưa có bài | 493 |
+| Có bài, còn dạng câu để chọn | 51 |
+
+App đang hiện 1.334 vì tính cả 534 câu ở những bài không có dạng câu nào để chọn.
+Bản sửa nằm ở nhánh `claude/chan-cau-trung-luc-nhap` của question-bank.
+
+Trong 256 câu chưa có phân loại nào, hai nhóm lớn nhất **không có chương để xếp
+vào** (đếm theo từ khoá): khoảng 128 câu hệ thức lượng trong tam giác (lớp 10) và
+hơn 60 câu giới hạn, hàm số liên tục (lớp 11). Phải thêm chương trước, thầy quyết.
+
+Trang `/learn` không bị ảnh hưởng: cây SGK gắn bài theo nội dung câu
+([`SGK_TREE.md`](SGK_TREE.md)), không dựa vào phân loại này.
 
 ## A4. `20260903_question_audit_fix_apply.sql` — không xác minh được
 
@@ -257,15 +269,15 @@ KHỐI. Muốn có thật thì phải gộp năng lực theo `knowledge_block_id
 
 ## A11. ĐANG XÂY — quét câu hỏi trùng thường xuyên
 
-Kết quả đo và thiết kế: [`DUPLICATE_SCAN_PLAN.md`](DUPLICATE_SCAN_PLAN.md)
-(2026-12-27). Kho trên máy có khoảng 534 câu thừa trên 6.663 câu; 201 câu trong số đó vào
-cùng đợt nhập ngày 27/12.
+Kết quả đo và thiết kế: [`DUPLICATE_SCAN_PLAN.md`](DUPLICATE_SCAN_PLAN.md). Ngày
+2026-12-29 kho trên máy thầy có 777 cặp trên 6.663 câu, 351 cặp gộp loạt được.
 
-- **Xong:** thư viện so câu, lệnh `questions:duplicates`, migration `20261230` (nạp
-  2026-12-27, `RUNBOOK.md` mục 8untricies), route quét, màn duyệt
-  `/admin/questions/duplicates`, lọc câu đã gộp.
-- **Chưa làm:** dọn 776 cặp hiện có, chặn lúc nhập ở question-bank, lịch chạy đêm, xoá schema
-  tạm `nap_20261230` trên Primary (lệnh ở `RUNBOOK.md` mục 8untricies).
+- **Đang chạy trên web:** route quét, màn duyệt `/admin/questions/duplicates`, lọc câu đã
+  gộp, ô "Thêm câu theo mã" ở `/admin/exams/create`.
+- **Viết xong, chờ vào `main` của question-bank:** dò câu trùng trước khi nhập, nhánh
+  `claude/chan-cau-trung-luc-nhap`.
+- **Chưa làm:** dọn các cặp hiện có, lịch chạy đêm, xoá schema tạm `nap_20261230` trên
+  Primary (lệnh ở `RUNBOOK.md` mục 8untricies).
 
 Ba điều khác với bản chốt cũ của mục này:
 
@@ -279,8 +291,6 @@ Ba điều khác với bản chốt cũ của mục này:
 
 Vẫn giữ: câu khác nhau đúng một con số là câu **khác**, không chuẩn hoá số, không
 bao giờ tự xoá hay tự gộp.
-
-Mục 7 của tài liệu có danh sách câu cần xem lại đáp án, chưa sửa câu nào.
 
 > Đọc `AGENTS.md` rồi `docs/DUPLICATE_SCAN_PLAN.md`. Làm tiếp mục 6 từ bước chưa
 > gạch; hỏi trước khi nạp migration.

@@ -1,6 +1,6 @@
 # Quét câu hỏi trùng: kết quả nghiên cứu và thiết kế
 
-Trạng thái ngày 2026-12-27: **bước 1 và 2 ở mục 6 đã xong**, migration `20261230` đã nạp lên Primary. Chưa đường nhập nào được chặn, chưa bật lịch chạy đêm.
+Trạng thái ngày 2026-12-29: **bước 1 và 2 ở mục 6 đang chạy trên web**, migration `20261230` đã nạp lên Primary. Bước 4 (chặn lúc nhập) viết xong, chờ vào `main` của question-bank. Chưa bật lịch chạy đêm.
 
 Mọi số đo dưới đây chạy trên **bản sao kho question-bank trên máy** lúc 05:22 ngày 2026-12-25 (5.321 câu), trừ chỗ ghi khác. Ngày 27/12 kho nhập thêm 1.342 câu: số mới ở cuối mục 2.2. Primary lúc nạp migration có 6.812 câu.
 
@@ -140,12 +140,17 @@ Trước đây có ba bộ dò trùng với ba cách chuẩn hoá: exam-web, scr
 
 ### 5.2. Lớp 1: chặn lúc nhập
 
-Đặt trong `importComposedQuestions` của question-bank, vì ExamComposer và script nhập đề đều đi qua đó. Câu mới được so với kho trên máy trước khi ghi:
+Nằm trong app question-bank; cách dùng ở `docs/cau-trung.md` của kho đó. Mọi màn nhập dò trước khi ghi, bằng đúng luật ở mục 4:
 
-- "Trùng": mặc định bỏ qua, hiện id câu đã có, thầy bấm để vẫn nhập.
-- "Viết khác", "Lệch đáp án", "Phải nhìn hình": hiện hai câu cạnh nhau để chọn.
+- Giống hệt (`canMergeInBulk`): chọn sẵn "Dùng câu có sẵn".
+- Có chỗ lệch: hiện hai câu cạnh nhau, chỗ lệch ghi rõ, thầy chọn.
+- Trùng một phần: chỉ báo, không chặn.
 
-Năm chỗ khác gọi thẳng `createQuestion` (`BatchQuestionImport`, `BulkQuestionAdd`, `QuestionForm`, `QuestionFormNew`, `batch-tikz-import`) dùng chung hàm kiểm đó. Chỗ nào chưa nối thì lớp 2 vẫn bắt được.
+Script nhập đề gọi `importComposedQuestions` thì mặc định **dừng, không ghi gì** khi có câu đã nằm trong kho; muốn đi tiếp phải nói rõ `onDuplicate`.
+
+**Đề nhập có câu dùng lại thì không ráp theo nguồn được**, vì câu dùng lại vẫn mang nguồn của đề cũ. App cho chép mã cả đề theo đúng thứ tự, dán vào ô "Thêm câu theo mã" ở `/admin/exams/create`. Mã của câu đã gộp tự đổi sang câu được giữ.
+
+App chỉ so với kho **trên máy**: câu mới chỉ có trên web thì lớp 2 mới bắt được.
 
 ### 5.3. Lớp 2: quét mỗi đêm
 
@@ -180,13 +185,13 @@ Cần kiểm khi bật: tài liệu không nêu đích danh `Asia/Ho_Chi_Minh`, 
 
 ### 5.4. Lớp 3: màn duyệt
 
-Trang `/admin/questions/duplicates`. Các thẻ xếp theo thứ tự việc cần làm, số đếm là của kho hiện nay:
+Trang `/admin/questions/duplicates`. Các thẻ xếp theo thứ tự việc cần làm:
 
-1. **Lệch đáp án** (9 cặp): có thể là đáp án sai đang phát cho học sinh. Sửa câu được ngay trên trang.
-2. **Gộp loạt được** (158 nhóm, 206 cặp): không có chỗ lệch nào. Chọn tất cả rồi gộp, nút ghi rõ số câu sẽ ẩn.
-3. **Có chỗ lệch** (199 cặp): hai câu cạnh nhau, khung vàng ghi đúng chỗ lệch. Gộp từng cặp.
-4. **Phải nhìn hình** (32 cặp): hai hình cạnh nhau. Gộp từng cặp.
-5. **Trùng một phần** (31 cặp, gồm cả loại "Khác dạng"): nút chính là "Giữ cả hai".
+1. **Lệch đáp án**: có thể là đáp án sai đang phát cho học sinh. Sửa câu được ngay trên trang.
+2. **Gộp loạt được**: không có chỗ lệch nào. Chọn tất cả rồi gộp, nút ghi rõ số câu sẽ ẩn.
+3. **Có chỗ lệch**: hai câu cạnh nhau, khung vàng ghi đúng chỗ lệch. Gộp từng cặp.
+4. **Phải nhìn hình**: hai hình cạnh nhau. Gộp từng cặp.
+5. **Trùng một phần** (gồm cả loại "Khác dạng"): nút chính là "Giữ cả hai".
 6. **Đã xử lý**: hoàn tác một lượt gộp, hoặc xét lại cặp đã bấm "Không phải trùng".
 
 Câu được gợi ý giữ lại là câu có lời giải, có hình, và đang được dùng nhiều hơn. Cặp mới thấy nằm đầu mỗi thẻ. Nhãn **"Phân loại khác nhau"** nhắc rằng gộp cũng là chọn một phân loại: 62 trong 206 cặp gộp loạt được đang nằm ở hai bài hoặc hai dạng khác nhau.
@@ -225,18 +230,10 @@ Migration `20261230_question_duplicates.sql`, cách nạp ở `RUNBOOK.md` mục
 
 1. ~~Thư viện và kiểm thử, thay ruột `npm run questions:duplicates`~~: xong 2026-12-27.
 2. ~~Migration, route quét và màn duyệt~~: nạp `20261230` rồi đẩy code 2026-12-27.
-3. **Dọn 776 cặp hiện có** trên màn duyệt.
-4. **Chặn lúc nhập** trong question-bank. Nên xong trước đợt nhập đề lớn kế tiếp: đợt 27/12 có 15 % là câu đã có.
+3. **Dọn các cặp hiện có** trên màn duyệt. Bản kho trên máy ngày 2026-12-29 (6.663 câu) có 777 cặp, trong đó 351 cặp gộp loạt được, gộp xong ẩn 300 câu; 5 cặp lệch đáp án.
+4. **Chặn lúc nhập** trong question-bank: viết xong 2026-12-29, kèm ô "Thêm câu theo mã" ở exam-web. Có hiệu lực khi nhánh `claude/chan-cau-trung-luc-nhap` vào `main` của question-bank.
 5. **Bật lịch chạy đêm**, sau khi đã đo thời gian quét trên Vercel. Làm kèm con số cặp chờ duyệt trên thanh bên, nếu không thầy không biết đêm qua có cặp mới.
 
 ## 7. Câu cần xem lại đáp án
 
-Phát hiện nhờ so các bản trùng với nhau. **Chưa sửa câu nào.**
-
-| Câu | Vấn đề |
-| --- | --- |
-| `TK.TKRR.CSĐT.CSĐT.TH.005` | Đáp án lệch với chính lời giải |
-| `TK.TKRR.CSĐT.CTSĐ.TH.005` | Đáp án lệch với chính lời giải (làm tròn) |
-| `TK.TKRR.CSĐT.CSĐT.TH.027` | Hỏi độ lệch chuẩn nhưng ghi phương sai; dòng cuối lời giải cũng sai |
-| `Q_1782824775698_ZRAR2WM` | Một ý về đạo hàm bị đánh dấu ngược |
-| `Q_1782835387944_JMYQQJM` và `Q_1798133503295_DBHC46F` | Cùng đề, hai cách hiểu phần giảm giá; cần thầy quyết |
+Năm trường hợp tìm được ngày 2026-12-27 nhờ so các bản trùng với nhau **đều đã sửa** trong kho trên máy (đọc lại 2026-12-29). Trường hợp mới nằm ở thẻ "Lệch đáp án" của màn duyệt.

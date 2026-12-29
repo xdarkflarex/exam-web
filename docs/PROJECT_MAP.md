@@ -88,6 +88,7 @@ docs/                  tài liệu chuẩn
 | Đăng nhập | `src/app/(auth)/login/` (`page.tsx` dựng theo request, `LoginClient.tsx`), `src/components/LoginView.tsx`, khung ở `src/components/auth/`, lời báo ở `src/lib/auth/login-messages.ts` (có test) |
 | Bước hai của admin | `/admin/verify-otp`, `src/app/api/admin/{send,verify}-otp/route.ts`, luật ở `src/lib/auth/admin-2fa.ts` (có test), email ở `otp-email.ts`, kiểm ở `src/middleware.ts` |
 | Question bank | `src/app/admin/questions/**`, `src/components/admin/QuestionEditor.tsx` |
+| Tạo đề | `src/app/admin/exams/create/page.tsx`; dán mã câu ở `src/lib/questions/pick-by-id.ts` (có test) |
 | Quét câu trùng | Thiết kế `docs/DUPLICATE_SCAN_PLAN.md`. Luật so câu: `src/lib/questions/duplicates/scan.ts` (thuần, có test), dữ liệu kiểm ở `fixtures/question-duplicates/`, lệnh `questions:duplicates` và `questions:duplicates:check`. Màn duyệt: `src/app/admin/questions/duplicates/`, `src/components/admin/duplicates/`, `src/lib/questions/duplicate-review.ts` (thuần, có test); đọc ghi database ở `duplicate-scan-server.ts` và RPC `20261230` |
 | Database evolution | `supabase/migrations/**`, sau đó đối chiếu `database/SUPABASE_SCHEMA.sql` |
 
