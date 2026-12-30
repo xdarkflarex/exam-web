@@ -418,8 +418,13 @@ Ngân hàng phân loại theo cây cũ; cây `sgk-*` là của lý thuyết và 
 của chủ dự án 2026-09-04: giữ nguyên cả hai. Từ migration `20261224`, câu được nối sang
 bài SGK bằng `question_knowledge_links`, suy ra từ phân loại này (`SGK_TREE.md`); đổi
 phân loại là câu tự chuyển bài. `question_taxonomy` vẫn không trỏ vào `sgk-*`.
-Mọi script và mọi lượt gợi ý phải lọc bỏ `sgk-*`, nếu không câu rơi vào nhánh
-không màn nào bốc tới.
+Mọi script, mọi lượt gợi ý và mọi ô chọn phân loại cho câu phải lọc bỏ `sgk-*`, nếu
+không câu rơi vào nhánh không màn nào bốc tới. Trong question-bank, chỗ lọc chung là
+`isSgkTopic` và `withoutSgk` (`src/services/classify-rules.ts`).
+
+Quên lọc còn làm luật im: tên chương của hai cây trùng nhau nên luật thấy hai đáp án
+(C4). Gợi ý từng câu của question-bank bị như vậy tới 2026-12-30. Đo trên 6.662 câu, lọc
+rồi thì gợi ý đúng chương từ 2.985 lên 3.745 câu, sai chương từ 219 lên 370.
 
 ---
 
@@ -602,6 +607,18 @@ Cấm điền tầng sâu bằng cách chọn mục đầu tiên của chương.
 Chương mà chủ đề cha không có trong danh sách → không ghi. Ghi `category_id`
 không kèm `topic_id` hợp lệ là để lại dữ liệu nửa vời mà mọi màn phải tự đoán.
 
+### E4 — Bài không có dạng con là chỗ xếp trọn vẹn
+
+31 trong 85 bài của cây cũ không chia dạng, và 806 câu đang xếp ở đó (đo 2026-12-30).
+Dừng ở một bài như thế là đã phân loại xong; dừng ở bài còn dạng để chọn thì chưa.
+question-bank giữ luật này ở hai chỗ, `NEEDS_CLASSIFYING` cho câu SQL và
+`isFullyClassified` cho màn hình. Đừng tự xét `subsectionId` có rỗng hay không.
+
+Danh sách đưa cho AI chọn cũng phải có những bài này. Tới 2026-12-30, gợi ý theo lô của
+question-bank chỉ liệt kê các dạng, nên 31 bài không bao giờ được gợi ý, gồm trọn bốn
+chương: Dãy số, Giới hạn, chuyên đề 10.1 và 11.2. Phép thử giữ cả C6 lẫn mục này là
+`tools/taxonomy-suggest-test.mjs` bên question-bank.
+
 ---
 
 ## 7. Ghi dữ liệu
@@ -703,6 +720,8 @@ Thêm hai khác biệt về đầu vào:
 > hứa, và nó đã bị vi phạm 8 lần.
 
 ### Bốn bề mặt gọi phân loại, hôm nay được bảo vệ khác nhau
+
+Bảng chụp ngày 2026-09-08, trước khi sửa. Những gì đã sửa nằm ở mục 10.
 
 | Bề mặt | Luật chạy trước | Hàng rào chặn AI | Ghép các ý |
 |---|---|---|---|
@@ -843,7 +862,7 @@ nhận đúng một danh sách phẳng 112 tên mục con, không biết chủ �
 nào, mục nào. Nó phân loại mù cấu trúc — trong khi cả bộ luật này nói rằng cấu
 trúc mới là thứ quyết định.
 
-Lỗi im lặng tuyệt đối vì `fillParentIds` dựng lại tổ tiên từ `subsectionId` sau
+Lỗi im lặng tuyệt đối vì tổ tiên được dựng lại từ `subsectionId` sau
 đó, nên kết quả trả ra trông vẫn đủ bốn tầng. `taxonomy-suggestion-service.ts`
 ngay bên cạnh bóc tách **đúng** — nên chỉ đường theo lô hỏng, và đó đúng là
 đường dùng để gắn hàng loạt.
@@ -1006,9 +1025,9 @@ Theo thứ tự, mỗi bước tự đứng được:
    `UnclassifiedQuestions.tsx` chứ không nuốt im. Cùng lượt sửa luôn lỗi prompt
    `undefined` (mục 9) và lọc `sgk-*`.
 
-   Luật **không** chạy trước ở bề mặt này, và đó là chủ ý: cả luồng khoá theo
-   `subsectionId`, mà luật chỉ ra tới tầng chương — trả kết quả nông sẽ hiện
-   "Unknown" ở ba cột. Ở đây luật đóng vai hàng rào, không đóng vai bộ lọc.
+   Luật **không** chạy trước ở bề mặt này, và đó là chủ ý: kết quả được áp dụng cả
+   loạt nên phải là chỗ đã xếp tới cùng (E4), mà luật chỉ ra tới tầng chương. Ở đây
+   luật đóng vai hàng rào, không đóng vai bộ lọc.
 
 2. ~~**Sửa `BulkTaxonomyDialog.tsx`** truyền `categories`.~~ **XONG 2026-09-08**,
    theo cách mạnh hơn: hộp thoại không còn tự chạy luật ở client. Chế độ "Gợi ý

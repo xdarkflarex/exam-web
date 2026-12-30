@@ -199,15 +199,21 @@ web: đề, đáp án, lời giải giống hệt trước khi ghi, chỉ phân 
    `TNKQ23.TÍCH PHÂN`, `DS11. NGUYÊN HÀM - TÍCH PHÂN`, `TLN16. ỨNG DỤNG TÍCH PHÂN…`.
 3. **Hai câu hỏi về hàm số liên tục đứng nhầm chương** (`Q_1781846372326_40O61QQ`,
    `Q_1798132808433_XRB5GBA`): xếp ở "Một số yếu tố giải tích" từ hồi chưa có chương Giới hạn.
-4. **Gợi ý phân loại trong app question-bank còn hai lỗ hổng**; trang web không bị:
-   - Gợi ý từng câu (`taxonomy-suggestion-service.ts`) không lọc nhánh `sgk-*`. Tên chương hai cây
-     trùng nhau nên luật im: gợi ý đúng 2.985 câu, lọc thì được 3.745. AI cũng được đưa cả nhánh
-     SGK để chọn, trái mục C6 của [`CLASSIFICATION_RULES.md`](CLASSIFICATION_RULES.md).
-   - Gợi ý theo lô (`flattenPaths` trong `ai-classification-service.ts`) chỉ đưa cho AI những bài có
-     dạng con. 31 trong 85 bài không bao giờ được gợi ý, gồm trọn bốn chương: Dãy số, Giới hạn,
-     chuyên đề 10.1 và 11.2.
+4. **Bốn lỗi lộ ra khi sửa hai đường gợi ý trong app**, chưa sửa. Ba lỗi đầu chỉ ở question-bank:
+   - Nút "Áp dụng tất cả" của AI theo lô (`handleApplyBatchResults` trong `UnclassifiedQuestions.tsx`)
+     chỉ ghi ở máy: không đánh dấu chờ, không đẩy. Câu đã có trên web thì vẫn mang phân loại cũ ở đó
+     cho tới khi được lưu lại bằng đường khác. Phân loại tay và lưu từng câu vẫn đẩy đúng.
+   - `syncSingleQuestion` (`smart-sync.ts`) không đọc `{ error }` của lượt ghi `question_taxonomy`,
+     nên ghi hỏng mà câu vẫn được đánh dấu đã đồng bộ. Cùng kiểu với A5.
+   - Cây ở màn duyệt câu (`QuestionBrowser.tsx`) chỉ mở được dạng. 806 câu dừng ở bài không có dạng
+     con vì thế không mở được từ cây.
+   - Luật "Lượng giác" chưa biết chương *Hệ thức lượng trong tam giác (Lớp 10)* vừa thêm: 51 trong 54
+     câu của bài "Giá trị lượng giác của một góc từ 0° đến 180°" bị gợi ý sang *Lượng giác (Lớp 11)*,
+     và khi AI theo lô chọn đúng thì hàng rào luật vẫn từ chối 20 câu. Luật dùng chung nên trang web
+     cũng bị; sửa ở `classify.ts` rồi chép sang question-bank.
 
-Luật gợi ý "Giới hạn" đã thu hẹp cùng ngày ở cả hai kho; số đo nằm ở mục C4b của
+Đã sửa cùng ngày: luật gợi ý "Giới hạn" ở cả hai kho, và hai đường gợi ý trong app (lọc cây SGK,
+nhận cả bài không có dạng con; question-bank `8ac2a8e`). Số đo nằm ở mục C4b, C6 và E4 của
 [`CLASSIFICATION_RULES.md`](CLASSIFICATION_RULES.md).
 
 **Đổi phân loại là đổi luôn bài SGK học sinh thấy** ở `/learn` và phần tự luyện: nhánh cũ được nối
