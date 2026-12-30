@@ -242,6 +242,115 @@ test('không có `categories` thì vẫn chạy như bản cũ, không nổ', ()
   assert.equal(s?.categoryId, null)
 })
 
+/* ==========================================================================
+   LUẬT GIỚI HẠN — siết ngày 2026-12-30, khi cây có chương "Giới hạn" thật.
+   ========================================================================== */
+
+/** Cây thật từ migration `20261231`: đã có chương Giới hạn. */
+const CAY_CO_GIOI_HAN = {
+  topics: CAY_THAT.topics,
+  categories: [
+    ...CAY_THAT.categories,
+    { id: 'c-gioi-han', name: 'Giới hạn. Hàm số liên tục (Lớp 11)', topic_id: 'dai-so' },
+    { id: 'c-tich-phan', name: 'Nguyên hàm. Tích phân', topic_id: 'giai-tich' },
+  ],
+}
+
+const chuongGoiY = (content: string) =>
+  suggestTopic(content, CAY_CO_GIOI_HAN.topics, CAY_CO_GIOI_HAN.categories)?.categoryId ?? null
+
+test('câu tính giới hạn và câu hàm số liên tục về chương Giới hạn', () => {
+  for (const content of [
+    'Tính $\\lim_{x \\to 2} \\dfrac{x^2 - 4}{x - 2}$.',
+    // `\lim\limits` vẫn là giới hạn: chỉ `\limits` đứng một mình mới không phải.
+    'Tính $\\lim\\limits_{x \\to +\\infty} \\dfrac{2x + 1}{x - 3}$.',
+    'Tính $\\mathop{\\lim}\\limits_{n \\to +\\infty} \\dfrac{3n - 1}{n + 2}$.',
+    'Phát biểu nào sau đây đúng về giới hạn của dãy $(u_n)$?',
+    'Tìm $a$ để hàm số $f(x)$ liên tục tại $x = 1$.',
+  ]) {
+    assert.equal(chuongGoiY(content), 'c-gioi-han', content)
+  }
+})
+
+test('`\\limits` của tích phân và của tổng KHÔNG phải giới hạn', () => {
+  /*
+    Mẫu cũ `/\\lim/` khớp cả `\limits`. Luật Giới hạn ngang điểm với luật Nguyên
+    hàm – Tích phân, nên cả hai cùng im: 152 câu tích phân đang được gợi ý đúng
+    thì mất gợi ý.
+  */
+  assert.equal(chuongGoiY('Tính $\\int\\limits_{0}^{1} x\\,dx$.'), 'c-tich-phan')
+  assert.equal(chuongGoiY('Tính $\\sum\\limits_{k=1}^{5} k$.'), null)
+})
+
+test('từng từ loại trừ của luật Giới hạn đều còn sống', () => {
+  /*
+    Câu nền chỉ có `\lim`, nên luật Giới hạn nhận. Thêm đúng MỘT từ của mạch khác
+    là luật phải tự loại. Mẫu nào chết sau chuẩn hoá thì đỏ ngay ở dòng của nó
+    (hợp đồng mục B4).
+  */
+  const nen = 'Cho hàm số $f(x)$ có $\\lim_{x \\to +\\infty} f(x) = 3$.'
+  assert.equal(chuongGoiY(nen), 'c-gioi-han')
+
+  for (const them of [
+    'Tìm tiệm cận ngang.',
+    'Tìm một nguyên hàm.',
+    'Tính tích phân.',
+    'Tính $\\int f(x)\\,dx$.',
+    'Tính đạo hàm.',
+    'Tìm điểm cực đại.',
+    'Tìm điểm cực tiểu.',
+    'Hàm số có mấy cực trị?',
+    'Hàm số đồng biến trên khoảng nào?',
+    'Hàm số nghịch biến trên khoảng nào?',
+    'Tìm giá trị lớn nhất.',
+    'Tìm giá trị nhỏ nhất.',
+    'Lập bảng biến thiên.',
+  ]) {
+    const chuong = suggestTopics(
+      `${nen} ${them}`,
+      CAY_CO_GIOI_HAN.topics,
+      CAY_CO_GIOI_HAN.categories,
+    ).map((item) => item.categoryId)
+    assert.ok(!chuong.includes('c-gioi-han'), them)
+  }
+})
+
+test('câu tiệm cận có `\\lim` về khảo sát hàm số, không im vì ngang điểm', () => {
+  assert.equal(
+    chuongGoiY('Cho hàm số $y = f(x)$ có $\\lim\\limits_{x \\to +\\infty} f(x) = 3$. Tìm tiệm cận ngang.'),
+    'c-giai-tich',
+  )
+})
+
+test('HÀNG RÀO không lấy `\\lim` để chặn gợi ý đúng cho câu tiệm cận', () => {
+  /*
+    `2x^2 + 1` làm luật Khảo sát hàm số tự loại (nó tưởng là hàm bậc hai lớp 10).
+    Trước bản siết, luật Giới hạn còn lại một mình nên thắng, và hàng rào từ chối
+    đúng cái gợi ý đúng.
+  */
+  assert.equal(
+    findRuleConflict(
+      'Tìm tiệm cận xiên của hàm số $y = \\dfrac{2x^2 + 1}{x - 1}$, biết $\\lim_{x \\to +\\infty} [y - (2x + 2)] = 0$.',
+      { topicId: 'giai-tich', categoryId: 'c-giai-tich' },
+      CAY_CO_GIOI_HAN.topics,
+      CAY_CO_GIOI_HAN.categories,
+    ),
+    null,
+  )
+})
+
+test('cây không có chương Giới hạn thì luật im, không rơi vào "Thống kê liên tục"', () => {
+  // Hint `'liên tục'` từng đẩy 6 câu giới hạn vào chương thống kê — hợp đồng mục C4b.
+  assert.equal(
+    suggestTopic(
+      'Tìm $a$ để hàm số $f(x)$ liên tục tại $x = 1$, biết $\\lim_{x \\to 1} f(x) = 2$.',
+      CAY_THAT.topics,
+      CAY_THAT.categories,
+    ),
+    null,
+  )
+})
+
 /*
   KHOÁ CHỐNG LỆCH GIỮA HAI KHO.
 

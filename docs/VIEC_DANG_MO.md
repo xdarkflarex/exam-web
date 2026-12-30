@@ -175,7 +175,7 @@ bằng từ khoá, dán TikZ, dựng thử, lưu và đẩy). Việc rà thì ch
 **không** ghép tự động — ghép sai thì học sinh đọc đề một đằng nhìn hình một nẻo
 và không ai phát hiện ra.
 
-## A3. Phân loại câu trong question-bank — xếp xong 2026-12-30, còn ba việc
+## A3. Phân loại câu trong question-bank — xếp xong 2026-12-30, còn bốn việc
 
 Ngày 2026-12-29 kho ở máy thầy (6.663 câu) có 811 câu cần xếp: 256 câu chưa có phân loại,
 493 câu mới có chương, 51 câu còn dạng để chọn, 11 câu nằm nhầm trong cây `sgk-*`. Thầy
@@ -197,13 +197,18 @@ web: đề, đáp án, lời giải giống hệt trước khi ghi, chỉ phân 
 2. **149 câu chỉ có trên web**, không có trong question-bank, nên lượt này không đụng: 70 câu mới
    có chương, 79 câu còn dạng để chọn. Đều nhập ngày 2026-11-09, từ bốn nguồn `TNKQ22.NGUYÊN HÀM`,
    `TNKQ23.TÍCH PHÂN`, `DS11. NGUYÊN HÀM - TÍCH PHÂN`, `TLN16. ỨNG DỤNG TÍCH PHÂN…`.
-3. **Luật gợi ý "Giới hạn" viết quá rộng.** Trước đây nó im vì cây không có chương tên đó; nay có
-   chương rồi thì câu tiệm cận chứa `\lim` (khoảng 48 câu trong kho) và `\limits` của tích phân đều
-   bị gợi ý sang đó. Chỉ ảnh hưởng gợi ý cho câu nhập sau này. Bản thu hẹp đã đo trên bản sao kho:
-   `match: [/\\lim(?!its)/, /giới hạn của dãy/, /liên tục tại/]`, thêm `exclude` các từ tiệm cận,
-   nguyên hàm, tích phân, `\int`, đạo hàm, cực đại/tiểu/trị, đồng biến, nghịch biến, giá trị lớn
-   nhất/nhỏ nhất, bảng biến thiên. Sửa ở `classify.ts` rồi chép sang question-bank bằng
-   `scripts/classify-rules-sync.mjs`, hai kho lên cùng lúc.
+3. **Hai câu hỏi về hàm số liên tục đứng nhầm chương** (`Q_1781846372326_40O61QQ`,
+   `Q_1798132808433_XRB5GBA`): xếp ở "Một số yếu tố giải tích" từ hồi chưa có chương Giới hạn.
+4. **Gợi ý phân loại trong app question-bank còn hai lỗ hổng**; trang web không bị:
+   - Gợi ý từng câu (`taxonomy-suggestion-service.ts`) không lọc nhánh `sgk-*`. Tên chương hai cây
+     trùng nhau nên luật im: gợi ý đúng 2.985 câu, lọc thì được 3.745. AI cũng được đưa cả nhánh
+     SGK để chọn, trái mục C6 của [`CLASSIFICATION_RULES.md`](CLASSIFICATION_RULES.md).
+   - Gợi ý theo lô (`flattenPaths` trong `ai-classification-service.ts`) chỉ đưa cho AI những bài có
+     dạng con. 31 trong 85 bài không bao giờ được gợi ý, gồm trọn bốn chương: Dãy số, Giới hạn,
+     chuyên đề 10.1 và 11.2.
+
+Luật gợi ý "Giới hạn" đã thu hẹp cùng ngày ở cả hai kho; số đo nằm ở mục C4b của
+[`CLASSIFICATION_RULES.md`](CLASSIFICATION_RULES.md).
 
 **Đổi phân loại là đổi luôn bài SGK học sinh thấy** ở `/learn` và phần tự luyện: nhánh cũ được nối
 sẵn với bài, chỉ khi nhánh rộng hơn một bài mới đọc nội dung câu ([`SGK_TREE.md`](SGK_TREE.md)). Loạt

@@ -373,9 +373,29 @@ chối, kèm lời giải thích nghe rất thuyết phục.
 
 **Nợ taxonomy đã trả 2026-12-30:** cây cũ có chương *Giới hạn. Hàm số liên tục
 (Lớp 11)* (migration `20261231`). Từ đó hint `'giới hạn'` khớp được một chương thật,
-và luật "Giới hạn" vốn im lặng bắt đầu gợi ý. Nó đang viết quá rộng: `/\\lim/` khớp cả
-`\limits` của tích phân, và câu tiệm cận có `\lim` bị gợi ý sang chương này. Cách thu
-hẹp đã thử nằm ở [`VIEC_DANG_MO.md`](VIEC_DANG_MO.md) mục A3.
+luật "Giới hạn" vốn im lặng bắt đầu lên tiếng, và lộ ra là nó viết quá rộng. Đã siết
+cùng ngày. Đo trên 6.662 câu, đường gợi ý từng câu của question-bank (đề và lời giải):
+
+| | Chưa có chương | Có chương, luật cũ | Có chương, luật đã siết |
+|---|---:|---:|---:|
+| Gợi ý đúng chương | 2.931 | 2.810 | **2.985** |
+| Gợi ý sai chương | 212 | 265 | **219** |
+| Gợi ý sang Giới hạn, trong đó đúng | 0 | 119, đúng 56 | 67, đúng 56 |
+
+Hai nguyên nhân:
+
+1. `/\\lim/` khớp cả `\limits`, đúng lỗi khớp chuỗi con ở mục B3. 152 câu gõ
+   `\int\limits` mất gợi ý đúng vì hai luật ngang điểm. Nay là `/\\lim(?!its)/`.
+2. `\lim` là ký hiệu, không phải việc phải làm (mục C1). Lời giải bài khảo sát hàm số
+   tính `\lim` rồi mới kết luận tiệm cận. Nay luật tự loại khi thấy từ của mạch đạo
+   hàm, khảo sát hàm số, nguyên hàm – tích phân.
+
+11 câu còn bị gợi ý sang Giới hạn: 6 bài thực tế có `\lim` ở lời giải, 1 câu đọc đồ thị,
+1 câu đạo hàm viết `f'(1)` (bộ chuẩn hoá xoá dấu `'` nên không còn gì để loại), 1 câu
+nhiều ý, và 2 câu hỏi thẳng về hàm số liên tục mà dữ liệu đang xếp ở chương khác.
+
+> **Luật:** thêm chương vào cây cũng là sửa luật, vì một hint đang im có thể khớp tên
+> chương mới. Thêm chương thì đo lại cả kho.
 
 ### C4 — Nhập nhằng thì IM LẶNG
 

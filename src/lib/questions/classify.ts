@@ -280,31 +280,39 @@ const RULES: readonly Rule[] = [
   },
   {
     label: 'Giới hạn',
-    match: [/\\lim/, /giới hạn của dãy/, /liên tục tại/],
+    /* `(?!its)`: `\limits` chỉ là cách đặt cận, có ở `\int\limits`, `\sum\limits`.
+       Bản trước viết `/\\lim/` trần, và luật này ngang điểm với luật Nguyên hàm –
+       Tích phân ở mọi câu gõ `\int\limits`, nên cả hai cùng im. */
+    match: [/\\lim(?!its)/, /giới hạn của dãy/, /liên tục tại/],
+    /* `\lim` là KÝ HIỆU, và mục C1 nói việc phải làm mới quyết định mạch. Tiệm
+       cận được định nghĩa bằng giới hạn, đạo hàm và tích phân cũng vậy; lời giải
+       của bài khảo sát hàm số thì tính `\lim` rồi mới kết luận.
+
+       Đo 2026-12-30 trên 6.662 câu: chương Giới hạn có 57 câu mang dấu hiệu ở
+       `match`, không câu nào dính một từ dưới đây.
+
+       CỐ Ý LỆCH mục C3: các luật kia KHÔNG loại lại `\lim`, vì với chúng nó chỉ
+       là công cụ. */
+    exclude: [
+      /tiệm cận/,
+      /nguyên hàm/,
+      /tích phân/,
+      /\\int/,
+      /đạo hàm/,
+      /cực (đại|tiểu|trị)/,
+      /đồng biến/,
+      /nghịch biến/,
+      /giá trị (lớn|nhỏ) nhất/,
+      /bảng biến thiên/,
+    ],
     /*
-      HINT `'liên tục'` ĐÃ BỊ GỠ — nó là một luật TỰ TIN SAI, và nó đã ghi vào
-      dữ liệu thật.
+      ĐỪNG thêm lại hint `'liên tục'`. Tên chương "Thống kê liên tục (Bảng số liệu
+      ghép nhóm - Lớp 11 + 12)" cũng chứa chữ đó: hồi cây chưa có chương Giới hạn,
+      hint ấy đẩy 6 câu giới hạn vào chương thống kê, và `findRuleConflict` còn từ
+      chối gợi ý đúng (hợp đồng mục C4b).
 
-      Cây câu hỏi KHÔNG có chương nào tên "Giới hạn". Chương DUY NHẤT chứa chữ
-      "liên tục" là "Thống kê **liên tục** (Bảng số liệu ghép nhóm - Lớp 11 +
-      12)" — một chương thống kê. Nên hint này khớp đúng một chương, tức
-      `catMatches.length === 1`, tức luật tưởng mình chắc chắn, và mọi câu có
-      `\lim` bị đẩy vào chương THỐNG KÊ.
-
-      Đo 2026-09-10: 6 câu giới hạn đang nằm trong chương Thống kê liên tục vì
-      lỗi này — và tệ hơn, `findRuleConflict` BẢO VỆ chỗ sai đó. Một gợi ý đúng
-      ("Một số yếu tố giải tích") gửi lên sẽ bị chính hàng rào từ chối.
-
-      Đây là ca xấu nhất mà mục A2/C4 nói tới: khớp nhầm một nhánh còn nguy hiểm
-      hơn không khớp nhánh nào, vì im lặng thì người soạn nhìn thấy, còn sai mà
-      tự tin thì không ai nhìn thấy.
-
-      Giữ `'giới hạn'` là vô hại: không nhánh nào trong cây cũ mang tên đó, nên
-      luật trả `null` và câu về hàng đợi người quyết — đúng như thiết kế. Cây
-      nào có chương "Giới hạn" thật thì hint vẫn khớp được.
-
-      NỢ TAXONOMY: cây cũ không có chỗ cho mạch giới hạn - hàm số liên tục
-      (Lớp 11). 6 câu đó hiện không có nhà đúng.
+      Cây có chương "Giới hạn. Hàm số liên tục (Lớp 11)" từ migration `20261231`.
+      Cây nào không có thì luật vẫn trả `null`.
     */
     categoryHints: ['giới hạn'],
     topicHints: ['giới hạn'],
