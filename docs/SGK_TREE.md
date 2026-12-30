@@ -23,7 +23,8 @@ Ngoài sách có thêm nhánh "Chuyên đề học tập Toán 12" và "Phụ l�
    (`sgk_taxonomy_map`, 147 dòng).
 2. Nhánh cũ rộng hơn một bài thì đọc nội dung câu và đáp án để chọn bài
    (`sgk_content_rules`, 192 dòng, xét theo `priority`).
-3. Câu chưa phân loại được xếp bằng nội dung, độ tin cậy tối đa 0,65.
+3. Câu chưa phân loại được xếp bằng nội dung, độ tin cậy tối đa 0,65. Câu ở nhánh mới chưa nối
+   cũng vậy, trừ khi nhánh cha đã nối: khi đó câu theo nhánh cha.
 4. Kết quả là một liên kết `primary` trong `question_knowledge_links`, `source` là
    `taxonomy_rule`. Dưới 0,7 là "cần xem lại".
 

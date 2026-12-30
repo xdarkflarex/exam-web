@@ -1989,8 +1989,8 @@ câu mẫu (mỗi mục mới một câu) được trigger gắn đúng bài.
    database thiếu chủ đề, chương hoặc bài SGK mà file trỏ tới: dừng, không bỏ dòng đó cho qua.
 2. Thêm đúng các id đó vào app question-bank, **rồi mới** xếp câu. Mục chưa có trên web thì câu
    không lên được: app báo và giữ câu ở hàng chờ (trước 2026-12-30 thì mất phân loại trong im lặng).
-3. Không dùng nút "📚 Sync Taxonomy (4 bảng)" hay "🔥 Force Sync": cả hai đẩy luôn cây `sgk-*` bản
-   cũ ở máy, đè tên chương, bài học sinh thấy ở `/learn`.
+3. App phải từ bản `ea9b9e2` trở đi. Ở bản cũ hơn, hai nút "📚 Sync Taxonomy (4 bảng)" và "🔥 Force
+   Sync" đẩy luôn cây `sgk-*` bản cũ ở máy, đè tên chương, bài học sinh thấy ở `/learn`.
 
 **Rollback:** [`rollback`](../supabase/rollback/20261231_taxonomy_missing_chapters_rollback.sql). File
 từ chối chạy khi còn câu nằm trong các mục này; phải xếp các câu đó sang chỗ khác trước.

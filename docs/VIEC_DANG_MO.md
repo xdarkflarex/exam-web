@@ -206,17 +206,15 @@ web: đề, đáp án, lời giải giống hệt trước khi ghi, chỉ phân 
      `HHVĐ.HHTĐ.VTTĐ.TLĐC.` với đuôi `TH.001`, `VDC.001`, `VDC.002`. Ở "Quan hệ vuông góc":
      `HHVĐ.HHKG.QHVG.TĐTT.` với đuôi `TH.001`, `TH.002`, `VD.004`. Ở "Số gần đúng":
      `Q_1795159383991_8JMOJ40`. Ở "Mệnh đề": `ĐS.MĐVT.MĐ.NBMĐ.NB.010`.
-4. **Hai lỗi khác của question-bank**, thấy khi sửa, chưa đụng tới:
-   - **Đừng bấm "📚 Sync Taxonomy (4 bảng)" và "🔥 Force Sync".** Cả hai đẩy luôn cây `sgk-*` ở
-     máy, bản cũ hơn migration `20261224`, nên sẽ đè tên của 34 chương, bài SGK học sinh thấy ở
-     `/learn`. Đó lại là hai nút duy nhất đưa được mục tạo trong app ("➕ Thêm mục phân loại mới")
-     lên web; câu xếp vào mục mới nằm ở hàng chờ cho tới khi mục có trên web. Cách sửa: cho hai
-     nút bỏ qua `sgk-*`. Trước lúc đó thì thêm mục bằng migration (RUNBOOK mục 8duotricies).
-   - Kho dựng mới tinh (cài app ở máy khác) từ chối mọi lượt phân loại: `initSchema` khoá
-     `questions.subject_id` vào bảng `subjects`, còn app ghi id của `topics`. Kho của thầy có bảng
-     từ đời cũ nên không bị.
+4. **Một lỗi khác của question-bank**, thấy khi sửa, chưa đụng tới: kho dựng mới tinh (cài app ở
+   máy khác) từ chối mọi lượt phân loại. `initSchema` khoá `questions.subject_id` vào bảng
+   `subjects`, còn app ghi id của `topics`. Kho của thầy có bảng từ đời cũ nên không bị.
 
-Đã sửa cùng ngày, question-bank `8ac2a8e` và `8d7eeb3`; số đo ở mục C3, C4b, C6 và E4 của
+**Thêm mục cho cây cũ:** tạo ở "➕ Thêm mục phân loại mới", vào Đồng bộ bấm "📚 Sync Taxonomy (4 bảng)",
+rồi xếp câu vào. Lỡ xếp trước thì câu nằm ở hàng chờ, bấm "Đẩy câu đang chờ" là lên. Nối hẳn một chương
+mới với bài SGK thì vẫn phải bằng migration ([`SGK_TREE.md`](SGK_TREE.md)).
+
+Đã sửa cùng ngày, question-bank `8ac2a8e`, `8d7eeb3` và `ea9b9e2`; số đo ở mục C3, C4b, C6 và E4 của
 [`CLASSIFICATION_RULES.md`](CLASSIFICATION_RULES.md):
 
 - Luật gợi ý "Giới hạn" và "Lượng giác", dùng chung cho cả hai kho.
@@ -225,6 +223,9 @@ web: đề, đáp án, lời giải giống hệt trước khi ghi, chỉ phân 
   phân loại tay cùng đi qua `classifyAndPush` (`src/services/classify-question.ts`).
 - Web từ chối phân loại mà app không báo (`syncSingleQuestion`). Nay câu ở lại hàng chờ, kèm lý do.
 - Cây ở màn duyệt câu không mở được 806 câu xếp thẳng vào bài.
+- Hai nút "📚 Sync Taxonomy (4 bảng)" và "🔥 Force Sync" đẩy luôn cây `sgk-*` bản cũ ở máy, đè tên bài
+  học sinh thấy ở `/learn`. Nay cả hai bỏ qua cây đó. Đo trên cloud giả: trước đây sai tên 35 mục và
+  thứ tự 27 mục, nay không mục nào đổi. Force Sync vẫn đè nội dung mọi câu trên web bằng bản ở máy.
 
 **Đổi phân loại là đổi luôn bài SGK học sinh thấy** ở `/learn` và phần tự luyện: nhánh cũ được nối
 sẵn với bài, chỉ khi nhánh rộng hơn một bài mới đọc nội dung câu ([`SGK_TREE.md`](SGK_TREE.md)). Loạt
