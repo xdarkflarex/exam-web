@@ -1987,9 +1987,10 @@ câu mẫu (mỗi mục mới một câu) được trigger gắn đúng bài.
 
 1. [`Migration`](../supabase/migrations/20261231_taxonomy_missing_chapters.sql). Báo `TIEN_KIEM` là
    database thiếu chủ đề, chương hoặc bài SGK mà file trỏ tới: dừng, không bỏ dòng đó cho qua.
-2. Thêm đúng các id đó vào app question-bank, **rồi mới** xếp câu. App đẩy `question_taxonomy` mà
-   không đọc lỗi trả về, nên mục chưa có trên web thì câu mất phân loại trong im lặng.
-3. Không dùng nút "📚 Sync Taxonomy (4 bảng)" cho việc này: nó đẩy cả cây `sgk-*`.
+2. Thêm đúng các id đó vào app question-bank, **rồi mới** xếp câu. Mục chưa có trên web thì câu
+   không lên được: app báo và giữ câu ở hàng chờ (trước 2026-12-30 thì mất phân loại trong im lặng).
+3. Không dùng nút "📚 Sync Taxonomy (4 bảng)" hay "🔥 Force Sync": cả hai đẩy luôn cây `sgk-*` bản
+   cũ ở máy, đè tên chương, bài học sinh thấy ở `/learn`.
 
 **Rollback:** [`rollback`](../supabase/rollback/20261231_taxonomy_missing_chapters_rollback.sql). File
 từ chối chạy khi còn câu nằm trong các mục này; phải xếp các câu đó sang chỗ khác trước.

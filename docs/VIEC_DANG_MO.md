@@ -197,24 +197,34 @@ web: đề, đáp án, lời giải giống hệt trước khi ghi, chỉ phân 
 2. **149 câu chỉ có trên web**, không có trong question-bank, nên lượt này không đụng: 70 câu mới
    có chương, 79 câu còn dạng để chọn. Đều nhập ngày 2026-11-09, từ bốn nguồn `TNKQ22.NGUYÊN HÀM`,
    `TNKQ23.TÍCH PHÂN`, `DS11. NGUYÊN HÀM - TÍCH PHÂN`, `TLN16. ỨNG DỤNG TÍCH PHÂN…`.
-3. **Hai câu hỏi về hàm số liên tục đứng nhầm chương** (`Q_1781846372326_40O61QQ`,
-   `Q_1798132808433_XRB5GBA`): xếp ở "Một số yếu tố giải tích" từ hồi chưa có chương Giới hạn.
-4. **Bốn lỗi lộ ra khi sửa hai đường gợi ý trong app**, chưa sửa. Ba lỗi đầu chỉ ở question-bank:
-   - Nút "Áp dụng tất cả" của AI theo lô (`handleApplyBatchResults` trong `UnclassifiedQuestions.tsx`)
-     chỉ ghi ở máy: không đánh dấu chờ, không đẩy. Câu đã có trên web thì vẫn mang phân loại cũ ở đó
-     cho tới khi được lưu lại bằng đường khác. Phân loại tay và lưu từng câu vẫn đẩy đúng.
-   - `syncSingleQuestion` (`smart-sync.ts`) không đọc `{ error }` của lượt ghi `question_taxonomy`,
-     nên ghi hỏng mà câu vẫn được đánh dấu đã đồng bộ. Cùng kiểu với A5.
-   - Cây ở màn duyệt câu (`QuestionBrowser.tsx`) chỉ mở được dạng. 806 câu dừng ở bài không có dạng
-     con vì thế không mở được từ cây.
-   - Luật "Lượng giác" chưa biết chương *Hệ thức lượng trong tam giác (Lớp 10)* vừa thêm: 51 trong 54
-     câu của bài "Giá trị lượng giác của một góc từ 0° đến 180°" bị gợi ý sang *Lượng giác (Lớp 11)*,
-     và khi AI theo lô chọn đúng thì hàng rào luật vẫn từ chối 20 câu. Luật dùng chung nên trang web
-     cũng bị; sửa ở `classify.ts` rồi chép sang question-bank.
+3. **21 câu đứng nhầm chương**, chờ thầy đồng ý mới chuyển:
+   - Hai câu hàm số liên tục ở "Một số yếu tố giải tích", nên về *Giới hạn. Hàm số liên tục*:
+     `Q_1781846372326_40O61QQ`, `Q_1798132808433_XRB5GBA`.
+   - 19 câu nên về *Hệ thức lượng trong tam giác (Lớp 10)*. Ở "Lượng giác (Lớp 11)":
+     `Q_1792978783313_LUZUQQK` và `ĐS.LG(1.GTLG.GTLG.` với đuôi `NB.013` đến `NB.016`, `TH.045`,
+     `TH.046`, `TH.048`, `VD.023`, `VD.024`, `VDC.004`. Ở "Hình học tọa độ phẳng":
+     `HHVĐ.HHTĐ.VTTĐ.TLĐC.` với đuôi `TH.001`, `VDC.001`, `VDC.002`. Ở "Quan hệ vuông góc":
+     `HHVĐ.HHKG.QHVG.TĐTT.` với đuôi `TH.001`, `TH.002`, `VD.004`. Ở "Số gần đúng":
+     `Q_1795159383991_8JMOJ40`. Ở "Mệnh đề": `ĐS.MĐVT.MĐ.NBMĐ.NB.010`.
+4. **Hai lỗi khác của question-bank**, thấy khi sửa, chưa đụng tới:
+   - **Đừng bấm "📚 Sync Taxonomy (4 bảng)" và "🔥 Force Sync".** Cả hai đẩy luôn cây `sgk-*` ở
+     máy, bản cũ hơn migration `20261224`, nên sẽ đè tên của 34 chương, bài SGK học sinh thấy ở
+     `/learn`. Đó lại là hai nút duy nhất đưa được mục tạo trong app ("➕ Thêm mục phân loại mới")
+     lên web; câu xếp vào mục mới nằm ở hàng chờ cho tới khi mục có trên web. Cách sửa: cho hai
+     nút bỏ qua `sgk-*`. Trước lúc đó thì thêm mục bằng migration (RUNBOOK mục 8duotricies).
+   - Kho dựng mới tinh (cài app ở máy khác) từ chối mọi lượt phân loại: `initSchema` khoá
+     `questions.subject_id` vào bảng `subjects`, còn app ghi id của `topics`. Kho của thầy có bảng
+     từ đời cũ nên không bị.
 
-Đã sửa cùng ngày: luật gợi ý "Giới hạn" ở cả hai kho, và hai đường gợi ý trong app (lọc cây SGK,
-nhận cả bài không có dạng con; question-bank `8ac2a8e`). Số đo nằm ở mục C4b, C6 và E4 của
-[`CLASSIFICATION_RULES.md`](CLASSIFICATION_RULES.md).
+Đã sửa cùng ngày, question-bank `8ac2a8e` và `8d7eeb3`; số đo ở mục C3, C4b, C6 và E4 của
+[`CLASSIFICATION_RULES.md`](CLASSIFICATION_RULES.md):
+
+- Luật gợi ý "Giới hạn" và "Lượng giác", dùng chung cho cả hai kho.
+- Hai đường gợi ý trong app: lọc cây SGK, nhận cả bài không có dạng con.
+- Nút "Áp dụng tất cả" của AI theo lô chỉ ghi ở máy, mà câu vẫn mang nhãn đã đồng bộ. Nay nó và
+  phân loại tay cùng đi qua `classifyAndPush` (`src/services/classify-question.ts`).
+- Web từ chối phân loại mà app không báo (`syncSingleQuestion`). Nay câu ở lại hàng chờ, kèm lý do.
+- Cây ở màn duyệt câu không mở được 806 câu xếp thẳng vào bài.
 
 **Đổi phân loại là đổi luôn bài SGK học sinh thấy** ở `/learn` và phần tự luyện: nhánh cũ được nối
 sẵn với bài, chỉ khi nhánh rộng hơn một bài mới đọc nội dung câu ([`SGK_TREE.md`](SGK_TREE.md)). Loạt

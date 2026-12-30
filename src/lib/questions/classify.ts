@@ -89,6 +89,13 @@ interface Rule {
    * nhị thức Newton" nhận 52 câu cấp số nhân chỉ vì chúng có `u_n` và luỹ thừa.
    */
   exclude?: RegExp[]
+  /**
+   * Chỉ XÉT luật này khi câu có ít nhất một dấu hiệu trong danh sách.
+   *
+   * Dành cho hai chương dùng chung từ ngữ. Ở đó, không thấy dấu hiệu riêng nghĩa
+   * là CHƯA BIẾT câu thuộc chương nào, nên luật phải im chứ không được nhận.
+   */
+  requireAny?: RegExp[]
   /** Từ khoá dò tên CHƯƠNG. Ưu tiên hơn `topicHints` vì cụ thể hơn. */
   categoryHints?: string[]
   /** Từ khoá dò tên CHỦ ĐỀ. Dùng khi cây không có chương tương ứng. */
@@ -104,6 +111,51 @@ const DAU_HIEU_DAY_SO: RegExp[] = [
   /công bội/,
   /số hạng (đầu|tổng quát|thứ)/,
   /u_?\(?n\+1\)?\s*=/,
+]
+
+/* GÓC LỚP 10 HAY GÓC LỚP 11?
+
+   "Giá trị lượng giác" có ở hai chương: "Hệ thức lượng trong tam giác" của lớp 10
+   (góc từ 0° đến 180°) và "Lượng giác" của lớp 11 (góc bất kỳ). Hai bên cùng viết
+   `\sin\alpha`, cùng dùng `\sin^2\alpha + \cos^2\alpha = 1`. Trước đây cứ thấy
+   `\sin\alpha` là luật xếp vào lớp 11, nên 51/54 câu của bài lớp 10 bị gợi ý sai.
+
+   Dấu hiệu lớp 11 QUYẾT ĐỊNH: lớp 10 không có radian, góc âm, góc quá 180° hay góc
+   nhân đôi. Dấu hiệu lớp 10 thì không, vì lớp 11 vẫn dùng góc bù, góc phụ. Nên câu
+   có cả hai loại là câu lớp 11, còn câu không có loại nào ("cho $\tan\alpha = 2$,
+   tính giá trị biểu thức…") có ở cả hai chương và luật im. */
+const GOC_LOP_11: RegExp[] = [
+  /\\pi/,
+  /\brad(ian)?\b/,
+  /(góc|cung|đường tròn|hàm số|phương trình) lượng giác/,
+  /công thức (cộng|nhân đôi|hạ bậc|biến đổi)/,
+  // "phương trình $2\sin x = 1$"
+  /phương trình (\d* ?|\\sqrt ?\d+ ?|- ?)\(?\\(sin|cos|tan|cot)/,
+  // "$k360^\circ$"
+  /k ?\*? ?(180|360)\^\\circ/,
+  /tập (giá trị|xác định)/, /hàm số (chẵn|lẻ)/, /tuần hoàn/,
+  // Góc đối, góc âm: "$\cos(-x)$"
+  /\\(sin|cos|tan|cot) ?\(? ?-/,
+  // Góc nhân đôi, nhân ba: "$\sin 2x$"
+  /\\(sin|cos|tan|cot) ?\(?[2-9] ?(\\[a-z]+|[a-z])/,
+  /* Hiệu hai góc: "$\cos(a - b)$". KHÔNG nhận tổng hai góc, vì
+     "$\sin(B + C) = \sin A$" là câu lớp 10 về ba góc của tam giác. */
+  /\\(sin|cos|tan|cot) ?\((\\[a-z]+|[a-z]) ?- ?(\\[a-z]+|[a-z])\)/,
+  /* Góc trên 180°. Bộ chuẩn hoá đổi dấu phẩy thành khoảng trắng, nên 7,645° còn
+     `7 645^\circ`; phần đầu mẫu chặn số đứng sau "chữ số + khoảng trắng". */
+  /(^|[^\d ]|\D )(18[1-9]|19\d|[2-9]\d\d|\d{4})\^\\circ/,
+]
+
+const GOC_LOP_10: RegExp[] = [
+  /nửa đường tròn đơn vị/,
+  // "$0^\circ < \alpha < 180^\circ$"
+  /(0|90)\^\\circ ?(<|\\leq?) ?(\\[a-z]+|[a-z]) ?(<|\\leq?) ?(90|180)\^\\circ/,
+  // "$\alpha \in (90^\circ; 180^\circ)$"
+  /[([](0|90)\^\\circ (90|180)\^\\circ[)\]]/,
+  // Góc bù, góc phụ viết bằng công thức: "$\sin(180^\circ - x)$"
+  /(90|180)\^\\circ ?- ?(\\[a-z]+|[a-z])\b/,
+  /(bù|phụ) nhau/,
+  /góc tù/,
 ]
 
 const RULES: readonly Rule[] = [
@@ -331,6 +383,7 @@ const RULES: readonly Rule[] = [
       /(\\sin|\\cos|\\tan|\\cot)\s*\(?\s*(\\alpha|\\beta|x\b)/,
       /cung.*(lượng giác|góc)/,
     ],
+    requireAny: GOC_LOP_11,
     /* HÀM lượng giác không làm câu hỏi thành BÀI lượng giác. "Tìm giá trị lớn
        nhất của $y=\sqrt{1+\sin x}$" là bài GTLN–GTNN, chỉ mượn hàm sin; việc
        phải làm là đạo hàm, không phải công thức lượng giác.
@@ -350,6 +403,28 @@ const RULES: readonly Rule[] = [
     ],
     categoryHints: ['lượng giác'],
     topicHints: ['lượng giác'],
+  },
+  {
+    label: 'Hệ thức lượng trong tam giác',
+    match: [
+      ...GOC_LOP_10,
+      /định l[íý] (hàm số )?(sin|cosin|côsin)/,
+      /hê-?rông|heron/,
+      /đường tròn (ngoại|nội) tiếp (của )?(tam giác|\\delta|\\triangle)/,
+    ],
+    /* Định lí sin, côsin và góc tù còn là CÔNG CỤ của mạch khác: tính góc trong
+       hình chóp, góc giữa hai vectơ, lập hàm số để tìm khoảng cách nhỏ nhất. */
+    exclude: [
+      ...GOC_LOP_11,
+      /hình (chóp|hộp|lập phương)/, /lăng trụ/, /tứ diện/, /oxyz/,
+      /\\vec|\\overrightarrow|vectơ/,
+      /xác suất/,
+      // "định lí hàm số sin" là tên cũ của định lí sin, không phải bài hàm số.
+      /hàm số (?!sin|cosin|côsin)/,
+      /nhỏ nhất/,
+    ],
+    categoryHints: ['hệ thức lượng'],
+    topicHints: ['hệ thức lượng'],
   },
   {
     label: 'Mệnh đề – Tập hợp',
@@ -519,6 +594,7 @@ export function suggestTopics(
 
   for (const rule of RULES) {
     if (isExcluded(rule, text)) continue
+    if (rule.requireAny && !rule.requireAny.some((pattern) => pattern.test(text))) continue
     const hits = rule.match.filter((pattern) => pattern.test(text)).length
     if (hits === 0) continue
 

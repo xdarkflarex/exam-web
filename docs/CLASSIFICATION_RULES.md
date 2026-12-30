@@ -277,6 +277,30 @@ Cách kiểm: dựng ma trận giữa các mạch, đánh dấu ô nào có lo�
 hình phẳng giới hạn bởi **đồ thị** hàm số"* bị kéo khỏi chương Nguyên hàm –
 Tích phân, nơi nó đang nằm đúng.
 
+**Hai chương dùng chung từ ngữ, 2026-12-30.** *Hệ thức lượng trong tam giác (Lớp 10)* và
+*Lượng giác (Lớp 11)* cùng viết `\sin\alpha`, cùng dùng `\sin^2\alpha + \cos^2\alpha = 1`.
+Luật cũ cứ thấy `\sin\alpha` là xếp vào lớp 11, nên 51 trong 54 câu của bài "Giá trị lượng
+giác của một góc từ 0° đến 180°" bị gợi ý sai. Loại trừ hai chiều chưa đủ, vì nhiều câu
+không mang dấu hiệu riêng của bên nào. Nay:
+
+| Câu có | Luật nói |
+|---|---|
+| Dấu hiệu lớp 11 (`GOC_LOP_11`): radian, góc âm, góc trên 180°, góc nhân đôi… | Lượng giác, kể cả khi có thêm góc bù, góc phụ |
+| Chỉ dấu hiệu lớp 10 (`GOC_LOP_10`, định lí sin, định lí côsin…) | Hệ thức lượng |
+| Không có loại nào, như "cho $\tan\alpha = 2$, tính giá trị biểu thức" | Im lặng (C4), câu sang AI |
+
+Dòng cuối là việc của trường `requireAny` trong `classify.ts`: khớp `match` chưa đủ, câu phải
+có ít nhất một dấu hiệu trong danh sách thì luật mới được xét. Đo trên 6.661 câu đã có chương:
+
+| | Đúng chương | Sai chương |
+|---|---:|---:|
+| Gợi ý từng câu trong app | 3.744 → 3.865 | 370 → 312 |
+| Gợi ý trên web | 3.750 → 3.874 | 370 → 311 |
+
+Bài nói trên còn sai 1 câu, đúng 44, im 9. Hàng rào từ chối oan AI theo lô giảm từ 277 xuống
+229 câu. Cái giá: bài "Giá trị lượng giác của góc lượng giác" lớp 11 từ 132 xuống 111 câu
+đúng, vì các câu như dòng cuối nay để AI xét.
+
 ### Lượt chạy thử toàn ngân hàng — 2026-09-08
 
 `npm run questions:classify-rules` (chạy thử, không ghi) trên 1621 câu:
@@ -440,11 +464,11 @@ rồi thì gợi ý đúng chương từ 2.985 lên 3.745 câu, sai chương t�
 | Bất phương trình & hệ bpt bậc nhất hai ẩn, miền nghiệm | 10 | `miền nghiệm`, `bất phương trình bậc nhất hai ẩn` |
 | Hàm số bậc hai, parabol, tam thức bậc hai — **đề lý thuyết** | 10 | `x^2` (không kèm bậc cao hơn, không nằm trong hàm khác), `parabol`, `tam thức`, `đỉnh I(` |
 | Hàm số bậc hai — **đề thực tế** | 12 | như trên, cộng thêm dấu hiệu bối cảnh đời sống — xem D6 |
-| Hệ thức lượng trong tam giác | 10 | `định lí sin`, `định lí cosin` |
+| Hệ thức lượng trong tam giác, giá trị lượng giác của góc **từ 0° đến 180°** | 10 | `định lí sin`, `định lí cosin`, `nửa đường tròn đơn vị`, `90° < α < 180°`, `góc tù` |
 | Vectơ và toạ độ trong **mặt phẳng**, ba đường conic | 10 | `tích vô hướng`, `phương trình đường thẳng/đường tròn`, `elip`, `hypebol` |
 | Mẫu số liệu **rời rạc** | 10 | bảng tần số **không** ghép nhóm |
 | Quy tắc đếm, hoán vị – chỉnh hợp – tổ hợp, nhị thức Newton | 10 | `hoán vị`, `chỉnh hợp`, `tổ hợp chập`, `nhị thức newton` |
-| Góc lượng giác, giá trị & công thức lượng giác | 11 | `đường tròn lượng giác`, `giá trị lượng giác` |
+| Góc lượng giác, giá trị & công thức lượng giác của góc **bất kỳ** | 11 | `đường tròn lượng giác`, `\pi`, góc âm, góc trên 180° — chữ `giá trị lượng giác` có ở cả hai lớp (C3) |
 | Hàm số lượng giác, phương trình lượng giác | 11 | `hàm số lượng giác`, `phương trình lượng giác` |
 | Dãy số, cấp số cộng, cấp số nhân | 11 | `dãy số`, `cấp số`, `công sai`, `công bội` |
 | Giới hạn, hàm số liên tục | 11 | `\lim`, `liên tục tại` |

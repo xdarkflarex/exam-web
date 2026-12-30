@@ -351,6 +351,146 @@ test('cây không có chương Giới hạn thì luật im, không rơi vào "Th
   )
 })
 
+/* ==========================================================================
+   LƯỢNG GIÁC LỚP 10 HAY LỚP 11 — tách ngày 2026-12-30.
+   ========================================================================== */
+
+/** Cây thật từ migration `20261231`: đã có thêm chương Hệ thức lượng của lớp 10. */
+const CAY_CO_HE_THUC_LUONG = {
+  topics: [...CAY_CO_GIOI_HAN.topics, { id: 'hinh-hoc', name: 'Hình học và đo lường' }],
+  categories: [
+    ...CAY_CO_GIOI_HAN.categories,
+    { id: 'c-he-thuc-luong', name: 'Hệ thức lượng trong tam giác (Lớp 10)', topic_id: 'hinh-hoc' },
+  ],
+}
+
+const cacChuong = (content: string) =>
+  suggestTopics(content, CAY_CO_HE_THUC_LUONG.topics, CAY_CO_HE_THUC_LUONG.categories).map(
+    (item) => item.categoryId,
+  )
+
+test('góc từ 0° đến 180° và giải tam giác về chương Hệ thức lượng của lớp 10', () => {
+  /*
+    Bản cũ thấy `\sin\alpha` là xếp vào "Lượng giác (Lớp 11)": 51/54 câu của bài
+    "Giá trị lượng giác của một góc từ 0° đến 180°" bị gợi ý sai chương. Mỗi dòng
+    dưới đây giữ một mẫu của luật còn sống.
+  */
+  for (const content of [
+    'Cho $\\sin\\alpha = \\dfrac{5}{13}$ và $90^\\circ < \\alpha < 180^\\circ$. Tính $\\cos\\alpha$.',
+    'Cho $\\sin x = \\dfrac{1}{4}$ và $0^\\circ \\leqslant x \\le 90^\\circ$. Tính $\\cos x$.',
+    'Cho $\\alpha \\in (90^\\circ; 180^\\circ)$. Xét dấu của $\\cos\\alpha$.',
+    'Rút gọn $\\sin(180^\\circ - x) - \\sin x$.',
+    'Điểm $M$ trên nửa đường tròn đơn vị có hoành độ $0{,}6$. Tính $\\sin\\alpha$.',
+    'Hai góc $\\alpha$, $\\beta$ bù nhau. So sánh $\\sin\\alpha$ và $\\sin\\beta$.',
+    'Cho góc tù $\\alpha$ có $\\sin\\alpha = 0{,}8$. Tính $\\cos\\alpha$.',
+    'Tam giác $ABC$ có $AB = 5$, $AC = 8$, $\\widehat{A} = 60^\\circ$. Dùng định lí côsin tính $BC$.',
+    'Theo định lý hàm số sin, tỉ số $\\dfrac{BC}{\\sin A}$ bằng bao nhiêu?',
+    'Tính diện tích tam giác có ba cạnh $5$, $6$, $7$ bằng công thức Hê-rông.',
+    'Tính bán kính đường tròn ngoại tiếp tam giác $ABC$ biết $BC = 6$, $\\widehat{A} = 30^\\circ$.',
+    // Tổng hai góc của tam giác KHÔNG phải công thức cộng của lớp 11.
+    'Tam giác $ABC$ có $\\widehat{A}$ là góc tù. Chứng minh $\\sin(B + C) = \\sin A$.',
+  ]) {
+    assert.deepEqual(cacChuong(content), ['c-he-thuc-luong'], content)
+  }
+})
+
+test('từng dấu hiệu lớp 11 đều còn sống, và thắng dấu hiệu lớp 10', () => {
+  /*
+    Câu nền chỉ có `\sin\alpha` nên không rõ lớp nào, và luật im. Thêm đúng MỘT
+    dấu hiệu lớp 11 là luật Lượng giác phải nhận; câu nền lớp 10 thêm chính dấu
+    hiệu đó thì luật Hệ thức lượng phải tự loại.
+  */
+  const chuaRo = 'Cho $\\sin\\alpha = 0{,}6$.'
+  const lop10 = 'Cho góc tù $\\alpha$ có $\\sin\\alpha = 0{,}6$.'
+  assert.deepEqual(cacChuong(chuaRo), [])
+  assert.deepEqual(cacChuong(lop10), ['c-he-thuc-luong'])
+
+  for (const them of [
+    'Biết $\\dfrac{\\pi}{2} < \\alpha < \\pi$.',
+    'Góc đo bằng radian.',
+    'Bánh xe quay $3$ rad mỗi giây.',
+    'Vẽ góc lượng giác đó.',
+    'Vẽ cung lượng giác đó.',
+    'Biểu diễn trên đường tròn lượng giác.',
+    'Vẽ đồ thị hàm số lượng giác đó.',
+    'Giải phương trình lượng giác sau.',
+    'Dùng công thức cộng.',
+    'Dùng công thức nhân đôi.',
+    'Dùng công thức hạ bậc.',
+    'Dùng công thức biến đổi tổng thành tích.',
+    'Giải phương trình $2\\sin x = 1$.',
+    'Giải phương trình $\\sqrt{3}\\tan x = 1$.',
+    'Các góc có dạng $\\alpha + k360^\\circ$.',
+    'Các góc có dạng $\\alpha + k \\cdot 180^\\circ$.',
+    'Tìm tập xác định của $y = \\tan x$.',
+    'Tìm tập giá trị của $y = \\cos x$.',
+    'Chứng minh $y = \\cos x$ là hàm số chẵn.',
+    'Chứng minh $y = \\sin x$ tuần hoàn.',
+    'Tính $\\sin(-\\alpha)$.',
+    'Tính $\\cos 2\\alpha$.',
+    'Tính $\\cos(\\alpha - \\beta)$.',
+    'Biết $180^\\circ < \\alpha < 270^\\circ$.',
+    'Tính $\\sin 1110^\\circ$.',
+  ]) {
+    assert.ok(cacChuong(`${chuaRo} ${them}`).includes('c-luong-giac'), them)
+    assert.ok(!cacChuong(`${lop10} ${them}`).includes('c-he-thuc-luong'), them)
+  }
+})
+
+test('số đo lẻ như 7,645° không bị đọc thành góc 645° của lớp 11', () => {
+  // Bộ chuẩn hoá đổi dấu phẩy thành khoảng trắng: `7{,}645^\circ` còn `7 645^\circ`.
+  assert.deepEqual(
+    cacChuong('Cho góc tù $\\alpha$ có $\\sin\\alpha = 0{,}6$. Góc kề bù lệch $7{,}645^\\circ$.'),
+    ['c-he-thuc-luong'],
+  )
+})
+
+test('câu lượng giác không rõ lớp thì luật im, và HÀNG RÀO để AI tự chọn', () => {
+  // Dạng này có ở cả hai chương: 9 câu ở lớp 10, hơn 20 câu ở lớp 11.
+  const content =
+    'Cho $\\tan\\alpha = 2$. Tính $P = \\dfrac{\\sin\\alpha + \\cos\\alpha}{\\sin\\alpha - \\cos\\alpha}$.'
+  assert.deepEqual(cacChuong(content), [])
+  for (const ai of [
+    { topicId: 'hinh-hoc', categoryId: 'c-he-thuc-luong' },
+    { topicId: 'dai-so', categoryId: 'c-luong-giac' },
+  ]) {
+    assert.equal(
+      findRuleConflict(content, ai, CAY_CO_HE_THUC_LUONG.topics, CAY_CO_HE_THUC_LUONG.categories),
+      null,
+      ai.categoryId,
+    )
+  }
+})
+
+test('định lí sin, côsin làm CÔNG CỤ cho mạch khác thì luật lớp 10 tự loại', () => {
+  const nen = 'Áp dụng định lí côsin cho tam giác $ABC$ có $AB = 5$, $AC = 8$.'
+  assert.deepEqual(cacChuong(nen), ['c-he-thuc-luong'])
+
+  for (const them of [
+    'Cho hình chóp $S.ABC$.',
+    'Cho hình hộp $ABCD.EFGH$.',
+    'Cho hình lập phương cạnh $2$.',
+    'Cho lăng trụ $ABC.DEF$.',
+    'Cho tứ diện $ABCD$.',
+    'Trong không gian $Oxyz$.',
+    'Tính $\\overrightarrow{AB} \\cdot \\overrightarrow{AC}$.',
+    'Tính độ dài của $\\vec{u}$.',
+    'Tính tích vô hướng của hai vectơ.',
+    'Tính xác suất.',
+    'Xét hàm số $f(t)$ biểu diễn khoảng cách.',
+    'Tìm khoảng cách nhỏ nhất.',
+  ]) {
+    assert.ok(!cacChuong(`${nen} ${them}`).includes('c-he-thuc-luong'), them)
+  }
+})
+
+test('cây chưa có chương Hệ thức lượng thì câu lớp 10 im, không rơi vào lớp 11', () => {
+  assert.equal(
+    chuongGoiY('Cho $\\sin\\alpha = \\dfrac{5}{13}$ và $90^\\circ < \\alpha < 180^\\circ$. Tính $\\cos\\alpha$.'),
+    null,
+  )
+})
+
 /*
   KHOÁ CHỐNG LỆCH GIỮA HAI KHO.
 
