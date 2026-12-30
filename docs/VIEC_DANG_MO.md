@@ -175,7 +175,7 @@ bằng từ khoá, dán TikZ, dựng thử, lưu và đẩy). Việc rà thì ch
 **không** ghép tự động — ghép sai thì học sinh đọc đề một đằng nhìn hình một nẻo
 và không ai phát hiện ra.
 
-## A3. Phân loại câu trong question-bank — xếp xong 2026-12-30, còn bốn việc
+## A3. Phân loại câu trong question-bank — xếp xong 2026-12-30, còn ba việc
 
 Ngày 2026-12-29 kho ở máy thầy (6.663 câu) có 811 câu cần xếp: 256 câu chưa có phân loại,
 493 câu mới có chương, 51 câu còn dạng để chọn, 11 câu nằm nhầm trong cây `sgk-*`. Thầy
@@ -197,22 +197,17 @@ web: đề, đáp án, lời giải giống hệt trước khi ghi, chỉ phân 
 2. **149 câu chỉ có trên web**, không có trong question-bank, nên lượt này không đụng: 70 câu mới
    có chương, 79 câu còn dạng để chọn. Đều nhập ngày 2026-11-09, từ bốn nguồn `TNKQ22.NGUYÊN HÀM`,
    `TNKQ23.TÍCH PHÂN`, `DS11. NGUYÊN HÀM - TÍCH PHÂN`, `TLN16. ỨNG DỤNG TÍCH PHÂN…`.
-3. **21 câu đứng nhầm chương**, chờ thầy đồng ý mới chuyển:
-   - Hai câu hàm số liên tục ở "Một số yếu tố giải tích", nên về *Giới hạn. Hàm số liên tục*:
-     `Q_1781846372326_40O61QQ`, `Q_1798132808433_XRB5GBA`.
-   - 19 câu nên về *Hệ thức lượng trong tam giác (Lớp 10)*. Ở "Lượng giác (Lớp 11)":
-     `Q_1792978783313_LUZUQQK` và `ĐS.LG(1.GTLG.GTLG.` với đuôi `NB.013` đến `NB.016`, `TH.045`,
-     `TH.046`, `TH.048`, `VD.023`, `VD.024`, `VDC.004`. Ở "Hình học tọa độ phẳng":
-     `HHVĐ.HHTĐ.VTTĐ.TLĐC.` với đuôi `TH.001`, `VDC.001`, `VDC.002`. Ở "Quan hệ vuông góc":
-     `HHVĐ.HHKG.QHVG.TĐTT.` với đuôi `TH.001`, `TH.002`, `VD.004`. Ở "Số gần đúng":
-     `Q_1795159383991_8JMOJ40`. Ở "Mệnh đề": `ĐS.MĐVT.MĐ.NBMĐ.NB.010`.
-4. **Một lỗi khác của question-bank**, thấy khi sửa, chưa đụng tới: kho dựng mới tinh (cài app ở
+3. **Một lỗi khác của question-bank**, thấy khi sửa, chưa đụng tới: kho dựng mới tinh (cài app ở
    máy khác) từ chối mọi lượt phân loại. `initSchema` khoá `questions.subject_id` vào bảng
    `subjects`, còn app ghi id của `topics`. Kho của thầy có bảng từ đời cũ nên không bị.
 
 **Thêm mục cho cây cũ:** tạo ở "➕ Thêm mục phân loại mới", vào Đồng bộ bấm "📚 Sync Taxonomy (4 bảng)",
 rồi xếp câu vào. Lỡ xếp trước thì câu nằm ở hàng chờ, bấm "Đẩy câu đang chờ" là lên. Nối hẳn một chương
 mới với bài SGK thì vẫn phải bằng migration ([`SGK_TREE.md`](SGK_TREE.md)).
+
+**Đã chuyển 21 câu đứng nhầm chương** chiều 2026-12-30, thầy duyệt, ở máy và trên web: 2 câu hàm số liên tục
+từ "Một số yếu tố giải tích" sang "Giới hạn. Hàm số liên tục (Lớp 11)", 19 câu sang "Hệ thức lượng trong
+tam giác (Lớp 10)". 19 trong 21 câu đổi bài SGK. Đọc lại cả hai nơi: chỉ phân loại đổi.
 
 Đã sửa cùng ngày, question-bank `8ac2a8e`, `8d7eeb3` và `ea9b9e2`; số đo ở mục C3, C4b, C6 và E4 của
 [`CLASSIFICATION_RULES.md`](CLASSIFICATION_RULES.md):
