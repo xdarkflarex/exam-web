@@ -44,7 +44,7 @@ vào một dòng nào, đếm lại theo `RUNBOOK.md` mục 0.
 
 | Thứ | Số đo 2026-09-07 |
 |---|---|
-| Câu hỏi trong ngân hàng | 2026-12-30: **6811** câu trên web, 6662 câu ở máy thầy · chưa phân loại **1** · phân loại dở 149 (chỉ có trên web, mục A3) |
+| Câu hỏi trong ngân hàng | 2026-12-31: **6811** câu trên web, 6662 câu ở máy thầy · chưa phân loại **1** (mục A3) |
 | Câu nhắc tới hình mà chưa có hình | **176** / 312 câu có nhắc hình |
 | Bài lý thuyết | 2026-12-28: **126** bài có nội dung · đã xuất bản **126** · nháp 0 · khung còn trống 0 |
 | Hình TikZ | 2026-12-25: 626 lượt hình trong bài, đủ SVG trên web · **0 hình trắng** |
@@ -175,7 +175,7 @@ bằng từ khoá, dán TikZ, dựng thử, lưu và đẩy). Việc rà thì ch
 **không** ghép tự động — ghép sai thì học sinh đọc đề một đằng nhìn hình một nẻo
 và không ai phát hiện ra.
 
-## A3. Phân loại câu trong question-bank — xếp xong 2026-12-30, còn ba việc
+## A3. Phân loại câu trong question-bank — xếp xong 2026-12-31, còn hai việc
 
 Ngày 2026-12-29 kho ở máy thầy (6.663 câu) có 811 câu cần xếp: 256 câu chưa có phân loại,
 493 câu mới có chương, 51 câu còn dạng để chọn, 11 câu nằm nhầm trong cây `sgk-*`. Thầy
@@ -194,10 +194,7 @@ web: đề, đáp án, lời giải giống hệt trước khi ghi, chỉ phân 
 
 1. **Một câu phép vị tự** (`Q_1798344366693_J6JIUQM`), thuộc chuyên đề 11.1. Cả kho chỉ có một câu
    nên chưa mở chương; có thêm câu cùng loại thì mở chương rồi xếp.
-2. **149 câu chỉ có trên web**, không có trong question-bank, nên lượt này không đụng: 70 câu mới
-   có chương, 79 câu còn dạng để chọn. Đều nhập ngày 2026-11-09, từ bốn nguồn `TNKQ22.NGUYÊN HÀM`,
-   `TNKQ23.TÍCH PHÂN`, `DS11. NGUYÊN HÀM - TÍCH PHÂN`, `TLN16. ỨNG DỤNG TÍCH PHÂN…`.
-3. **Một lỗi khác của question-bank**, thấy khi sửa, chưa đụng tới: kho dựng mới tinh (cài app ở
+2. **Một lỗi khác của question-bank**, thấy khi sửa, chưa đụng tới: kho dựng mới tinh (cài app ở
    máy khác) từ chối mọi lượt phân loại. `initSchema` khoá `questions.subject_id` vào bảng
    `subjects`, còn app ghi id của `topics`. Kho của thầy có bảng từ đời cũ nên không bị.
 
@@ -209,7 +206,12 @@ mới với bài SGK thì vẫn phải bằng migration ([`SGK_TREE.md`](SGK_TRE
 từ "Một số yếu tố giải tích" sang "Giới hạn. Hàm số liên tục (Lớp 11)", 19 câu sang "Hệ thức lượng trong
 tam giác (Lớp 10)". 19 trong 21 câu đổi bài SGK. Đọc lại cả hai nơi: chỉ phân loại đổi.
 
-Đã sửa cùng ngày, question-bank `8ac2a8e`, `8d7eeb3` và `ea9b9e2`; số đo ở mục C3, C4b, C6 và E4 của
+**Đã xếp nốt 149 câu chỉ có trên web** (`Q_NBV25_*`, năm đề `ontap12-*`) ngày 2026-12-31, thầy duyệt:
+bảy dạng có sẵn của chương "Nguyên hàm. Tích phân", 6 câu đổi bài SGK. question-bank không có các câu
+này nên ghi thẳng `question_taxonomy` trên web, cùng lệnh với hộp "Phân loại lại" của trang quản trị.
+Đọc lại cả 149 câu: chỉ phân loại đổi. Đếm lại cả web: chỉ còn câu phép vị tự ở trên.
+
+Đã sửa ngày 2026-12-30, question-bank `8ac2a8e`, `8d7eeb3` và `ea9b9e2`; số đo ở mục C3, C4b, C6 và E4 của
 [`CLASSIFICATION_RULES.md`](CLASSIFICATION_RULES.md):
 
 - Luật gợi ý "Giới hạn" và "Lượng giác", dùng chung cho cả hai kho.
